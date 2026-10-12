@@ -1,0 +1,16 @@
+[package]
+name = "loopy-wayland"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "loopy_wayland"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+libc = "=0.2.186"
+wayland-server = "=0.31.14"
+wayland-protocols = { version = "=0.32.13", features = ["server"] }
+
+[build-dependencies]
+cc = "=1.2.65"

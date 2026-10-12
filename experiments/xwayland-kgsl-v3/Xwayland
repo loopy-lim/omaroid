@@ -1,0 +1,10 @@
+#!/bin/sh
+# Scoped KGSL runtime for the reviewed linux-dmabuf v3 compatibility build.
+exec env \
+  XWAYLAND_NO_GLAMOR=0 LOOPY_XWAYLAND_KGSL_V3=1 \
+  LD_PRELOAD=/opt/loopy-va-quiet-candidate/lib/libtva_drm_shim_wayland.so \
+  LIBGL_DRIVERS_PATH=/opt/loopy-va-quiet-candidate/lib/dri \
+  LD_LIBRARY_PATH=/opt/loopy-va-quiet-candidate/lib \
+  __EGL_VENDOR_LIBRARY_FILENAMES=/opt/loopy-va-quiet-candidate/share/glvnd/egl_vendor.d/50_mesa.json \
+  TERMUX_VA_GPU_BACKEND=kgsl FD_KGSL_ENABLE_DMABUF=1 \
+  /opt/loopy-xwayland-kgsl/bin/Xwayland -glamor es "$@"
