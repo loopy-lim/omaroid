@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.loopy.desktop.test">
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="36" />
+    <application android:label="Loopy Desktop tests" android:debuggable="true" />
+    <instrumentation android:name="dev.loopy.desktop.TestRunner" android:targetPackage="dev.loopy.desktop"
+        android:functionalTest="true" android:handleProfiling="false" />
+</manifest>

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "repository": "facebook/zstd",
+  "tag": "v1.5.7",
+  "commit": "f8745da6ff1ad1e7bab384bd1f9d742439278e99",
+  "archive_file": "zstd-f8745da6ff1ad1e7bab384bd1f9d742439278e99.tar.gz",
+  "archive_url": "https://codeload.github.com/facebook/zstd/tar.gz/f8745da6ff1ad1e7bab384bd1f9d742439278e99",
+  "archive_bytes": 2453329,
+  "archive_sha256": "4b0bd1f0cfb25e61b9103c35f27395530ff5b4c0d2513a00fd745849e85ea52c",
+  "license": "BSD-3-Clause",
+  "ndk": "27.1.12297006",
+  "android_api": 28,
+  "architecture": "aarch64",
+  "decoder_window_log_max": 27,
+  "decoded_bytes_max": 17179869184
+}

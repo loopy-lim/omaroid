@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.DS_Store
+build/
+native/**/target/
+
+# Download caches and separately managed public distribution repository
+third_party/cache/
+public/termux-omarchy/
+
+# Historical device captures and frozen binary validation inputs
+# Keep top-level validation summaries; raw runs remain local.
+docs/validation/*/
+.env
+.env.*
+*.keystore
+*.jks

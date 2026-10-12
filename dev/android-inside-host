@@ -1,0 +1,372 @@
+#!/usr/bin/env python3
+"""Explicit ADB shell broker activation. No automatic app/reboot permission backend."""
+import argparse
+import hashlib
+import json
+import os
+import re
+import shlex
+import stat
+import subprocess
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKAGE = 'dev.loopy.desktop'
+ADB = str(Path.home() / 'Library/Android/sdk/platform-tools/adb')
+
+
+class Failure(RuntimeError):
+    pass
+
+
+def require(value, reason):
+    if not value:
+        raise Failure(reason)
+
+
+def positive(value):
+    require(type(value) is int and 0 < value < 2**63, 'positive-integer')
+    return value
+
+
+def token(value):
+    require(isinstance(value, str) and re.fullmatch(r'[A-Za-z0-9-]{1,64}', value), 'session-token')
+    return value
+
+
+def package_uid(text):
+    found = re.fullmatch(r'package:dev\.loopy\.desktop uid:([1-9][0-9]*)\n?', text)
+    require(found is not None, 'package-uid-response')
+    uid = int(found[1]); require(10000 <= uid < 100000, 'package-user0-uid')
+    return uid
+
+
+def apk_path(text):
+    found = re.fullmatch(r'package:(/data/app/[A-Za-z0-9_~+=./-]+/base\.apk)\n?', text)
+    require(found is not None, 'monolithic-installed-apk')
+    value = found[1]
+    require(all(part not in ('', '.', '..') for part in value.split('/')[1:]), 'apk-path-components')
+    return value
+
+
+def parse_stat(text, pid, allow_exited=False):
+    require(len(text) <= 4096 and '\x00' not in text, 'process-stat-bounds')
+    found = re.fullmatch(r'([1-9][0-9]*) \(.+\) ([A-Za-z]) (.*)\s*', text.strip())
+    require(found is not None and int(found[1]) == pid, 'process-stat-pid')
+    fields = found[3].split()
+    require(len(fields) >= 19 and fields[0].isdigit() and re.fullmatch(r'[1-9][0-9]*', fields[18]),
+            'process-stat-fields')
+    require(found[2] in ('RSDTtWIPZX' if allow_exited else 'RSDTtWIP'), 'process-not-live')
+    return dict(pid=pid, ppid=int(fields[0]), state=found[2], birth=int(fields[18]))
+
+
+def parse_status(text, pid, uid):
+    positive(pid)
+    require(type(uid) is int and 0 <= uid < 2**31, 'process-status-uid')
+    require(type(text) is str and 0 < len(text) <= 16384 and text.isascii() and '\x00' not in text,
+            'process-status-bounds')
+    rows = {'Pid':0, 'Tgid':0, 'Uid':0}
+    for line in text.splitlines():
+        name, separator, tail = line.partition(':')
+        if not separator or name not in rows:
+            continue
+        rows[name] += 1; values = tail.split()
+        if name == 'Uid':
+            require(len(values) == 4 and all(re.fullmatch(r'[0-9]{1,10}', value)
+                    and int(value) == uid for value in values), 'process-status-uid')
+        else:
+            require(len(values) == 1 and re.fullmatch(r'[1-9][0-9]{0,9}', values[0])
+                    and int(values[0]) == pid, 'process-status-pid')
+    require(all(value == 1 for value in rows.values()), 'process-status-fields')
+    return dict(pid=pid, tgid=pid, uid=uid)
+
+
+def status_guard(pid, uid):
+    positive(pid); require(type(uid) is int and 0 <= uid < 2**31, 'process-status-uid')
+    program = ('BEGIN {ok=1} {bytes+=length($0)+1} '
+               '$1=="Pid:" || $1=="Tgid:" {rows[$1]++; if(NF!=2 || $2!~/^[1-9][0-9]*$/ '
+               '|| length($2)>10 || $2!=pid) ok=0} '
+               '$1=="Uid:" {rows[$1]++; if(NF!=5) ok=0; '
+               'for(i=2;i<=NF;i++) if($i!~/^[0-9]+$/ || length($i)>10 || $i!=uid) ok=0} '
+               'END {exit !(ok && bytes<=16384 && rows["Pid:"]==1 && rows["Tgid:"]==1 && rows["Uid:"]==1)}')
+    return 'head -c 16385 /proc/' + str(pid) + '/status | ' + shlex.join(
+        ['awk', '-v', 'pid=' + str(pid), '-v', 'uid=' + str(uid), program])
+
+
+def broker_argv(session, app_uid, generation):
+    token(session); positive(generation)
+    require(type(app_uid) is int and 10000 <= app_uid < 100000, 'package-user0-uid')
+    return ['/system/bin/app_process', '/system/bin', 'dev.loopy.desktop.AndroidInsideShell',
+            '--session', session, '--app-uid', str(app_uid), '--generation', str(generation)]
+
+
+def commandline(raw, expected):
+    require(0 < len(raw) <= 4096 and raw.endswith(b'\0'), 'commandline-bounds')
+    try:
+        args = [part.decode('ascii') for part in raw[:-1].split(b'\0')]
+    except UnicodeError as error:
+        raise Failure('commandline-ascii') from error
+    require(args == expected, 'commandline-identity')
+    return args
+
+
+def startup_script(path, session, app_uid, generation):
+    require(apk_path('package:' + path) == path, 'startup-classpath')
+    args = broker_argv(session, app_uid, generation)
+    return ('#!/system/bin/sh\nset -eu\numask 077\nCLASSPATH=' + shlex.quote(path)
+            + '\nexport CLASSPATH\nexec ' + shlex.join(args) + '\n').encode('ascii')
+
+
+def broker_logs(stdout, stderr):
+    require(stdout == b'', 'unexpected-broker-stdout')
+    if stderr == b'':
+        return []
+    require(stderr == b'LOOPY_INSIDE_HOST_UNAVAILABLE\n', 'unexpected-broker-stderr')
+    return ['HOST_UNAVAILABLE']
+
+
+def stop_verified(expected, current, send):
+    for key in ('uid', 'pid', 'birth', 'argv', 'classpath', 'apk_sha256'):
+        require(key in expected and current.get(key) == expected[key], 'stop-identity-' + key)
+    require(expected['uid'] == 2000, 'stop-shell-uid')
+    positive(expected['pid']); positive(expected['birth'])
+    send(['kill', '-TERM', str(expected['pid'])])
+
+
+def guarded_path(path, root=ROOT):
+    root = Path(os.path.abspath(root)); path = Path(os.path.abspath(path))
+    require(path.is_relative_to(root / 'build') and path != root / 'build', 'receipt-build-boundary')
+    current = root
+    require(stat.S_ISDIR(current.lstat().st_mode) and not current.is_symlink(), 'project-directory')
+    for part in path.parent.relative_to(root).parts:
+        current /= part
+        if not current.exists() and not current.is_symlink():
+            current.mkdir(mode=0o700)
+        require(stat.S_ISDIR(current.lstat().st_mode) and not current.is_symlink(), 'receipt-parent-redirect')
+    return path
+
+
+def write_receipt(path, value, root=ROOT):
+    path = guarded_path(path, root)
+    try:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    except OSError as error:
+        raise Failure('receipt-no-clobber') from error
+    with os.fdopen(fd, 'wb') as output:
+        output.write(json.dumps(value, sort_keys=True, indent=2).encode('ascii') + b'\n')
+        output.flush(); os.fsync(output.fileno())
+
+
+def read_receipt(path):
+    path = guarded_path(path)
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, 'rb') as source:
+        before = os.fstat(source.fileno())
+        require(stat.S_ISREG(before.st_mode) and 0 < before.st_size <= 65536, 'receipt-type-size')
+        raw = source.read(65537); after = os.fstat(source.fileno()); current = path.lstat()
+    identity = lambda item: (item.st_dev, item.st_ino, item.st_mode, item.st_size, item.st_mtime_ns)
+    require(identity(before) == identity(after) == identity(current) and len(raw) == before.st_size,
+            'receipt-read-race')
+    value = json.loads(raw)
+    require(value.get('schema') == 1 and value.get('started') is True, 'receipt-started')
+    require(value.get('tool_sha256') == hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), 'receipt-tool')
+    return value
+
+
+class Device:
+    def __init__(self, adb, serial):
+        require(re.fullmatch(r'[A-Za-z0-9_.:-]{1,128}', serial) is not None, 'explicit-serial')
+        self.adb, self.serial = str(Path(adb).absolute()), serial
+
+    def call(self, args, maximum=8192, timeout=10, success=True):
+        result = subprocess.run([self.adb, '-s', self.serial, *args], stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, timeout=timeout, check=False)
+        require(len(result.stdout) <= maximum and len(result.stderr) <= 2048, 'adb-output-bounds')
+        if success:
+            require(result.returncode == 0 and result.stderr == b'', 'adb-fixed-command-failed')
+        return result
+
+    def shell(self, args, maximum=8192, success=True):
+        return self.call(['shell', '-T', shlex.join(['sh', '-c', shlex.join(args)])], maximum, success=success)
+
+    def script(self, text, maximum=8192, success=True):
+        return self.call(['shell', '-T', shlex.join(['sh', '-c', text])], maximum, success=success)
+
+    def text(self, args, maximum=8192):
+        try:
+            return self.shell(args, maximum).stdout.decode('ascii')
+        except UnicodeError as error:
+            raise Failure('fixed-metadata-ascii') from error
+
+    def installed(self, expected_sha):
+        require(re.fullmatch(r'[0-9a-f]{64}', expected_sha) is not None, 'apk-sha256')
+        require(self.text(['id', '-u']).strip() == '2000', 'adb-shell-uid')
+        require(self.text(['getprop', 'ro.build.version.sdk']).strip() == '36', 'android-api36')
+        uid = package_uid(self.text(['cmd', 'package', 'list', 'packages', '-U', '--user', '0', PACKAGE]))
+        path = apk_path(self.text(['pm', 'path', '--user', '0', PACKAGE]))
+        hashed = self.text(['sha256sum', path], 1024)
+        require(hashed == expected_sha + '  ' + path + '\n', 'installed-apk-hash')
+        return dict(app_uid=uid, classpath=path, apk_sha256=expected_sha)
+
+    def catalog(self, session, uid):
+        token(session)
+        paths = ['files', 'files/wayland', 'files/wayland/apps-' + session + '.tsv']
+        expression = ' && '.join('test ! -L ' + shlex.quote(p) for p in paths)
+        expression += ' && stat -c ' + shlex.quote('%f %u %a %s') + ' ' + shlex.join(paths[1:])
+        result = self.shell(['run-as', PACKAGE, 'sh', '-c', expression], 1024).stdout.decode('ascii').splitlines()
+        require(len(result) == 2, 'current-session-catalog')
+        for index, row in enumerate(result):
+            require(re.fullmatch(r'[0-9a-f]+ [0-9]+ [0-7]+ [0-9]+', row), 'catalog-stat-shape')
+            kind, owner, mode, size = row.split()
+            require(int(owner) == uid and int(mode, 8) == (0o700 if index == 0 else 0o600), 'catalog-owner-mode')
+            require((stat.S_ISDIR(int(kind, 16)) if index == 0 else stat.S_ISREG(int(kind, 16))), 'catalog-type')
+            require(index == 0 or 0 < int(size) <= 65536, 'catalog-size')
+
+    def app_process(self):
+        row = self.text(['pidof', PACKAGE], 128)
+        require(re.fullmatch(r'[1-9][0-9]*\n?', row), 'sole-current-app-process')
+        pid = int(row)
+        raw = self.shell(['run-as', PACKAGE, 'head', '-c', '4097', '/proc/' + str(pid) + '/stat'], 4097).stdout
+        return parse_stat(raw.decode('ascii'), pid)
+
+    def identity(self, pid, expected, allow_exited=False):
+        positive(pid); prefix = '/proc/' + str(pid)
+        identity = parse_status(self.text(['head', '-c', '16385', prefix + '/status'], 16385), pid, 2000)
+        before = parse_stat(self.text(['head', '-c', '4097', prefix + '/stat'], 4097), pid, allow_exited)
+        args = commandline(self.shell(['head', '-c', '4097', prefix + '/cmdline'], 4097).stdout, expected['argv'])
+        env = self.script("tr '\\000' '\\n' < " + shlex.quote(prefix + '/environ') + " | grep '^CLASSPATH='", 2048)
+        require(env.stdout == ('CLASSPATH=' + expected['classpath'] + '\n').encode('ascii'), 'broker-classpath')
+        after = parse_stat(self.text(['head', '-c', '4097', prefix + '/stat'], 4097), pid, allow_exited)
+        latest = parse_status(self.text(['head', '-c', '16385', prefix + '/status'], 16385), pid, 2000)
+        require(before['birth'] == after['birth'] and latest == identity,
+                'broker-process-read-race')
+        return {**after, 'uid':2000, 'argv':args, 'classpath':expected['classpath'],
+                'apk_sha256':expected['apk_sha256']}
+
+    def logs(self, scope):
+        out = self.shell(['head', '-c', '129', scope + '/stdout'], 129).stdout
+        err = self.shell(['head', '-c', '129', scope + '/stderr'], 129).stdout
+        return broker_logs(out, err)
+
+
+def start(device, args):
+    receipt = guarded_path(args.receipt)
+    require(not receipt.exists() and not receipt.is_symlink(), 'receipt-no-clobber')
+    info = device.installed(args.expect_apk_sha256)
+    device.catalog(args.session, info['app_uid']); app = device.app_process()
+    generation = positive(time.monotonic_ns())
+    scope = '/data/local/tmp/loopy-inside-' + token(args.session) + '-' + str(generation)
+    argv = broker_argv(args.session, info['app_uid'], generation)
+    script = startup_script(info['classpath'], args.session, info['app_uid'], generation)
+    local = receipt.with_name(receipt.name + '.start.sh')
+    fd = os.open(guarded_path(local), os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, 'wb') as output:
+        output.write(script)
+    record = dict(schema=1, serial=device.serial, session=args.session, generation=generation,
+                  scope=scope, app_process=app, **info, argv=argv, started=False, atomic_pidfd=False,
+                  script_sha256=hashlib.sha256(script).hexdigest(),
+                  tool_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
+    try:
+        device.shell(['mkdir', '-m', '700', scope])
+        device.call(['push', str(local), scope + '/start.sh'], maximum=2048, success=False)
+        require(device.text(['sha256sum', scope + '/start.sh'], 1024)
+                == record['script_sha256'] + '  ' + scope + '/start.sh\n', 'startup-script-upload')
+        command = 'set -eu; umask 077; set -C; nohup /system/bin/sh ' + shlex.quote(scope + '/start.sh')
+        command += ' </dev/null >' + shlex.quote(scope + '/stdout') + ' 2>' + shlex.quote(scope + '/stderr')
+        command += ' & own_pid=$!; printf "%s\\n" "$own_pid" >' + shlex.quote(scope + '/pid')
+        command += '; printf "%s\\n" "$own_pid"'
+        row = device.script(command, 128).stdout.decode('ascii')
+        require(re.fullmatch(r'[1-9][0-9]*\n', row), 'startup-pid')
+        record['pid'] = int(row); deadline = time.monotonic() + 8
+        last = 'broker-not-ready'
+        while time.monotonic() < deadline:
+            try:
+                current = device.identity(record['pid'], record)
+                require(not device.logs(scope), 'broker-host-unavailable')
+                device.catalog(args.session, info['app_uid'])
+                live_app = device.app_process()
+                require(live_app['pid'] == app['pid'] and live_app['birth'] == app['birth'],
+                        'app-replaced-during-start')
+                record.update(current); record['started'] = True; record['broker_alive'] = True
+                break
+            except Failure as error:
+                last = str(error); time.sleep(0.1)
+        require(record['started'], last)
+    except (Failure, OSError, subprocess.TimeoutExpired) as error:
+        record['failure'] = str(error) if isinstance(error, Failure) else type(error).__name__
+        write_receipt(receipt, record)
+        raise Failure(record['failure']) from error
+    write_receipt(receipt, record)
+    return dict(started=True, receipt=str(receipt), pid=record['pid'], generation=generation,
+                broker_alive=True, binder_fd_handoff_proven=False, backend_capabilities_proven=False)
+
+
+def inspect(device, record):
+    require(record['serial'] == device.serial, 'receipt-serial')
+    installed = device.installed(record['apk_sha256'])
+    require(all(installed[key] == record[key] for key in installed), 'receipt-installed-identity')
+    expected_argv = broker_argv(record['session'], record['app_uid'], record['generation'])
+    require(record['argv'] == expected_argv and record['uid'] == 2000, 'receipt-broker-identity')
+    require(record['scope'] == '/data/local/tmp/loopy-inside-' + record['session'] + '-' + str(record['generation']),
+            'receipt-device-scope')
+    current = device.identity(record['pid'], record)
+    stop_verified(record, current, lambda unused: None)
+    return current
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('command', choices=('start', 'stop', 'status'))
+    parser.add_argument('--serial', required=True); parser.add_argument('--adb', default=ADB)
+    parser.add_argument('--receipt', type=Path, required=True)
+    parser.add_argument('--session'); parser.add_argument('--expect-apk-sha256')
+    args = parser.parse_args(); device = Device(args.adb, args.serial)
+    try:
+        if args.command == 'start':
+            require(args.session is not None and args.expect_apk_sha256 is not None, 'start-arguments')
+            result = start(device, args)
+        else:
+            record = read_receipt(args.receipt); current = inspect(device, record)
+            if args.command == 'status':
+                device.catalog(record['session'], record['app_uid']); app = device.app_process()
+                require(app['pid'] == record['app_process']['pid'] and app['birth'] == record['app_process']['birth'],
+                        'session-app-replaced')
+                result = dict(live=True, pid=current['pid'], generation=record['generation'],
+                              broker_alive=True, broker_failures=device.logs(record['scope']),
+                              binder_fd_handoff_proven=False, backend_capabilities_proven=False)
+            else:
+                # A final birth/UID guard narrows, but does not eliminate, the shell kill TOCTOU.
+                def send(command):
+                    inspect(device, record)
+                    guard = status_guard(current['pid'], 2000) + ' && '
+                    guard += 'test "$(sed "s/^.*) //" /proc/' + str(current['pid'])
+                    guard += '/stat | cut -d " " -f 20)" = ' + str(current['birth']) + ' && ' + shlex.join(command)
+                    device.script(guard, 128)
+                stop_verified(record, current, send)
+                deadline = time.monotonic() + 8; retired = False
+                while time.monotonic() < deadline:
+                    probe = device.shell(['head', '-c', '4097', '/proc/' + str(current['pid']) + '/stat'], 4097, False)
+                    if probe.returncode != 0:
+                        exists = device.shell(['test', '-d', '/proc/' + str(current['pid'])], 128, False)
+                        require(exists.returncode in (0, 1) and exists.stderr == b'', 'stop-proc-probe')
+                        if exists.returncode == 1:
+                            retired = True; break
+                        raise Failure('stop-proc-unreadable')
+                    row = parse_stat(probe.stdout.decode('ascii'), current['pid'], True)
+                    if row['birth'] != current['birth']:
+                        retired = True; break
+                    time.sleep(0.1)
+                require(retired, 'stop-retirement-unconfirmed')
+                result = dict(stopped=True, pid=current['pid'], atomic_pidfd=False,
+                              owned_task_cleanup_proven=False)
+                write_receipt(args.receipt.with_name(args.receipt.name + '.stop.json'), result)
+        print(json.dumps(result, sort_keys=True))
+    except (Failure, OSError, ValueError, subprocess.TimeoutExpired) as error:
+        reason = str(error) if isinstance(error, Failure) else type(error).__name__
+        print(json.dumps(dict(ok=False, reason=reason), sort_keys=True)); return 1
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

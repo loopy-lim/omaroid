@@ -1,0 +1,51 @@
+#!/bin/sh
+# Disposable Android VM syscall probe. No package install or device settings change.
+set -eu
+
+usage() {
+    echo "사용법: dev/runtime-check <ADB 직렬번호> (Android 에뮬레이터 전용)" >&2
+}
+
+if [ "$#" -ne 1 ]; then
+    usage
+    exit 2
+fi
+serial=$1
+case "$serial" in
+    ''|[!A-Za-z0-9]*|*[!A-Za-z0-9._:-]*) usage; exit 2 ;;
+esac
+
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+project_dir=$(dirname -- "$script_dir")
+sdk=${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}
+ndk=${ANDROID_NDK_HOME:-$sdk/ndk/27.1.12297006}
+compiler="$ndk/toolchains/llvm/prebuilt/darwin-x86_64/bin/aarch64-linux-android28-clang"
+adb=${ADB:-$sdk/platform-tools/adb}
+if [ ! -x "$compiler" ] || [ ! -x "$adb" ]; then
+    echo "오류: Android NDK 컴파일러 또는 adb 실행 파일을 찾을 수 없습니다." >&2
+    exit 2
+fi
+
+vm=$("$adb" -s "$serial" shell getprop ro.kernel.qemu | tr -d '\r\n')
+if [ "$vm" != 1 ]; then
+    echo "오류: 지정한 장치가 에뮬레이터로 확인되지 않아 실행하지 않습니다." >&2
+    exit 2
+fi
+
+build_dir=$(mktemp -d "${TMPDIR:-/private/tmp}/loopy-runtime-probe.XXXXXX")
+remote="/data/local/tmp/loopy-runtime-probe-$(date +%s)-$$"
+pushed=0
+cleanup() {
+    if [ "$pushed" -eq 1 ]; then
+        "$adb" -s "$serial" shell rm -f "$remote" >/dev/null 2>&1 || true
+    fi
+    rm -rf "$build_dir"
+}
+trap cleanup EXIT HUP INT TERM
+
+"$compiler" -std=c11 -O2 -Wall -Wextra -Werror \
+    "$project_dir/tools/probes/runtime-capabilities.c" -o "$build_dir/runtime-capabilities"
+"$adb" -s "$serial" push "$build_dir/runtime-capabilities" "$remote" >/dev/null
+pushed=1
+"$adb" -s "$serial" shell chmod 700 "$remote"
+"$adb" -s "$serial" shell "$remote"
