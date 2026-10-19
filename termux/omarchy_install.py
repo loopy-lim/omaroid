@@ -51,7 +51,7 @@ RUNTIME_SHA = {
     'omarchy_commands.py': '9198f4215b07cac1bf1f5a7dec63f607be64b6792f0519c0ec854b71484dd95a',
     'omarchy.py': 'bb0aa3627842cd82472dad651caad80746c648da7c0cc84a1c13ed35f7946da5',
     'processes.py': 'cda6028651ccb08a55bacf91c68186e4e9189bf9456cfd79ca587f354d3c946e',
-    'omarchy_runtime.py': '8292f1f10ed019ed21ddfa274bc61bbed75bab6a4417f2dbe740fab16e7ec2e7',
+    'omarchy_runtime.py': 'ebceec8bd089ef94e0539bc85538440991f71b1a6e055fdd87b6f2be6f546570',
     'omarchy_resources.py': 'e3276fcdd7af97cdc7286d7f694cac5bf9eff2d7b87dda679f661ef52499fff3',
     'omarchy_boot.py': '2966eeaf3b02c593a2638f2a13f0e3c069c43899e6da66b5bab37991b38f0203',
     'omarchy_input.py': 'f9178533a1951dcf2da998cf477bd428dbfbeaeea92901aa76fef7fa13c59067',

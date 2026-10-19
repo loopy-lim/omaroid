@@ -166,5 +166,47 @@ class RuntimeEnvironmentTests(unittest.TestCase):
                     globals_['live_peer'] = original_peer
 
 
+
+class RecoveryGuidanceTests(unittest.TestCase):
+    def module(self):
+        import sys
+        sys.path.insert(0, str(REPO / 'termux'))
+        try:
+            spec = importlib.util.spec_from_file_location('recovery_guidance_test', NEW)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            return module
+        finally:
+            sys.path.pop(0)
+
+    def dead_session(self, **overrides):
+        value = {'phase': 'ready', 'processes': [{'pid': 40, 'pgid': 40}],
+                 'terminationConfirmed': False, 'reason': 'runtime-operation-failed'}
+        value.update(overrides)
+        return value
+
+    def test_fixed_guidance_covers_every_refusal_family(self):
+        m = self.module()
+        dead = [False]
+        cases = [
+            (self.dead_session(), [True], True, 'none'),
+            ({'phase': 'stopped', 'processes': [{'pid': 40, 'pgid': 40}],
+              'terminationConfirmed': True, 'reason': 'clean'}, [False], False, 'none'),
+            (self.dead_session(reason='boot-regular-unrecorded'), [False], False, 'retry-after-reboot'),
+            (self.dead_session(), [False], False, 'reboot-and-start'),
+            (self.dead_session(processes=[{'pid': 40, 'pgid': 40}, {'pid': 41, 'pgid': 41}]),
+             [True, False], False, 'stop-then-start'),
+            ({'phase': 'starting', 'processes': [{'pid': 40, 'pgid': 40}],
+              'terminationConfirmed': False, 'reason': 'starting'}, [True], False, 'retry-start'),
+        ]
+        for value, live, ready, expected in cases:
+            with self.subTest(expected=expected):
+                self.assertEqual(m.recovery_guidance(value, live, ready), expected)
+
+    def test_live_ready_state_reports_none_and_live_list_length_is_respected(self):
+        m = self.module()
+        value = self.dead_session()
+        self.assertEqual(m.recovery_guidance(value, [True], False), 'stop-then-start')
+
 if __name__ == '__main__':
     unittest.main()
