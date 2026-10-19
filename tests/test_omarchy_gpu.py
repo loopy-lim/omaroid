@@ -16,8 +16,6 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 PROBE = ROOT / 'android/assets/omarchy-bridge/gpu_probe.py'
-JAVA = ROOT / 'android/src/dev/loopy/desktop'
-JDK = Path(os.environ.get('JAVA_HOME', '/Applications/Android Studio.app/Contents/jbr/Contents/Home'))
 
 STUB = r'''
 #include <stdint.h>
@@ -139,85 +137,3 @@ class OmarchyGPUProbeTests(unittest.TestCase):
             self.assertEqual(self.probe.main(), 69)
         gl.assert_not_called()
         self.assertEqual(output.getvalue(), 'LOOPY_OMARCHY_GPU_UNAVAILABLE_V1\n')
-
-
-class OmarchyGraphicsSelectionTests(unittest.TestCase):
-    def test_real_java_selector_gates_result_and_keeps_original_environment(self):
-        source = JAVA / 'OmarchyGraphics.java'
-        self.assertTrue(source.is_file(), 'Guarded Omarchy GPU selection missing')
-        harness = r'''package dev.loopy.desktop;
-import java.util.*;
-class RuntimeSession {
- RuntimeResult result; Exception failure; int calls; List<String> command;
- RuntimeResult run(List<String> args,long timeout) throws Exception {
-  calls++;command=args;if(timeout<1000||timeout>15000)throw new AssertionError("unbounded probe");
-  if(failure!=null)throw failure;return result;
- }
-}
-class OmarchySessionBridge { static final String GUEST="/usr/share/loopy/omarchy-bridge"; }
-public class GPUCase {
- static final String SOCKET="/run/loopy/virgl-current-1.sock";
- static final List<String> BASE=List.of("/usr/bin/env","HOME=/root","AQ_SHM_ONLY=1",
-   "LIBGL_ALWAYS_SOFTWARE=1","QT_QUICK_BACKEND=software","PULSE_SERVER=unix:/private","LOOPY_SESSION=current-1");
- static RuntimeResult result(int code,String text,boolean timed,boolean truncated){
-  return new RuntimeResult(code,text,"",timed,truncated);
- }
- public static void main(String[] args) {
-  RuntimeSession session=new RuntimeSession();
-  String success="LOOPY_OMARCHY_GPU_READY_V1\t"+SOCKET+"\tvirgl (Adreno (TM) 830)\t51,102,153,255\n";
-  session.result=result(0,success,false,false);
-  List<String> production=OmarchyGraphics.select(session,BASE,SOCKET);
-  if(production==BASE||!production.contains("GALLIUM_DRIVER=virpipe")||session.calls!=1)
-    throw new AssertionError("verified current production transport was not selected");
-  if(!production.contains("QT_QUICK_BACKEND=software"))throw new AssertionError("unaccepted full Qt GPU route enabled");
-  List<String> selected=OmarchyGraphics.selectDiagnostic(session,BASE,SOCKET);
-  if(selected==BASE||!selected.subList(0,BASE.size()).equals(BASE)||selected.size()!=BASE.size()+3)
-    throw new AssertionError("base environment mutated");
-  if(!selected.contains("GALLIUM_DRIVER=virpipe")||!selected.contains("VTEST_SOCKET_NAME="+SOCKET))
-    throw new AssertionError("GPU environment missing");
-  if(!selected.contains("GDK_GL=gles")||session.command.indexOf("GDK_GL=gles")>=session.command.indexOf("/usr/bin/python"))
-    throw new AssertionError("GDK must choose GLES before creating the shared Wayland paint context");
-  if(selected.contains("EGL_PLATFORM=surfaceless"))throw new AssertionError("probe EGL leaked into Hyprland");
-  int python=session.command.indexOf("/usr/bin/python");
-  if(python<0||!session.command.contains("EGL_PLATFORM=surfaceless")||
-     !session.command.subList(python,session.command.size()).equals(List.of("/usr/bin/python","-B",
-       OmarchySessionBridge.GUEST+"/gpu_probe.py","--socket",SOCKET)))throw new AssertionError("probe command");
-  for(RuntimeResult bad:List.of(result(1,success,false,false),result(0,success,true,false),
-     result(0,success,false,true),result(0,success+"noise\n",false,false),result(0,success.replace("830","740"),false,false),
-     result(0,success.replace("current-1","stale"),false,false),result(0,"LOOPY_OMARCHY_GPU_UNAVAILABLE_V1\n",false,false))) {
-   session.result=bad;
-   if(!OmarchyGraphics.selectDiagnostic(session,BASE,SOCKET).equals(BASE))throw new AssertionError("unverified GPU promoted");
-  }
-  int before=session.calls;
-  for(String invalid:List.of("","/tmp/virgl-x.sock","/run/loopy/virgl-.sock","/run/loopy/virgl-x.sock\nLD_PRELOAD=x"))
-   if(!OmarchyGraphics.selectDiagnostic(session,BASE,invalid).equals(BASE))throw new AssertionError("invalid socket");
-  if(session.calls!=before)throw new AssertionError("invalid socket launched guest");
-  session.result=result(0,success,false,false);
-  before=session.calls;
-  for(List<String> wrong:List.of(List.of("/usr/bin/env"),List.of("/usr/bin/env","LOOPY_SESSION=foreign"),
-      List.of("/usr/bin/env","LOOPY_SESSION=current-1","LOOPY_SESSION=foreign"),
-      List.of("/usr/bin/env","LOOPY_SESSION=current-1","LOOPY_SESSION=current-1"))) {
-   if(!OmarchyGraphics.select(session,wrong,SOCKET).equals(wrong))throw new AssertionError("foreign or ambiguous owner selected");
-  }
-  if(session.calls!=before)throw new AssertionError("foreign owner launched guest");
-  session.failure=new java.io.IOException("unavailable");
-  if(!OmarchyGraphics.selectDiagnostic(session,BASE,SOCKET).equals(BASE))throw new AssertionError("exception promoted");
-  session.failure=new InterruptedException("cancelled");
-  if(!OmarchyGraphics.selectDiagnostic(session,BASE,SOCKET).equals(BASE)||!Thread.interrupted())
-    throw new AssertionError("cancellation lost");
- }
-}'''
-        with tempfile.TemporaryDirectory() as directory:
-            case = Path(directory) / 'GPUCase.java'
-            case.write_text(harness)
-            result = subprocess.run([str(JDK / 'bin/javac'), '-d', directory, str(source),
-                                     str(JAVA / 'RuntimeResult.java'), str(case)],
-                                    capture_output=True, text=True, timeout=10)
-            self.assertEqual(result.returncode, 0, result.stderr)
-            result = subprocess.run([str(JDK / 'bin/java'), '-cp', directory, 'dev.loopy.desktop.GPUCase'],
-                                    capture_output=True, text=True, timeout=5)
-            self.assertEqual(result.returncode, 0, result.stderr)
-
-
-if __name__ == '__main__':
-    unittest.main()

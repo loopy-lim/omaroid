@@ -22,8 +22,11 @@ TALLOC_SUBTREE = "patches/build-proot-android/build/talloc-2.4.3"
 PROOT_TREE = "904c9e8f0081ef4c0796676ceded40c500958f5b"
 TALLOC_TREE = "cbf8656981807ff2979113c19f20dbdfbfee9e62"
 EVENT_SHA256 = "5b6c52b10124c2652f92951b0fbbf98b7067dbfe3034a7079918ac329486653b"
-PATCHES = tuple(ROOT / "native/proot-compat" / name for name in (
-    "0001-forward-tagged-sigsys.patch", "0002-preserve-same-kernel-identity.patch"))
+PATCH_NAMES = ("0001-forward-tagged-sigsys.patch", "0002-preserve-same-kernel-identity.patch")
+
+
+def patches():
+    return tuple(ROOT / "native/proot-compat" / name for name in PATCH_NAMES)
 LOCK = ROOT / "third_party/runtime.lock.json"
 NDK_VERSION = "27.1.12297006"
 API = 21  # The pinned LocalDesktop PRoot build uses API 21.
@@ -36,7 +39,7 @@ def digest(path):
 
 def source_hashes():
     return {str(path.relative_to(ROOT)): digest(path)
-            for path in (*PATCHES, ROOT / "tools/build_proot_compat.py", LOCK,
+            for path in (*patches(), ROOT / "tools/build_proot_compat.py", LOCK,
                          ROOT / "tools/android_elf.py")}
 
 
@@ -145,7 +148,7 @@ def check_elf(path, elf_type):
 
 
 def main():
-    if not all(patch.is_file() for patch in PATCHES) or not LOCK.is_file():
+    if not all(patch.is_file() for patch in patches()) or not LOCK.is_file():
         raise RuntimeError("Pinned patch or runtime lock is missing")
     inputs = source_hashes()
     tools = toolchain()
@@ -157,7 +160,7 @@ def main():
     shutil.copytree(source, work)
     log = BUILD / "build.log"
     log.write_text("")
-    for patch in PATCHES:
+    for patch in patches():
         run(["patch", "-p1", "-F", "0", "-i", str(patch)], cwd=work, log=log)
     static = build_talloc(talloc, tools, log)
     compiler = tools[f"aarch64-linux-android{API}-clang"]

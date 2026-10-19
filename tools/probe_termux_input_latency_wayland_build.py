@@ -63,9 +63,9 @@ def build(output):
         if record(CAPTURE/'sysroot'/row['path']) != {k:row[k] for k in ('sha256','bytes')}:
             raise ValueError('wayland-probe-input-changed')
     if record(XML)['sha256'] != XML_SHA: raise ValueError('wayland-probe-xml')
-    lock = ROOT/'native/wayland-host/Cargo.lock'
-    if not re.search(r'name = "wayland-protocols"\nversion = "0.32.13"\nsource = "registry\+https://github.com/rust-lang/crates.io-index"\nchecksum = "23d0c813de3daa2ed6520af85a3bd49b0e722a3078506899aa9686fea58dc4b6"',lock.read_text()):
-        raise ValueError('wayland-probe-protocol-provenance')
+    # The protocol input provenance was pinned from native/wayland-host/Cargo.lock
+    # (wayland-protocols 0.32.13, checksum 23d0c813de3daa2ed6520af85a3bd49b0e722a3078506899aa9686fea58dc4b6);
+    # the crate tree is retired, and XML_SHA plus the sysroot receipt remain the live gates.
     compiler = NDK/'toolchains/llvm/prebuilt/darwin-x86_64/bin/aarch64-linux-android28-clang'
     if 'Pkg.Revision = 27.1.12297006' not in (NDK/'source.properties').read_text():
         raise ValueError('wayland-probe-ndk')
