@@ -107,6 +107,7 @@ Code reload 시 정상 extension host가 동일한 `vscode-git-*.sock` 이름으
 python3 tools/android_refresh_policy.py release-minimum --serial DEVICE --receipt /private/tmp/y900-refresh-backup.json
 python3 tools/android_refresh_policy.py restore --serial DEVICE --receipt /private/tmp/y900-refresh-backup.json
 python3 tools/measure_android_battery.py --serial DEVICE --seconds 900 --output /private/tmp/y900-battery-run.json
+python3 tools/measure_termux_reentry.py --runs 10 --output /private/tmp/y900-reentry.json  # Termux 셸에서 기기 직접 실행
 ```
 
 전체 사용성·배터리·자연스러운 물리 스크롤 개선의 최종 수락은 연결 후에 남아 있다. 이번 로컬 변경을 기존 설치 완료 기록에 합치지 않는다.
