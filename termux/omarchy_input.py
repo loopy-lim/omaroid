@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import stat
 import sys
+import time
 import uuid
 
 from processes import atomic_json, read_json, run_bounded
@@ -21,6 +22,8 @@ AUTO_SERVICE = 'enableAccessibilityServiceAutomatically'
 LEGACY_PRESET = {key: value for key, value in PRESET.items() if key != AUTO_SERVICE}
 SECONDARY = 'storeSecondaryDisplayPreferencesSeparately'
 COMMAND_TIMEOUT = 7  # Includes the upstream Activity wait and cold ART startup.
+QUERY_ATTEMPTS = 2  # The first cold-start query may race Termux:X11 service warmup.
+QUERY_BACKOFF = 1.5
 
 
 class InputFailure(ValueError):
@@ -45,11 +48,15 @@ def locked(root):
         yield root
 
 
-def read_preferences(command, env):
-    try:
-        text = run_bounded([str(command), 'list'], env=env, timeout=COMMAND_TIMEOUT, max_bytes=32768)
-    except (OSError, ValueError) as error:
-        raise InputFailure('input-query-unavailable') from error
+def read_preferences(command, env, attempts=1):
+    for attempt in range(attempts):
+        try:
+            text = run_bounded([str(command), 'list'], env=env, timeout=COMMAND_TIMEOUT, max_bytes=32768)
+            break
+        except (OSError, ValueError):
+            if attempt + 1 == attempts:
+                raise InputFailure('input-query-unavailable') from None
+            time.sleep(QUERY_BACKOFF)  # Read-only retry while the preference service finishes starting.
     rows = re.findall(r'^"([A-Za-z0-9]+)"="([^"\n]*)"$', text, re.MULTILINE)
     keys = (*PRESET, SECONDARY)
     if any(sum(k == key for k, _ in rows) != 1 for key in keys):
@@ -97,7 +104,7 @@ def input_result(changes):
 def apply_locked(command, root, env):
     if os.path.lexists(root / 'omarchy-input.json'):
         raise InputFailure('input-snapshot-existing-restore-first')
-    before = read_preferences(command, env)
+    before = read_preferences(command, env, QUERY_ATTEMPTS)
     atomic_json(root / 'omarchy-input.json', {'schema': 1, 'uid': os.getuid(),
                 'profile': 'omarchy-wayland', 'before': before, 'applied': PRESET})
     write_preferences(command, PRESET, env)
@@ -116,7 +123,7 @@ def ensure(command, root, env):
         value = snapshot(root)
         if value is None:
             return apply_locked(command, root, env)
-        current = read_preferences(command, env)
+        current = read_preferences(command, env, QUERY_ATTEMPTS)
         if any(current[key] != val for key, val in value['applied'].items()):
             raise InputFailure('input-owned-profile-changed')
         if value['applied'] == PRESET:
