@@ -54,7 +54,7 @@ def environment(home, prefix, host):
                 'DBUS_STARTER_ADDRESS', 'XAUTHORITY', 'TERMUX_X11_XSTARTUP', 'I3SOCK',
                 'LIBGL_ALWAYS_SOFTWARE', 'MESA_LOADER_DRIVER_OVERRIDE', 'GALLIUM_DRIVER',
                 'VK_DRIVER_FILES', 'VK_ICD_FILENAMES', 'VTEST_SOCKET_NAME', 'LD_LIBRARY_PATH',
-                'LD_PRELOAD', 'LOOPY_X11_AHB',
+                'LD_PRELOAD', 'LOOPY_X11_AHB', 'MESA_VK_WSI_PRESENT_MODE', 'vblank_mode',
                 'PULSE_SERVER', 'PULSE_COOKIE', 'PULSE_SINK', 'PULSE_SOURCE',
                 'PULSE_RUNTIME_PATH', 'PULSE_STATE_PATH', 'PD_PROOT_BIN', 'PROOT_LOADER', 'PROOT_EXITKILL', 'PROOT_TMP_DIR'):
         env.pop(key, None)
@@ -67,7 +67,12 @@ def environment(home, prefix, host):
 
 def commands(runtime, value):
     display, token = value['display'], value['token']
-    refresh = display_refresh(runtime.root)
+    refresh = value.get('requestedRefreshMhz')
+    if refresh is None:  # Compatibility for older session records and direct callers.
+        refresh = int(display_refresh(runtime.root))
+    if type(refresh) is not int or refresh not in (60000, 90000, 120000, 144000):
+        raise ValueError('session-refresh-value')
+    refresh = str(refresh)
     width, height = str(value.get('width', 2560)), str(value.get('height', 1706))
     native = dict(runtime.env, DISPLAY=display, XDG_RUNTIME_DIR=str(runtime.short),
                   MESA_LOADER_DRIVER_OVERRIDE='zink', GALLIUM_DRIVER='zink',

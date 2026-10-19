@@ -42,6 +42,7 @@ def command(runtime, value):
             '--exit-idle-time=-1', '--disable-shm=yes', '--disallow-exit=yes',
             '--disallow-module-loading=yes', '--log-target=stderr',
             '-L', 'module-aaudio-sink sink_name=loopy_output rate=48000',
+            '-L', 'module-suspend-on-idle timeout=30',
             '-L', f'module-native-protocol-unix socket={path}/native '
                   f'auth-cookie={path}/cookie auth-cookie-enabled=true']
     return args, env

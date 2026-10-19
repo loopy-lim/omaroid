@@ -79,3 +79,34 @@ Code reload 시 정상 extension host가 동일한 `vscode-git-*.sock` 이름으
 최종 production health는 PASS였다. 설치 runtime 5개 SHA가 현재 소스와 일치하고 3840×2560/120Hz/scale2.5, 브라우저1개·창3개, Code 개인 profile, private futex library와 MAILBOX 환경, 미리보기 HTTP200을 확인했다. 디버깅 옵션은 없고 ADB19226 forward도 제거했다. [이번 변경의 소스·기기 receipt manifest](2026-10-12-scroll-reproducibility.json).
 
 커밋 직전 설치 재확인에서도 같은 세션이 ready이고 주요 runtime 소스5개 해시가 일치했다. [최종 설치 상태](2026-10-12-installed-scroll-health.json). 이 작업 폴더의 최초 Git 기록에는 소스·설정·요약 문서를 포함하며, build 산출물·다운로드 cache·과거 raw device 기록·별도 public 배포 저장소는 포함하지 않는다.
+
+
+## 2026-10-13 연결 전 후속 수정 — 아직 기기 미적용
+
+사용자의 추가 요구는 휠뿐 아니라 자연스러운 터치패드 스크롤, 앱 전환·복귀, 배터리를 함께 개선하는 것이다. ADB 연결 기기0개를 확인했다. 아래 로컬 수정은10월12일의 설치 검증과 구분하며, 현재 태블릿에 적용됐거나 배터리가 절감됐다는 뜻이 아니다.
+
+- 주사율을 시작할 때 세션에 저장한다. 기존에는 출력 단계별 명령을 만들 때마다 설정 파일을 다시 읽어, 도중 변경 시 Weston/Hyprland/Aquamarine 주사율이 달라질 수 있었다. status도 다음 시작 설정이 아닌 세션의 요청 값을 보여준다. 과거 세션에 필드가 없으면 null이며 실제 패널Hz로 추측하지 않는다.
+- `MESA_VK_WSI_PRESENT_MODE`와 `vblank_mode`를 공통 실행 환경에서 제거한다. 브라우저는 필요한 MAILBOX를 자체 환경에 지정한다. 앞선 쉘의 테스트 옵션이 컴포지터로 전파되지 않는다.
+- PulseAudio는 `-n`으로 기본 설정을 읽지 않으므로 `module-suspend-on-idle timeout=30`을 명시적으로 추가했다. 미사용 출력만 쉬게 하며 supervisor가 소유한 서비스는 종료하지 않는다. [PulseAudio 모듈 문서](https://wiki.freedesktop.org/www/Software/PulseAudio/Documentation/User/Modules/)와 [Termux AAudio 구현](https://github.com/termux/termux-packages/blob/master/packages/pulseaudio/module-aaudio-sink.c)의 suspend/reopen 경로를 확인했다. 기기에서 모듈 가용성, 무음30초 후SUSPENDED, 재생 시RUNNING 복귀, 첫 음성 누락·재생 오류 여부를 확인해야 한다. 이는 아직 절전량 실측이 아니다.
+- [최소 주사율 복원 도구](../../tools/android_refresh_policy.py)는 이전 시험의 min=120/peak=120일 때만 min 강제를 해제한다. peak·Linux 주사율·해상도는 바꾸지 않는다. 쓰기 전 mode0600 복구 receipt를 저장하고 사용자·기기 해시를 묶는다. 수동 변경이 발견되면 덮어쓰지 않으며, 불확실한 ADB 응답 후에도 receipt로 복구할 수 있다. [Android 주사율 정책](https://source.android.com/docs/core/graphics/multiple-refresh-rate)에 근거한 후보이고 OEM의 실제 idle 주사율·절전 이득은 미검증이다.
+- [배터리 수집 도구](../../tools/measure_android_battery.py)는 배터리 상태를 읽기만 한다. 충전 중·전원 정보 누락·배터리 시뮬레이션·카운터 미지원/상승·10분 미만 측정은 유효 방전 수치로 인정하지 않는다. 단일 실행은 절감 입증으로 표시하지 않는다. 이 도구는 소비전류 추정이며 시간당Wh나 남은 배터리 시간을 추정하지 않는다.
+
+호스트 검증: cadence/environment4개, runtime7개, audio14개, terminal installer16개, battery4개, refresh policy4개로 총49개 통과. 두 cadence/environment 회귀는 수정 전 실패를 확인했다. terminal installer의 오래된 SOURCE_SHA도 갱신했으며 runtime11개 SHA가 소스와 일치했다. `git diff --check` 통과. 오디오 테스트는 실행 설정·소유권 경계이며 AAudio 실기 재생 시험을 대신하지 않는다.
+
+재연결 시 한 번에 여러 정책을 섞지 않고 다음 순서로 검증한다.
+
+1. 기존 상태의 휠/터치패드 짧은·긴 스크롤, 반대 방향 전환, 두 손가락 가로 이동, 포인터 캡처 해제·복귀를 측정한다. 현재 글로벌factor1.5는 휠 검증값이므로 터치패드에도 좋다고 가정하지 않는다.
+2. 같은4K/2.5배/밝기/앱 구성에서 최소120 고정만 해제해 유휴·읽기·스크롤을 비교한다. 표시FPS와 콘텐츠 갱신을 구분한다.
+3. 오디오 절전 변경은 별도로 시험하고 영상 일시정지→30초 유휴→재생을 반복한다. 영상·오디오 복귀가 나빠지면 해당 변경을 원복한다.
+4. 화면 꺼짐·앱 전환·복귀 및 앱 여러 개 사용 중 세션 생존과 입력 복구를 확인한다. 기존250ms 소유권 감시를 측정 없이 느슨하게 만들거나 앱들을 강제 종료하지 않는다.
+5. 실제 전원을 분리한 무선ADB 등에서 밝기/온도/영상코덱을 맞추고15분 이상의 baseline/candidate 방전량을 비교한다. USB 연결 상태를 `dumpsys battery unplug`으로 흉내 낸 결과는 사용하지 않는다. 가열 순서 편향을 피하도록 조건을 되돌린 반복도 수행한다.
+
+도구 실행 형태(사용자에게 수동 작업을 요구하는 단계가 아니라 다음 연결 때 사용할 명령):
+
+```sh
+python3 tools/android_refresh_policy.py release-minimum --serial DEVICE --receipt /private/tmp/y900-refresh-backup.json
+python3 tools/android_refresh_policy.py restore --serial DEVICE --receipt /private/tmp/y900-refresh-backup.json
+python3 tools/measure_android_battery.py --serial DEVICE --seconds 900 --output /private/tmp/y900-battery-run.json
+```
+
+전체 사용성·배터리·자연스러운 물리 스크롤 개선의 최종 수락은 연결 후에 남아 있다. 이번 로컬 변경을 기존 설치 완료 기록에 합치지 않는다.

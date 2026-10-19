@@ -245,7 +245,7 @@ class Runtime:
                         reason=value.get('reason', 'owned-hyprland-running' if ready else 'not-ready'),
                         graphics='KGSL/Turnip profile; physical FPS and input latency not measured',
                         browser_linux_sandbox_disabled_in_bundle=True, browser_launch_requested=False,
-                        width=value.get('width'), height=value.get('height'), requestedRefreshMhz=int(display_refresh(self.root)),
+                        width=value.get('width'), height=value.get('height'), requestedRefreshMhz=value.get('requestedRefreshMhz'),
                         geometrySource='owned-x11-root', shellReady=False,
                         prootExitKillRequested=value.get('prootExitKillRequested') is True,
                         audioReady=audio, audioOutput='owned-aaudio-unix', audioMicrophoneEnabled=False,
@@ -261,6 +261,7 @@ class Runtime:
             raise Failure('previous-cleanup-unconfirmed')
         self.installed()
         guarded = proot_selection(self.root) is not None
+        refresh = int(display_refresh(self.root))
         display = self.choose_display()
         reuse = os.path.lexists(self.short)
         if reuse and (not previous or previous.get('terminationConfirmed') is not True
@@ -274,7 +275,7 @@ class Runtime:
         value = {'schema': 1, 'uid': os.getuid(), 'root': stamp(self.root), 'token': request,
                  'session': stamp(session), 'runtime': stamp(self.short), 'display': display,
                  'phase': 'starting', 'processes': [], 'terminationConfirmed': False, 'bootId': boot_id,
-                 'prootExitKillRequested': guarded}
+                 'prootExitKillRequested': guarded, 'requestedRefreshMhz': refresh}
         atomic_json(self.short / 'owner.json', {'schema': 1, 'token': request, 'uid': os.getuid(),
                                              'root': value['root'], 'runtime': value['runtime']})
         descriptor = os.open(session / 'pci-devices', os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
