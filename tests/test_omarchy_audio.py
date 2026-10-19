@@ -82,6 +82,8 @@ class AudioHostTests(unittest.TestCase):
         self.assertIn('--daemonize=no', args)
         self.assertIn('--use-pid-file=no', args)
         self.assertIn('--disallow-module-loading=yes', args)
+        self.assertIn('module-suspend-on-idle timeout=30', args)
+        self.assertIn('--exit-idle-time=-1', args)  # Suspend the unused sink, not the owned service.
         self.assertIn('module-aaudio-sink sink_name=loopy_output rate=48000', args)
         self.assertFalse(any('protocol-tcp' in value or 'sles-source' in value for value in args))
         self.assertTrue(any('auth-cookie-enabled=true' in value for value in args))

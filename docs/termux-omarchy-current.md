@@ -1,5 +1,7 @@
 # Y900 Termux Omarchy 사용 안내
 
+**2026-10-13 로컬 후속 수정:** 주사율 일관성·그래픽 환경 분리·오디오 유휴 절전과 배터리 비교 도구를 준비했다. 기기 미연결로 아래10월12일 설치본에는 아직 반영하지 않았다. [수정 범위와 재연결 검증](validation/2026-10-12-scroll-responsiveness.md#2026-10-13-연결-전-후속-수정--아직-기기-미적용).
+
 **2026-10-12 최신 실제 스크롤 검증:** 3840×2560/120Hz/2.5배 HiDPI에서 휠 단위를 보정하고 native Chromium에 MAILBOX를 적용했다. YouTube1080p60이 실제 보이는 유효5구간·1,280회 휠 입력에서 앱 rAF 간격 p95는 Notion16.7ms, Code8.4ms였다. 영상 손실은105/8,298(1.27%)이며 드문41.7–83.4ms 간격은 남았다. 마지막 구간은 영상이 끝나 제외했다. 저장 시간을 스크롤 지연으로 취급하지 않는다. [실제 스크롤 측정·수정·한계](validation/2026-10-12-scroll-responsiveness.md)를 우선한다.
 
 **2026-10-12 앞선 저장·영상 검증:** native/guest libxshmfence 공유 ABI를 맞춘 뒤, 4K HiDPI에서 YouTube1080p60 약3분 + Web Code 실제20회 저장 + 미리보기 동시 시험이 **10,965frame/87drop(0.7934%)**로 통과했다. Notion은 로그인된 idle 상태였고 영상 디코딩은 software다. [최신 검증·이전 잘못된 PASS의 정정·남은 패키징 범위](validation/2026-10-12-native-fence-desktop.md)를 우선한다. 아래 기존 guest Chromium/Electron 수치와 당시 미달 판정은 이전 단계의 이력이다. 무지연·무손실 주장은 하지 않는다.
