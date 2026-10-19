@@ -1,5 +1,7 @@
 # Loopy Desktop — Android 위의 Linux Wayland 데스크톱
 
+**2026-10-19 저장소 재구성:** 이 프로젝트는 이제 Termux 경로만 유지한다. 예전 APK 방식의 Android 앱(`android/src`·`res`·manifest와 그 전용 빌드·프로브·VM 도구와 테스트)은 삭제했고, `android/assets`는 현재 Termux 설치가 쓰는 페이로드 저장소로 남긴다. 아래의 APK 시절 기록은 검증 이력 문서로만 남는다.
+
 **최신 설치 확인:** [4K120 HiDPI 실제 휠 스크롤 개선과 검증 범위](docs/validation/2026-10-12-scroll-responsiveness.md). 기기에 반영된 소스 해시와 실행 상태는 [최종 설치 기록](docs/validation/2026-10-12-installed-scroll-health.json)에 있습니다.
 
 **현재 Y900 사용 경로(2026-10-12):** Termux 기반 Arch ARM64·Hyprland·원본 Omarchy입니다. Chromium·VS Code 실행과 실제 Tailscale Remote-SSH 연결을 확인했습니다. [현재 사용 상태·단축키·설치 자료·남은 작업](docs/termux-omarchy-current.md)을 기준으로 보세요. 아래 APK 및 이전 날짜의 시험은 개발 이력이며 현재 Termux 설치본과 구분합니다. [10월 12일 성능 개선](docs/validation/2026-10-12-termux-performance.md)에서는 연결 감시 누수·좀비 회수·유튜브 코덱 선택을 수정했습니다. 실제 원격 편집은 SSH 인증 후 추가 검증이 필요합니다.

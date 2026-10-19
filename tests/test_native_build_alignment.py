@@ -78,12 +78,11 @@ loader/loader:
 
 
 class NativeBuildAlignmentTests(unittest.TestCase):
-    def fixture(self, kind, *, bad=None, mutate=None):
+    def fixture(self, *, bad=None, mutate=None):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name).resolve()
-        name = {"wayland": "build_native", "runtime": "build_runtime_launcher",
-                "proot": "build_proot_compat"}[kind]
+        name = "build_proot_compat"
         spec = importlib.util.spec_from_file_location(name, REPO / "tools" / (name + ".py"))
         builder = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(builder)
@@ -113,46 +112,40 @@ class NativeBuildAlignmentTests(unittest.TestCase):
                "CARGO_ENCODED_RUSTFLAGS": "-C\x1flink-arg=-Wl,-z,max-page-size=4096"}
         if bad:
             env["TEST_BAD_ELF"] = bad
-        if kind == "wayland":
-            source = root / "native/wayland-host"
-            (source / "src").mkdir(parents=True)
-            for relative in ("Cargo.toml", "Cargo.lock", "build.rs", "src/input.rs"):
-                (source / relative).write_text("source\n")
-            changed = source / ("src/new.rs" if mutate == "added" else "src/input.rs")
-            output = root / "build/native/arm64-v8a/libloopy_wayland.so"
-            receipt = output.with_suffix(".receipt.json")
-            invoke = lambda: builder.build(ndk)
-        elif kind == "runtime":
-            source = root / "native/runtime-launcher.c"
-            source.parent.mkdir(parents=True)
-            source.write_text("source\n")
-            changed = source
-            output = root / "build/native/arm64-v8a/libloopy_runtime.so"
-            receipt = root / "build/native/runtime-launcher-receipt.json"
-            invoke = builder.main
-        else:
-            builder.BUILD = root / "build/proot-compat"
-            builder.PATCH = root / "native/proot-compat/0001.patch"
-            builder.LOCK = root / "third_party/runtime.lock.json"
-            builder.PATCH.parent.mkdir(parents=True)
-            builder.LOCK.parent.mkdir(parents=True)
-            builder.PATCH.write_text("--- a/src/tracee/event.c\n+++ b/src/tracee/event.c\n"
-                                     "@@ -1 +1 @@\n-old\n+patched\n")
-            builder.LOCK.write_text("{}\n")
-            source = root / "upstream/proot"
-            (source / "src/tracee").mkdir(parents=True)
-            (source / "src/loader").mkdir()
-            (source / "src/tracee/event.c").write_text("old\n")
-            (source / "src/GNUmakefile").write_text(MAKEFILE)
-            talloc = root / "upstream/talloc"
-            talloc.mkdir()
-            for relative in ("talloc.c", "talloc.h"):
-                (talloc / relative).write_text("source\n")
-            builder.checkout_pinned_source = lambda: (source, talloc)
-            changed = builder.PATCH
-            output = builder.BUILD / "arm64-v8a/libproot.so"
-            receipt = builder.BUILD / "build-receipt.json"
-            invoke = builder.main
+        builder.BUILD = root / "build/proot-compat"
+        builder.LOCK = root / "third_party/runtime.lock.json"
+        patch_dir = root / "native/proot-compat"
+        patch_dir.mkdir(parents=True)
+        patch_paths = []
+        for name in builder.PATCH_NAMES:
+            path = patch_dir / name
+            if path == patch_dir / builder.PATCH_NAMES[0]:
+                path.write_text("--- a/src/tracee/event.c\n+++ b/src/tracee/event.c\n"
+                                "@@ -1 +1 @@\n-old\n+patched\n")
+            else:
+                path.write_text("--- a/src/tracee/event.c\n+++ b/src/tracee/event.c\n"
+                                "@@ -1,0 +2 @@\n+extra\n")
+            patch_paths.append(path)
+        builder.LOCK.parent.mkdir(parents=True)
+        builder.LOCK.write_text("{}\n")
+        source = root / "upstream/proot"
+        (source / "src/tracee").mkdir(parents=True)
+        (source / "src/loader").mkdir()
+        (source / "src/tracee/event.c").write_text("old\n")
+        (source / "src/tracee/seccomp.c").write_text("seccomp\n")
+        (source / "src/GNUmakefile").write_text(MAKEFILE)
+        talloc = root / "upstream/talloc"
+        talloc.mkdir()
+        for relative in ("talloc.c", "talloc.h"):
+            (talloc / relative).write_text("source\n")
+        builder.checkout_pinned_source = lambda: (source, talloc)
+        # The fixture pins its own upstream bytes; the reviewed real-world hash
+        # belongs to the vendored tree the lambda replaces.
+        builder.EVENT_SHA256 = hashlib.sha256((source / "src/tracee/event.c").read_bytes()).hexdigest()
+        changed = patch_paths[0]
+        output = builder.BUILD / "arm64-v8a/libproot.so"
+        receipt = builder.BUILD / "build-receipt.json"
+        invoke = builder.main
         if mutate:
             env["TEST_MUTATE_PATH"] = str(changed)
         output.parent.mkdir(parents=True, exist_ok=True)
@@ -161,68 +154,52 @@ class NativeBuildAlignmentTests(unittest.TestCase):
         return builder, root, env, output, receipt, log, invoke
 
     def test_all_real_link_paths_get_both_page_options_and_verified_receipts(self):
-        for kind in ("wayland", "runtime", "proot"):
-            with self.subTest(kind=kind):
-                builder, root, env, output, receipt, log, invoke = self.fixture(kind)
-                with patch.dict(os.environ, env), contextlib.redirect_stdout(io.StringIO()):
-                    invoke()
-                self.assertEqual(struct.unpack_from("<Q", output.read_bytes(), 112)[0], 16384)
-                self.assertEqual(struct.unpack_from("<Q", output.read_bytes(), 160)[0], 16384)
-                links = [json.loads(line) for line in log.read_text().splitlines()]
-                targets = [link for link in links if "-c" not in link["argv"]]
-                for link in targets:
-                    for flag in FLAGS:
-                        self.assertIn(flag, link["argv"], link["output"])
-                if kind == "proot":
-                    self.assertEqual({Path(link["output"]).name for link in targets},
-                                     {"proot", "loader"})
-                    loader = output.with_name("libproot_loader.so")
-                    self.assertEqual(struct.unpack_from("<Q", loader.read_bytes(), 112)[0], 16384)
-                data = json.loads(receipt.read_text())
-                inputs = data.get("sources_sha256", data.get("inputs", {}))
-                self.assertIn("tools/android_elf.py", inputs)
-                self.assertEqual(inputs["tools/android_elf.py"], hashlib.sha256(
-                    (root / "tools/android_elf.py").read_bytes()).hexdigest())
-                self.assertEqual(data["elf"]["page_size"], 16384)
+        builder, root, env, output, receipt, log, invoke = self.fixture()
+        with patch.dict(os.environ, env), contextlib.redirect_stdout(io.StringIO()):
+            invoke()
+        self.assertEqual(struct.unpack_from("<Q", output.read_bytes(), 112)[0], 16384)
+        self.assertEqual(struct.unpack_from("<Q", output.read_bytes(), 160)[0], 16384)
+        links = [json.loads(line) for line in log.read_text().splitlines()]
+        targets = [link for link in links if "-c" not in link["argv"]]
+        for link in targets:
+            for flag in FLAGS:
+                self.assertIn(flag, link["argv"], link["output"])
+        self.assertEqual({Path(link["output"]).name for link in targets}, {"proot", "loader"})
+        loader = output.with_name("libproot_loader.so")
+        self.assertEqual(struct.unpack_from("<Q", loader.read_bytes(), 112)[0], 16384)
+        data = json.loads(receipt.read_text())
+        inputs = data.get("sources_sha256", data.get("inputs", {}))
+        self.assertIn("tools/android_elf.py", inputs)
+        self.assertEqual(inputs["tools/android_elf.py"], hashlib.sha256(
+            (root / "tools/android_elf.py").read_bytes()).hexdigest())
+        self.assertEqual(data["elf"]["page_size"], 16384)
 
     def test_bad_load_or_relro_is_rejected_without_replacing_previous_outputs(self):
-        for kind in ("wayland", "runtime", "proot"):
-            for defect in ("load", "relro"):
-                with self.subTest(kind=kind, defect=defect):
-                    _, _, env, output, receipt, _, invoke = self.fixture(kind, bad=defect)
-                    with patch.dict(os.environ, env), self.assertRaises((ValueError, RuntimeError)):
-                        invoke()
-                    self.assertEqual(output.read_bytes(), b"previous accepted artifact")
-                    self.assertEqual(receipt.read_text(), "previous accepted receipt")
-
-    def test_source_change_during_link_is_rejected_before_publication(self):
-        for kind in ("wayland", "runtime", "proot"):
-            with self.subTest(kind=kind):
-                _, _, env, output, receipt, _, invoke = self.fixture(kind, mutate="changed")
-                with patch.dict(os.environ, env), self.assertRaisesRegex(RuntimeError, "[Ss]ource.*chang"):
+        for defect in ("load", "relro"):
+            with self.subTest(defect=defect):
+                _, _, env, output, receipt, _, invoke = self.fixture(bad=defect)
+                with patch.dict(os.environ, env), self.assertRaises((ValueError, RuntimeError)):
                     invoke()
                 self.assertEqual(output.read_bytes(), b"previous accepted artifact")
                 self.assertEqual(receipt.read_text(), "previous accepted receipt")
 
-    def test_added_wayland_source_during_link_cannot_be_attested_after_the_fact(self):
-        _, _, env, output, receipt, _, invoke = self.fixture("wayland", mutate="added")
+    def test_source_change_during_link_is_rejected_before_publication(self):
+        _, _, env, output, receipt, _, invoke = self.fixture(mutate="changed")
         with patch.dict(os.environ, env), self.assertRaisesRegex(RuntimeError, "[Ss]ource.*chang"):
             invoke()
         self.assertEqual(output.read_bytes(), b"previous accepted artifact")
         self.assertEqual(receipt.read_text(), "previous accepted receipt")
 
     def test_verifier_change_during_link_also_invalidates_all_builder_receipts(self):
-        for kind in ("wayland", "runtime", "proot"):
-            with self.subTest(kind=kind):
-                _, root, env, output, receipt, _, invoke = self.fixture(kind)
-                env["TEST_MUTATE_PATH"] = str(root / "tools/android_elf.py")
-                with patch.dict(os.environ, env), self.assertRaisesRegex(RuntimeError, "[Ss]ource.*chang"):
-                    invoke()
-                self.assertEqual(output.read_bytes(), b"previous accepted artifact")
-                self.assertEqual(receipt.read_text(), "previous accepted receipt")
+        _, root, env, output, receipt, _, invoke = self.fixture()
+        env["TEST_MUTATE_PATH"] = str(root / "tools/android_elf.py")
+        with patch.dict(os.environ, env), self.assertRaisesRegex(RuntimeError, "[Ss]ource.*chang"):
+            invoke()
+        self.assertEqual(output.read_bytes(), b"previous accepted artifact")
+        self.assertEqual(receipt.read_text(), "previous accepted receipt")
 
     def test_upstream_change_during_proot_link_keeps_previous_artifacts(self):
-        _, root, env, output, receipt, _, invoke = self.fixture("proot")
+        _, root, env, output, receipt, _, invoke = self.fixture()
         env["TEST_MUTATE_PATH"] = str(root / "upstream/talloc/talloc.c")
         with patch.dict(os.environ, env), self.assertRaisesRegex(RuntimeError, "[Ss]ource.*chang"):
             invoke()
@@ -230,7 +207,7 @@ class NativeBuildAlignmentTests(unittest.TestCase):
         self.assertEqual(receipt.read_text(), "previous accepted receipt")
 
     def test_loader_only_bad_relro_keeps_both_previous_proot_artifacts(self):
-        _, _, env, output, receipt, _, invoke = self.fixture("proot")
+        _, _, env, output, receipt, _, invoke = self.fixture()
         loader = output.with_name("libproot_loader.so")
         loader.write_bytes(b"previous accepted loader")
         env["TEST_BAD_LOADER"] = "1"

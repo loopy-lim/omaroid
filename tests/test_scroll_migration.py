@@ -3,11 +3,14 @@
 import hashlib
 import importlib.util
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 
 
 PRODUCT = Path(__file__).resolve().parents[1]
+LIB = PRODUCT / "guest/desktop/usr/local/lib/loopy"
+sys.path.insert(0, str(LIB))
 DEFAULTS = PRODUCT / "guest/desktop/usr/share/loopy/defaults"
 spec = importlib.util.spec_from_file_location("desktop_ui_scroll_migration",
     PRODUCT / "guest/desktop/usr/local/lib/loopy/desktop_ui.py")

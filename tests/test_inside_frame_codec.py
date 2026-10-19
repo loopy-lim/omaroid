@@ -3,13 +3,12 @@ import importlib.util
 import os
 from pathlib import Path
 import struct
-import subprocess
-import tempfile
+import sys
 import unittest
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
-JDK = Path(os.environ.get('JAVA_HOME', str(Path.home() / '.sdkman/candidates/java/17.0.10-tem')))
+sys.path.insert(0, str(ROOT / 'tests'))
 def wire():
     path = ROOT/'android/assets/omarchy-bridge/inside_wire.py'
     spec = importlib.util.spec_from_file_location('compact_test_wire', path)
@@ -28,18 +27,6 @@ def compressed(payload, sequence=1, declared=64):
     return struct.pack('>i',len(body))+body
 
 class CompactWireTests(unittest.TestCase):
-    def test_frame_delivery_checks_fresh_witness_before_reserving_borrowed_payload(self):
-        sources=['AndroidInsideUri','AndroidInsideProtocol','AndroidInsideWire','AndroidInsideBrokerPolicy','AndroidInsideFrameCodec','AndroidInsideFrameDelivery']
-        self.assertTrue((ROOT/'android/src/dev/loopy/desktop/AndroidInsideFrameDelivery.java').is_file(),'frame delivery revalidation implementation missing')
-        with tempfile.TemporaryDirectory() as directory:
-            compiled=subprocess.run([str(JDK/'bin/javac'),'-encoding','UTF-8','-d',directory,
-                *[str(ROOT/f'android/src/dev/loopy/desktop/{name}.java') for name in sources],
-                str(ROOT/'tests/java/AndroidInsideFrameDeliveryTests.java')],capture_output=True,text=True,timeout=30)
-            self.assertEqual(compiled.returncode,0,compiled.stdout+compiled.stderr)
-            result=subprocess.run([str(JDK/'bin/java'),'-cp',directory,'dev.loopy.desktop.AndroidInsideFrameDeliveryTests'],capture_output=True,text=True,timeout=15)
-            self.assertEqual(result.returncode,0,result.stdout+result.stderr)
-            self.assertIn('PASS inside frame delivery:',result.stdout)
-
     def test_opt_in_session_keeps_authenticated_open_focus_frame_and_close_lifecycle(self):
         import test_inside_window as fixture
         module=fixture.load(); g=dict(epoch=1,width=4,height=4,density=160)
@@ -99,22 +86,3 @@ class CompactWireTests(unittest.TestCase):
         except ValueError as failure: self.fail('explicit compressed OPEN rejected: '+str(failure))
         self.assertEqual(encoded,bytes(desired)); self.assertEqual(legacy[9],1)
         with self.assertRaises(ValueError): module.command({**value,'action':'OPEN_ZLIB','task_id':42,'display_id':7})
-    def test_java_real_codec_writer_reader_and_policy_then_python_decode(self):
-        sources=['AndroidInsideUri','AndroidInsideProtocol','AndroidInsideWire','AndroidInsideBrokerPolicy','AndroidInsideFrameCodec']
-        with tempfile.TemporaryDirectory() as directory:
-            for name in sources:
-                self.assertTrue((ROOT/f'android/src/dev/loopy/desktop/{name}.java').is_file(),name+' implementation missing')
-            compiled=subprocess.run([str(JDK/'bin/javac'),'-encoding','UTF-8','-d',directory,
-                *[str(ROOT/f'android/src/dev/loopy/desktop/{name}.java') for name in sources],
-                str(ROOT/'tests/java/AndroidInsideFrameCodecTests.java')],capture_output=True,text=True,timeout=30)
-            self.assertEqual(compiled.returncode,0,compiled.stdout+compiled.stderr)
-            result=subprocess.run([str(JDK/'bin/java'),'-cp',directory,'dev.loopy.desktop.AndroidInsideFrameCodecTests',directory],capture_output=True,text=True,timeout=20)
-            self.assertEqual(result.returncode,0,result.stdout+result.stderr)
-            self.assertIn('PASS inside frame codec:',result.stdout)
-            decoder=wire().Decoder(); rows=decoder.feed(grant())
-            raw=(Path(directory)/'java-frame.bin').read_bytes()
-            for at in range(0,len(raw),65536): rows+=decoder.feed(raw[at:at+65536])
-            self.assertEqual(rows[-1]['data'],b'\x12\x34\x56\xff'*(256*256))
-            self.assertEqual(rows[-1]['type'],'FRAME'); decoder.finish()
-
-if __name__=='__main__': unittest.main()

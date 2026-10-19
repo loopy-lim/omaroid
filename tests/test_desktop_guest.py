@@ -1,37 +1,17 @@
-"""Pinned desktop closure, safe configuration and bounded image preparation."""
+"""The guest desktop bridge: safe menu, clipboard, actions, status and theming."""
 
 from __future__ import annotations
 
-import base64
-import contextlib
-import gzip
 import hashlib
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-import importlib
 import importlib.util
 import io
 import json
 import os
 from pathlib import Path
 import sys
-import tarfile
 import tempfile
-import threading
 import unittest
 from unittest.mock import patch
-import urllib.request
-
-from tools import prepare_guest as guest
-
-try:
-    desktop = importlib.import_module("tools.prepare_desktop")
-except ModuleNotFoundError:
-    desktop = None
-
-PROGRAMS = ["sway", "swaymsg", "swaybar", "swaybg", "wmenu", "wmenu-run",
-            "foot", "nvim", "btop", "yazi", "wl-copy", "wl-paste", "git", "python3", "wtype",
-            "mousepad", "thunar", "dbus-run-session", "geany", "ssh", "scp", "sftp", "ssh-keygen", "remmina"]
-BROWSER = "usr/libexec/webkit2gtk-4.1/MiniBrowser"
 
 UI_PATH = Path(__file__).resolve().parents[1] / "guest/desktop/usr/local/lib/loopy/desktop_ui.py"
 CLIP_PATH = UI_PATH.with_name("desktop_clipboard.py")
@@ -57,232 +37,11 @@ clip = load_helper(CLIP_PATH)
 actions = load_helper(ACTION_PATH)
 
 
-def archive_bytes(files):
-    result = io.BytesIO()
-    with tarfile.open(fileobj=result, mode="w") as archive:
-        for name, data in files.items():
-            entry = tarfile.TarInfo(name)
-            entry.mode, entry.size = 0o755, len(data)
-            archive.addfile(entry, io.BytesIO(data))
-    return result.getvalue()
-
-
-def signed_fixture(files):
-    data = gzip.compress(archive_bytes(files), mtime=0)
-    metadata = ("pkgname = desktop-fixture\npkgver = 1-r0\narch = aarch64\ndatahash = "
-                + hashlib.sha256(data).hexdigest() + "\n").encode()
-    control = gzip.compress(archive_bytes({".PKGINFO": metadata}), mtime=0)
-    signature = gzip.compress(archive_bytes({".SIGN.RSA.fixture": b"signature"}), mtime=0)
-    blob = signature + control + data
-    package = {"name": "desktop-fixture", "version": "1-r0", "architecture": "aarch64",
-               "repository": "community", "size_bytes": len(blob), "sha256": hashlib.sha256(blob).hexdigest(),
-               "apk_checksum": "Q1" + base64.b64encode(hashlib.sha1(control).digest()).decode(),
-               "url": guest.APK_BASE + "community/aarch64/desktop-fixture-1-r0.apk",
-               "dependencies": [], "provides": [], "license": "MIT", "source": "fixture"}
-    return blob, package
-
-
 class DesktopGuestTests(unittest.TestCase):
     def setUp(self):
-        self.assertIsNotNone(desktop, "The desktop rootfs preparer has not been implemented")
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.directory = Path(self.temp.name).resolve()
-
-    def fixture(self, omit=None):
-        files = {"usr/bin/" + name: b"fixture executable" for name in PROGRAMS if name != omit}
-        if omit != "MiniBrowser":
-            files[BROWSER] = b"fixture executable"
-        files["bin/bash"] = b"fixture executable"
-        blob, package = signed_fixture(files)
-        workspace = self.directory / "workspace"
-        base = workspace / "build/runtime/rootfs.tar.gz"
-        base.parent.mkdir(parents=True)
-        data = gzip.compress(archive_bytes({"./lib/apk/db/installed": b""}), mtime=0)
-        base.write_bytes(data)
-        lock = {"schema_version": 1, "requested": ["desktop-fixture"], "packages": [package],
-                "base": {"sha256": hashlib.sha256(data).hexdigest(), "size_bytes": len(data)}}
-        locked = workspace / "desktop.lock.json"
-        locked.write_text(json.dumps(lock))
-        config = workspace / "guest/desktop"
-        executable = config / "usr/local/bin/loopy-desktop"
-        executable.parent.mkdir(parents=True)
-        executable.write_text("#!/bin/sh\nexec sway\n")
-        executable.chmod(0o755)
-        return blob, workspace, locked, config
-
-    @contextlib.contextmanager
-    def server(self, blob):
-        class Handler(BaseHTTPRequestHandler):
-            def do_GET(self):
-                self.send_response(200)
-                self.send_header("Content-Length", str(len(blob)))
-                self.end_headers()
-                self.wfile.write(blob)
-
-            def log_message(self, *args):
-                pass
-
-        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-        thread = threading.Thread(target=server.serve_forever, daemon=True)
-        thread.start()
-        original_open = urllib.request.OpenerDirector.open
-
-        def fixture_open(opener, request, *args, **kwargs):
-            response = original_open(opener, f"http://127.0.0.1:{server.server_port}/package.apk", *args, **kwargs)
-            response.url = request.full_url
-            return response
-
-        try:
-            with patch("urllib.request.OpenerDirector.open", new=fixture_open):
-                yield
-        finally:
-            server.shutdown()
-            server.server_close()
-            thread.join()
-
-    def prepare(self, workspace, lock, config, **kwargs):
-        return desktop.prepare_desktop(self.directory / "desktop", workspace=workspace,
-                                       lock_path=lock, config=config, **kwargs)
-
-    def assert_missing_payload_preserves_previous_image(self, program):
-        blob, workspace, lock, config = self.fixture(omit=program)
-        output = self.directory / "desktop"
-        output.mkdir()
-        previous = output / "rootfs.tar.gz"
-        previous.write_bytes(b"verified previous image")
-        with self.server(blob), self.assertRaisesRegex(guest.GuestError, program):
-            self.prepare(workspace, lock, config)
-        self.assertEqual(previous.read_bytes(), b"verified previous image")
-
-    def test_missing_sway_payload_fails_without_replacing_image(self):
-        self.assert_missing_payload_preserves_previous_image("sway")
-
-    def test_missing_minibrowser_payload_preserves_previous_image(self):
-        self.assert_missing_payload_preserves_previous_image("MiniBrowser")
-
-    def test_official_lock_contains_complete_desktop_and_terminal_packages(self):
-        lock = desktop.load_desktop_lock()
-        names = {item["name"] for item in lock["packages"]}
-        self.assertTrue({"sway", "wlroots", "swaybar", "swaybg", "wmenu", "foot", "font-dejavu",
-                         "neovim", "btop", "yazi", "wl-clipboard", "eudev-libs"} <= names)
-        terminal = guest.load_lock()
-        pinned = {item["name"]: item for item in lock["packages"]}
-        for item in terminal["packages"]:
-            self.assertEqual(pinned[item["name"]], item)
-
-    def test_product_lock_has_developer_tools_and_unicode_input(self):
-        names = {p["name"] for p in desktop.load_desktop_lock()["packages"]}
-        self.assertTrue({"bash", "git", "python3", "wtype", "font-noto-cjk", "mousepad", "thunar", "dbus"} <= names)
-
-    def test_product_lock_has_native_wayland_browser_and_graphical_ide(self):
-        lock = desktop.load_desktop_lock()
-        names = {p["name"] for p in lock["packages"]}
-        self.assertTrue({"webkit2gtk-4.1", "geany"} <= names)
-        self.assertTrue({"webkit2gtk-4.1", "geany"} <= set(lock["requested"]))
-        self.assertNotIn("firefox-esr", names)
-        self.assertNotIn("code-server", names)
-        self.assertNotIn("code-oss", names)
-        self.assertLess(next(p["size_bytes"] for p in lock["packages"] if p["name"] == "webkit2gtk-4.1"),
-                        desktop.MAX_COMPRESSED)
-
-    def test_minimum_version_dependencies_reuse_sufficient_pinned_base(self):
-        records = [{"P": "python3", "V": "3.12.15-r0", "D": "libssl3>=3.3.0"}]
-        base = [{"P": "libssl3", "V": "3.5.8-r0"}]
-        self.assertTrue(hasattr(desktop, "resolve_desktop"), "Desktop minimum-version resolution is missing")
-        self.assertEqual([p["P"] for p in desktop.resolve_desktop(records, base, ["python3"])], ["python3"])
-        with self.assertRaisesRegex(guest.GuestError, "minimum"):
-            desktop.resolve_desktop(records, [{"P": "libssl3", "V": "3.2.0-r0"}], ["python3"])
-        records.append({"P": "unused", "V": "1-r0", "D": "missing>=99.0"})
-        self.assertEqual([p["P"] for p in desktop.resolve_desktop(records, base, ["python3"])], ["python3"])
-
-    def test_explicit_large_archive_limit_preserves_terminal_default(self):
-        compressed = gzip.compress(b"123456789", mtime=0)
-        with self.assertRaises(guest.GuestError):
-            guest.gzip_members(compressed, max_tar=8)
-        self.assertEqual(guest.gzip_members(compressed, max_tar=9)[0][1], b"123456789")
-        self.assertEqual(guest.MAX_COMPRESSED, 16 * 1024 * 1024)
-        self.assertEqual(guest.MAX_TAR, 128 * 1024 * 1024)
-        with self.assertRaisesRegex(guest.GuestError, "bounded package size"):
-            guest.load_lock(desktop.LOCK_PATH)
-
-    def test_config_provenance_and_offline_rebuild_are_deterministic(self):
-        blob, workspace, lock, config = self.fixture()
-        with self.server(blob):
-            first = self.prepare(workspace, lock, config)
-        with patch("urllib.request.OpenerDirector.open", side_effect=AssertionError("unexpected network")):
-            second = self.prepare(workspace, lock, config)
-        self.assertEqual(first["sha256"], second["sha256"])
-        self.assertEqual(first["desktop_lock_sha256"], hashlib.sha256(lock.read_bytes()).hexdigest())
-        self.assertEqual(first["config"]["files"][0]["path"], "usr/local/bin/loopy-desktop")
-        with tarfile.open(first["rootfs"]) as archive:
-            self.assertTrue(archive.getmember("usr/bin/sway").isfile())
-            self.assertEqual(archive.getmember("usr/local/bin/loopy-desktop").mode, 0o755)
-            self.assertTrue(archive.getmember("usr/share/loopy/desktop.lock.json").isfile())
-            self.assertTrue(archive.getmember("usr/share/loopy/desktop-config.json").isfile())
-
-    def test_changed_config_updates_image_and_config_hash(self):
-        blob, workspace, lock, config = self.fixture()
-        with self.server(blob):
-            first = self.prepare(workspace, lock, config)
-        (config / "usr/local/bin/loopy-desktop").write_text("#!/bin/sh\nexec sway -d\n")
-        second = self.prepare(workspace, lock, config)
-        self.assertNotEqual(first["sha256"], second["sha256"])
-        self.assertNotEqual(first["config"]["sha256"], second["config"]["sha256"])
-
-    def test_lock_provenance_uses_the_snapshot_embedded_in_the_image(self):
-        blob, workspace, lock, config = self.fixture()
-        original_bytes = lock.read_bytes()
-        original_fetch = guest.fetch_package
-
-        def change_lock_then_fetch(package, directory, **kwargs):
-            lock.write_bytes(original_bytes + b"\n")
-            return original_fetch(package, directory, **kwargs)
-
-        with self.server(blob), patch.object(guest, "fetch_package", new=change_lock_then_fetch):
-            receipt = self.prepare(workspace, lock, config)
-        self.assertEqual(receipt["desktop_lock_sha256"], hashlib.sha256(original_bytes).hexdigest())
-        with tarfile.open(receipt["rootfs"]) as archive:
-            embedded = json.load(archive.extractfile("usr/share/loopy/desktop.lock.json"))
-        self.assertEqual(embedded, json.loads(original_bytes))
-
-    def test_config_symlink_and_missing_directory_fail_before_download(self):
-        blob, workspace, lock, config = self.fixture()
-        (config / "secret").symlink_to(workspace / "desktop.lock.json")
-        with patch("urllib.request.OpenerDirector.open", side_effect=AssertionError("unexpected network")):
-            with self.assertRaisesRegex(guest.GuestError, "symlink"):
-                self.prepare(workspace, lock, config)
-            with self.assertRaisesRegex(guest.GuestError, "config"):
-                self.prepare(workspace, lock, workspace / "absent")
-
-    def test_configuration_payload_excludes_host_bytecode_caches(self):
-        _, _, _, config = self.fixture()
-        cache = config / "usr/local/lib/loopy/__pycache__/helper.cpython-314.pyc"
-        cache.parent.mkdir(parents=True)
-        cache.write_bytes(b"host-only cache")
-        _, manifest = desktop.config_archive(config)
-        self.assertEqual([f["path"] for f in manifest["files"]], ["usr/local/bin/loopy-desktop"])
-
-    def test_rootfs_size_and_entry_limits_fail_before_replacing_image(self):
-        blob, workspace, lock, config = self.fixture()
-        with self.server(blob), self.assertRaisesRegex(guest.GuestError, "size limit"):
-            self.prepare(workspace, lock, config, max_rootfs_bytes=1)
-        self.assertFalse((self.directory / "desktop/rootfs.tar.gz").exists())
-        with self.assertRaisesRegex(guest.GuestError, "entry limit"):
-            self.prepare(workspace, lock, config, max_entries=1)
-
-    def test_invalid_package_provenance_and_extra_closure_are_rejected(self):
-        blob, workspace, lock, config = self.fixture()
-        metadata = json.loads(lock.read_text())
-        metadata["packages"][0]["url"] = "https://example.org/arbitrary.apk"
-        lock.write_text(json.dumps(metadata))
-        with self.assertRaisesRegex(guest.GuestError, "HTTPS"):
-            self.prepare(workspace, lock, config)
-        metadata["packages"][0]["url"] = guest.APK_BASE + "community/aarch64/desktop-fixture-1-r0.apk"
-        metadata["requested"] = []
-        lock.write_text(json.dumps(metadata))
-        with self.assertRaisesRegex(guest.GuestError, "closure"):
-            self.prepare(workspace, lock, config)
 
     def test_android_launch_requests_accept_only_catalogued_components(self):
         self.assertIsNotNone(ui, "The desktop application menu has not been implemented")
