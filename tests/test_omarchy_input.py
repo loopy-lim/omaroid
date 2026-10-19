@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 REPO = Path(__file__).resolve().parents[1]
 DESIRED = {'fullscreen': 'true', 'pointerCapture': 'true', 'preferScancodes': 'true',
@@ -199,6 +200,45 @@ else:
         with self.assertRaises(ValueError):
             self.module.apply(self.command, self.base, self.env)
         self.assertFalse(self.snapshot().exists())
+        self.assertFalse((self.base / 'writes.jsonl').exists())
+
+    def cold_command(self, fail_times):
+        """A real CLI whose list query refuses the first cold starts, then answers."""
+        command = self.base / 'cold-termux-x11-preference'
+        command.write_text('#!' + sys.executable + '\n' + '''import json,sys
+from pathlib import Path
+root=Path(__file__).parent; counts=root/'lists.jsonl'
+with counts.open('a') as out: out.write('list\\n')
+if len(counts.read_text().splitlines()) <= ''' + str(fail_times) + ''': raise SystemExit(1)
+values=json.loads((root/'values.json').read_text()); args=sys.argv[1:]
+if args == ['list']:
+    for key,value in values.items(): print(f'"{key}"="{value}"')
+else: raise SystemExit(2)
+''')
+        command.chmod(0o700)
+        return command
+
+    def test_first_cold_query_retry_still_ensures_without_writes(self):
+        self.saved(DESIRED, ORIGINAL)
+        self.values_path.write_text(json.dumps({**DESIRED, **UNOWNED}))
+        before = self.snapshot().read_bytes()
+        backoff = mock.patch.object(self.module, 'QUERY_BACKOFF', 0.01)
+        backoff.start(); self.addCleanup(backoff.stop)
+        self.module.ensure(self.cold_command(fail_times=1), self.base, self.env)
+        lists = len((self.base / 'lists.jsonl').read_text().splitlines())
+        self.assertEqual(lists, 2, 'ensure did not retry the refused cold query exactly once')
+        self.assertEqual(self.writes(), [])
+        self.assertEqual(self.snapshot().read_bytes(), before)
+
+    def test_persistent_cold_query_refusal_is_bounded_and_reported(self):
+        self.saved(DESIRED, ORIGINAL)
+        backoff = mock.patch.object(self.module, 'QUERY_BACKOFF', 0.01)
+        backoff.start(); self.addCleanup(backoff.stop)
+        with self.assertRaises(ValueError) as raised:
+            self.module.ensure(self.cold_command(fail_times=99), self.base, self.env)
+        self.assertEqual(str(raised.exception), 'input-query-unavailable')
+        lists = len((self.base / 'lists.jsonl').read_text().splitlines())
+        self.assertEqual(lists, self.module.QUERY_ATTEMPTS)
         self.assertFalse((self.base / 'writes.jsonl').exists())
 
 

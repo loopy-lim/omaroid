@@ -241,7 +241,10 @@ class TerminalCommandTests(unittest.TestCase):
         self.assertEqual(self.command.stat().st_nlink, 1)
 
     def migration_fixture(self):
-        previous = REPO / 'build/deliverables/LoopyOmarchy-Termux-terminal-command-20261009-01/omarchy_terminal.py'
+        previous = REPO / 'tests/fixtures/omarchy-terminal-91f4b623.py'
+        self.assertEqual(hashlib.sha256(previous.read_bytes()).hexdigest(),
+                         self.installer.PREVIOUS_SOURCE_SHA,
+                         'migration fixture must be the exact reviewed predecessor')
         self.old_command = previous.read_bytes()
         self.command.write_bytes(self.old_command); self.command.chmod(0o700)
         # Exercise a distinct reviewed successor without relying on future resource hashes.

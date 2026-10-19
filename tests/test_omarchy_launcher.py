@@ -33,6 +33,13 @@ import json,os,sys,uuid
 from pathlib import Path
 args=sys.argv[1:]
 with Path({str(self.events)!r}).open('a') as out:out.write(json.dumps(args)+'\\n')
+if args[:2]==['start','-n']:
+    base=Path({str(self.base)!r})
+    prior=sum(1 for line in Path({str(self.events)!r}).read_text().splitlines()
+              if line.startswith('["start"'))
+    if (base/'am-fail-always').exists(): raise SystemExit(1)
+    if (base/'am-fail-once').exists() and prior<=1: raise SystemExit(1)
+    raise SystemExit(0)
 if len(args)==3 and args[0].endswith('omarchy_input.py'):
     assert args[1]=='ensure' and str(uuid.UUID(args[2]))==args[2]
     failed=Path({str(self.fail)!r}).exists()
@@ -49,6 +56,7 @@ from pathlib import Path
 sys.path.insert(0,{str(SOURCE.parent)!r})
 spec=importlib.util.spec_from_file_location('launcher',{str(SOURCE)!r})
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+m.ACTIVITY_BACKOFF=0.01
 m.HOME=Path({str(self.home)!r});m.PREFIX=Path({str(self.prefix)!r})
 try:m.main()
 except m.Failure as e:
@@ -78,6 +86,23 @@ except m.Failure as e:
         result, events = self.run_launcher('start')
         self.assertNotEqual(result.returncode, 0, 'failed input was silently accepted')
         self.assertFalse(any(row[0].endswith('omarchy_runtime.py') for row in events))
+
+    def test_start_retries_one_transient_activity_refusal_then_opens(self):
+        (self.base / 'am-fail-once').touch()
+        result, events = self.run_launcher('start')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        am_calls = [row for row in events if row[:2] == ['start', '-n']]
+        self.assertEqual(len(am_calls), 2, 'a transient first refusal was not retried exactly once')
+        self.assertEqual(len(events), 4, 'the retried start skipped input or runtime')
+
+    def test_persistent_activity_refusal_is_bounded_and_never_ensures(self):
+        (self.base / 'am-fail-always').touch()
+        result, events = self.run_launcher('start')
+        self.assertNotEqual(result.returncode, 0, 'a persistent activity refusal was retried forever')
+        am_calls = [row for row in events if row[:2] == ['start', '-n']]
+        self.assertEqual(len(am_calls), 2)
+        self.assertFalse(any(row[0].endswith('omarchy_input.py') or row[0].endswith('omarchy_runtime.py')
+                             for row in events))
 
     def test_status_keeps_activity_and_input_preferences_untouched(self):
         result, events = self.run_launcher('status')

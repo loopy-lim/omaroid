@@ -38,6 +38,20 @@ loopy-omarchy
 
 백그라운드에서 Android 화면을 열려던 이전 시험에는 `Activity not started, unknown error code 102`가 있었다. 오류를 무시하도록 바꾸지 않았다. Termux 앱을 직접 연 상태에서 명령을 실행하는 경로를 사용한다. 반복되면 터미널의 정확한 오류와 `loopy-omarchy status` 결과로 확인한다.
 
+### 시작 실패 코드와 복구 (2026-10-19 정리)
+
+`loopy-omarchy`가 Termux 터미널에 `{"schema":1,"status":"failed","reason":"..."}` 한 줄로 끝날 때, reason 코드는 고정된 공개 코드이고 각 코드의 경계는 소스와 테스트로 고정돼 있다. 아래 표는 코드별 의미와 복구 경로다.
+
+| reason | 의미 | 복구 |
+| --- | --- | --- |
+| `previous-cleanup-unconfirmed` / `supervisor-lost-cleanup-unconfirmed` | 같은 부팅 안에서 감시자 프로세스가 Android에 정리돼 종료 확인이 남지 않은 상태. 태블릿을 며칠 두면 Android가 백그라운드 Termux 프로세스를 정리하므로 다음 시작 때 이 코드가 나온다. omarchy_boot의 설계상 같은 부팅 복구는 거부하며, 다른 커널 부팅만이 이전 프로세스 부재를 증명한다 | **태블릿을 재부팅**한 뒤 `loopy-omarchy`. 다른 부팅 증명 위의 복구 경로(장부 대조·소켓·잠금 정리)가 실행된다 |
+| `boot-regular-unrecorded` 외 `boot-` 코드 | 재부팅 복구 중 런타임 장부와 다른 파일·프로세스를 발견해 정리를 거부한 상태 | 재시작으로도 같으면 상태를 지우지 말고 `loopy-omarchy status` 출력과 함께 기록한다 |
+| `launcher-activity-unavailable` | Termux:X11 활동 시작이 1회 재시도 후에도 거부됨 | Termux를 앞에 둔 상태에서 재실행. 반복되면 Termux:X11 앱 상태를 확인한다 |
+| `launcher-input-unavailable` / `launcher-input-unconfirmed` | Termux:X11 설정 조회가 냉시작 재시도 후에도 준비되지 않음 | 몇 초 뒤 재실행 |
+| `terminal-` 접두사 | 설치 신원·런타임 해시 불일치. 설치된 파일을 임의로 바꾸면 나온다 | 임의 수정 없이 설치·업데이트 절차를 다시 실행한다 |
+
+2026-10-19 소스 수정: 첫 시작의 냉시작 경합에 대해 활동 시작과 첫 설정 조회에 각 1회 재시도를 추가했다. 상한은 활동 2회(2초 간격), 설정 조회 2회(1.5초 간격)이며 읽기 전용 질의만 재시도한다. 이 수정은 다음 터미널 명령·런타임 업데이트를 기기에 적용한 뒤부터 효과가 있다.
+
 ## 키보드와 트랙패드
 
 Termux:X11의 키보드 서비스가 예약 키를 Linux로 전달하고, Caps 조합은 현재 Android KeyBridge가 변환한다. Linux로 돌아온 뒤 포인터가 잡히지 않으면 화면의 빈 곳을 손가락으로 한 번 터치한 뒤 움직여 본다.

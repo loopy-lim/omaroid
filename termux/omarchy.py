@@ -6,6 +6,7 @@ from pathlib import Path
 import stat
 import subprocess
 import sys
+import time
 import uuid
 
 from processes import run_bounded
@@ -13,6 +14,9 @@ from processes import run_bounded
 HOME = Path('/data/data/com.termux/files/home')
 PREFIX = Path('/data/data/com.termux/files/usr')
 ACTIONS = frozenset(('start', 'stop', 'status', 'doctor'))
+ACTIVITY_ATTEMPTS = 2  # The first activity start after boot may race the am socket or cold ART.
+ACTIVITY_BACKOFF = 2.0
+ENSURE_TIMEOUT = 40  # Warmup query (2×7s + backoff), write, and confirm must all fit.
 
 
 class Failure(ValueError):
@@ -63,21 +67,25 @@ def main(argv=None):
         activity = prefix / 'bin/am'
         if not regular(activity, 65536).st_mode & 0o100:
             raise Failure('launcher-activity-unavailable')
-        try:
-            foreground = subprocess.run(
-                [str(activity), 'start', '-n', 'com.termux.x11/com.termux.x11.MainActivity'],
-                shell=False, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL, timeout=7, check=False)
-        except subprocess.TimeoutExpired:
-            raise Failure('launcher-activity-timeout') from None
-        except OSError:
-            raise Failure('launcher-activity-unavailable') from None
-        if foreground.returncode != 0:
-            raise Failure('launcher-activity-unavailable')
+        for attempt in range(ACTIVITY_ATTEMPTS):
+            try:
+                foreground = subprocess.run(
+                    [str(activity), 'start', '-n', 'com.termux.x11/com.termux.x11.MainActivity'],
+                    shell=False, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL, timeout=7, check=False)
+            except subprocess.TimeoutExpired:
+                raise Failure('launcher-activity-timeout') from None
+            except OSError:
+                raise Failure('launcher-activity-unavailable') from None
+            if foreground.returncode == 0:
+                break
+            if attempt + 1 == ACTIVITY_ATTEMPTS:
+                raise Failure('launcher-activity-unavailable')
+            time.sleep(ACTIVITY_BACKOFF)  # Transient first-start refusals recover once the service is warm.
         request = str(uuid.uuid4())
         try:
             output = run_bounded([str(interpreter), str(managed / 'omarchy_input.py'),
-                                  'ensure', request], env=env, timeout=25, max_bytes=4096)
+                                  'ensure', request], env=env, timeout=ENSURE_TIMEOUT, max_bytes=4096)
             value = json.loads(output)
         except (OSError, ValueError):
             raise Failure('launcher-input-unavailable') from None
