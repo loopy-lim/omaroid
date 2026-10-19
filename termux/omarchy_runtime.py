@@ -64,6 +64,23 @@ def response(action, request, phase, display='', **values):
     value.update(values)
     return value
 
+def recovery_guidance(value, live, ready):
+    """Fixed public next action derived only from recorded state and identity checks."""
+    if ready:
+        return 'none'
+    if value.get('phase') == 'stopped' and value.get('terminationConfirmed') is True:
+        return 'none'
+    if str(value.get('reason', '')).startswith('boot-'):
+        return 'retry-after-reboot'  # Witness refusal: a later reboot re-runs the recovery proof.
+    if value['processes'] and not any(live):
+        if value.get('terminationConfirmed') is not True:
+            return 'reboot-and-start'  # Same-boot supervisor loss refuses start/stop by design.
+        return 'start'
+    if value.get('phase') == 'ready':
+        return 'stop-then-start'
+    return 'retry-start'
+
+
 class Runtime:
     def __init__(self, home, prefix):
         self.home, self.prefix = Path(home).resolve(), Path(prefix).resolve()
@@ -241,6 +258,7 @@ class Runtime:
         phase = 'failed' if value.get('phase') == 'ready' and not ready else value.get('phase', 'failed')
         return response('status', request, 'ready' if ready else phase, value['display'],
                         token=value['token'], xReady=ready, hyprlandReady=ready,
+                        recovery=recovery_guidance(value, live, ready),
                         terminationConfirmed=value.get('terminationConfirmed') is True,
                         reason=value.get('reason', 'owned-hyprland-running' if ready else 'not-ready'),
                         graphics='KGSL/Turnip profile; physical FPS and input latency not measured',

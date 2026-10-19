@@ -40,7 +40,7 @@ loopy-omarchy
 
 ### 시작 실패 코드와 복구 (2026-10-19 정리)
 
-`loopy-omarchy`가 Termux 터미널에 `{"schema":1,"status":"failed","reason":"..."}` 한 줄로 끝날 때, reason 코드는 고정된 공개 코드이고 각 코드의 경계는 소스와 테스트로 고정돼 있다. 아래 표는 코드별 의미와 복구 경로다.
+`loopy-omarchy`가 Termux 터미널에 `{"schema":1,"status":"failed","reason":"..."}` 한 줄로 끝날 때, reason 코드는 고정된 공개 코드이고 각 코드의 경계는 소스와 테스트로 고정돼 있다. `loopy-omarchy status`와 `doctor`는 2026-10-19부터 세션 상태에서 도출한 `recovery` 필드를 함께 응답한다(`reboot-and-start`·`stop-then-start`·`retry-after-reboot`·`retry-start`·`start`·`none`). 아래 표는 코드별 의미와 복구 경로다.
 
 | reason | 의미 | 복구 |
 | --- | --- | --- |
