@@ -5,15 +5,19 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
 from unittest import mock
 
 SOURCE = Path(__file__).resolve().parents[1] / 'termux/omarchy_runtime_update.py'
+FIXTURE = Path(__file__).resolve().parents[1] / 'tests/fixtures/omarchy-terminal-91f4b623.py'
 NAMES = ('omarchy.py', 'processes.py', 'omarchy_runtime.py', 'omarchy_resources.py',
          'omarchy_boot.py', 'omarchy_input.py', 'omarchy_audio.py', 'omarchy_android.py',
          'omarchy_android_client.py', 'omarchy_commands.py', 'omarchy_proot.py')
+HEAL_NAMES = ('omarchy.py', 'omarchy_audio.py', 'omarchy_boot.py', 'omarchy_commands.py',
+              'omarchy_input.py', 'omarchy_proot.py', 'omarchy_runtime.py')
 
 
 def sha(data):
@@ -557,6 +561,7 @@ class RuntimeUpdateTests(unittest.TestCase):
         for name in ('omarchy_resources.py', 'omarchy_runtime.py', 'processes.py'):
             self.new[name] = b'VALUE = 5\n# bounded resources fix ' + name.encode() + b'\n'
             self.pins[name] = sha(self.new[name]); self.write(self.sources / name, self.new[name])
+        self.m.RESOURCES_RUNTIME_SHA = dict(self.pins)
 
     def test_resources_fix_fifth_journal_preserves_four_stage_history_and_changes_only_three_files(self):
         self.resources_fix_fixture()
@@ -597,6 +602,7 @@ class RuntimeUpdateTests(unittest.TestCase):
         for name in ('omarchy_resources.py', 'omarchy_runtime.py', 'processes.py'):
             self.new[name] = b'VALUE = 5\n# direct latest ' + name.encode() + b'\n'
             self.pins[name] = sha(self.new[name]); self.write(self.sources / name, self.new[name])
+        self.m.RESOURCES_RUNTIME_SHA = dict(self.pins)
         result = self.update()
         self.assertEqual(result['phase'], 'INSTALLED')
         self.assertEqual(json.loads((self.root / 'runtime-update-proot-temp.json').read_bytes()), result)
@@ -636,6 +642,96 @@ class RuntimeUpdateTests(unittest.TestCase):
     def test_resources_fix_final_pins_without_fifth_journal_are_not_adopted(self):
         self.resources_fix_fixture()
         for name in ('omarchy_resources.py', 'omarchy_runtime.py', 'processes.py'): self.write(self.root / name, self.new[name])
+        row = json.loads((self.root / 'install.json').read_bytes()); row['runtime_files'] = self.pins
+        self.write_json(self.root / 'install.json', row)
+        before = self.inventory()
+        with self.assertRaises(ValueError): self.update()
+        self.assertEqual(self.inventory(), before)
+
+    def heal_fixture(self):
+        self.resources_fix_fixture()
+        self.update()
+        self.heal_before = self.inventory()
+        self.resources_pins = dict(self.m.RESOURCES_RUNTIME_SHA)
+        self.m.DEVICE_RUNTIME_SHA = dict(self.pins)
+        for name in HEAL_NAMES:
+            self.new[name] = b'VALUE = 6\n# session heal ' + name.encode() + b'\n'
+            self.pins[name] = sha(self.new[name]); self.write(self.sources / name, self.new[name])
+
+    def test_heal_predecessor_constants_match_their_reviewed_sources(self):
+        source = SOURCE.read_text()
+        def constant(name):
+            block = re.search(name + r' = \{(.*?)\}', source, re.S).group(1)
+            return dict(re.findall(r"'([^']+)': '([a-f0-9]{64})'", block))
+        fixture = dict(re.findall(r"'([^']+)': '([a-f0-9]{64})'",
+            re.search(r'RUNTIME_SHA = \{(.*?)\}', FIXTURE.read_text(), re.S).group(1)))
+        self.assertEqual(constant('DEVICE_RUNTIME_SHA'), fixture,
+                         'heal predecessor must stay the exact 91f4b623 terminal generation')
+        previous, resources = constant('PREVIOUS_RUNTIME_SHA'), constant('RESOURCES_RUNTIME_SHA')
+        self.assertEqual({name for name in previous if previous[name] != resources.get(name)},
+                         {'omarchy_runtime.py', 'omarchy_resources.py', 'processes.py'},
+                         'resources generation must differ from setup08 only in its reviewed scope')
+        # The heal scope check only runs on the device; pin the real-map shape here.
+        fresh_spec = importlib.util.spec_from_file_location('fresh_runtime_update', SOURCE)
+        fresh = importlib.util.module_from_spec(fresh_spec); fresh_spec.loader.exec_module(fresh)
+        # A fresh omarchy_install too: setUp patches the sys.modules-cached one.
+        install_spec = importlib.util.spec_from_file_location(
+            'fresh_omarchy_install', SOURCE.with_name('omarchy_install.py'))
+        fresh_base = importlib.util.module_from_spec(install_spec); install_spec.loader.exec_module(fresh_base)
+        self.assertEqual({name for name in fresh_base.RUNTIME_SHA
+                          if fresh_base.RUNTIME_SHA[name] != fresh.DEVICE_RUNTIME_SHA[name]},
+                         set(fresh.HEAL_SCOPE))
+
+    def test_heal_sixth_journal_changes_exactly_the_scoped_files_and_preserves_resources_history(self):
+        self.heal_fixture()
+        histories = ('runtime-update.json', 'runtime-update-tmpdir.json',
+                     'runtime-update-inventory.json', 'runtime-update-proot-temp.json',
+                     'runtime-update-resources.json')
+        try: result = self.update()
+        except ValueError as error: self.fail('Exact resources runtime needs its additive heal migration: ' + str(error))
+        self.assertEqual(result['phase'], 'INSTALLED')
+        self.assertEqual(set(result['applied']), set(HEAL_NAMES))
+        self.assertEqual(result['previous_runtime_files'], self.resources_pins)
+        self.assertEqual(result['previousJournals'], {n: sha(self.heal_before[n][3]) for n in histories})
+        self.assertEqual(json.loads((self.root / 'runtime-update-heal.json').read_bytes()), result)
+        after = self.inventory()
+        for name, before in self.heal_before.items():
+            if name not in (*HEAL_NAMES, 'install.json'):
+                self.assertEqual(after[name], before, name)
+        backup = self.root / result['backupDirectory']
+        for name in HEAL_NAMES: self.assertEqual((backup / name).read_bytes(), self.heal_before[name][3])
+        self.assertEqual(json.loads((self.root / 'install.json').read_bytes())['runtime_files'], self.pins)
+        self.update(); self.assertEqual(self.inventory(), after)
+
+    def test_heal_supports_exact_resources_install_without_legacy_journals(self):
+        self.resources_fix_fixture(fresh=True)
+        self.update()
+        for name in ('runtime-update.json', 'runtime-update-tmpdir.json', 'runtime-update-inventory.json',
+                     'runtime-update-proot-temp.json', 'runtime-update-resources.json'):
+            if (self.root / name).exists(): (self.root / name).unlink()
+        self.m.DEVICE_RUNTIME_SHA = dict(self.pins)
+        for name in HEAL_NAMES:
+            self.new[name] = b'VALUE = 6\n# fresh heal ' + name.encode() + b'\n'
+            self.pins[name] = sha(self.new[name]); self.write(self.sources / name, self.new[name])
+        try: result = self.update()
+        except ValueError as error: self.fail('Fresh resources install must take the heal path: ' + str(error))
+        self.assertEqual(result['phase'], 'INSTALLED')
+        self.assertEqual(result['previousJournals'], {})
+        self.assertEqual(set(result['applied']), set(HEAL_NAMES))
+        before = self.inventory(); self.update(); self.assertEqual(self.inventory(), before)
+
+    def test_heal_refuses_unknown_previous_generation_without_writes(self):
+        self.heal_fixture()
+        self.m.DEVICE_RUNTIME_SHA['omarchy_boot.py'] = '0' * 64
+        before = self.inventory()
+        backups = list(self.root.glob('.runtime-update-*'))
+        with self.assertRaises(ValueError): self.update()
+        self.assertEqual(before, self.inventory())
+        self.assertEqual(list(self.root.glob('.runtime-update-*')), backups)
+
+    def test_heal_final_pins_without_sixth_journal_are_not_adopted(self):
+        self.heal_fixture()
+        for name in HEAL_NAMES: self.write(self.root / name, self.new[name])
         row = json.loads((self.root / 'install.json').read_bytes()); row['runtime_files'] = self.pins
         self.write_json(self.root / 'install.json', row)
         before = self.inventory()
