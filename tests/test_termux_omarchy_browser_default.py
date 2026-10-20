@@ -55,9 +55,9 @@ class BrowserDefaultTests(unittest.TestCase):
             'managed_files': {'weston/x11-backend.so': sha(b'public backend')}}
         self.write_json(self.root / 'install.json', self.installed)
         script = self.rootfs / 'usr/local/bin/loopy-native-browser'
-        script.parent.mkdir(parents=True, mode=0o700); self.write(script, ENTRY_SCRIPT.read_bytes(), 0o700)
+        script.parent.mkdir(parents=True, mode=0o700); self.write(script, ENTRY_SCRIPT.read_bytes(), 0o755)
         desktop = self.rootfs / 'home/omarchy/.local/share/applications/loopy-native-browser.desktop'
-        desktop.parent.mkdir(parents=True, mode=0o700); self.write(desktop, ENTRY_DESKTOP.read_bytes(), 0o600)
+        desktop.parent.mkdir(parents=True, mode=0o700); self.write(desktop, ENTRY_DESKTOP.read_bytes(), 0o644)
         for patch in (mock.patch.multiple(self.m.base, RUNTIME_SHA={},
                 HOST_FILES={'weston/x11-backend.so': 'fixture'}, FILE_SHA={'fixture': sha(b'public backend')}),
                 mock.patch.object(self.m.guard, 'FILES', guard_pins)):
@@ -133,7 +133,7 @@ class BrowserDefaultTests(unittest.TestCase):
         self.write(self.rootfs / 'usr/local/bin/loopy-native-browser', ENTRY_SCRIPT.read_bytes(), 0o700)
         target = self.rootfs / 'home/omarchy/.local/share/applications/loopy-native-browser.desktop'
         original = target.read_bytes()
-        self.write(target, original + b'# trailing comment\n', 0o600)
+        self.write(target, original + b'# trailing comment\n', 0o644)
         before = self.inventory()
         with self.assertRaises(ValueError): self.install()
         self.assertEqual(self.inventory(), before)
