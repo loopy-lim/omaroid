@@ -12,11 +12,11 @@ import unittest
 from unittest import mock
 
 SOURCE = Path(__file__).resolve().parents[1] / 'termux/omarchy_runtime_update.py'
-FIXTURE = Path(__file__).resolve().parents[1] / 'tests/fixtures/omarchy-terminal-91f4b623.py'
+FIXTURE = Path(__file__).resolve().parents[1] / 'tests/fixtures/omarchy-terminal-cccb8ac0.py'
 NAMES = ('omarchy.py', 'processes.py', 'omarchy_runtime.py', 'omarchy_resources.py',
          'omarchy_boot.py', 'omarchy_input.py', 'omarchy_audio.py', 'omarchy_android.py',
          'omarchy_android_client.py', 'omarchy_commands.py', 'omarchy_proot.py')
-HEAL_NAMES = ('omarchy.py', 'omarchy_audio.py', 'omarchy_boot.py', 'omarchy_commands.py',
+HEAL_NAMES = ('omarchy.py', 'omarchy_audio.py', 'omarchy_commands.py',
               'omarchy_input.py', 'omarchy_proot.py', 'omarchy_runtime.py')
 
 
@@ -666,7 +666,7 @@ class RuntimeUpdateTests(unittest.TestCase):
         fixture = dict(re.findall(r"'([^']+)': '([a-f0-9]{64})'",
             re.search(r'RUNTIME_SHA = \{(.*?)\}', FIXTURE.read_text(), re.S).group(1)))
         self.assertEqual(constant('DEVICE_RUNTIME_SHA'), fixture,
-                         'heal predecessor must stay the exact 91f4b623 terminal generation')
+                         'heal predecessor must stay the exact cccb8ac0 terminal generation')
         previous, resources = constant('PREVIOUS_RUNTIME_SHA'), constant('RESOURCES_RUNTIME_SHA')
         self.assertEqual({name for name in previous if previous[name] != resources.get(name)},
                          {'omarchy_runtime.py', 'omarchy_resources.py', 'processes.py'},
