@@ -52,6 +52,8 @@ loopy-omarchy
 
 2026-10-19 소스 수정: 첫 시작의 냉시작 경합에 대해 활동 시작과 첫 설정 조회에 각 1회 재시도를 추가했다. 상한은 활동 2회(2초 간격), 설정 조회 2회(1.5초 간격)이며 읽기 전용 질의만 재시도한다. 이 수정은 다음 터미널 명령·런타임 업데이트를 기기에 적용한 뒤부터 효과가 있다.
 
+2026-10-20 소스 준비: 같은 부팅 복구가 남긴 빈 프로세스+피어 스탬프 장부를 힐하는 boot/runtime 수정과 remount 뒤 proot-guard 재작성 허용, 게스트 Vulkan present mode mailbox 기본화(`MESA_VK_WSI_PRESENT_MODE`)가 미커밋으로 쌓여 있다. 런타임 업데이터에 6번째 세대(`runtime-update-heal.json`)를 추가해 91f4b623 터미널 세대(픽스처 맵)에서 새 세대로의 정식 마이그레이션 경로를 만들었고, 게스트 기본 브라우저를 네이티브 GPU 직결 경로로 라우팅하는 `omarchy_browser_default_install.py`(저널+백업+`--restore`)를 추가했다. 기기의 `omarchy_commands.py`는 2026-10-20 세션에서 임의 수정돼 다음 터미널 시작이 `terminal-runtime-sha`로 거절될 것으로 보인다. 복구 순서는 commands 복원 → 런타임 업데이트 → 터미널 명령 업데이트 → 시작이며, 기기 명령 채널(sshd 기동+키 등록 또는 기기 터미널 직접 실행)이 확보된 뒤 실행한다.
+
 ## 키보드와 트랙패드
 
 Termux:X11의 키보드 서비스가 예약 키를 Linux로 전달하고, Caps 조합은 현재 Android KeyBridge가 변환한다. Linux로 돌아온 뒤 포인터가 잡히지 않으면 화면의 빈 곳을 손가락으로 한 번 터치한 뒤 움직여 본다.
