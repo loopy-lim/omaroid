@@ -278,14 +278,14 @@ class NativeBrowser:
 class VideoDirect:
     """Fullscreen playback on the host X server; the nested desktop is suspended.
 
-    Bypassing Weston/Hyprland removes the full-frame re-composite (measured 49-54%
-    of a core) and the AHB present management (13-33%) from the playback path.
+    Bypassing the nested chain measured termux-x11 13.2%->1.8%; the desktop keeps
+    running untouched behind the fullscreen window (process-level suspension was
+    attempted and reaped by the session watchdog, so it is not used).
     """
 
     def __init__(self, prefix, token, owner):
         self.prefix, self.token, self.owner = Path(prefix), token, owner
         self.process = None
-        self.stopped = False
 
     def desktop_pids(self):
         found = {}
@@ -316,22 +316,6 @@ class VideoDirect:
                 if best is None or pid < best:
                     best = pid
         return best
-
-    def stop_desktop(self):
-        for pid in self.desktop_pids().values():
-            try:
-                os.kill(pid, signal.SIGSTOP)
-            except OSError:
-                pass
-        self.stopped = True
-
-    def resume_desktop(self):
-        for pid in self.desktop_pids().values():
-            try:
-                os.kill(pid, signal.SIGCONT)
-            except OSError:
-                pass
-        self.stopped = False
 
     def running(self):
         if self.process is not None and self.process.poll() is None:
@@ -373,12 +357,10 @@ class VideoDirect:
                 '--ignore-gpu-blocklist', '--no-first-run', '--start-fullscreen',
                 '--window-position=0,0', '--window-size=3840,2560', '--load-extension=' + str(extension),
                 url]
-        self.stop_desktop()
         with open(runtime.root / 'sessions' / self.token / 'video.log', 'ab') as log:
             self.process = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=log, stderr=log, env=env)
         time.sleep(.4)
         if self.process.poll() not in (None, 0):
-            self.resume_desktop()
             raise AndroidFailure('video-launch-failed')
 
 
@@ -418,8 +400,6 @@ def serve(token, display, owner_pid, birth):
             while not stopping.is_set() and parent_alive():
                 if read_json(short / 'owner.json') != marker:
                     raise AndroidFailure('android-session-changed')
-                if video.stopped and not video.running():
-                    video.resume_desktop()
                 try:
                     connection, _ = server.accept()
                 except socket.timeout:
@@ -449,8 +429,6 @@ def serve(token, display, owner_pid, birth):
                                 video.open(request['url'])
                                 reply = dict(request, status='accepted', reason='android-video-requested')
                             except (OSError, ValueError):
-                                if video.stopped:
-                                    video.resume_desktop()
                                 reply = dict(request, status='unavailable', reason='android-launch-unavailable')
                         else:
                             reply = handle(request, prefix, os.environ.copy())
@@ -458,8 +436,6 @@ def serve(token, display, owner_pid, birth):
                     except (OSError, ValueError, KeyError):
                         pass  # Malformed input/closed readiness probe cannot stop Linux.
     finally:
-        if video.stopped:
-            video.resume_desktop()
         browser.cleanup_links()
     # Supervisor's inode ledger retires the endpoint only after ECHILD proof.
 

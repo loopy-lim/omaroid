@@ -241,7 +241,7 @@ class TerminalCommandTests(unittest.TestCase):
         self.assertEqual(self.command.stat().st_nlink, 1)
 
     def migration_fixture(self):
-        previous = REPO / 'tests/fixtures/omarchy-terminal-bb874bc4.py'
+        previous = REPO / 'tests/fixtures/omarchy-terminal-da321730.py'
         self.assertEqual(hashlib.sha256(previous.read_bytes()).hexdigest(),
                          self.installer.PREVIOUS_SOURCE_SHA,
                          'migration fixture must be the exact reviewed predecessor')

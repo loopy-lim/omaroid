@@ -19,6 +19,7 @@ NAMES = ('omarchy.py', 'processes.py', 'omarchy_runtime.py', 'omarchy_resources.
 HEAL_NAMES = ('omarchy.py', 'omarchy_audio.py', 'omarchy_commands.py',
               'omarchy_input.py', 'omarchy_proot.py', 'omarchy_runtime.py')
 VIDEO_NAMES = ('omarchy_android.py', 'omarchy_android_client.py')
+DIRECT_NAMES = ('omarchy_android.py',)
 
 
 def sha(data):
@@ -679,6 +680,7 @@ class RuntimeUpdateTests(unittest.TestCase):
         for name in VIDEO_NAMES:
             self.new[name] = b'VALUE = 7\n# video direct ' + name.encode() + b'\n'
             self.pins[name] = sha(self.new[name]); self.write(self.sources / name, self.new[name])
+        self.m.VIDEO_RUNTIME_SHA = dict(self.pins)
 
     def test_video_seventh_journal_changes_exactly_the_scoped_files_and_preserves_history(self):
         self.video_fixture()
@@ -698,6 +700,35 @@ class RuntimeUpdateTests(unittest.TestCase):
                 self.assertEqual(after[name], before, name)
         backup = self.root / result['backupDirectory']
         for name in VIDEO_NAMES: self.assertEqual((backup / name).read_bytes(), self.video_before[name][3])
+        self.assertEqual(json.loads((self.root / 'install.json').read_bytes())['runtime_files'], self.pins)
+        self.update(); self.assertEqual(self.inventory(), after)
+
+    def direct_fixture(self):
+        self.video_fixture()
+        self.update()
+        self.direct_before = self.inventory()
+        self.m.VIDEO_RUNTIME_SHA = dict(self.pins)
+        for name in DIRECT_NAMES:
+            self.new[name] = b'VALUE = 8\n# direct fix ' + name.encode() + b'\n'
+            self.pins[name] = sha(self.new[name]); self.write(self.sources / name, self.new[name])
+
+    def test_direct_eighth_journal_changes_exactly_the_scoped_files(self):
+        self.direct_fixture()
+        histories = ('runtime-update.json', 'runtime-update-tmpdir.json',
+                     'runtime-update-inventory.json', 'runtime-update-proot-temp.json',
+                     'runtime-update-resources.json', 'runtime-update-heal.json',
+                     'runtime-update-video.json')
+        try: result = self.update()
+        except ValueError as error: self.fail('Exact video runtime needs its additive direct migration: ' + str(error))
+        self.assertEqual(result['phase'], 'INSTALLED')
+        self.assertEqual(set(result['applied']), set(DIRECT_NAMES))
+        self.assertEqual(result['previous_runtime_files'], self.m.VIDEO_RUNTIME_SHA)
+        self.assertEqual(result['previousJournals'], {n: sha(self.direct_before[n][3]) for n in histories})
+        self.assertEqual(json.loads((self.root / 'runtime-update-direct.json').read_bytes()), result)
+        after = self.inventory()
+        for name, before in self.direct_before.items():
+            if name not in (*DIRECT_NAMES, 'install.json'):
+                self.assertEqual(after[name], before, name)
         self.assertEqual(json.loads((self.root / 'install.json').read_bytes())['runtime_files'], self.pins)
         self.update(); self.assertEqual(self.inventory(), after)
 
@@ -739,6 +770,9 @@ class RuntimeUpdateTests(unittest.TestCase):
         self.assertEqual({name for name in fresh_base.RUNTIME_SHA
                           if fresh_base.RUNTIME_SHA[name] != fresh.HEAL_RUNTIME_SHA[name]},
                          set(fresh.VIDEO_SCOPE))
+        self.assertEqual({name for name in fresh_base.RUNTIME_SHA
+                          if fresh_base.RUNTIME_SHA[name] != fresh.VIDEO_RUNTIME_SHA[name]},
+                         set(fresh.DIRECT_SCOPE))
 
     def test_heal_sixth_journal_changes_exactly_the_scoped_files_and_preserves_resources_history(self):
         self.heal_fixture()
