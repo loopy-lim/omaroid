@@ -80,6 +80,13 @@ except m.Failure as e:
         self.assertEqual(events[1][1], 'ensure')
         self.assertTrue(events[1][0].endswith('/omarchy_input.py'))
         self.assertTrue(events[2][0].endswith('/omarchy_runtime.py'))
+        lines = [json.loads(line) for line in result.stdout.splitlines() if line.strip()]
+        self.assertEqual(lines[0].get('status'), 'phases', 're-entry phases must be attributable')
+        self.assertEqual(set(lines[0]), {'schema', 'status', 'activityStartMs', 'ensureMs', 'totalMs'})
+        for key in ('activityStartMs', 'ensureMs', 'totalMs'):
+            self.assertIsInstance(lines[0][key], int)
+        self.assertEqual(lines[-1], {'status': 'ready', 'action': 'start'},
+                         'runtime status JSON must stay the final line for reentry measurement')
 
     def test_failed_input_does_not_start_desktop(self):
         self.fail.touch()

@@ -67,6 +67,10 @@ def main(argv=None):
         activity = prefix / 'bin/am'
         if not regular(activity, 65536).st_mode & 0o100:
             raise Failure('launcher-activity-unavailable')
+        # Phase timing for re-entry attribution (tools/measure_termux_reentry.py);
+        # runtime cost is the residual between totalMs and these two phases.
+        phases, phase_start = {'activityStartMs': None, 'ensureMs': None}, time.monotonic()
+        entry_clock = phase_start
         for attempt in range(ACTIVITY_ATTEMPTS):
             try:
                 foreground = subprocess.run(
@@ -82,6 +86,8 @@ def main(argv=None):
             if attempt + 1 == ACTIVITY_ATTEMPTS:
                 raise Failure('launcher-activity-unavailable')
             time.sleep(ACTIVITY_BACKOFF)  # Transient first-start refusals recover once the service is warm.
+        phases['activityStartMs'] = round((time.monotonic() - phase_start) * 1000)
+        phase_start = time.monotonic()
         request = str(uuid.uuid4())
         try:
             output = run_bounded([str(interpreter), str(managed / 'omarchy_input.py'),
@@ -93,6 +99,10 @@ def main(argv=None):
                 or value.get('uid') != os.getuid() or value.get('action') != 'ensure' \
                 or value.get('request') != request or value.get('status') != 'ensured':
             raise Failure('launcher-input-unconfirmed')
+        phases['ensureMs'] = round((time.monotonic() - phase_start) * 1000)
+        phases['totalMs'] = round((time.monotonic() - entry_clock) * 1000)
+        # Emitted before execve so the runtime status JSON stays the final line.
+        print(json.dumps(dict(schema=1, status='phases', **phases), separators=(',', ':')), flush=True)
     os.execve(str(interpreter), [str(interpreter), str(managed / 'omarchy_runtime.py'),
                                 action, str(uuid.uuid4())], env)
 
