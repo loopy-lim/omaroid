@@ -51,8 +51,9 @@
 기각: 3항 합 < Thread-1 CPU의 50% → 분해 프레임 폐기, 대안(Perfetto/system-wide trace) 재검토.
 롤백: 계측 빌드 제거 후 stock Termux:X11 APK 복귀 (APK 비파괴 교체 관례 준수).
 
-## 4. 실측 공백 (채널 확보 후 채울 것)
+## 4. 실측 공백 (2026-10-21 1차 충원)
 
-- [실측 공백] Thread-1의 3항 분해 수치 — 기기 명령 채널이 막혀 있어 이 문서 작성 시점에 수집 불가. 채널 확보 후 §3 수락 기준으로 첫 측정을 수행한다.
-- [실측 공백] 네이티브 브라우저 기본화 이후 Thread-1 CPU% 재측정 (게스트 브라우저 부하 제거 효과).
-- [계약] 재진입 반응성 측정의 구간 귀속은 런처가 지원한다(2026-10-20): `loopy-omarchy start` 첫 줄 `phases`(activityStartMs/ensureMs/totalMs). Thread-1 측정과 재진입 측정(`tools/measure_termux_reentry.py`)은 같은 채널 개방 절차에서 함께 수집한다.
+- **[실측]** Thread-1 = 10초 창 6.41초 CPU, **user 0.04 / sys 6.37 (99.4% 커널)** — 세션 idle 기준, receipt `build/diagnostics/gpu-defaults-deploy-20261020/13-thread1-sample.json`. 지배 항은 커널 경로(AHB dma-buf ioctl/fence/binder)로 특정됨 → §3 실험 A의 카운터 설계는 커널 호출별 소요 분해로 조준을 좁힌다.
+- **[실측]** 재진입 벽시계 0.40–0.49초(5회), phases 귀속: 활동 시작 265ms / ensure 136ms — ensure 최적화는 게이트 미충족으로 기각. receipt `12-reentry.json`.
+- **[실측 공백]** video/scroll 부하 under Thread-1 CPU%와 3항 분해(AHB present 관리 vs wire 업로드 vs fence 대기) — 부하 재현 후 동일 샘플링으로 보강.
+- **[실측 공백]** 네이티브 브라우저 기본화 이후 Thread-1 CPU% 재측정 (mimeapps 전환은 적용됐으나 브라우저 클릭 경유 사용은 사용자 확인 대기).

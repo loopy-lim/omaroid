@@ -102,6 +102,22 @@
 | V-10 | 런처 테스트가 phases 줄과 최종 줄 상태를 고정 | repo 루트 | 첫 줄 phases JSON, 끝 줄 runtime status | 실행: test_omarchy_launcher 5/5 OK (109/109 포함) | PASS |
 | V-11 | `tools/measure_termux_reentry.py --runs 10` 수신증에 구간 귀속 수치 | 기기 Termux | MEASURED_REENTRY + 구간 ms | 미실행 | BLOCKED |
 
+## 배포 결과 (2026-10-21 실시, 증거는 build/diagnostics/gpu-defaults-deploy-20261020/)
+
+채널: 화면 키 입력으로 기기 Termux의 `sshd` 기동+Mac 공개키 등록(권한 변경 없음) → SSH로 런북 실행. 도중 재부팅이 필요했고(감시자 소실 — 설계상 지정 복구 경로), 재부팅 뒤 죽은 세션의 단말 디렉터리 잔존물(일반파일·미기록 디렉터리·소켓)이 회복 프리플라이트를 막아 수납증을 남기며 정리했다. 추가로 실측이 뒤집은 사실 세 가지: ① 기기는 이미 5세대 체인을 모두 통과한 cccb8ac0 세대였고 저널 기록이 내 상수와 정확히 일치했다, ② `/data` st_dev가 부팅마다 드리프트한다(65084↔65096, inode 불변 — 저널 신원 대조를 inode+uid 소유 판정으로 완화), ③ 어제 세션이 터미널 명령을 저널 없이 교체해 터미널 설치기가 바이트 기준 연쇄 마이그레이션을 지원하도록 확장했다.
+
+| 단계 | 결과 |
+|---|---|
+| 런타임 heal | INSTALLED, applied = HEAL_SCOPE 6파일 (omarchy.py·audio·commands·input·proot·runtime) |
+| 터미널 갱신 | updated (cccb8ac0 → bb874bc4), 백업 디렉터리 수신 |
+| 브라우저 기본화 | INSTALLED, mimeapps 3키 → loopy-native-browser.desktop |
+| 시작 | ready @ 3840×2560/120Hz KGSL/Turnip, `phases` 첫 줄 출력 (265/136/401ms) |
+| GPU 불변식 | LorieNative 117.8 FPS, **527/527 present GPU offload** |
+| 재진입 | 5회 전부 ready, **0.40–0.49초**, ensure 136ms — 문서 게이트("수백 ms면 최적화하지 않음")에 따라 R3 미구현 확정 |
+| Thread-1 | 10초 창 6.41초 CPU 중 **99.4% 커널 시간**(sys 6.37/user 0.04) — 최적화 지점은 유저스페이스가 아닌 dma-buf/fence/binder 커널 경로 |
+
+잔여: V-7(URL 클릭 경유 라우팅)·V-8(한글 입력·클립보드 체감)은 사용자 확인 항목. 기기 파일 세부 이력은 저널·백업 디렉터리에 보존.
+
 ## 평가와 인계
 
 - G3 코드 리뷰: 위임 평가(Agent code-reviewer, 독립). 1차 PASS(F-1 P2 포함 10건) → 수리 후 **델타 재검증 PASS 확정** — 리뷰어가 최종 바이트에서 핀 체인 전수·109 테스트·F-1 수리·R1 phases 경계를 직접 실측. 잔여 F-6/F-10은 미존재 상태로 수용 기록.
