@@ -97,6 +97,9 @@ def commands(runtime, value):
              'MESA_LOADER_DRIVER_OVERRIDE': 'kgsl', 'LIBGL_DRIVERS_PATH': f'{MESA}/root/usr/lib/dri',
              'VK_ICD_FILENAMES': f'{MESA}/freedreno_icd.json',
              'LD_LIBRARY_PATH': f'{MESA}/root/usr/lib:{AQUA}/lib', 'FD_KGSL_ENABLE_DMABUF': '1',
+             # Loopy 2026-10-20: mailbox present removes vsync-aligned acquire stalls in
+             # ANGLE/Vulkan clients (YouTube 1080p60 presented 28->52.5fps, measured on Y900).
+             'MESA_VK_WSI_PRESENT_MODE': 'mailbox',
              'AQ_NO_KMS_REQUIREMENT': '1', 'AQ_ANDROID_DMABUF_HEAP': '0',
              'AQ_ANDROID_DMABUF_GLFINISH': '0', 'AQ_ANDROID_DMABUF_VULKAN': '0',
              'AQ_WAYLAND_REFRESH_MHZ': refresh, 'HYPRLAND_ANDROID_DMABUF': '1',

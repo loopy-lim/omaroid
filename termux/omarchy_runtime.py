@@ -147,6 +147,14 @@ class Runtime:
                         or record[k] < 2 for k in ('pid', 'pgid')) \
                         or not re.fullmatch('[0-9]{1,32}', record.get('starttime', '')):
                     raise Failure('state-process-identity')
+        # Older boot recovery left peer stamps with an empty process list; that made
+        # every later status/start fail. Heal only the already-confirmed stopped case.
+        if (value.get('phase') == 'stopped' and value.get('terminationConfirmed') is True
+                and not records
+                and (value.get('audioProcess') is not None or value.get('androidProcess') is not None)):
+            value = dict(value, audioProcess=None, androidProcess=None,
+                         recoveryEvidence='cleared-stale-peer-stamps')
+            self.publish(value)
         audio = value.get('audioProcess')
         if audio is not None and (not isinstance(audio, dict) or audio.get('uid') != os.getuid()
                 or audio.get('command') != audio_command(self, value)[0]
