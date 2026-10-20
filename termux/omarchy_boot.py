@@ -113,7 +113,10 @@ def prepare_start(runtime, boot_path=BOOT_ID):
     runtime.clear_runtime(dict(previous, _bootRegularWitness=True))
     if runtime.state() != previous or current_boot_id(boot_path) != current:
         raise BootFailure('boot-witness-changed')
+    # Match supervise cleanup: empty processes with leftover peer stamps make
+    # Runtime.state() refuse android/audio identity and block every later start.
     runtime.publish(dict(previous, phase='stopped', terminationConfirmed=True,
-                         processes=[], hyprland=None, bootId=current,
+                         processes=[], hyprland=None, audioProcess=None, androidProcess=None,
+                         bootId=current,
                          terminationEvidence='legacy-clean-stop' if legacy else 'previous-boot'))
     return current

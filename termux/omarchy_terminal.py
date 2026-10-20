@@ -13,13 +13,13 @@ PREFIX = Path('/data/data/com.termux/files/usr')
 PROC_STATUS = Path('/proc/self/status')
 BUNDLE_SHA = '7e9f1cd67533bc0d3988b5cb3831aef52f1527dd90391d9d868ed9345021cdb2'
 RUNTIME_SHA = {
-    'omarchy_proot.py': '4240de2a165af00be564f449c047a0e46614f4e9f4e1943756aa5d20f6e4d03a',
-    'omarchy_commands.py': '9198f4215b07cac1bf1f5a7dec63f607be64b6792f0519c0ec854b71484dd95a',
-    'omarchy.py': 'bb0aa3627842cd82472dad651caad80746c648da7c0cc84a1c13ed35f7946da5',
+    'omarchy_proot.py': 'afc958c73a4cdf9298b270f18639dcd298a9c46ce4fbe04250706b7d151ad19d',
+    'omarchy_commands.py': '65d1782439d59e4e76c4d97754bfe22c5fd67e521bbf2208bc106fcaccc41d75',
+    'omarchy.py': 'b55fc7245ebf71cd5a70b9291c29604c9834f9cd82aab70a908c4e28d29e5afe',
     'processes.py': 'cda6028651ccb08a55bacf91c68186e4e9189bf9456cfd79ca587f354d3c946e',
-    'omarchy_runtime.py': 'ebceec8bd089ef94e0539bc85538440991f71b1a6e055fdd87b6f2be6f546570',
+    'omarchy_runtime.py': '012b5037ab00d4e4dc8e28cf5874065cded7edefefa8bf1c1559e2b8b7da868a',
     'omarchy_resources.py': 'e3276fcdd7af97cdc7286d7f694cac5bf9eff2d7b87dda679f661ef52499fff3',
-    'omarchy_boot.py': '2966eeaf3b02c593a2638f2a13f0e3c069c43899e6da66b5bab37991b38f0203',
+    'omarchy_boot.py': 'f7b10200f58f84922d1d993ace12e24c1f31e0d03f725c29871039c7ae0e3559',
     'omarchy_input.py': 'f9178533a1951dcf2da998cf477bd428dbfbeaeea92901aa76fef7fa13c59067',
     'omarchy_audio.py': 'eac4f59d05d203e86c34668f1393d0053e2a8888f6f994d539fca29c43a8b48d',
     'omarchy_android.py': '89fb4bb6cb2c76e0350ea460303479ac2d076834b80674d0adb357f7c0b34fad',

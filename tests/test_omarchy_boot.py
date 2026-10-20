@@ -64,6 +64,13 @@ class OmarchyBootTests(unittest.TestCase):
                      'phase': 'ready', 'processes': [record], 'terminationConfirmed': False,
                      'bootId': OLD_BOOT, 'resources': {}, 'regularResources': {},
                      'directories': {'.': module.stamp(runtime.short)}}
+            # Peer stamps that supervise cleanup clears; boot recovery must too.
+            value['audioProcess'] = {'pid': 314160, 'ppid': 314151, 'pgid': 314151,
+                                     'uid': os.getuid(), 'tty_nr': 0, 'starttime': '987654330',
+                                     'command': module.audio_command(runtime, value)[0]}
+            value['androidProcess'] = {'pid': 314161, 'ppid': 314151, 'pgid': 314151,
+                                       'uid': os.getuid(), 'tty_nr': 0, 'starttime': '987654331',
+                                       'command': module.android_command(runtime, value)}
             marker = {'schema': 1, 'token': TOKEN, 'uid': os.getuid(),
                       'root': value['root'], 'runtime': value['runtime']}
             (runtime.short / 'owner.json').write_text(json.dumps(marker))
@@ -150,6 +157,9 @@ class OmarchyBootTests(unittest.TestCase):
             self.assertTrue(result['terminationConfirmed'])
             self.assertEqual(result['bootId'], CURRENT_BOOT)
             self.assertEqual(result['terminationEvidence'], 'previous-boot')
+            self.assertEqual(result['processes'], [])
+            self.assertIsNone(result.get('audioProcess'))
+            self.assertIsNone(result.get('androidProcess'))
             runtime.installed.assert_called()
 
     def test_legacy_unclean_refused_but_clean_stopped_journal_migrates(self):

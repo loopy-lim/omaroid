@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import stat
+import uuid
 
 FILES = {
     'proot': 'bdb15a8388038e2d1211ab6dd4d35fdf0bf3d9550cd03b24031eb4ba1de8c5c2',
@@ -59,6 +60,35 @@ def inventory(fd):
     return identity(os.fstat(fd))
 
 
+def same_inode_uid(left, right):
+    return (isinstance(left, list) and isinstance(right, list) and len(left) == 3 and len(right) == 3
+            and left[1] == right[1] and left[2] == right[2] == os.getuid()
+            and all(type(item) is int and item >= 0 for item in (*left, *right)))
+
+
+def rewrite_guard(root_fd, record):
+    """Persist remount-updated identities after inventory already proved the files."""
+    path = 'proot-guard.json'
+    payload = (json.dumps(record, separators=(',', ':'), sort_keys=True) + '\n').encode()
+    # A unique temporary name keeps a crashed leftover from wedging every later
+    # selection() on O_EXCL; the temporary is removed even when the write fails.
+    tmp = path + '.tmp-' + uuid.uuid4().hex
+    try:
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=root_fd)
+        try:
+            os.write(fd, payload)
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        os.replace(tmp, path, src_dir_fd=root_fd, dst_dir_fd=root_fd)
+    finally:
+        try:
+            os.unlink(tmp, dir_fd=root_fd)
+        except FileNotFoundError:
+            pass
+    os.chmod(path, 0o600, dir_fd=root_fd)
+
+
 def selection(root):
     """Old installations remain explicit legacy; a partial guard never falls back."""
     root = Path(root)
@@ -70,8 +100,27 @@ def selection(root):
             return None
         record = json.loads(read_file(fd, 'proot-guard.json', 0o600, 16384))
         require(isinstance(record, dict))
-        require(record == dict(schema=1, phase='INSTALLED', uid=os.getuid(),
-                               root=identity(os.fstat(fd)), directory=record.get('directory'), files=FILES))
+        current_root = identity(os.fstat(fd))
+        expected = dict(schema=1, phase='INSTALLED', uid=os.getuid(),
+                        root=current_root, directory=record.get('directory'), files=FILES)
+        if record != expected:
+            # Remounts can change st_dev while inode+uid and file bytes stay owned.
+            recorded_dir = record.get('directory')
+            require(record.get('schema') == 1 and record.get('phase') == 'INSTALLED'
+                    and record.get('uid') == os.getuid() and record.get('files') == FILES
+                    and same_inode_uid(record.get('root'), current_root)
+                    and isinstance(recorded_dir, list) and len(recorded_dir) == 3
+                    and recorded_dir[2] == os.getuid()
+                    and all(type(item) is int and item >= 0 for item in recorded_dir))
+            child = directory('proot-guard', fd)
+            current_dir = inventory(child)
+            require(same_inode_uid(recorded_dir, current_dir))
+            require(identity(os.stat('proot-guard', dir_fd=fd, follow_symlinks=False)) == current_dir)
+            require(identity(root.lstat()) == current_root)
+            rewritten = dict(schema=1, phase='INSTALLED', uid=os.getuid(),
+                             root=current_root, directory=current_dir, files=FILES)
+            rewrite_guard(fd, rewritten)
+            return root / 'proot-guard'
         child = directory('proot-guard', fd)
         require(inventory(child) == record['directory'])
         require(identity(os.stat('proot-guard', dir_fd=fd, follow_symlinks=False)) == record['directory'])
