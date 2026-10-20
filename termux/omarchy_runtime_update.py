@@ -41,22 +41,22 @@ RESOURCES_RUNTIME_SHA = {
     'omarchy_android.py': 'efb681f01380e55992838ca0178db801fc9ac06db3ec4ccb9c4216fad854584d',
     'omarchy_android_client.py': 'd564423e4ed197b88737662b0d8b90f61d65d34ba2ac3d467508ab5a64a63f9b',
 }
-# Generation the reviewed 91f4b623 terminal installed; terminal context() proving the
-# device install record matches it is what makes this the heal migration's only predecessor.
+# Generation the reviewed cccb8ac0 terminal installed, verified against the device
+# install record and journals on 2026-10-20; the heal migration's only predecessor.
 DEVICE_RUNTIME_SHA = {
-    'omarchy_proot.py': '4240de2a165af00be564f449c047a0e46614f4e9f4e1943756aa5d20f6e4d03a',
-    'omarchy_commands.py': '12ea29e0358e2ca435888d5c2319490495a322c32192b6d8b257faeefc9b46fa',
+    'omarchy_proot.py': '1215fadb98913703a0b092d4503ddcb2dab8a9be07e768716e3f226c685a66bc',
+    'omarchy_commands.py': '7cbcbb5cfbebe88b15212aa07e071cd8d89c6931066d2b27881770831e7a96ab',
     'omarchy.py': '304996e5d33c770a4d9cf2c28c6309bc0843af9d283b99a50d93d0e88707909f',
     'processes.py': 'cda6028651ccb08a55bacf91c68186e4e9189bf9456cfd79ca587f354d3c946e',
-    'omarchy_runtime.py': '976fa75c259ecf97c0b105786f0f22e0f4245a0d2e51e549da5e57c7510dd4d4',
+    'omarchy_runtime.py': '4e5d0c2b9205491282a22673624b01f42eb88b5fe7628e2e29b34c887f4eb9d5',
     'omarchy_resources.py': 'e3276fcdd7af97cdc7286d7f694cac5bf9eff2d7b87dda679f661ef52499fff3',
-    'omarchy_boot.py': '2966eeaf3b02c593a2638f2a13f0e3c069c43899e6da66b5bab37991b38f0203',
+    'omarchy_boot.py': 'f7b10200f58f84922d1d993ace12e24c1f31e0d03f725c29871039c7ae0e3559',
     'omarchy_input.py': 'baa102398d8b1525f5061eaccf27bad84b668d57e7875a59758eeda999df3389',
     'omarchy_audio.py': '3cebf98a8ee56f4b37a8edc2ccba8a481b303589d6dc4f188797f9309e7fe105',
     'omarchy_android.py': '89fb4bb6cb2c76e0350ea460303479ac2d076834b80674d0adb357f7c0b34fad',
     'omarchy_android_client.py': '6b0e9308e2b88337309450b7d32a3bc2963dbd4fcfbaf50c1e82dace20cb3823',
 }
-HEAL_SCOPE = frozenset(('omarchy.py', 'omarchy_audio.py', 'omarchy_boot.py', 'omarchy_commands.py',
+HEAL_SCOPE = frozenset(('omarchy.py', 'omarchy_audio.py', 'omarchy_commands.py',
                         'omarchy_input.py', 'omarchy_proot.py', 'omarchy_runtime.py'))
 # Immutable setup08 predecessor, also recorded in runtime-install-device03.
 PREVIOUS_RUNTIME_SHA = {
