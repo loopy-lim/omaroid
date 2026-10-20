@@ -18,7 +18,7 @@ JOURNAL = 'browser-default.json'
 ENTRY_POINTS = {
     'loopy-native-browser': ('usr/local/bin/loopy-native-browser', 0o700,
         '4c8fcfe16f836735168064d99dafa4a8acdc01092231a4d04cdc7329b0c8f189'),
-    'loopy-native-browser.desktop': ('usr/share/applications/loopy-native-browser.desktop', 0o600,
+    'loopy-native-browser.desktop': ('home/omarchy/.local/share/applications/loopy-native-browser.desktop', 0o600,
         '752e35e941927262558d38a055fc26b3a743d9d7076393e8109184d70f6d5501'),
 }
 RELATIVE_MIMEAPPS = 'home/omarchy/.config/mimeapps.list'
