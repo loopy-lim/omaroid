@@ -186,13 +186,15 @@ def install(source, home, prefix):
             if previous is None:
                 require(hashlib.sha256(original).hexdigest() == PREVIOUS_SOURCE_SHA, 'terminal-command-exists')
             else:
-                # Successor migration: the existing journal must be the exact reviewed
-                # migration that installed our predecessor on this same runtime root.
-                require(previous.get('schema') == 1 and previous.get('phase') == 'INSTALLED'
-                        and previous.get('launcherSHA256') == PREVIOUS_SOURCE_SHA
-                        and isinstance(previous.get('previousLauncherSHA256'), str)
+                # Successor migration: the bytes must be the exact reviewed predecessor;
+                # the prior journal only has to belong to this managed runtime root. A
+                # stale launcher claim inside it (from an unjournalled replacement) does
+                # not change what the bytes prove.
+                require(hashlib.sha256(original).hexdigest() == PREVIOUS_SOURCE_SHA
+                        and previous.get('schema') == 1 and previous.get('phase') == 'INSTALLED'
                         and previous.get('uid') == checked['uid']
-                        and previous.get('root') == checked['rootIdentity']
+                        and isinstance(previous.get('root'), list) and len(previous['root']) == 3
+                        and previous['root'][1:] == checked['rootIdentity'][1:]
                         and previous.get('prefix') == checked['prefix'], 'terminal-command-exists')
             migrated = migrate(launcher, checked, fd, root, original, launcher.fingerprint(row), data, home, prefix,
                                prior_journal=previous)

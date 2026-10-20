@@ -297,11 +297,13 @@ class TerminalCommandTests(unittest.TestCase):
         (self.root / journal['backupDirectory'] / 'loopy-omarchy').write_bytes(b'public changed backup')
         self.rejected()
 
-    def test_successor_migration_replaces_predecessor_journal_with_backup(self):
+    def test_successor_migration_replaces_stale_predecessor_journal(self):
         self.migration_fixture()
+        # A journal left by an unjournalled later replacement: its launcher claim is
+        # stale, but the bytes on disk are the exact reviewed predecessor.
         prior = dict(schema=1, phase='INSTALLED', uid=os.getuid(), root=identity(self.root),
                      prefix=str(self.prefix), previousLauncherSHA256='a' * 64,
-                     launcherSHA256=self.installer.PREVIOUS_SOURCE_SHA,
+                     launcherSHA256='c' * 64,
                      backupDirectory='.terminal-command-backup-' + 'b' * 32)
         (self.root / 'terminal-command-update.json').write_text(json.dumps(prior))
         (self.root / 'terminal-command-update.json').chmod(0o600)
@@ -315,13 +317,14 @@ class TerminalCommandTests(unittest.TestCase):
         backup = self.root / journal['backupDirectory']
         self.assertEqual((backup / 'loopy-omarchy').read_bytes(), self.old_command)
 
-    def test_foreign_predecessor_journal_still_refuses(self):
+    def test_modified_predecessor_bytes_still_refuse_under_prior_journal(self):
         self.migration_fixture()
         prior = dict(schema=1, phase='INSTALLED', uid=os.getuid(), root=identity(self.root),
                      prefix=str(self.prefix), previousLauncherSHA256='a' * 64,
                      launcherSHA256='c' * 64)
         (self.root / 'terminal-command-update.json').write_text(json.dumps(prior))
         (self.root / 'terminal-command-update.json').chmod(0o600)
+        self.command.write_bytes(self.old_command + b'\n# personal edit\n')
         self.rejected()
 
 
