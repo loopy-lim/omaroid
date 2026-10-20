@@ -99,7 +99,7 @@ def verify_migration(launcher, root, checked, row, after):
     finally: os.close(fd)
 
 
-def migrate(launcher, checked, fd, root, original, before, data, home, prefix):
+def migrate(launcher, checked, fd, root, original, before, data, home, prefix, prior_journal=None):
     locks, saved = [], None
     row = dict(binding(checked), phase='BACKUP', original=dict(fingerprint=before,
         sha256=PREVIOUS_SOURCE_SHA, mode=0o700), backupDirectory='.terminal-command-backup-' + uuid.uuid4().hex)
@@ -126,7 +126,7 @@ def migrate(launcher, checked, fd, root, original, before, data, home, prefix):
         recheck()
         require(launcher.fingerprint(os.stat('loopy-omarchy', dir_fd=fd, follow_symlinks=False)) == before,
                 'terminal-command-changed')
-        saved = save_record(launcher, root, row, None)
+        saved = save_record(launcher, root, row, prior_journal)
         os.mkdir(row['backupDirectory'], 0o700, dir_fd=root)
         backup = launcher.directory(row['backupDirectory'], root)
         try:
@@ -183,9 +183,19 @@ def install(source, home, prefix):
             if original == data:
                 if previous is not None: verify_migration(launcher, root, checked, previous, launcher.fingerprint(row))
                 return dict(result, status='unchanged')
-            require(previous is None and hashlib.sha256(original).hexdigest() == PREVIOUS_SOURCE_SHA,
-                    'terminal-command-exists')
-            migrated = migrate(launcher, checked, fd, root, original, launcher.fingerprint(row), data, home, prefix)
+            if previous is None:
+                require(hashlib.sha256(original).hexdigest() == PREVIOUS_SOURCE_SHA, 'terminal-command-exists')
+            else:
+                # Successor migration: the existing journal must be the exact reviewed
+                # migration that installed our predecessor on this same runtime root.
+                require(previous.get('schema') == 1 and previous.get('phase') == 'INSTALLED'
+                        and previous.get('launcherSHA256') == PREVIOUS_SOURCE_SHA
+                        and isinstance(previous.get('previousLauncherSHA256'), str)
+                        and previous.get('uid') == checked['uid']
+                        and previous.get('root') == checked['rootIdentity']
+                        and previous.get('prefix') == checked['prefix'], 'terminal-command-exists')
+            migrated = migrate(launcher, checked, fd, root, original, launcher.fingerprint(row), data, home, prefix,
+                               prior_journal=previous)
             return dict(result, status='updated', journal=JOURNAL, backupDirectory=migrated['backupDirectory'])
         require(previous is None, 'terminal-update-uncertain')
         target = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | NOFOLLOW, 0o600, dir_fd=fd)

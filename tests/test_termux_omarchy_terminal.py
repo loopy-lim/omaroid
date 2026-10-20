@@ -297,5 +297,32 @@ class TerminalCommandTests(unittest.TestCase):
         (self.root / journal['backupDirectory'] / 'loopy-omarchy').write_bytes(b'public changed backup')
         self.rejected()
 
+    def test_successor_migration_replaces_predecessor_journal_with_backup(self):
+        self.migration_fixture()
+        prior = dict(schema=1, phase='INSTALLED', uid=os.getuid(), root=identity(self.root),
+                     prefix=str(self.prefix), previousLauncherSHA256='a' * 64,
+                     launcherSHA256=self.installer.PREVIOUS_SOURCE_SHA,
+                     backupDirectory='.terminal-command-backup-' + 'b' * 32)
+        (self.root / 'terminal-command-update.json').write_text(json.dumps(prior))
+        (self.root / 'terminal-command-update.json').chmod(0o600)
+        try: result = self.install()
+        except ValueError as error: self.fail('Successor migration unavailable: ' + str(error))
+        self.assertEqual(result['status'], 'updated')
+        self.assertEqual(self.command.read_bytes(), self.new_command)
+        journal = json.loads((self.root / 'terminal-command-update.json').read_bytes())
+        self.assertEqual(journal['previousLauncherSHA256'], self.installer.PREVIOUS_SOURCE_SHA)
+        self.assertEqual(journal['launcherSHA256'], self.installer.SOURCE_SHA)
+        backup = self.root / journal['backupDirectory']
+        self.assertEqual((backup / 'loopy-omarchy').read_bytes(), self.old_command)
+
+    def test_foreign_predecessor_journal_still_refuses(self):
+        self.migration_fixture()
+        prior = dict(schema=1, phase='INSTALLED', uid=os.getuid(), root=identity(self.root),
+                     prefix=str(self.prefix), previousLauncherSHA256='a' * 64,
+                     launcherSHA256='c' * 64)
+        (self.root / 'terminal-command-update.json').write_text(json.dumps(prior))
+        (self.root / 'terminal-command-update.json').chmod(0o600)
+        self.rejected()
+
 
 if __name__ == '__main__': unittest.main()
