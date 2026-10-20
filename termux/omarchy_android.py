@@ -275,6 +275,113 @@ class NativeBrowser:
                 pass
 
 
+class VideoDirect:
+    """Fullscreen playback on the host X server; the nested desktop is suspended.
+
+    Bypassing Weston/Hyprland removes the full-frame re-composite (measured 49-54%
+    of a core) and the AHB present management (13-33%) from the playback path.
+    """
+
+    def __init__(self, prefix, token, owner):
+        self.prefix, self.token, self.owner = Path(prefix), token, owner
+        self.process = None
+        self.stopped = False
+
+    def desktop_pids(self):
+        found = {}
+        for pid in os.listdir('/proc'):
+            if not pid.isdigit():
+                continue
+            try:
+                cmd = open(f'/proc/{pid}/cmdline', 'rb').read().split(b'\0')[0]
+                name = os.path.basename(cmd.decode(errors='replace'))
+                row = identity(int(pid), strict=True)
+            except (OSError, ValueError):
+                continue
+            if name in ('weston', 'Hyprland') and row is not None and row[2] == os.getuid():
+                found[name] = int(pid)
+        return found
+
+    def profile_owner(self):
+        best = None
+        for pid in os.listdir('/proc'):
+            if not pid.isdigit():
+                continue
+            try:
+                cmd = open(f'/proc/{pid}/cmdline', 'rb').read().decode(errors='replace')
+            except OSError:
+                continue
+            if 'loopy-video-chromium' in cmd and int(pid) != os.getpid():
+                pid = int(pid)
+                if best is None or pid < best:
+                    best = pid
+        return best
+
+    def stop_desktop(self):
+        for pid in self.desktop_pids().values():
+            try:
+                os.kill(pid, signal.SIGSTOP)
+            except OSError:
+                pass
+        self.stopped = True
+
+    def resume_desktop(self):
+        for pid in self.desktop_pids().values():
+            try:
+                os.kill(pid, signal.SIGCONT)
+            except OSError:
+                pass
+        self.stopped = False
+
+    def running(self):
+        if self.process is not None and self.process.poll() is None:
+            return True
+        return self.profile_owner() is not None
+
+    def open(self, url):
+        from omarchy_runtime import Runtime
+        if self.running():
+            raise AndroidFailure('video-busy')
+        runtime = Runtime('/data/data/com.termux/files/home', str(self.prefix))
+        state = runtime.state()
+        if not state or state.get('token') != self.token or state.get('phase') != 'ready' \
+                or not same_identity(self.owner, identity(self.owner['pid'], strict=True)):
+            raise AndroidFailure('video-session-unavailable')
+        extension = runtime.rootfs / 'home/omarchy/.local/share/loopy-browser-performance'
+        import hashlib
+        expected = {'manifest.json': '4504d5e61c021b51fedc0361e9002f92246e114c4433e266cb850ab7c1ca0e84', 'prefer-h264.js': 'ffc68658e9dc5d2fa5ee526ca8ee00f484515f1055905e4eb31d9f1d48025684'}
+        for name, digest in expected.items():
+            path = extension / name
+            if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+                raise AndroidFailure('browser-extension-integrity')
+        futex = runtime.root / 'graphics-native-futex/libxshmfence.so'
+        if futex.is_symlink() or hashlib.sha256(futex.read_bytes()).hexdigest() != 'ffd9e69982a4937fe6ce3c23379fb6fd3980660c2b63cfee2b57cc2d34f4e87c':
+            raise AndroidFailure('browser-fence-integrity')
+        env = dict(runtime.env, DISPLAY=':20', XDG_RUNTIME_DIR=str(runtime.short),
+                   PULSE_SERVER='unix:' + str(runtime.short / 'pulse/native'),
+                   PULSE_COOKIE=str(runtime.short / 'pulse/cookie'),
+                   VK_ICD_FILENAMES=str(self.prefix / 'share/vulkan/icd.d/freedreno_icd.aarch64.json'),
+                   LD_LIBRARY_PATH=str(futex.parent) + ':' + str(self.prefix / 'lib'), FD_KGSL_ENABLE_DMABUF='1',
+                   MESA_LOADER_DRIVER_OVERRIDE='kgsl', MESA_VK_WSI_PRESENT_MODE='mailbox')
+        for name in ('LD_PRELOAD', 'XAUTHORITY', 'WAYLAND_DISPLAY'):
+            env.pop(name, None)
+        args = [str(self.prefix / 'lib/chromium/chrome'), '--user-data-dir=' + str(runtime.home / '.config/loopy-video-chromium'),
+                '--no-sandbox', '--disable-gpu-sandbox', '--disable-dev-shm-usage', '--password-store=basic',
+                '--ozone-platform=x11', '--use-gl=angle', '--use-angle=vulkan',
+                '--enable-features=Vulkan,VulkanFromANGLE,DefaultANGLEVulkan',
+                '--force-device-scale-factor=2.5', '--disable-gpu-memory-buffer-video-frames',
+                '--ignore-gpu-blocklist', '--no-first-run', '--start-fullscreen',
+                '--window-position=0,0', '--window-size=3840,2560', '--load-extension=' + str(extension),
+                url]
+        self.stop_desktop()
+        with open(runtime.root / 'sessions' / self.token / 'video.log', 'ab') as log:
+            self.process = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=log, stderr=log, env=env)
+        time.sleep(.4)
+        if self.process.poll() not in (None, 0):
+            self.resume_desktop()
+            raise AndroidFailure('video-launch-failed')
+
+
 def serve(token, display, owner_pid, birth):
     prefix = Path('/data/data/com.termux/files/usr')
     root = Path(__file__).resolve().parent
@@ -301,6 +408,7 @@ def serve(token, display, owner_pid, birth):
     signal.signal(signal.SIGINT, lambda *_: stopping.set())
     used = Nonces()
     browser = NativeBrowser(prefix, token, owner)
+    video = VideoDirect(prefix, token, owner)
     try:
         with socket.socket(socket.AF_UNIX) as server:
             server.bind(str(path / 'native'))  # Never unlink/adopt an existing endpoint.
@@ -310,6 +418,8 @@ def serve(token, display, owner_pid, birth):
             while not stopping.is_set() and parent_alive():
                 if read_json(short / 'owner.json') != marker:
                     raise AndroidFailure('android-session-changed')
+                if video.stopped and not video.running():
+                    video.resume_desktop()
                 try:
                     connection, _ = server.accept()
                 except socket.timeout:
@@ -332,12 +442,24 @@ def serve(token, display, owner_pid, birth):
                                 reply = dict(request, status='accepted', reason='android-launch-requested')
                             except (OSError, ValueError):
                                 reply = dict(request, status='unavailable', reason='android-launch-unavailable')
+                        elif request.get('action') == 'video':
+                            if set(request) != {'schema', 'token', 'nonce', 'action', 'url'}:
+                                raise AndroidFailure('video-request-invalid')
+                            try:
+                                video.open(request['url'])
+                                reply = dict(request, status='accepted', reason='android-video-requested')
+                            except (OSError, ValueError):
+                                if video.stopped:
+                                    video.resume_desktop()
+                                reply = dict(request, status='unavailable', reason='android-launch-unavailable')
                         else:
                             reply = handle(request, prefix, os.environ.copy())
                         connection.sendall(encode(reply, key))
                     except (OSError, ValueError, KeyError):
                         pass  # Malformed input/closed readiness probe cannot stop Linux.
     finally:
+        if video.stopped:
+            video.resume_desktop()
         browser.cleanup_links()
     # Supervisor's inode ledger retires the endpoint only after ECHILD proof.
 
