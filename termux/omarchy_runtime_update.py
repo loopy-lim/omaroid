@@ -166,10 +166,21 @@ def context(fd, root, prefix, installed, state):
     require(proot_guard.selection(root) is not None, 'runtime-update-guard-required')
 
 
+def same_owned_identity(left, right):
+    # /data st_dev drifts across boots on this device (observed 65084↔65096 with
+    # stable inodes); owned identity is inode+uid, matching the proot guard's
+    # remount tolerance. Same-boot inode changes still fail.
+    return isinstance(left, list) and isinstance(right, list) and len(left) == 3 and len(right) == 3 \
+        and left[1] == right[1] and left[2] == right[2] == os.getuid() \
+        and all(type(item) is int and item >= 0 for item in (*left, *right))
+
+
 def completed_record(value, installed, pins):
     return isinstance(value, dict) and value.get('schema') == 1 and value.get('phase') == 'INSTALLED' \
-        and value.get('uid') == os.getuid() and value.get('root') == installed['root'] \
-        and value.get('rootfs') == installed['rootfs_identity'] and value.get('runtime_files') == pins
+        and value.get('uid') == os.getuid() \
+        and same_owned_identity(value.get('root'), installed.get('root')) \
+        and same_owned_identity(value.get('rootfs'), installed.get('rootfs_identity')) \
+        and value.get('runtime_files') == pins
 
 
 def read_history(fd, installed, guarded_pins, tmpdir_pins, inventory_pins):

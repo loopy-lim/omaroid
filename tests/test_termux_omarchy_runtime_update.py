@@ -658,6 +658,17 @@ class RuntimeUpdateTests(unittest.TestCase):
             self.new[name] = b'VALUE = 6\n# session heal ' + name.encode() + b'\n'
             self.pins[name] = sha(self.new[name]); self.write(self.sources / name, self.new[name])
 
+    def test_journal_identities_tolerate_cross_boot_device_drift_only(self):
+        # /data st_dev drifts across boots; owned identity is inode+uid.
+        installed = {'root': [999, 838079, os.getuid()], 'rootfs_identity': [999, 839553, os.getuid()]}
+        row = {'schema': 1, 'phase': 'INSTALLED', 'uid': os.getuid(),
+               'root': [65096, 838079, os.getuid()], 'rootfs': [65096, 839553, os.getuid()]}
+        self.assertTrue(self.m.completed_record(dict(row, runtime_files={'k': 'v'}), installed, {'k': 'v'}))
+        self.assertFalse(self.m.completed_record(
+            dict(row, root=[65096, 838080, os.getuid()], runtime_files={'k': 'v'}), installed, {'k': 'v'}))
+        self.assertFalse(self.m.completed_record(
+            dict(row, root=[65096, 838079, os.getuid() + 1], runtime_files={'k': 'v'}), installed, {'k': 'v'}))
+
     def test_heal_predecessor_constants_match_their_reviewed_sources(self):
         source = SOURCE.read_text()
         def constant(name):
