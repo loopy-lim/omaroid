@@ -18,6 +18,7 @@ NAMES = ('omarchy.py', 'processes.py', 'omarchy_runtime.py', 'omarchy_resources.
          'omarchy_android_client.py', 'omarchy_commands.py', 'omarchy_proot.py')
 HEAL_NAMES = ('omarchy.py', 'omarchy_audio.py', 'omarchy_commands.py',
               'omarchy_input.py', 'omarchy_proot.py', 'omarchy_runtime.py')
+VIDEO_NAMES = ('omarchy_android.py', 'omarchy_android_client.py')
 
 
 def sha(data):
@@ -657,6 +658,7 @@ class RuntimeUpdateTests(unittest.TestCase):
         for name in HEAL_NAMES:
             self.new[name] = b'VALUE = 6\n# session heal ' + name.encode() + b'\n'
             self.pins[name] = sha(self.new[name]); self.write(self.sources / name, self.new[name])
+        self.m.HEAL_RUNTIME_SHA = dict(self.pins)
 
     def test_journal_identities_tolerate_cross_boot_device_drift_only(self):
         # /data st_dev drifts across boots; owned identity is inode+uid.
@@ -668,6 +670,45 @@ class RuntimeUpdateTests(unittest.TestCase):
             dict(row, root=[65096, 838080, os.getuid()], runtime_files={'k': 'v'}), installed, {'k': 'v'}))
         self.assertFalse(self.m.completed_record(
             dict(row, root=[65096, 838079, os.getuid() + 1], runtime_files={'k': 'v'}), installed, {'k': 'v'}))
+
+    def video_fixture(self):
+        self.heal_fixture()
+        self.update()
+        self.video_before = self.inventory()
+        self.m.HEAL_RUNTIME_SHA = dict(self.pins)
+        for name in VIDEO_NAMES:
+            self.new[name] = b'VALUE = 7\n# video direct ' + name.encode() + b'\n'
+            self.pins[name] = sha(self.new[name]); self.write(self.sources / name, self.new[name])
+
+    def test_video_seventh_journal_changes_exactly_the_scoped_files_and_preserves_history(self):
+        self.video_fixture()
+        histories = ('runtime-update.json', 'runtime-update-tmpdir.json',
+                     'runtime-update-inventory.json', 'runtime-update-proot-temp.json',
+                     'runtime-update-resources.json', 'runtime-update-heal.json')
+        try: result = self.update()
+        except ValueError as error: self.fail('Exact heal runtime needs its additive video migration: ' + str(error))
+        self.assertEqual(result['phase'], 'INSTALLED')
+        self.assertEqual(set(result['applied']), set(VIDEO_NAMES))
+        self.assertEqual(result['previous_runtime_files'], self.m.HEAL_RUNTIME_SHA)
+        self.assertEqual(result['previousJournals'], {n: sha(self.video_before[n][3]) for n in histories})
+        self.assertEqual(json.loads((self.root / 'runtime-update-video.json').read_bytes()), result)
+        after = self.inventory()
+        for name, before in self.video_before.items():
+            if name not in (*VIDEO_NAMES, 'install.json'):
+                self.assertEqual(after[name], before, name)
+        backup = self.root / result['backupDirectory']
+        for name in VIDEO_NAMES: self.assertEqual((backup / name).read_bytes(), self.video_before[name][3])
+        self.assertEqual(json.loads((self.root / 'install.json').read_bytes())['runtime_files'], self.pins)
+        self.update(); self.assertEqual(self.inventory(), after)
+
+    def test_video_refuses_unknown_previous_generation_without_writes(self):
+        self.video_fixture()
+        self.m.HEAL_RUNTIME_SHA['omarchy_android.py'] = '0' * 64
+        before = self.inventory()
+        backups = list(self.root.glob('.runtime-update-*'))
+        with self.assertRaises(ValueError): self.update()
+        self.assertEqual(before, self.inventory())
+        self.assertEqual(list(self.root.glob('.runtime-update-*')), backups)
 
     def test_heal_predecessor_constants_match_their_reviewed_sources(self):
         source = SOURCE.read_text()
@@ -691,7 +732,13 @@ class RuntimeUpdateTests(unittest.TestCase):
         fresh_base = importlib.util.module_from_spec(install_spec); install_spec.loader.exec_module(fresh_base)
         self.assertEqual({name for name in fresh_base.RUNTIME_SHA
                           if fresh_base.RUNTIME_SHA[name] != fresh.DEVICE_RUNTIME_SHA[name]},
+                         set(fresh.HEAL_SCOPE) | set(fresh.VIDEO_SCOPE))
+        self.assertEqual({name for name in fresh.HEAL_RUNTIME_SHA
+                          if fresh.HEAL_RUNTIME_SHA[name] != fresh.DEVICE_RUNTIME_SHA[name]},
                          set(fresh.HEAL_SCOPE))
+        self.assertEqual({name for name in fresh_base.RUNTIME_SHA
+                          if fresh_base.RUNTIME_SHA[name] != fresh.HEAL_RUNTIME_SHA[name]},
+                         set(fresh.VIDEO_SCOPE))
 
     def test_heal_sixth_journal_changes_exactly_the_scoped_files_and_preserves_resources_history(self):
         self.heal_fixture()
@@ -724,6 +771,7 @@ class RuntimeUpdateTests(unittest.TestCase):
         for name in HEAL_NAMES:
             self.new[name] = b'VALUE = 6\n# fresh heal ' + name.encode() + b'\n'
             self.pins[name] = sha(self.new[name]); self.write(self.sources / name, self.new[name])
+        self.m.HEAL_RUNTIME_SHA = dict(self.pins)
         try: result = self.update()
         except ValueError as error: self.fail('Fresh resources install must take the heal path: ' + str(error))
         self.assertEqual(result['phase'], 'INSTALLED')

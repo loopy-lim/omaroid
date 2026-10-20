@@ -108,10 +108,10 @@ def entry_points(rootfs):
     return found
 
 
-def publish(rootfs, data, mode, replacing):
-    path = PurePosixPath(RELATIVE_MIMEAPPS)
+def publish(rootfs, relative, data, mode, replacing):
+    path = PurePosixPath(relative)
     fd = base.walk(rootfs, str(path.parent), True)
-    temporary = '.mimeapps-' + uuid.uuid4().hex
+    temporary = '.publish-' + uuid.uuid4().hex
     try:
         target = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | NOFOLLOW, mode, dir_fd=fd)
         with os.fdopen(target, 'wb') as output:
@@ -213,7 +213,7 @@ def install(home, prefix):
             row['phase'] = 'UPDATING'
             adapters.save_record(fd, row, journal_now, journal=JOURNAL); journal_now = dict(row)
             require(snapshot(rootfs, RELATIVE_MIMEAPPS) == current, 'browser-mimeapps-concurrent-change')
-            published = publish(rootfs, wanted, 0o600 if current is None else current['mode'],
+            published = publish(rootfs, RELATIVE_MIMEAPPS, wanted, 0o600 if current is None else current['mode'],
                                 replacing=current is not None)
             final = dict(row, phase='INSTALLED', entryPoints=entries,
                 after=dict(identity=published['identity'], mode=published['mode'], sha256=published['sha256']))
@@ -254,7 +254,7 @@ def restore(home, prefix):
             finally: os.close(parent)
         else:
             require(hashlib.sha256(previous_bytes).hexdigest() == row['previous']['sha256'], 'browser-backup-integrity')
-            publish(rootfs, previous_bytes, row['previous']['mode'], replacing=True)
+            publish(rootfs, RELATIVE_MIMEAPPS, previous_bytes, row['previous']['mode'], replacing=True)
         final = dict(row, phase='RESTORED')
         adapters.save_record(fd, final, row, journal=JOURNAL)
         return final

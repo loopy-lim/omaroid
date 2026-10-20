@@ -50,6 +50,25 @@ class AndroidSettingsTests(unittest.TestCase):
         for value in (duplicate, b'x' * 4097):
             with self.assertRaises(ValueError): module.decode(value, self.key, self.token)
 
+    def test_video_urls_validate_without_desktop_display_fields(self):
+        module = load(self, 'omarchy_android_client')
+        value = module.video_fields('https://www.youtube.com/watch?v=aqz')
+        self.assertEqual(value, {'url': 'https://www.youtube.com/watch?v=aqz'})
+        self.assertIn('video', module.ACTIONS)
+        for url in ('--start-fullscreen', 'file:///etc/passwd', 'javascript:alert(1)',
+                    'https://user:password@example.com', 'http://example.com/' + 'x' * 2048, ''):
+            with self.subTest(url=url[:40]), self.assertRaises(ValueError):
+                module.video_fields(url)
+
+    def test_video_request_carries_only_the_fixed_field_set(self):
+        client = load(self, 'omarchy_android_client')
+        served = load(self, 'omarchy_android')
+        request = {'schema': 1, 'token': self.token, 'nonce': self.nonce, 'action': 'video',
+                   'url': 'https://example.com/v'}
+        self.assertEqual(set(request), {'schema', 'token', 'nonce', 'action', 'url'})
+        with self.assertRaises(ValueError):
+            served.handle(dict(request, action='video'), '/prefix', {}, lambda *a, **kw: None)
+
     def test_only_fixed_public_settings_actions_can_reach_android(self):
         module = load(self, 'omarchy_android')
         for action in ('shell', 'grant', 'wifi;id', 'package', '', 1):

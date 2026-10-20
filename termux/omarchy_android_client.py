@@ -13,7 +13,7 @@ import time
 import uuid
 
 LIMIT = 4096
-ACTIONS = {'ping', 'wifi', 'bluetooth', 'desktop', 'browser'}
+ACTIONS = {'ping', 'wifi', 'bluetooth', 'desktop', 'browser', 'video'}
 BASE = Path('/run/user/1000/android')
 
 
@@ -112,12 +112,13 @@ def validate_reply(reply, request):
             or any(reply.get(key) != value for key, value in request.items()) \
             or (reply.get('status'), reply.get('reason')) not in (
                 ('ready', 'android-service-ready'), ('accepted', 'android-launch-requested'),
+                ('accepted', 'android-video-requested'),
                 ('unavailable', 'android-launch-unavailable')):
         raise ValueError('android-reply-invalid')
     return reply
 
 
-def call(action, base=BASE, browser=None):
+def call(action, base=BASE, browser=None, video=None):
     if not isinstance(action, str) or action not in ACTIONS:
         raise ValueError('android-action-invalid')
     base = Path(base)
@@ -125,6 +126,8 @@ def call(action, base=BASE, browser=None):
     request = {'schema': 1, 'token': lease['token'], 'nonce': str(uuid.uuid4()), 'action': action}
     if action == 'browser':
         request.update(browser_fields(browser))
+    if action == 'video':
+        request.update(video if isinstance(video, dict) else video_fields(video))
     path = base / 'native'
     before = path.lstat()
     if not stat.S_ISSOCK(before.st_mode) or len(os.fsencode(path)) >= 108:
@@ -163,6 +166,24 @@ def browser_fields(value):
     return value
 
 
+def video_fields(url):
+    from urllib.parse import urlsplit
+    import re
+    if not isinstance(url, str) or not 1 <= len(url) <= 2048 \
+            or any(ord(c) < 33 or ord(c) == 127 for c in url):
+        raise ValueError('browser-request-invalid')
+    parsed = urlsplit(url)
+    if parsed.scheme not in ('http', 'https') or not parsed.hostname or parsed.username or parsed.password:
+        raise ValueError('browser-url-invalid')
+    _ = parsed.port  # Reject malformed ports before sending a signed request.
+    return {'url': url}
+
+
+def video(url):
+    # Fullscreen playback on the host X server; the desktop supplies no display.
+    return call('video', video=video_fields(url))
+
+
 def browser(url):
     # Authorize only this app UID on the caller's existing guest X server.
     import ctypes
@@ -196,6 +217,8 @@ def main():
     try:
         if len(sys.argv) == 3 and sys.argv[1] == '--browser':
             value = browser(sys.argv[2])
+        elif len(sys.argv) == 3 and sys.argv[1] == '--video':
+            value = video(sys.argv[2])
         elif len(sys.argv) == 2 and sys.argv[1] != 'browser':
             value = call(sys.argv[1])
         else:

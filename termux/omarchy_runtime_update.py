@@ -27,6 +27,22 @@ INVENTORY_JOURNAL = 'runtime-update-inventory.json'
 PROOT_TEMP_JOURNAL = 'runtime-update-proot-temp.json'
 RESOURCES_JOURNAL = 'runtime-update-resources.json'
 HEAL_JOURNAL = 'runtime-update-heal.json'
+VIDEO_JOURNAL = 'runtime-update-video.json'
+# Generation the heal migration installed (2026-10-20 deploy); the video migration's only predecessor.
+HEAL_RUNTIME_SHA = {
+    'omarchy_proot.py': 'afc958c73a4cdf9298b270f18639dcd298a9c46ce4fbe04250706b7d151ad19d',
+    'omarchy_commands.py': '65d1782439d59e4e76c4d97754bfe22c5fd67e521bbf2208bc106fcaccc41d75',
+    'omarchy.py': 'b55fc7245ebf71cd5a70b9291c29604c9834f9cd82aab70a908c4e28d29e5afe',
+    'processes.py': 'cda6028651ccb08a55bacf91c68186e4e9189bf9456cfd79ca587f354d3c946e',
+    'omarchy_runtime.py': '012b5037ab00d4e4dc8e28cf5874065cded7edefefa8bf1c1559e2b8b7da868a',
+    'omarchy_resources.py': 'e3276fcdd7af97cdc7286d7f694cac5bf9eff2d7b87dda679f661ef52499fff3',
+    'omarchy_boot.py': 'f7b10200f58f84922d1d993ace12e24c1f31e0d03f725c29871039c7ae0e3559',
+    'omarchy_input.py': 'f9178533a1951dcf2da998cf477bd428dbfbeaeea92901aa76fef7fa13c59067',
+    'omarchy_audio.py': 'eac4f59d05d203e86c34668f1393d0053e2a8888f6f994d539fca29c43a8b48d',
+    'omarchy_android.py': '89fb4bb6cb2c76e0350ea460303479ac2d076834b80674d0adb357f7c0b34fad',
+    'omarchy_android_client.py': '6b0e9308e2b88337309450b7d32a3bc2963dbd4fcfbaf50c1e82dace20cb3823',
+}
+VIDEO_SCOPE = frozenset(('omarchy_android.py', 'omarchy_android_client.py'))
 # Generation the reviewed resources update installed (its deliverable install map).
 RESOURCES_RUNTIME_SHA = {
     'omarchy_proot.py': '4240de2a165af00be564f449c047a0e46614f4e9f4e1943756aa5d20f6e4d03a',
@@ -185,8 +201,8 @@ def completed_record(value, installed, pins):
 
 def read_history(fd, installed, guarded_pins, tmpdir_pins, inventory_pins):
     originals = {name: read(fd, name, 16384)
-                 for name in (JOURNAL, TMPDIR_JOURNAL, INVENTORY_JOURNAL, PROOT_TEMP_JOURNAL, RESOURCES_JOURNAL, HEAL_JOURNAL)}
-    first, second, third, fourth, fifth, sixth = [json.loads(data) if before is not None else None
+                 for name in (JOURNAL, TMPDIR_JOURNAL, INVENTORY_JOURNAL, PROOT_TEMP_JOURNAL, RESOURCES_JOURNAL, HEAL_JOURNAL, VIDEO_JOURNAL)}
+    first, second, third, fourth, fifth, sixth, seventh = [json.loads(data) if before is not None else None
                                    for before, data in originals.values()]
     if originals[JOURNAL][0] is not None:
         require(any(completed_record(first, installed, pins)
@@ -216,16 +232,24 @@ def read_history(fd, installed, guarded_pins, tmpdir_pins, inventory_pins):
                 and (previous is None or completed_record(previous, installed, PREVIOUS_RUNTIME_SHA))
                 and fifth.get('previousJournals') == {name: value[0]['sha256']
                     for name, value in originals.items()
-                    if name not in (RESOURCES_JOURNAL, HEAL_JOURNAL) and value[0] is not None},
+                    if name not in (RESOURCES_JOURNAL, HEAL_JOURNAL, VIDEO_JOURNAL) and value[0] is not None},
                 'runtime-update-uncertain')
     if originals[HEAL_JOURNAL][0] is not None:
-        require(completed_record(sixth, installed, base.RUNTIME_SHA)
+        require(completed_record(sixth, installed, HEAL_RUNTIME_SHA)
                 and sixth.get('previous_runtime_files') == DEVICE_RUNTIME_SHA
                 and (fifth is None or completed_record(fifth, installed, RESOURCES_RUNTIME_SHA))
                 and sixth.get('previousJournals') == {name: value[0]['sha256']
-                    for name, value in originals.items() if name != HEAL_JOURNAL and value[0] is not None},
+                    for name, value in originals.items()
+                    if name not in (HEAL_JOURNAL, VIDEO_JOURNAL) and value[0] is not None},
                 'runtime-update-uncertain')
-    return first, second, third, fourth, fifth, sixth, originals
+    if originals[VIDEO_JOURNAL][0] is not None:
+        require(completed_record(seventh, installed, base.RUNTIME_SHA)
+                and seventh.get('previous_runtime_files') == HEAL_RUNTIME_SHA
+                and completed_record(sixth, installed, HEAL_RUNTIME_SHA)
+                and seventh.get('previousJournals') == {name: value[0]['sha256']
+                    for name, value in originals.items() if name != VIDEO_JOURNAL and value[0] is not None},
+                'runtime-update-uncertain')
+    return first, second, third, fourth, fifth, sixth, seventh, originals
 
 
 def history_unchanged(fd, history):
@@ -262,17 +286,22 @@ def update(sources, home, prefix):
                 and installed.get('bundle_sha256') == base.OUTER_SHA, 'runtime-update-install-identity')
         state = stopped(fd, installed['root'])
         context(fd, root, prefix, installed, state)
-        first, second, third, fourth, fifth, sixth, journal_originals = read_history(
+        first, second, third, fourth, fifth, sixth, seventh, journal_originals = read_history(
             fd, installed, guarded_pins, tmpdir_pins, inventory_pins)
         current = targets(fd)
         if installed.get('runtime_files') == base.RUNTIME_SHA and matches(current, base.RUNTIME_SHA):
-            latest = sixth or fifth or fourth or third or second or first
+            latest = seventh or sixth or fifth or fourth or third or second or first
             require(latest is None or latest['runtime_files'] == base.RUNTIME_SHA,
                     'runtime-update-incomplete-history')
             return latest or dict(schema=1, phase='INSTALLED', uid=os.getuid(), root=installed['root'],
                                             runtime_files=dict(base.RUNTIME_SHA), backupDirectory=None)
-        require(sixth is None, 'runtime-update-installed-changed')
-        if installed.get('runtime_files') == DEVICE_RUNTIME_SHA and matches(current, DEVICE_RUNTIME_SHA):
+        require(seventh is None, 'runtime-update-installed-changed')
+        if installed.get('runtime_files') == HEAL_RUNTIME_SHA and matches(current, HEAL_RUNTIME_SHA):
+            require({name for name in base.RUNTIME_SHA if base.RUNTIME_SHA[name] != HEAL_RUNTIME_SHA.get(name)}
+                    == VIDEO_SCOPE, 'runtime-update-video-scope')
+            require(sixth is None or completed_record(sixth, installed, HEAL_RUNTIME_SHA), 'runtime-update-original-mismatch')
+            journal, previous_pins = VIDEO_JOURNAL, HEAL_RUNTIME_SHA
+        elif installed.get('runtime_files') == DEVICE_RUNTIME_SHA and matches(current, DEVICE_RUNTIME_SHA):
             require({name for name in base.RUNTIME_SHA if base.RUNTIME_SHA[name] != DEVICE_RUNTIME_SHA.get(name)}
                     == HEAL_SCOPE, 'runtime-update-heal-scope')
             require(fifth is None or completed_record(fifth, installed, RESOURCES_RUNTIME_SHA), 'runtime-update-original-mismatch')
@@ -315,7 +344,7 @@ def update(sources, home, prefix):
                    originals={name: value[0] for name, value in originals.items()}, applied=[])
         if journal == TMPDIR_JOURNAL:
             row['previousJournal'] = {'path': JOURNAL, 'sha256': journal_originals[JOURNAL][0]['sha256']}
-        elif journal in (INVENTORY_JOURNAL, PROOT_TEMP_JOURNAL, RESOURCES_JOURNAL, HEAL_JOURNAL):
+        elif journal in (INVENTORY_JOURNAL, PROOT_TEMP_JOURNAL, RESOURCES_JOURNAL, HEAL_JOURNAL, VIDEO_JOURNAL):
             row['previousJournals'] = {name: value['sha256'] for name, value in history.items() if value is not None}
         context(fd, root, prefix, installed, state)
         history_unchanged(fd, history)
