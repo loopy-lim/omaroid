@@ -276,31 +276,49 @@ class NativeBrowser:
 
 
 class VideoDirect:
-    """Fullscreen playback on the host X server; the nested desktop is suspended.
+    """Fullscreen playback on the host X server; the nested re-composite is frozen.
 
-    Bypassing the nested chain measured termux-x11 13.2%->1.8%; the desktop keeps
-    running untouched behind the fullscreen window (process-level suspension was
-    attempted and reaped by the session watchdog, so it is not used).
+    Bypassing the nested chain measured termux-x11 13.2%->1.8%. A lease file makes the
+    SHM output consume without attaching (aquamarine-video-freeze), so the parent
+    compositor idles while the fullscreen client covers the desktop. Process-level
+    suspension was attempted and reaped by the session watchdog, so the presentation
+    pauses at the damage source instead: the desktop keeps running and repaints on
+    the first input after the lease is gone.
     """
 
-    def __init__(self, prefix, token, owner):
+    LEASE = 'video-direct.lease'
+
+    def __init__(self, prefix, token, owner, short):
         self.prefix, self.token, self.owner = Path(prefix), token, owner
+        self.short = Path(short)
         self.process = None
 
-    def desktop_pids(self):
-        found = {}
-        for pid in os.listdir('/proc'):
-            if not pid.isdigit():
-                continue
+    def lease_path(self):
+        return self.short / self.LEASE
+
+    def lease_active(self):
+        return self.lease_path().exists()
+
+    def freeze(self):
+        path = self.lease_path()
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
+        try:
+            fd = os.open(path, flags, 0o600)
+        except FileExistsError:
+            if self.running():
+                raise AndroidFailure('video-busy') from None
             try:
-                cmd = open(f'/proc/{pid}/cmdline', 'rb').read().split(b'\0')[0]
-                name = os.path.basename(cmd.decode(errors='replace'))
-                row = identity(int(pid), strict=True)
-            except (OSError, ValueError):
-                continue
-            if name in ('weston', 'Hyprland') and row is not None and row[2] == os.getuid():
-                found[name] = int(pid)
-        return found
+                path.unlink()  # A lease without a live playback owner cannot be ours.
+            except FileNotFoundError:
+                pass
+            fd = os.open(path, flags, 0o600)
+        os.close(fd)
+
+    def thaw(self):
+        try:
+            self.lease_path().unlink()
+        except FileNotFoundError:
+            pass
 
     def profile_owner(self):
         best = None
@@ -357,10 +375,12 @@ class VideoDirect:
                 '--ignore-gpu-blocklist', '--no-first-run', '--start-fullscreen',
                 '--window-position=0,0', '--window-size=3840,2560', '--load-extension=' + str(extension),
                 url]
+        self.freeze()
         with open(runtime.root / 'sessions' / self.token / 'video.log', 'ab') as log:
             self.process = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=log, stderr=log, env=env)
         time.sleep(.4)
         if self.process.poll() not in (None, 0):
+            self.thaw()
             raise AndroidFailure('video-launch-failed')
 
 
@@ -390,7 +410,8 @@ def serve(token, display, owner_pid, birth):
     signal.signal(signal.SIGINT, lambda *_: stopping.set())
     used = Nonces()
     browser = NativeBrowser(prefix, token, owner)
-    video = VideoDirect(prefix, token, owner)
+    video = VideoDirect(prefix, token, owner, short)
+    video.thaw()  # Only a dead previous session can leave a lease; this one owns no playback.
     try:
         with socket.socket(socket.AF_UNIX) as server:
             server.bind(str(path / 'native'))  # Never unlink/adopt an existing endpoint.
@@ -400,6 +421,8 @@ def serve(token, display, owner_pid, birth):
             while not stopping.is_set() and parent_alive():
                 if read_json(short / 'owner.json') != marker:
                     raise AndroidFailure('android-session-changed')
+                if video.lease_active() and not video.running():
+                    video.thaw()  # The playback client is gone; unfreeze even without a close call.
                 try:
                     connection, _ = server.accept()
                 except socket.timeout:
@@ -436,6 +459,7 @@ def serve(token, display, owner_pid, birth):
                     except (OSError, ValueError, KeyError):
                         pass  # Malformed input/closed readiness probe cannot stop Linux.
     finally:
+        video.thaw()
         browser.cleanup_links()
     # Supervisor's inode ledger retires the endpoint only after ECHILD proof.
 
