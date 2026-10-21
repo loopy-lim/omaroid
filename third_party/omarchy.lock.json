@@ -755,6 +755,50 @@
       "metadata_file": "native/omarchy/patches/aquamarine-cursor-access.json",
       "metadata_sha256": "08d92527d317cc650c5cfeee344374d82c7b4e8026b84a22551e3d5a0c2169ce",
       "patch": "native/omarchy/patches/aquamarine-cursor-access.patch"
+    },
+    {
+      "upstream_commit": "f31c47a1b9d300847d8fc3108ad959448103dfc1",
+      "patch_sha256": "0a37bb0a8e29782966253dea15cff68bb4a9b95ca215872257cb86884b9edcc3",
+      "files": {
+        "src/backend/Wayland.cpp": {
+          "preimage_sha256": "4b49786b8c2e985da0141a05752d1b46c727cc99f6e9088336b7095e1260381f",
+          "patched_sha256": "9e4a701668f1a16e13d431d10ef3ceb66b668808175e65306bbba4349164f8e4"
+        },
+        "include/aquamarine/backend/Wayland.hpp": {
+          "preimage_sha256": "6dc50c95233d9b5c768d1032199d4193d10eaea345129516480db3684657b2cf",
+          "patched_sha256": "7bb1da51325bc58d183870a3d505dc3cee8a93a91f73c0b78ac239683fe4cf25"
+        },
+        "cmake/GuardWaylandDestructors.cmake": {
+          "preimage_sha256": "f16ec3e75cba3802028c4c2bd3e63aa5623eaaa35586c2fc95158f159c0c65ba",
+          "patched_sha256": "3e5da456d9d1c39a84716b2cb21c3a5b54fb0b537b430d318ece734f115f8a1d"
+        }
+      },
+      "added_files": {},
+      "build_inputs": [],
+      "scope": "Propagate valid actual parent CURRENT wl_output refresh into nested SHM output modes; metadata and bounded Linux frame callbacks are separate from physical Android acceptance.",
+      "metadata_file": "native/omarchy/patches/aquamarine-parent-refresh.json",
+      "metadata_sha256": "79a68bb4021553f7b5a95df0648bbf8b08fbd88db80305c49a8192fc4144049f",
+      "patch": "native/omarchy/patches/aquamarine-parent-refresh.patch"
+    },
+    {
+      "upstream_commit": "f31c47a1b9d300847d8fc3108ad959448103dfc1",
+      "patch_sha256": "e69dad92ba07586856961a8f5b51423dab7a2dc273a2d68b0847bb4c0a142f8e",
+      "files": {
+        "src/backend/Wayland.cpp": {
+          "preimage_sha256": "9e4a701668f1a16e13d431d10ef3ceb66b668808175e65306bbba4349164f8e4",
+          "patched_sha256": "500bb85053c0e653264e0de70aafdb4f49f450f53a3a54d1f0e79a6190b25e4a"
+        },
+        "include/aquamarine/backend/Wayland.hpp": {
+          "preimage_sha256": "7bb1da51325bc58d183870a3d505dc3cee8a93a91f73c0b78ac239683fe4cf25",
+          "patched_sha256": "737372103f10de27a08cc1fcbf66e0e7d0360af1ab34874a4c929d6bd8d8f8d9"
+        }
+      },
+      "added_files": {},
+      "build_inputs": [],
+      "scope": "Loopy video-direct freeze: with the host lease present the nested Wayland output consumes pending state without attaching, idling the parent re-composite and present while a fullscreen client covers the desktop. Gate is the lease only: the device session runs the dmabuf nested path (no AQ_SHM_ONLY), so shm-only gating would never engage. Not a Hyprland renderer, Android or GPU acceptance.",
+      "metadata_file": "native/omarchy/patches/aquamarine-video-freeze.json",
+      "metadata_sha256": "b0a3bff056dc82b77bbbda992620d14b07f215ea98392b2f6c9c820e32e26371",
+      "patch": "native/omarchy/patches/aquamarine-video-freeze.patch"
     }
   ],
   "hyprland_patches": [
