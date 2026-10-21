@@ -1,5 +1,18 @@
 # 외부 런타임 출처와 라이선스
 
+## 저장소 라이선스 (2026-10-21)
+
+이 저장소의 자작 코드는 루트 [`LICENSE`](../LICENSE)(MIT)를 따른다. 파일·디렉터리
+단위의 예외:
+
+- `third_party/pacman-vercmp/` — 수정 없는 Pacman/libalpm 7.1.0 `version.c` 원본과
+  GPL-2.0-or-later 전문을 그대로 보존한다(아래 Pacman 절).
+- `native/proot-compat/*.patch` — GPL-2.0-or-later인 PRoot에 대한 수정이며,
+  이 패치 파일들은 같은 라이선스로 배포된다(아래 PRoot 절).
+- `android/assets/omarchy-native/`의 Hyprland·Aquamarine·hyprtoolkit ELF는
+  upstream BSD-3-Clause의 빌드 산출물이고, 대응 소스·커밋·라이선스는 아래
+  Omarchy 그래픽 후보 절과 `native/omarchy/patches/*.json`에 기록돼 있다.
+
 ## 별도 Arch rootfs용 Zstandard 디코더 (2026-10-07)
 
 [Zstandard 1.5.7](https://github.com/facebook/zstd/releases/tag/v1.5.7)의 커밋
