@@ -22,7 +22,7 @@ RUNTIME_SHA = {
     'omarchy_boot.py': 'f7b10200f58f84922d1d993ace12e24c1f31e0d03f725c29871039c7ae0e3559',
     'omarchy_input.py': 'f9178533a1951dcf2da998cf477bd428dbfbeaeea92901aa76fef7fa13c59067',
     'omarchy_audio.py': 'eac4f59d05d203e86c34668f1393d0053e2a8888f6f994d539fca29c43a8b48d',
-    'omarchy_android.py': 'bbdf818e97365a7e9633ef12519e027c534702a53d2ca7c8617e6b103afc6af4',
+    'omarchy_android.py': 'ca5e8876bc7bcd8e5f5ed9936fa8d8007b398e44e3cfbc84fa6a732bab3742dc',
     'omarchy_android_client.py': 'e0daa3e8cb5114403641ee6e23087b41655c6ecf9365247f21d84313a0d17cd0',
 }
 NOFOLLOW = os.O_NOFOLLOW | os.O_CLOEXEC

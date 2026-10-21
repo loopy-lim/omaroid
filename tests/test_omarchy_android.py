@@ -1,5 +1,6 @@
 """Android settings handoff: authentication, fixed actions and honest results."""
 import importlib.util
+import inspect
 import json
 import os
 from pathlib import Path
@@ -171,6 +172,38 @@ class AndroidSettingsTests(unittest.TestCase):
             (base/'lease.json').write_text(json.dumps({'schema':1,'token':self.token,'uid':os.getuid(),'serverPid':os.getpid()}))
             (base/'lease.json').chmod(0o600)
             with self.assertRaises(ValueError): module.call('wifi',base)
+
+    def test_video_freeze_lease_replaces_stale_and_refuses_live_owner(self):
+        module = load(self, 'omarchy_android')
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as temp:
+            short = Path(temp) / 'lr'; short.mkdir(mode=0o700)
+            video = module.VideoDirect('/prefix', self.token, {'pid': os.getpid()}, short)
+            with patch.object(video, 'running', return_value=False):
+                video.freeze()
+                self.assertTrue(video.lease_active())
+                self.assertEqual((short / video.LEASE).stat().st_mode & 0o777, 0o600)
+                before = (short / video.LEASE).stat().st_ino
+                video.freeze()  # A lease without a live playback owner cannot be ours.
+                self.assertNotEqual((short / video.LEASE).stat().st_ino, before)
+            with patch.object(video, 'running', return_value=True):
+                with self.assertRaises(ValueError): video.freeze()
+            self.assertTrue(video.lease_active())
+            video.thaw()
+            self.assertFalse(video.lease_active())
+            video.thaw()  # Idempotent.
+
+    def test_video_freeze_lease_survives_only_a_live_service_and_is_secretive(self):
+        module = load(self, 'omarchy_android')
+        with tempfile.TemporaryDirectory() as temp:
+            short = Path(temp) / 'lr'; short.mkdir(mode=0o700)
+            video = module.VideoDirect('/prefix', self.token, {'pid': os.getpid()}, short)
+            self.assertEqual(video.lease_path().parent, short)
+            self.assertEqual(video.LEASE, 'video-direct.lease')
+            # The lease is an existence signal only: no contents to leak, owner-checked mode.
+            source = inspect.getsource(module.VideoDirect.freeze)
+            self.assertIn('O_NOFOLLOW', source)
+            self.assertIn('O_EXCL', source)
 
     def test_graphical_status_survives_unavailable_android_settings_service(self):
         module=load(self,'omarchy_runtime')

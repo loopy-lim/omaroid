@@ -20,6 +20,7 @@ HEAL_NAMES = ('omarchy.py', 'omarchy_audio.py', 'omarchy_commands.py',
               'omarchy_input.py', 'omarchy_proot.py', 'omarchy_runtime.py')
 VIDEO_NAMES = ('omarchy_android.py', 'omarchy_android_client.py')
 DIRECT_NAMES = ('omarchy_android.py',)
+FREEZE_NAMES = ('omarchy_android.py',)
 
 
 def sha(data):
@@ -711,6 +712,7 @@ class RuntimeUpdateTests(unittest.TestCase):
         for name in DIRECT_NAMES:
             self.new[name] = b'VALUE = 8\n# direct fix ' + name.encode() + b'\n'
             self.pins[name] = sha(self.new[name]); self.write(self.sources / name, self.new[name])
+        self.m.DIRECT_RUNTIME_SHA = dict(self.pins)
 
     def test_direct_eighth_journal_changes_exactly_the_scoped_files(self):
         self.direct_fixture()
@@ -735,6 +737,44 @@ class RuntimeUpdateTests(unittest.TestCase):
     def test_video_refuses_unknown_previous_generation_without_writes(self):
         self.video_fixture()
         self.m.HEAL_RUNTIME_SHA['omarchy_android.py'] = '0' * 64
+        before = self.inventory()
+        backups = list(self.root.glob('.runtime-update-*'))
+        with self.assertRaises(ValueError): self.update()
+        self.assertEqual(before, self.inventory())
+        self.assertEqual(list(self.root.glob('.runtime-update-*')), backups)
+
+    def freeze_fixture(self):
+        self.direct_fixture()
+        self.update()
+        self.freeze_before = self.inventory()
+        self.m.DIRECT_RUNTIME_SHA = dict(self.pins)
+        for name in FREEZE_NAMES:
+            self.new[name] = b'VALUE = 9\n# video freeze ' + name.encode() + b'\n'
+            self.pins[name] = sha(self.new[name]); self.write(self.sources / name, self.new[name])
+
+    def test_freeze_ninth_journal_changes_exactly_the_scoped_files(self):
+        self.freeze_fixture()
+        histories = ('runtime-update.json', 'runtime-update-tmpdir.json',
+                     'runtime-update-inventory.json', 'runtime-update-proot-temp.json',
+                     'runtime-update-resources.json', 'runtime-update-heal.json',
+                     'runtime-update-video.json', 'runtime-update-direct.json')
+        try: result = self.update()
+        except ValueError as error: self.fail('Exact direct runtime needs its additive freeze migration: ' + str(error))
+        self.assertEqual(result['phase'], 'INSTALLED')
+        self.assertEqual(set(result['applied']), set(FREEZE_NAMES))
+        self.assertEqual(result['previous_runtime_files'], self.m.DIRECT_RUNTIME_SHA)
+        self.assertEqual(result['previousJournals'], {n: sha(self.freeze_before[n][3]) for n in histories})
+        self.assertEqual(json.loads((self.root / 'runtime-update-freeze.json').read_bytes()), result)
+        after = self.inventory()
+        for name, before in self.freeze_before.items():
+            if name not in (*FREEZE_NAMES, 'install.json'):
+                self.assertEqual(after[name], before, name)
+        self.assertEqual(json.loads((self.root / 'install.json').read_bytes())['runtime_files'], self.pins)
+        self.update(); self.assertEqual(self.inventory(), after)
+
+    def test_freeze_refuses_direct_generation_drift_without_writes(self):
+        self.freeze_fixture()
+        self.m.DIRECT_RUNTIME_SHA['omarchy_android.py'] = '0' * 64
         before = self.inventory()
         backups = list(self.root.glob('.runtime-update-*'))
         with self.assertRaises(ValueError): self.update()
