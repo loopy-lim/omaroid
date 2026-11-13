@@ -58,6 +58,8 @@
 | Native Chromium + private Xwayland KGSL | DRI3/GaneshVulkan 경로로 Present 진행; futex fence ABI 수정 후 4K 동시작업 통과 **[실측]** | [native-fence-desktop](../validation/2026-10-12-native-fence-desktop.md) |
 | VA decode → compositor | MediaCodec→SHM→VA surface CPU sync; batch sync로 처리시간↓해도 drop률 미개선 **[실측]** | [가속 조사](2026-10-12-y900-graphics-acceleration.md); [VA batch README](../../experiments/termux-va-batch-sync/README.md) |
 
+> **[정정 2026-11-13]** 위 표의 "SHM allocator가 primary"·이 문서 전반의 "SHM 출력" 명명은 구세대 잔어(유물)다. 라이브 Hyprland 환경에 `AQ_SHM_ONLY`가 없고 Weston fd가 dmabuf 24·memfd 0으로 실측돼 실제 중첩 출력은 dmabuf 경로다. 근거: [freeze lease 조사](2026-10-21-video-freeze-lease-patches.md) §AQ_SHM_ONLY 미스터리 해소, [그래픽 가속 재조사](2026-11-13-graphics-acceleration-recheck.md) §3-3(유물 확정).
+
 **핵심 판정:** Weston/Hyprland가 Turnip/KGSL을 쓴다는 사실만으로 Android Surface까지 zero-copy라고 말할 수 없다. last-mile Present는 AHB 설치 전 **CPU copy가 실측**됐고, AHB 설치 후 GPU present copy로 바뀐 **별도 실측**이 있다.
 
 ### 2026-10-19 AHB Present 재확인 **[실측]**
@@ -222,7 +224,9 @@ upstream stock Aquamarine env 문서에는 이 Android 플래그가 없다([docs
 
 [DroidDesk](https://github.com/orailnoor/DroidDesk): native Termux DE(XFCE 등) → Termux:X11 **1홉**, Turnip/Zink; PRoot는 TUR에 없는 앱용. UI/유지보수가 단순한 이유.
 
-현재 Omarchy: Termux:X11 → native Weston(AHB) → PRoot Hyprland(KGSL) **2홉**. GPU present는 이미 열려 있어도 nesting·`glFinish`·PRoot가 남는다. 다음 진짜 GPU 이득 후보: (1) Hyprland export의 native-fence로 `glFinish` 제거, (2) DroidDesk식 1홉(native compositor/app → X11) 실험 프로필 — Omarchy 기본 스택 교체가 아님.
+현재 Omarchy: Termux:X11 → native Weston(AHB) → PRoot Hyprland(KGSL) **2홉(컴포지터 홉 — Weston·Hyprland 2단)**. GPU present는 이미 열려 있어도 nesting·`glFinish`·PRoot가 남는다. 다음 진짜 GPU 이득 후보: (1) Hyprland export의 native-fence로 `glFinish` 제거, (2) DroidDesk식 1홉(native compositor/app → X11) 실험 프로필 — Omarchy 기본 스택 교체가 아님.
+
+> **[단위 정정 2026-11-13]** 위 "N홉"은 **컴포지터 홉**(합성 단계 수) 기준이다. 표시 경계 수 기준(예: chrome→Xwayland→Hyprland→Weston→termux-x11)으로 세면 다른 값이 나오므로, 이후 문서는 "N홉(컴포지터)"/"N홉(표시 경계)"처럼 단위를 명시한다 — [재조사](2026-11-13-graphics-acceleration-recheck.md) §3-5.
 
 ### 개발 트랙 (2026-10-19)
 

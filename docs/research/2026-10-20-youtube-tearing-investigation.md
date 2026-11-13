@@ -38,6 +38,7 @@ YouTube 재생 시 화면이 위에서 아래로 주사선처럼 그려지며 �
   dmabuf 버퍼 매니저를 초기화하지 못하고 GL을 비활성화(SHM+llvmpipe)한다.
   (`wayland_buffer_manager_gpu.cc: Failed to initialize drm render node handle`)
 - 이 기기 KGSL에는 DRM 노드가 없다(커널 minigbm 없음).
+  > **[정정 2026-11-13]** kgsl 인터페이스(`/dev/kgsl-3d0`) 한정으로는 참이지만, 기기 수준 결론으로는 오류다. 같은 날 아래 §2차 심화에서 `/dev/dri/renderD128`·`/dev/dri/card0`(msm_drm) 실재가 확인됐고, 차단 원인은 노드 부재가 아니라 SELinux `graphics_device` 도메인의 open 거부다. 정정 확정 근거: [그래픽 가속 재조사](2026-11-13-graphics-acceleration-recheck.md) §1.3·§3-1.
 - 따라서 **게스트 Chromium의 HW Wayland direct present는 DRM 노드 문제가 풀리기 전까지 불가**.
 
 ## 2차 심화 (2026-10-20 오후) — DRM 노드 실체와 A/B 측정
