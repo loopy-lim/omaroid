@@ -15,6 +15,10 @@
 
 ## 별도 Arch rootfs용 Zstandard 디코더 (2026-10-07)
 
+> **[상태 2026-11-13]** 이 절이 기록한 `zstd.lock.json`과 `tools/build_zstd_android.py`는
+> 2026-10-19 Termux 전용 재구성(f6734c1)에서 APK 경로와 함께 삭제됐다. 이하 라이선스·출처
+> 기록은 과거 배포 APK의 해당 산출물에 대한 기록으로 보존한다.
+
 [Zstandard 1.5.7](https://github.com/facebook/zstd/releases/tag/v1.5.7)의 커밋
 `f8745da6ff1ad1e7bab384bd1f9d742439278e99`와 아카이브 SHA-256은
 `zstd.lock.json`에 고정한다. 이중 라이선스 중 BSD-3-Clause를 선택하며,
@@ -28,8 +32,12 @@
 
 ## 선택적 Android VirGL bridge (2026-10-06)
 
+> **[상태 2026-11-13]** `virgl.lock.json`과 `tools/build_virgl_android.py`는
+> 2026-10-19 Termux 전용 재구성(f6734c1)에서 APK 경로와 함께 삭제됐다. 이하
+> 라이선스·출처 기록은 과거 배포 APK의 해당 산출물에 대한 기록으로 보존한다.
+
 VirGL 1.3.0와 libepoxy 1.5.10 소스, Termux Android 패치를
-[virgl.lock.json](virgl.lock.json)의 SHA256/커밋으로 고정하고
+`virgl.lock.json`의 SHA256/커밋으로 고정하고
 `tools/build_virgl_android.py`로 Android NDK 27.1.12297006 API28 ARM64 PIE를 빌드한다.
 두 upstream의 MIT 라이선스와 Termux 패치 라이선스 원문은 APK의
 `VIRGL-LICENSES.txt`에 포함한다. 정적 libepoxy는 Android 시스템 EGL/GLES를 런타임에 연결한다.
@@ -129,6 +137,10 @@ syscall stop용 임시 x7 값이 guest 시그널 컨텍스트에 쓰이지 않�
 
 ## Linux WebKit 브라우저
 
+> **[상태 2026-11-13]** 이 절이 참조하는 `desktop.lock.json`은 2026-10-19 Termux 전용
+> 재구성(f6734c1)에서 APK 데스크톱 이미지 경로와 함께 삭제됐다. 이하 라이선스·출처
+> 기록은 과거 배포 산출물에 대한 기록으로 보존한다.
+
 데스크톱 이미지는 `desktop.lock.json`에 고정한 Alpine ARM64
 `webkit2gtk-4.1` `2.48.1-r1` 패키지의
 `/usr/libexec/webkit2gtk-4.1/MiniBrowser`를 포함한다. WebKitGTK와 JavaScriptCore는
@@ -188,6 +200,10 @@ BSD-3-Clause의 [Hyprland](https://github.com/hyprwm/Hyprland/tree/efb5099378007
 및 [Aquamarine](https://github.com/hyprwm/aquamarine/tree/f31c47a1b9d300847d8fc3108ad959448103dfc1)
 소스를 사용한다. 각 소스 아카이브 SHA-256과 upstream commit은
 `omarchy.lock.json`에, 수정 전후 파일 SHA-256은 `native/omarchy/patches/`에 기록한다.
+배포 체인(graphics_patches·hyprland_patches) 밖의 독립 후보 트랙 패치
+3종(gpu-recovery 세대·parent-refresh)의 고정과 세대 판정은
+[candidate-patches.lock.json](candidate-patches.lock.json)이 맡는다(2026-11-13,
+`tests/test_candidate_patches_lock.py`가 패치 전량 고정을 검사한다).
 별도 소스 후보마다 원본 `LICENSE`를 보존한다. 이 후보들은 현재 배포 APK에
 포함된 완성 Omarchy라는 뜻이 아니다.
 

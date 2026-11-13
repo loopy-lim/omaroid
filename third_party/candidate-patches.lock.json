@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "created": "2026-11-13",
+  "purpose": "Pin the standalone candidate-track patches that are not part of the deployed graphics chain in omarchy.lock.json (graphics_patches/hyprland_patches) or hyprtoolkit.lock.json. Integrity registry only: no build tool consumes this lock automatically. tests/test_candidate_patches_lock.py keeps it complete against the patch directory.",
+  "upstream_note": "All three patches target upstream Hyprland efb50993780079460b0cbed1363e2166a2de1d9f, the same pin as the Hyprland sources in omarchy.lock.json.",
+  "patches": [
+    {
+      "name": "hyprland-gpu-recovery",
+      "track": "gpu-recovery-watchdog",
+      "status": "superseded",
+      "status_note": "First-generation watchdog candidate. recovery06 showed the software retry but upstream safe mode skipped the original config and startup callback, so normal GUI return was not demonstrated. Superseded by hyprland-gpu-recovery-v4 (recovery07). Evidence: docs/validation/2026-10-08-gpu-context-recovery.md.",
+      "producer_tool": "tools/prepare_omarchy_watchdog.py",
+      "patch": "native/omarchy/patches/hyprland-gpu-recovery.patch",
+      "patch_sha256": "92060045a727e670a2eba622daa6da3ca359a526718b545e492c78dedcca9a6b",
+      "metadata_file": "native/omarchy/patches/hyprland-gpu-recovery.json",
+      "metadata_sha256": "d30e1c61d1b0951bbef235a63fe6fe915cebb5913b593d9d9591cdea9ac7da39"
+    },
+    {
+      "name": "hyprland-gpu-recovery-v4",
+      "track": "gpu-recovery-watchdog",
+      "status": "current-candidate",
+      "status_note": "Current watchdog generation. recovery07 (real Y900 device TB522FU, app UID 10330, separate private path cbbba746...) demonstrated GPU failure followed by same-config software retry and normal GUI return; the 2026-10-08 APK 9ea841f5... shipped v4. Not part of the current Termux session default (candidate-only track after the R8 correction in docs/research/2026-11-13-graphics-acceleration-recheck.md). Evidence: docs/validation/2026-10-08-gpu-context-recovery.md.",
+      "producer_tool": "tools/prepare_omarchy_watchdog_v4.py",
+      "patch": "native/omarchy/patches/hyprland-gpu-recovery-v4.patch",
+      "patch_sha256": "fb187b104f6415481a41e8b6dad79c948ceba84bae9d24c25345e680a095adce",
+      "metadata_file": "native/omarchy/patches/hyprland-gpu-recovery-v4.json",
+      "metadata_sha256": "ed4c1009d32150597b808eb69f105955b1df79207e6547c5c3969291c2e114fd"
+    },
+    {
+      "name": "hyprland-parent-refresh",
+      "track": "parent-refresh",
+      "status": "standalone-candidate",
+      "status_note": "Hyprland side of the parent-refresh track built by tools/build_omarchy_refresh.py (outside omarchy.lock.json hyprland_patches; android/assets/omarchy-native/provenance.json schema 2 binds the packaged Hyprland binary f9bef874... to build/omarchy-refresh-20261008). Its Aquamarine counterpart (aquamarine-parent-refresh) is pinned in omarchy.lock.json graphics_patches. The ARM-VM regression probe is native/omarchy/tests/probe_parent_refresh.py (its Rust parent fixture native/omarchy/tests/refresh_parent/ was removed on 2026-11-13 after f6734c1 removed native/wayland-host; source preserved in git history 0acf0d2..ae9e0ba).",
+      "producer_tool": "tools/build_omarchy_refresh.py",
+      "patch": "native/omarchy/patches/hyprland-parent-refresh.patch",
+      "patch_sha256": "1fd137e48eeca3a0df13946bb81ad6b4ed487e6c2de904156049b74f148a412e",
+      "metadata_file": "native/omarchy/patches/hyprland-parent-refresh.json",
+      "metadata_sha256": "7b9b2ceb7aa39496698bbe8683fb7a04c1c3ba2a6a1e40eabd050c5e833db714"
+    }
+  ]
+}
