@@ -1,7 +1,14 @@
 __pycache__/
 *.pyc
 .DS_Store
-build/
+
+# Build outputs stay local; only diagnostic JSON receipts cited as evidence in
+# docs are selectively committable (policy: docs/validation/receipt-policy.md).
+build/*
+!build/diagnostics/
+build/diagnostics/**
+!build/diagnostics/**/
+!build/diagnostics/**/*.json
 native/**/target/
 
 # Download caches and separately managed public distribution repository
