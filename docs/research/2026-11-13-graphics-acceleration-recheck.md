@@ -41,8 +41,8 @@
 
 - 문서 코퍼스: `HYPRLAND_GL_DMABUF_EXPORT=1` 세션에서 Hyprland fd `/dmabuf:`≥6·`anon_inode:sync_file`≥6 관측 및 SHM readback 로그 부재([next](2026-10-19-y900-graphics-acceleration-next.md) §7 [실측 재인용]), Weston fd dmabuf 24·memfd 0([freeze lease](2026-10-21-video-freeze-lease-patches.md) §AQ_SHM_ONLY 정정 [실측 재인용]) → Hyprland→Weston export가 동작.
 - 커널: kgsl exporter 없음(§1.2).
-- **[추론] 해석**: Mesa freedreno/Turnip의 `FD_KGSL_ENABLE_DMABUF` 경로가 "dmabuf heap에서 할당 → kgsl에 import" 방식이면 exporter가 필요 없으므로 양자는 모순 없다. `CONFIG_QCOM_DMABUF_HEAPS=m`가 heap 공급원으로 지탱한다.
-- **[실측 공백]** ① Turnip/freedreno 사용자 공간에서 `FD_KGSL_ENABLE_DMABUF` 구현 확인(이번 세션에서 Mesa 미러 접속 불가 — GitHub raw·freedesktop GitLab 모두 이 박스에서 404, gitignore된 `build/` 작업사본에도 Mesa 사본 없음 재검색 확인). ② 라이브 세션에서 Hyprland/Weston의 `/dev/dma_heap` 열기 여부(proc fd·strace) 확인. ①②가 잡히면 [추론]을 [재검증]으로 승격.
+- **[재검증] 해석**: Mesa Turnip kgsl가 "dmabuf heap에서 할당 → kgsl에 import"하므로 exporter ioctl이 없어도 Hyprland→Weston dmabuf export와 모순 없다(`CONFIG_QCOM_DMABUF_HEAPS=m` 지탱). 식별자 `FD_KGSL_ENABLE_DMABUF`는 실재하지 않으며 동일 기능이 무조건 구현됨(§1.4-a·§1.4-b).
+- **[실측 공백 → 해소]** ① Turnip/freedreno 사용자 공간에서 `FD_KGSL_ENABLE_DMABUF` 구현 확인 — §1.4-a. ② 라이브 `/dev/dma_heap` 열기(proc fd·strace) — §1.4-b. ①② 충족으로 아래 [추론]을 [재검증]으로 승격.
 
 #### 1.4-a ① 해소 (2026-11-13 후속 조사, GitHub 이슈 #6)
 
@@ -53,7 +53,20 @@ Mesa main을 freedesktop GitLab raw/API로 직접 확인(직전 세션의 404와
   - 네이티브 shareable BO 할당 `kgsl_bo_init`(L297 `TU_BO_ALLOC_SHAREABLE`) → `bo_init_new_dmaheap`(L81): `DMA_HEAP_IOCTL_ALLOC`(`/dev/dma_heap/system`, ION 폴백 2종) → `tu_bo_init_dmabuf`(L105)로 kgsl import. import는 `kgsl_bo_init_dmabuf`(L434)의 `IOCTL_KGSL_GPUOBJ_IMPORT` + `KGSL_USER_MEM_TYPE_DMABUF`(L448).
   - export `kgsl_bo_export_dmabuf`(L504): kgsl export ioctl 없이 `os_dupfd_cloexec(bo->shared_fd)` — 비-shareable 네이티브 BO는 `kgsl_bo_init`(L405)에서 `shared_fd = -1`이지만, `TU_BO_ALLOC_SHAREABLE` 네이티브 BO와 import된 BO는 `kgsl_bo_init_dmabuf`(L486)에서 dma_heap/ION 원본(또는 import된) fd의 dup이 `shared_fd`로 설정되므로 **모든 shareable BO export 가능**. kgsl exporter ioctl 부재와 실측 dmabuf export 관측의 양립이 코드 수준에서 완결 설명된다.
   - 도입: MR !14928 "turnip/kgsl: Support external memory via ION/DMABUF buffers"(Danylo Piliaiev, 2024-07 병합). GL freedreno의 kgsl 백엔드는 미머지 MR !21570(closed)뿐이므로 GL은 zink→Turnip 경로일 때만 위 메커니즘을 탄다.
-- **판정**: 위 [추론]의 메커니즘 "dma_heap 할당 → kgsl import"가 upstream 구현 그 자체로 확인(① 충족). 다만 승격 요건은 ①② 둘 다이므로, 라이브 Hyprland/Weston의 `/dev/dma_heap` fd 확인(②) 전까지 §4의 [추론] 표기는 유지하고 근거 강화만 기록한다. `CONFIG_QCOM_DMABUF_HEAPS=m`과의 정합도 그대로 성립.
+- **판정(①)**: 위 메커니즘 "dma_heap 할당 → kgsl import"가 upstream 구현 그 자체로 확인. ②는 §1.4-b.
+
+#### 1.4-b ② 해소 (2026-11-13 후속 실측, GitHub 이슈 #6, Tailscale ADB)
+
+기기 `Y900-REDACTED`(TB522FU) · Termux Turnip ICD `Mesa 26.3.0-devel` · Adreno 830v1. Omarchy/Hyprland 세션은 2026-10-23 Termux 재설치로 부재 → **동일 Mesa 경로**를 `experiments/dma-heap-turnip-probe/`로 재현(Hyprland는 Turnip shareable BO를 씀).
+
+| 프로브 | 결과 |
+| --- | --- |
+| `probe_heap_ioctl` | `OPEN /dev/dma_heap/system OK` → `DMA_HEAP_IOCTL_ALLOC` → `BUF_LINK /dmabuf:` |
+| `probe_export` (Vulkan exportable buffer) | device 생성 직후 fd에 `/dev/kgsl-3d0`+`/dev/dma_heap/system` 상주; alloc 후 `/dmabuf:` 추가; `vkGetMemoryFdKHR` → `/dmabuf:` |
+| strace | `openat(... "/dev/dma_heap/system")=4`, `ioctl(4, DMA_HEAP_IOCTL_ALLOC)=0` |
+| apt `weston 16.0.2` headless(클라이언트 없음) | `dma_heap=0 dmabuf=0 kgsl=0` — **importer**는 heap device를 열지 않음(기존 코퍼스 Weston dmabuf≥24는 클라이언트 attach 결과) |
+
+**판정**: [추론] "dma_heap 할당 → kgsl import"를 [재검증]으로 승격. 할당 주체는 Turnip(kgsl 백엔드), Weston은 dmabuf import만 수행. `CONFIG_QCOM_DMABUF_HEAPS=m` 정합 유지. Hyprland 바이너리 자체 fd는 Omarchy 재설치(후속) 후 재확인 가능하나, 드라이버 경로는 본 실측으로 닫힘.
 
 ### 1.5 구조적 차단 2건 — kernel followup remaining 상태 갱신
 
@@ -110,7 +123,7 @@ AHB present offload(N/N 세션 다수), Hyprland export fence handoff(ok 카운�
 "SHM 출력" 서술 일괄 유물화(§3-3), R5:40 기기 수준 서술(§3-1), 홉 수 무단위 혼용(§3-5).
 
 ### 신규 확정 (이번 재조사)
-1. kgsl **dmabuf importer-only**(export ioctl 부재) — 실측 export 경로는 heap 할당→import로 설명 가능하나 [추론] 단계(§1.4).
+1. kgsl **dmabuf importer-only**(export ioctl 부재) — 실측 export 경로는 heap 할당→import로 설명되며 [재검증](§1.4-a·§1.4-b).
 2. renderD128은 msm_drm(디스플레이) 소유 — 게스트 DRM 노드 요구는 구조적으로 충족 불가(§1.3).
 3. **커널 실험 축 BLOCKED(부트로더 잠금 전제)**: 모듈 서명 게이트 + dts 미공개(§1.5). 잠금 상태는 미측정(§5-8)이며 잠금이어야 이 결론이 선다. 잔여 최적화 노력은 전량 사용자 공간 축으로 좁힌다.
 4. Adreno 830 gen8_3_0 커널 지원·펌웨어 명명 확정(§1.2) — 기기 관측 "830v1"과 정합.
@@ -119,7 +132,7 @@ AHB present offload(N/N 세션 다수), Hyprland export fence handoff(ok 카운�
 
 1. **Thread-1 3항 분해**(R4 실험 A; 스캐폴드 `experiments/termux-x11-thread1-profile/`가 2026-11-13 미추적 상태로 작성됨 — 계측 빌드·실측은 아직) — 계속 최우선. video/scroll 부하 조건 포함.
 2. 기기 Weston 버전 확정 + occlusion 패치 착수(R8 후속; §3-4 해소).
-3. §1.4 [추론] 승격: `FD_KGSL_ENABLE_DMABUF` 구현 확인(Mesa 소스) + 라이브 `/dev/dma_heap` fd 확인. — **① 완료(§1.4-a, 2026-11-13)**: 해당 환경변수는 upstream 부재, 동일 기능이 Turnip kgsl에 무조건 구현(dma_heap→`GPUOBJ_IMPORT`, export=fd dup). 잔여는 ② 라이브 fd 확인뿐.
+3. §1.4 [추론] 승격: `FD_KGSL_ENABLE_DMABUF` 구현 확인(Mesa 소스) + 라이브 `/dev/dma_heap` fd 확인. — **완료(§1.4-a·§1.4-b, 2026-11-13)**: 환경변수 부재·Turnip 무조건 구현(①) + 기기 Turnip `openat(/dev/dma_heap/system)`·`DMA_HEAP_IOCTL_ALLOC`·`/dmabuf:` export 실측(②). Weston headless는 heap 미오픈(importer). GitHub 이슈 #6.
 4. 진단 영수증 보관 정책(§2-1) — `build/diagnostics/` 선별 커밋. — **수립 완료(2026-11-13)**: [보관 정책](../validation/receipt-policy.md)(하이브리드 — JSON 선별 커밋 + 해시 위임, 감사 결과 포함). 소급 커밋은 기기 세션 필요.
 5. 문서 정정 주석 4건(R5:40, R2 SHM 표, C:55, 홉 단위). — **완료(2026-11-13)**: GitHub 이슈 #9 4곳 원문 보존 + 정정·해소 주석 반영.
 6. 댕글링 의존성 2건(§2-2, §2-3) + 미고정 패치 3종 lock 등재(§2-5) 정리. — **완료(2026-11-13)**: `refresh_parent/` 제거 + `probe_parent_refresh.py` 방어 수정, `NOTICE.md` 3절 상태 주석, `third_party/candidate-patches.lock.json` 및 `tests/test_candidate_patches_lock.py` 추가(GitHub 이슈 #10).
@@ -134,4 +147,4 @@ AHB present offload(N/N 세션 다수), Hyprland export fence handoff(ok 카운�
   - msm_kgsl.h 전 ioctl 매크로 grep(66종)·DMABUF·export 부재는 본선에서 직접 수행(로컬 캐시 /tmp/msm_kgsl_tb522fu.h)
 - 저장소 파일: `native/omarchy/patches/aquamarine-video-freeze.{patch,json}`, `third_party/omarchy.lock.json`, `termux/omarchy_android.py`, `experiments/hyprland-export-fence/{apply.py,apply-aquamarine-handoff.py,README.md,HANDOFF.md}`, `experiments/termux-{va-batch-sync,x11-ahb-wsi}/`, `experiments/xshmfence-futex/`, `third_party/NOTICE.md`
 - 재인용 실측: R1/R2/R4/R5/R6/R7/R8 및 plans/2026-10-20-gpu-aggressive-defaults.md의 세션 영수증 인용(원본은 기기 `build/diagnostics/` — §2-1 공백 참조)
-- 조사 방법: 3개 병행 독립 조사(코드 트리 감사 / 커널 트리 핀 SHA 조사 / 문서 코퍼스 전문 종합) + 본선 직접 확인(freeze lease·VideoDirect·UAPI 헤더·패치 lock 집계·트리 파일 수). 초안 수치 일부(96 추적 파일·46 ioctl·"패치 전량 고정")는 독립 리뷰 2건(인용 증거 감사·정합성 감사)에서 정정됨 → 83·66·13/16. Mesa 미러는 본 조사 시점 박스에서 접속 불가(§1.4; 후속 2026-11-13 세션에서 #10으로 16/16 lock 완료, #6-1로 freedesktop GitLab raw `tu_knl_kgsl.cc` 직접 확인 완료 — §1.4-a).
+- 조사 방법: 3개 병행 독립 조사(코드 트리 감사 / 커널 트리 핀 SHA 조사 / 문서 코퍼스 전문 종합) + 본선 직접 확인(freeze lease·VideoDirect·UAPI 헤더·패치 lock 집계·트리 파일 수). 초안 수치 일부(96 추적 파일·46 ioctl·"패치 전량 고정")는 독립 리뷰 2건(인용 증거 감사·정합성 감사)에서 정정됨 → 83·66·13/16. Mesa 미러는 본 조사 시점 박스에서 접속 불가(§1.4; 후속 2026-11-13 세션에서 #10으로 16/16 lock 완료, #6-1로 freedesktop GitLab raw `tu_knl_kgsl.cc` 직접 확인 완료 — §1.4-a; #6-2로 Tailscale ADB 기기 Turnip `dma_heap` 실측·Weston importer 대조 완료 — §1.4-b, `experiments/dma-heap-turnip-probe/`).
