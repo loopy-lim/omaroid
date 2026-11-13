@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Bounded real Hyprland/Aquamarine refresh regression in the owned ARM VM."""
+"""Bounded real Hyprland/Aquamarine refresh regression in the owned ARM VM.
+
+The Rust parent fixture (tests/refresh_parent/) depended on native/wayland-host,
+which was removed in the 2026-10-19 Termux reorg (f6734c1), and tests/refresh_parent/
+itself was removed in the 2026-11-13 cleanup; its source is preserved in git history
+(0acf0d2..ae9e0ba). This probe therefore requires a parent binary built from that tree.
+"""
 import argparse
 import hashlib
 import json
@@ -172,9 +178,11 @@ def main():
                                           and stage["parent_frame_callbacks"] > 0 for stage in result["stages"]) \
             and result.get("hyprland_alive") and result["parent_exit"] == 0 and not result["protocol_error"]:
         result["status"] = "parent-refresh-reference-passed"
+    parent_source = Path(__file__).parent / "refresh_parent/src/main.rs"
     result["sha256"] = {"hyprland": digest(binary), "aquamarine": digest(library),
                         "parent": digest(args.parent), "probe": digest(Path(__file__)),
-                        "parent_source": digest(Path(__file__).parent / "refresh_parent/src/main.rs")}
+                        "parent_source": digest(parent_source) if parent_source.is_file() else None,
+                        "parent_source_git_history": "0acf0d2..ae9e0ba"}
     (args.output / "receipt.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result))
     return 0 if result["status"] == "parent-refresh-reference-passed" else 1
