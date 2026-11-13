@@ -31,7 +31,7 @@
 
 ### B. DRM render node 대체(vkms wrap) — **보류**
 
-게스트 Chromium ozone-wayland의 DRM 노드 요구를 우회하는 커널/드라이버 수준 실험. 이번 네이티브 브라우저 기본화로 브라우저가 게스트 4홉을 떠나므로, 이 후보의 수혜 범위가 게스트 앱으로 축소된다. 비용 대비 우선순위 하락 — 재평가 트리거: 네이티브 브라우저 전환 후에도 게스트 Wayland 앱 수요가 남을 때.
+게스트 Chromium ozone-wayland의 DRM 노드 요구를 우회하는 커널/드라이버 수준 실험. 이번 네이티브 브라우저 기본화로 브라우저가 게스트 4홉(**표시 경계 홉** — chrome→Xwayland→Hyprland→Weston→termux-x11; 컴포지터 홉으로는 2홉)을 떠나므로, 이 후보의 수혜 범위가 게스트 앱으로 축소된다. 비용 대비 우선순위 하락 — 재평가 트리거: 네이티브 브라우저 전환 후에도 게스트 Wayland 앱 수요가 남을 때.
 
 ### C. Chromium ozone-wayland dmabuf-only 폴백 패치 — **보류**
 
