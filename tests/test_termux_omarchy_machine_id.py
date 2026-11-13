@@ -46,9 +46,9 @@ class MachineIDTests(unittest.TestCase):
         self.path = Path(self.tmp.name).resolve()
         self.home, self.prefix = self.path / 'home', self.path / 'prefix'
         self.home.mkdir(mode=0o700); self.prefix.mkdir(mode=0o700)
-        self.root = self.home / '.local/share/loopy-omarchy'
+        self.root = self.home / '.local/share/omaroid'
         self.root.mkdir(parents=True, mode=0o700)
-        self.container = self.prefix / 'var/lib/proot-distro/containers/loopy-omarchy'
+        self.container = self.prefix / 'var/lib/proot-distro/containers/omaroid'
         self.rootfs = self.container / 'rootfs'
         self.rootfs.mkdir(parents=True, mode=0o700)
         self.etc, self.dbus = self.rootfs / 'etc/machine-id', self.rootfs / 'var/lib/dbus/machine-id'
@@ -61,7 +61,7 @@ class MachineIDTests(unittest.TestCase):
                                     FILE_SHA={'fixture': sha(backend.read_bytes())})
         patch.start(); self.addCleanup(patch.stop)
         self.base = dict(schema=1, phase='INSTALLED', uid=os.getuid(), root=identity(self.root),
-            home=str(self.home), prefix=str(self.prefix), container='loopy-omarchy',
+            home=str(self.home), prefix=str(self.prefix), container='omaroid',
             bundle_sha256=self.m.base.OUTER_SHA, container_identity=identity(self.container),
             rootfs_identity=identity(self.rootfs), managed_files={'weston/x11-backend.so': sha(backend.read_bytes())})
         self.write_json(self.root / 'install.json', self.base)

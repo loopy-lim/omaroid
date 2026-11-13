@@ -35,7 +35,7 @@ VirGL 서버·소켓은 같은 앱 UID로 준비됐다. 실제 virpipe client는
 
 - 누락된 `mesa-dri-gallium 25.1.9-r0`를 기존 Mesa와 같은 source commit으로 고정했다. 공식 APK SHA256·APKINDEX control·datahash·dependency closure를 검증한다.
 - child마다 5초 제한, stdout/stderr 크기 제한, 실제 UID·JSON·renderer·픽셀 검증을 적용한다. 잘못된 보고서와 다른 세션의 증거는 Cairo 또는 검사 대기로 처리한다.
-- `loopy-gl <명령>`은 현재 세션에서 확인된 software GL을 적용한다. `loopy-gl --virgl <명령>`은 검증된 proxy와 소켓을 추가로 요구한다. 게스트 EGL/GL 버전 override·loader 환경은 검사와 일치하도록 제거한다.
+- `omaroid-gl <명령>`은 현재 세션에서 확인된 software GL을 적용한다. `omaroid-gl --virgl <명령>`은 검증된 proxy와 소켓을 추가로 요구한다. 게스트 EGL/GL 버전 override·loader 환경은 검사와 일치하도록 제거한다.
 - 데스크톱 앱 메뉴 **GPU alternatives / check**에서 현재 상태, CPU GL 창 검사, VirGL 창 검사, 재검사, Android 설정·브라우저 이동을 제공한다. 재검사는 실행 중인 앱이나 세션을 재시작하지 않는다.
 - GL 창 초기화 실패는 GTK Cairo 설명 창으로 내려가며 세션을 유지한다. 진단 창은 실제 GL readback과 계속되는 재그리기를 사용한다.
 - **설정 → 실사용 준비 · 권한/진단 → 대체 방법**에서 기본 입력, 접근성 연결, 일반 pointer 입력, 키보드 설정·IME 선택, 고급 경로의 조건을 안내한다. Android 설정 화면이 없으면 일반 설정으로 이어지며 Linux를 유지한다.

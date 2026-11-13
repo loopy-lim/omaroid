@@ -9,7 +9,7 @@ FILES = ('runtime.py', 'processes.py', 'preferences.py', 'i3.config')
 
 
 def install(home, source):
-    root = private_directory(home, '.local/share/loopy-native')
+    root = private_directory(home, '.local/share/omaroid-native')
     manifest = read_json(root / 'installed.json') or {'files': {}}
     records = {}
     # Validate the whole upgrade before replacing any managed executable.

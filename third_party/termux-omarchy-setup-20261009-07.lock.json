@@ -21,13 +21,13 @@
       "bytes": 1070,
       "mode": 384,
       "sha256": "1285802f4c30eb389f65a9e0aadb307802778937e477b81423e1a7112b9fa867",
-      "source": "build/deliverables/LoopyOmarchy-Termux-native-setup-20261009-05/Omarchy-LICENSE"
+      "source": "build/deliverables/Omaroid-Termux-native-setup-20261009-05/Omarchy-LICENSE"
     },
     "Weston-COPYING": {
       "bytes": 1393,
       "mode": 384,
       "sha256": "d4a8dc24555cbd8aa564147b537b792a103d2a3ecb6a80b2bf6494a0e6e19e34",
-      "source": "build/deliverables/LoopyOmarchy-Termux-native-setup-20261009-05/Weston-COPYING"
+      "source": "build/deliverables/Omaroid-Termux-native-setup-20261009-05/Weston-COPYING"
     },
     "bat-0.26.1-3-aarch64.pkg.tar.xz": {
       "bytes": 2197780,
@@ -708,7 +708,7 @@
       "source": "build/diagnostics/termux-omarchy-tools-payload-20261009-01/zsh-syntax-highlighting-0.8.0-2-any.pkg.tar.xz.sig"
     }
   },
-  "kit": "LoopyOmarchy-Termux-native-setup-20261009-07",
+  "kit": "Omaroid-Termux-native-setup-20261009-07",
   "schema": 1,
   "sourceClosure": [
     "omarchy.py",

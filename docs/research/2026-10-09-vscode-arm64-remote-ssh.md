@@ -17,13 +17,13 @@
 
 | 항목 | 게스트 경로 |
 |---|---|
-| 공식 코드·번들 라이브러리 | `/opt/loopy-vscode/1.141.0/` |
-| 전용 설정 | `/opt/loopy-vscode/1.141.0/data/user-data/` |
-| 설정 파일을 추가할 위치 | `/opt/loopy-vscode/1.141.0/data/user-data/User/settings.json` |
-| 전용 확장 | `/opt/loopy-vscode/1.141.0/data/extensions/` |
+| 공식 코드·번들 라이브러리 | `/opt/omaroid-vscode/1.141.0/` |
+| 전용 설정 | `/opt/omaroid-vscode/1.141.0/data/user-data/` |
+| 설정 파일을 추가할 위치 | `/opt/omaroid-vscode/1.141.0/data/user-data/User/settings.json` |
+| 전용 확장 | `/opt/omaroid-vscode/1.141.0/data/extensions/` |
 | 임시 파일 | `/run/user/1000` (기존 짧은 bind 경로, 새로 생성하지 않음) |
-| CLI/GUI 실행기 | `/usr/local/bin/loopy-vscode` |
-| 앱 메뉴 항목 | `/usr/share/applications/loopy-vscode.desktop` |
+| CLI/GUI 실행기 | `/usr/local/bin/omaroid-vscode` |
+| 앱 메뉴 항목 | `/usr/share/applications/omaroid-vscode.desktop` |
 
 설치 기록은 Termux 관리 루트의 `vscode-install.json`이다. 전체 SHA·크기, ARM64 ELF 및 제품 버전, 압축 경로·개수·총 크기를 먼저 검증한다. 소유 UID와 기존 루트/컨테이너/PRoot guard를 확인하고 설치 및 runtime-control 잠금을 획득한 뒤, 새 전용 버전 디렉터리에만 복사한다. 0700/0600으로 정규화하고 원자적으로 게시한다. 알 수 없는 기존 버전, 실행기, 부분 설치, 바뀐 기록은 보존하고 거절한다. 정상 반복 실행은 기록을 포함해 다시 쓰지 않으며, 이미 생성된 전용 설정/확장은 검증 대상 코드와 분리해 보존한다.
 

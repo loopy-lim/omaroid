@@ -21,7 +21,7 @@ def main():
     args = parser.parse_args()
     hostname = Path("/etc/hostname")
     if ROOT != Path("/workspace") or os.getuid() != 0 or os.uname().machine != "aarch64" \
-            or not hostname.is_file() or hostname.read_text().strip() != "loopy-omarchy-build":
+            or not hostname.is_file() or hostname.read_text().strip() != "omaroid-build":
         parser.error("requires root in the named scoped Arch ARM reference VM")
     if args.output.exists() or args.output.is_symlink():
         parser.error("refuse to overwrite an installation receipt")

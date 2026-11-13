@@ -62,7 +62,7 @@ try:
  assert transport.get_remote_server_key().asbytes()==base64.b64decode(value['public_key'].split()[1])
  transport.auth_none('loopy-fixture')
  channel=transport.open_session(timeout=5);channel.settimeout(5)
- start=time.monotonic();channel.exec_command('loopy-remote-witness')
+ start=time.monotonic();channel.exec_command('omaroid-remote-witness')
  data=b''
  while True:
   part=channel.recv(4096)

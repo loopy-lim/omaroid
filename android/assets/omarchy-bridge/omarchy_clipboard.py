@@ -76,11 +76,11 @@ class Records:
 
 class Relay:
     def __init__(self, directory, token):
-        import loopy_input
+        import omaroid_input
         from wayland_clipboard import Client
         self.records, self.client, self.previous_revision = Records(directory, token), None, None
         try:
-            self.client = Client(loopy_input._socket_path(), self.records.export)
+            self.client = Client(omaroid_input._socket_path(), self.records.export)
         except BaseException:
             self.close(); raise
 

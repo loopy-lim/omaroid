@@ -11,9 +11,9 @@
       "status_note": "First-generation watchdog candidate. recovery06 showed the software retry but upstream safe mode skipped the original config and startup callback, so normal GUI return was not demonstrated. Superseded by hyprland-gpu-recovery-v4 (recovery07). Evidence: docs/validation/2026-10-08-gpu-context-recovery.md.",
       "producer_tool": "tools/prepare_omarchy_watchdog.py",
       "patch": "native/omarchy/patches/hyprland-gpu-recovery.patch",
-      "patch_sha256": "92060045a727e670a2eba622daa6da3ca359a526718b545e492c78dedcca9a6b",
+      "patch_sha256": "04d8213b1e117dc15761da27fe8f04efe206a3dad94bf7922a09b9ae72d67a63",
       "metadata_file": "native/omarchy/patches/hyprland-gpu-recovery.json",
-      "metadata_sha256": "d30e1c61d1b0951bbef235a63fe6fe915cebb5913b593d9d9591cdea9ac7da39"
+      "metadata_sha256": "aa96e38af8771f5cd0f2e541baaa82a6f486bbc136bd278fd6ed455d61e03127"
     },
     {
       "name": "hyprland-gpu-recovery-v4",
@@ -22,9 +22,9 @@
       "status_note": "Current watchdog generation. recovery07 (real Y900 device TB522FU, app UID 10330, separate private path cbbba746...) demonstrated GPU failure followed by same-config software retry and normal GUI return; the 2026-10-08 APK 9ea841f5... shipped v4. Not part of the current Termux session default (candidate-only track after the R8 correction in docs/research/2026-11-13-graphics-acceleration-recheck.md). Evidence: docs/validation/2026-10-08-gpu-context-recovery.md.",
       "producer_tool": "tools/prepare_omarchy_watchdog_v4.py",
       "patch": "native/omarchy/patches/hyprland-gpu-recovery-v4.patch",
-      "patch_sha256": "fb187b104f6415481a41e8b6dad79c948ceba84bae9d24c25345e680a095adce",
+      "patch_sha256": "19d5ed364412020babb3e19249d3bac1fdfad4b3763a06eae607d63fd9f9ba19",
       "metadata_file": "native/omarchy/patches/hyprland-gpu-recovery-v4.json",
-      "metadata_sha256": "ed4c1009d32150597b808eb69f105955b1df79207e6547c5c3969291c2e114fd"
+      "metadata_sha256": "eaf04799172775f86c0e4400023ef70ea3bb513df5468a976d9a2906757e1ca0"
     },
     {
       "name": "hyprland-parent-refresh",

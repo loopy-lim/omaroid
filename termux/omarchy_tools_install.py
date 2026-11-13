@@ -85,10 +85,10 @@ def install(directory, home, prefix, *, korean_input=False):
     payload = validate(directory, korean_input=korean_input)
     journal = 'korean-input-install.json' if korean_input else JOURNAL
     home, prefix = Path(home).resolve(strict=True), Path(prefix).resolve(strict=True)
-    root = home / '.local/share/loopy-omarchy'; rootfs = prefix / 'var/lib/proot-distro/containers' / base.CONTAINER / 'rootfs'
+    root = home / '.local/share/omaroid'; rootfs = prefix / 'var/lib/proot-distro/containers' / base.CONTAINER / 'rootfs'
     fd, locks = None, []
     try:
-        fd = base.walk(home, '.local/share/loopy-omarchy')
+        fd = base.walk(home, '.local/share/omaroid')
         base.require(fd is not None and stat.S_IMODE(os.fstat(fd).st_mode) == 0o700)
         locks.append(adapters.lock(fd, 'install.lock'))
         locks.append(adapters.lock(fd, 'runtime-control.lock'))

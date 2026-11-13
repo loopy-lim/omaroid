@@ -45,7 +45,7 @@ Further full-menu service coverage remains beyond this focused adapter change. O
 
 ## Keep the Android bridge ownership explicit
 
-The APK-owned path is different: `android/src/dev/loopy/desktop/OmarchyShellStartup.java:24` derives shell/menu/network adapters; `android/assets/omarchy-bridge/platform_action.py` writes a session-scoped request under `/run/loopy`; `android/src/dev/loopy/desktop/AndroidApps.java:130` opens Android activities and handles its own application catalog. Those classes do not establish that the native Termux shell has the APK's request directory, Activity owner, or catalog. Extend the existing authenticated native Termux bridge for this runtime instead of copying the APK file-request path into it.
+The APK-owned path is different: `android/src/dev/loopy/desktop/OmarchyShellStartup.java:24` derives shell/menu/network adapters; `android/assets/omarchy-bridge/platform_action.py` writes a session-scoped request under `/run/omaroid`; `android/src/dev/loopy/desktop/AndroidApps.java:130` opens Android activities and handles its own application catalog. Those classes do not establish that the native Termux shell has the APK's request directory, Activity owner, or catalog. Extend the existing authenticated native Termux bridge for this runtime instead of copying the APK file-request path into it.
 
 ## Installation and acceptance order
 

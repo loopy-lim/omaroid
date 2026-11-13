@@ -91,10 +91,10 @@ def verify_migration(launcher, root, checked, row, after):
     try:
         require(launcher.identity(os.fstat(fd)) == row.get('backupIdentity')
                 and stat.S_IMODE(os.fstat(fd).st_mode) == 0o700
-                and os.listdir(fd) == ['loopy-omarchy'], 'terminal-update-backup')
-        original = launcher.read('loopy-omarchy', 131072, fd)
+                and os.listdir(fd) == ['omaroid'], 'terminal-update-backup')
+        original = launcher.read('omaroid', 131072, fd)
         require(hashlib.sha256(original).hexdigest() == PREVIOUS_SOURCE_SHA
-                and stat.S_IMODE(os.stat('loopy-omarchy', dir_fd=fd, follow_symlinks=False).st_mode) == 0o600,
+                and stat.S_IMODE(os.stat('omaroid', dir_fd=fd, follow_symlinks=False).st_mode) == 0o600,
                 'terminal-update-backup')
     finally: os.close(fd)
 
@@ -103,7 +103,7 @@ def migrate(launcher, checked, fd, root, original, before, data, home, prefix, p
     locks, saved = [], None
     row = dict(binding(checked), phase='BACKUP', original=dict(fingerprint=before,
         sha256=PREVIOUS_SOURCE_SHA, mode=0o700), backupDirectory='.terminal-command-backup-' + uuid.uuid4().hex)
-    temporary = '.loopy-omarchy-' + uuid.uuid4().hex
+    temporary = '.omaroid-' + uuid.uuid4().hex
     try:
         for name in ('install.lock', 'runtime-control.lock'):
             lock = os.open(name, os.O_RDWR | NOFOLLOW, dir_fd=root)
@@ -124,17 +124,17 @@ def migrate(launcher, checked, fd, root, original, before, data, home, prefix, p
                 require(launcher.fingerprint(os.fstat(lock)) ==
                         launcher.fingerprint(os.stat(name, dir_fd=root, follow_symlinks=False)), 'terminal-update-lock')
         recheck()
-        require(launcher.fingerprint(os.stat('loopy-omarchy', dir_fd=fd, follow_symlinks=False)) == before,
+        require(launcher.fingerprint(os.stat('omaroid', dir_fd=fd, follow_symlinks=False)) == before,
                 'terminal-command-changed')
         saved = save_record(launcher, root, row, prior_journal)
         os.mkdir(row['backupDirectory'], 0o700, dir_fd=root)
         backup = launcher.directory(row['backupDirectory'], root)
         try:
             row['backupIdentity'] = launcher.identity(os.fstat(backup))
-            target = os.open('loopy-omarchy', os.O_WRONLY | os.O_CREAT | os.O_EXCL | NOFOLLOW, 0o600, dir_fd=backup)
+            target = os.open('omaroid', os.O_WRONLY | os.O_CREAT | os.O_EXCL | NOFOLLOW, 0o600, dir_fd=backup)
             with os.fdopen(target, 'wb') as stream:
                 stream.write(original); stream.flush(); os.fsync(stream.fileno())
-            require(launcher.read('loopy-omarchy', 131072, backup) == original, 'terminal-update-backup')
+            require(launcher.read('omaroid', 131072, backup) == original, 'terminal-update-backup')
             os.fsync(backup); os.fsync(root)
         finally: os.close(backup)
         row['phase'] = 'UPDATING'; saved = save_record(launcher, root, row, saved)
@@ -142,11 +142,11 @@ def migrate(launcher, checked, fd, root, original, before, data, home, prefix, p
         with os.fdopen(target, 'wb') as stream:
             stream.write(data); stream.flush(); os.fchmod(stream.fileno(), 0o700); os.fsync(stream.fileno())
         recheck()
-        require(launcher.fingerprint(os.stat('loopy-omarchy', dir_fd=fd, follow_symlinks=False)) == before,
+        require(launcher.fingerprint(os.stat('omaroid', dir_fd=fd, follow_symlinks=False)) == before,
                 'terminal-command-changed')
-        os.replace(temporary, 'loopy-omarchy', src_dir_fd=fd, dst_dir_fd=fd); os.fsync(fd)
-        require(launcher.read('loopy-omarchy', len(data), fd) == data, 'terminal-command-changed')
-        row.update(phase='INSTALLED', after=launcher.fingerprint(os.stat('loopy-omarchy', dir_fd=fd, follow_symlinks=False)))
+        os.replace(temporary, 'omaroid', src_dir_fd=fd, dst_dir_fd=fd); os.fsync(fd)
+        require(launcher.read('omaroid', len(data), fd) == data, 'terminal-command-changed')
+        row.update(phase='INSTALLED', after=launcher.fingerprint(os.stat('omaroid', dir_fd=fd, follow_symlinks=False)))
         verify_migration(launcher, root, checked, row, row['after'])
         save_record(launcher, root, row, saved); saved = None
         return row
@@ -165,8 +165,8 @@ def install(source, home, prefix):
     launcher, data = load_source(source)
     checked = launcher.context(home, prefix)
     fd = launcher.walk(checked['prefix'], 'bin')
-    root = launcher.walk(checked['home'], '.local/share/loopy-omarchy')
-    name, temporary = 'loopy-omarchy', '.loopy-omarchy-' + uuid.uuid4().hex
+    root = launcher.walk(checked['home'], '.local/share/omaroid')
+    name, temporary = 'omaroid', '.omaroid-' + uuid.uuid4().hex
     result = dict(schema=1, uid=checked['uid'], command=str(Path(checked['prefix']) / 'bin' / name),
                   launcherSHA256=SOURCE_SHA, existingRuntimeChanged=False)
     try:

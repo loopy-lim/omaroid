@@ -183,7 +183,7 @@ Chromium 재실행은 profile singleton으로 기존 browser에 요청을 전달
 
 private152 .deb 추출은 시스템149를 유지하는 장점이 있지만 Chromium binary·ANGLE·Vulkan loader·resources·locale·helper와 native dependency closure, compiled PREFIX 경로를 함께 관리해야 한다. 단일 chrome 파일 복사나 guest library 혼합은 적합하지 않다. private package가 apt upgrade보다 작거나 단순하다고 볼 근거가 없어 기본 권장으로 삼지 않는다. 기존 공식 [recipe의 배포 파일 목록](https://github.com/termux/termux-packages/blob/aed8f2405a392e49b487eb7ac0ed2eded4f45015/x11-packages/chromium/build.sh)을 기준으로 한다.
 
-guest에는 고정 `loopy-native-browser` client와 별도 desktop entry를 제공하고 검증된 Omarchy browser/webapp 진입점에 연결한다. 시스템 chromium binary 자체를 덮어쓰거나 기존 사용자 커스텀 launcher 파일을 일괄 치환하지 않는다. 먼저 현재 browser.desktop, MIME default, Omarchy browser/webapp wrapper와 keybind 호출 인자를 읽어 normal URL/app URL/new-window 등 실제 사용 집합을 매핑한다. 지원하지 않는 사용자 옵션은 조용히 무시하지 말고 기존 guest151 경로를 명확히 유지한다. native profile에서 필요한 사용자 확장과 URL 동작을 확인한 뒤 기본 진입점만 바꾸고 원본·변경 digest·rollback을 보존한다. 진단용 remote-debugging port는 일반 launcher에서 열지 않는다.
+guest에는 고정 `omaroid-native-browser` client와 별도 desktop entry를 제공하고 검증된 Omarchy browser/webapp 진입점에 연결한다. 시스템 chromium binary 자체를 덮어쓰거나 기존 사용자 커스텀 launcher 파일을 일괄 치환하지 않는다. 먼저 현재 browser.desktop, MIME default, Omarchy browser/webapp wrapper와 keybind 호출 인자를 읽어 normal URL/app URL/new-window 등 실제 사용 집합을 매핑한다. 지원하지 않는 사용자 옵션은 조용히 무시하지 말고 기존 guest151 경로를 명확히 유지한다. native profile에서 필요한 사용자 확장과 URL 동작을 확인한 뒤 기본 진입점만 바꾸고 원본·변경 digest·rollback을 보존한다. 진단용 remote-debugging port는 일반 launcher에서 열지 않는다.
 
 ## 장시간 trial 종료 후 메모리 lifecycle 검토
 
@@ -203,7 +203,7 @@ local termux-va Mesa의 `src/freedreno/drm/kgsl/kgsl_bo.c`는 import마다 IOCTL
 
 부모 작업이 native browser+local video+YouTube 약120초의 RSS/FD 안정성을 확인했고, 기존 guest Code를 추가하면 process RSS+swap 합계가 약1.5–2GB 늘며 MemAvailable800MB 미만으로 내려가 browser를 종료하는 guard가 동작했다. 이 결과는 단순 Xwayland import leak 주장보다 editor workload의 추가 메모리 비용을 우선 조사할 근거다. process RSS 합계는 공유 page를 중복 계산하므로 editor backend+browser 전체 PSS/SwapPss와 MemAvailable 추세를 함께 비교한다.
 
-현재 `termux/loopy-vscode`는 공식 portable1.141.0, guest user-data/extensions 경로, `--ozone-platform=wayland`만 지정한다. `--use-gl=disabled`와 `--disable-gpu`는 이 wrapper에 없다. 현재 실제 renderer가 disabled GL이면 argv.json의 hardware acceleration 설정, inherited launch args 또는 Electron GPU 초기화 fallback을 확인해야 한다. GPU를 켠다는 것만으로 JS/editor heap이 줄어드는 것은 아니며4K texture memory가 늘 수도 있다.
+현재 `termux/omaroid-vscode`는 공식 portable1.141.0, guest user-data/extensions 경로, `--ozone-platform=wayland`만 지정한다. `--use-gl=disabled`와 `--disable-gpu`는 이 wrapper에 없다. 현재 실제 renderer가 disabled GL이면 argv.json의 hardware acceleration 설정, inherited launch args 또는 Electron GPU 초기화 fallback을 확인해야 한다. GPU를 켠다는 것만으로 JS/editor heap이 줄어드는 것은 아니며4K texture memory가 늘 수도 있다.
 
 ### 실제 패키지 및 경로
 
@@ -216,7 +216,7 @@ local termux-va Mesa의 `src/freedreno/drm/kgsl/kgsl_bo.c`는 import마다 IOCTL
 
 가장 작은 검증은 existing official guest CLI의 **serve-web backend + 같은 native Chromium profile의 editor window/tab**이다. 불가능하면 guest Linux ARM64 code-server backend가 다음이다. localhost의 사용 가능한 고정 포트에만 바인딩하고 session token/password를 사용한다. Electron Code를 정상 종료한 상태에서 같은 프로젝트의 편집·저장·preview·terminal·필요 extension을 비교한다. localhost backend도 command execution 권한이 있으므로 public bind/auth-none으로 바꾸지 않는다. 기존 supervisor 소유 descendant 및 stop cleanup에 포함한다.
 
-데이터는 `/opt/loopy-vscode/1.141.0/data`를 그대로 보존하고 별도 backend data/extensions 디렉터리로 시작한다. settings.json/keybindings/snippets는 backup 후 별도경로에 복사하되 platform-specific terminal path와 browser keybinding 충돌을 확인한다. 확장은 목록·버전·native binary 의존성을 기록한 뒤 필요한 항목부터 검증한다. 원본 extensions 디렉터리를 새distribution과 공유해양쪽이동시수정하게하지않는다.
+데이터는 `/opt/omaroid-vscode/1.141.0/data`를 그대로 보존하고 별도 backend data/extensions 디렉터리로 시작한다. settings.json/keybindings/snippets는 backup 후 별도경로에 복사하되 platform-specific terminal path와 browser keybinding 충돌을 확인한다. 확장은 목록·버전·native binary 의존성을 기록한 뒤 필요한 항목부터 검증한다. 원본 extensions 디렉터리를 새distribution과 공유해양쪽이동시수정하게하지않는다.
 
 Native TUR backend는 PRoot 비용까지 줄이지만 Android와 glibc용 language server/native extension ABI가 달라 migration 범위가 커진다. 공식 Coder 문서도 Android platform의 extension 설치 제한과 native dependency 문제를 명시한다. `process.platform=linux` 위장은 bionic을 glibc로 바꾸지 못한다. Coder/OpenVSX와 Microsoft Marketplace도 동일하지 않으며 공식 Code 전용 extension이 모두호환된다고볼수없다. 따라서 guest backend를먼저시험하고nativebackend는필수확장·도구의Android호환이확인된경우에만선택한다. [Coder FAQ](https://coder.com/docs/code-server/FAQ), [Android extension 제한](https://coder.com/docs/code-server/termux).
 
@@ -224,13 +224,13 @@ Code GPU 시험은 UI반응 개선의 별도 후보이다. 사용자 argv.json�
 
 ## serve-web 1.141.0 설정·확장 이관의 정확한 저장소
 
-실행 중인 버전과 같은 Microsoft commit `2a59476c9bfcb90b3ddc372c36762471b7dfad1c`를 확인했다. `server.main.ts`는 `--server-data-dir` 아래에 다시 `data`를 붙여 user-data-dir를 만들고, extensions는 server-data-dir 바로 아래에 둔다. 따라서 현재 인자 `/home/omarchy/.local/share/loopy-code-web/data` 기준 경로는 다음이다. [고정 소스](https://github.com/microsoft/vscode/blob/2a59476c9bfcb90b3ddc372c36762471b7dfad1c/src/vs/server/node/server.main.ts#L41).
+실행 중인 버전과 같은 Microsoft commit `2a59476c9bfcb90b3ddc372c36762471b7dfad1c`를 확인했다. `server.main.ts`는 `--server-data-dir` 아래에 다시 `data`를 붙여 user-data-dir를 만들고, extensions는 server-data-dir 바로 아래에 둔다. 따라서 현재 인자 `/home/omarchy/.local/share/omaroid-code-web/data` 기준 경로는 다음이다. [고정 소스](https://github.com/microsoft/vscode/blob/2a59476c9bfcb90b3ddc372c36762471b7dfad1c/src/vs/server/node/server.main.ts#L41).
 
 | 용도 | guest 경로 |
 | --- | --- |
-| Remote 설정 | `/home/omarchy/.local/share/loopy-code-web/data/data/Machine/settings.json` |
-| Server User 데이터·확장 globalStorage | `/home/omarchy/.local/share/loopy-code-web/data/data/User/` |
-| Server 설치 확장 | `/home/omarchy/.local/share/loopy-code-web/data/extensions/` |
+| Remote 설정 | `/home/omarchy/.local/share/omaroid-code-web/data/data/Machine/settings.json` |
+| Server User 데이터·확장 globalStorage | `/home/omarchy/.local/share/omaroid-code-web/data/data/User/` |
+| Server 설치 확장 | `/home/omarchy/.local/share/omaroid-code-web/data/extensions/` |
 
 브라우저 User 설정은 위의 `User/settings.json`이 아니다. Web 환경은 `vscode-userdata:/User`를 쓰고 `web.main.ts`는 기본 user-data provider로 origin별 IndexedDB `vscode-web-db`의 `vscode-userdata-store`를 등록한다. 따라서 server-data-dir/User 또는 server-data-dir/data/User에 desktop settings를 복사하는 것만으로 Web User 설정이 이관되지 않는다. localhost와127.0.0.1, 포트, Chromium profile을 바꾸면 다른 browser 저장소가 될 수 있으므로 진입 origin/profile을 고정한다. [Web 환경](https://github.com/microsoft/vscode/blob/2a59476c9bfcb90b3ddc372c36762471b7dfad1c/src/vs/workbench/services/environment/browser/environmentService.ts#L110), [IndexedDB provider](https://github.com/microsoft/vscode/blob/2a59476c9bfcb90b3ddc372c36762471b7dfad1c/src/vs/workbench/browser/web.main.ts#L520).
 
@@ -244,11 +244,11 @@ Remote 설정은 이름과 달리 MACHINE 범위만 허용하지 않는다. REMO
 
 ## 최종 fast route의 지속 실행·사용자 설정 보존 검토
 
-부모 작업의 당시 물리 RGB gate는 native Chromium149의 `--disable-vulkan-surface` 경로에서 화면 업데이트와 Web Code 키 입력281–283 저장을 확인했다. 그러나 후속 장시간 측정은 약59% video drop을 보였으며, 이전 stale 화면 판단에는 background CDP target과 실제 foreground tab의 불일치가 있었다. 따라서 이 플래그를 durable bridge에 고정하라는 당시 권고는 철회한다. 아래 최신 A/B 조건으로 presentation 경로를 다시 판정해야 한다. 현재 `loopy-vscode`와 desktop entry는 여전히 Electron용이다.
+부모 작업의 당시 물리 RGB gate는 native Chromium149의 `--disable-vulkan-surface` 경로에서 화면 업데이트와 Web Code 키 입력281–283 저장을 확인했다. 그러나 후속 장시간 측정은 약59% video drop을 보였으며, 이전 stale 화면 판단에는 background CDP target과 실제 foreground tab의 불일치가 있었다. 따라서 이 플래그를 durable bridge에 고정하라는 당시 권고는 철회한다. 아래 최신 A/B 조건으로 presentation 경로를 다시 판정해야 한다. 현재 `omaroid-vscode`와 desktop entry는 여전히 Electron용이다.
 
-최소 지속 실행은 별도 고정 `loopy-code-web` guest launcher로 pinned code-tunnel serve-web을 시작/재사용하고, 준비된 URL만 기존 browser bridge로 전달하는 방식이다. 일반 command/argv endpoint를 bridge에 추가할 필요가 없다. 동일 supervisor descendant로 backend를 시작하고 현재 PID/starttime/command·session ownership을 확인해 재사용한다. 포트가 열린 사실만으로 기존 프로세스를 채택하지 않는다. localhost8765, 동일 commit, private connection-token-file, persistent cli/server-data/tmp 경로를 고정한다. bootstrap download를 session IPC 안에 두지 않으며 로그도 private persistent 위치와 크기 제한을 둔다. CLI는 시작 시 token을 포함한 URL을 로그에 기록하므로 원본 log를 진단 receipt에 그대로 노출하지 않는다. [고정 serve-web 구현](https://github.com/microsoft/vscode/blob/2a59476c9bfcb90b3ddc372c36762471b7dfad1c/cli/src/commands/serve_web.rs#L149).
+최소 지속 실행은 별도 고정 `omaroid-code-web` guest launcher로 pinned code-tunnel serve-web을 시작/재사용하고, 준비된 URL만 기존 browser bridge로 전달하는 방식이다. 일반 command/argv endpoint를 bridge에 추가할 필요가 없다. 동일 supervisor descendant로 backend를 시작하고 현재 PID/starttime/command·session ownership을 확인해 재사용한다. 포트가 열린 사실만으로 기존 프로세스를 채택하지 않는다. localhost8765, 동일 commit, private connection-token-file, persistent cli/server-data/tmp 경로를 고정한다. bootstrap download를 session IPC 안에 두지 않으며 로그도 private persistent 위치와 크기 제한을 둔다. CLI는 시작 시 token을 포함한 URL을 로그에 기록하므로 원본 log를 진단 receipt에 그대로 노출하지 않는다. [고정 serve-web 구현](https://github.com/microsoft/vscode/blob/2a59476c9bfcb90b3ddc372c36762471b7dfad1c/cli/src/commands/serve_web.rs#L149).
 
-원래 `loopy-vscode`는 remote/desktop-only 확장용으로 보존한다. 현재 `%F` launcher 계약을 단일 고정 프로젝트 URL로 조용히 바꾸지 않는다. 새 launcher는 지원하는 folder/file 입력을 URL encode하여 전달하고, 지원하지 않는 CLI 옵션은 기존 desktop 경로로 명시적으로 남긴다. 사용자가 선택한 기본 local editor 진입점만 web으로 연결한다.
+원래 `omaroid-vscode`는 remote/desktop-only 확장용으로 보존한다. 현재 `%F` launcher 계약을 단일 고정 프로젝트 URL로 조용히 바꾸지 않는다. 새 launcher는 지원하는 folder/file 입력을 URL encode하여 전달하고, 지원하지 않는 CLI 옵션은 기존 desktop 경로로 명시적으로 남긴다. 사용자가 선택한 기본 local editor 진입점만 web으로 연결한다.
 
 ### 사용자 profile의 한번만 이관
 
@@ -260,7 +260,7 @@ SettingsResource.apply는 MACHINE/APPLICATION_MACHINE/MACHINE_OVERRIDABLE 범위
 
 ### Native browser 로그인 보존
 
-현재 bridge의 persistent `~/.config/loopy-native-chromium`을 계속 사용하고 editor origin도 `http://127.0.0.1:8765`로 고정한다. browser profile은 Notion cookies/local storage 및 Code IndexedDB의 지속성 경계이다. session stop은 프로세스와 소유 socket links만 정리하며 이 profile을 지우지 않는다. guest151 profile은 native149로 다운그레이드 복제하지 않는다. 이미 native의 다른 진단 profile에서 로그인한 상태라면 현재 bridge 경로와 동일한지 먼저 확인해야 한다. 로그인한 profile을 바꾸면 유지된다고 주장할 수 없다. [Chromium user data directory](https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md).
+현재 bridge의 persistent `~/.config/omaroid-native-chromium`을 계속 사용하고 editor origin도 `http://127.0.0.1:8765`로 고정한다. browser profile은 Notion cookies/local storage 및 Code IndexedDB의 지속성 경계이다. session stop은 프로세스와 소유 socket links만 정리하며 이 profile을 지우지 않는다. guest151 profile은 native149로 다운그레이드 복제하지 않는다. 이미 native의 다른 진단 profile에서 로그인한 상태라면 현재 bridge 경로와 동일한지 먼저 확인해야 한다. 로그인한 profile을 바꾸면 유지된다고 주장할 수 없다. [Chromium user data directory](https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md).
 
 정상 stop→restart 후 Code 테마·사용자 shortcut·snippet 동작 및 Notion 기존 세션이 유지되는지 확인하는 것이 최소 durable gate이다. 실제 사용자 인증이 아직 native profile에 없으면 guest 로그인 원본을 보존하고 native 로그인 필요 상태를 명확히 남긴다. 프로필 파일 존재나 Notion 공개 페이지 로드만으로 로그인 보존을 수락하지 않는다.
 
@@ -304,6 +304,6 @@ parent의 no-direct-flip 실험은 정확히3개 DRI3 import 및3개 Present req
 
 ## 준비한 guest Web Code launcher
 
-`termux/omarchy_code_web.py`, `loopy-code-web`, `loopy-code-web.desktop`를추가했다. 기존Electronlauncher는수정하지않았다. helper는privatepersistentdata/CLI/tmp와tokenfile,sessionlease의supervisoridentity/ancestry,PID/starttime/command검증,최대3초flock대기,authenticatedHTTPreadiness를사용한다. 다른포트listener를종료하거나채택하지않으며processgroup을새로만들지않는다. CLI가tokenURL을로그에찍으므로stdout/stderr를DEVNULL로두고browserbridgeJSON도출력하지않는다. 기기배포/installerpins는parent가담당하며아직이helper의실제guest실행검증은별도이다.
+`termux/omarchy_code_web.py`, `omaroid-code-web`, `omaroid-code-web.desktop`를추가했다. 기존Electronlauncher는수정하지않았다. helper는privatepersistentdata/CLI/tmp와tokenfile,sessionlease의supervisoridentity/ancestry,PID/starttime/command검증,최대3초flock대기,authenticatedHTTPreadiness를사용한다. 다른포트listener를종료하거나채택하지않으며processgroup을새로만들지않는다. CLI가tokenURL을로그에찍으므로stdout/stderr를DEVNULL로두고browserbridgeJSON도출력하지않는다. 기기배포/installerpins는parent가담당하며아직이helper의실제guest실행검증은별도이다.
 
-`omarchy_code_profile.py`와`loopy-code-web-export-profile`는기존User의settings/keybindings/snippets를읽어hash이름의private.code-profile로export한다. 원문JSONC를보존하고같은파일이변경되어있으면덮어쓰지않는다. 기존확장/secret/globalstate는복사하지않으며export를browserimport완료로기록하지않는다. 별도desktop-settings snapshot은Machine설정검토merge용이다. tests/test_omarchy_code_web.py의5개검증은정상token+wrongtoken거부readiness,살아있는unownedbackend거부,no-overwriteprofile/JSONC보존,symlink/publictoken거부,PID재사용불일치를다룬다. 전부통과했다.
+`omarchy_code_profile.py`와`omaroid-code-web-export-profile`는기존User의settings/keybindings/snippets를읽어hash이름의private.code-profile로export한다. 원문JSONC를보존하고같은파일이변경되어있으면덮어쓰지않는다. 기존확장/secret/globalstate는복사하지않으며export를browserimport완료로기록하지않는다. 별도desktop-settings snapshot은Machine설정검토merge용이다. tests/test_omarchy_code_web.py의5개검증은정상token+wrongtoken거부readiness,살아있는unownedbackend거부,no-overwriteprofile/JSONC보존,symlink/publictoken거부,PID재사용불일치를다룬다. 전부통과했다.

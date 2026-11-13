@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 
-PATH = Path(__file__).resolve().parents[1] / "guest/desktop/usr/local/lib/loopy/browser_policy.py"
+PATH = Path(__file__).resolve().parents[1] / "guest/desktop/usr/local/lib/omaroid/browser_policy.py"
 spec = importlib.util.spec_from_file_location("browser_policy", PATH)
 policy = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(policy)
@@ -44,12 +44,12 @@ class BrowserPolicyTests(unittest.TestCase):
             existing = home / "firefox-profile"
             existing.write_text("keep", encoding="utf-8")
             env = {"HOME": folder, "XDG_DATA_HOME": str(home / "data"), "XDG_CACHE_HOME": str(home / "cache")}
-            self.assertEqual(policy.profile_paths(env), (home / "data/loopy-browser", home / "cache/loopy-browser"))
+            self.assertEqual(policy.profile_paths(env), (home / "data/omaroid-browser", home / "cache/omaroid-browser"))
             self.assertEqual(existing.read_text(encoding="utf-8"), "keep")
 
     def test_relative_xdg_value_does_not_move_storage_with_working_directory(self):
         self.assertEqual(policy.profile_paths({"HOME": "/root", "XDG_DATA_HOME": "relative"}),
-                         (Path("/root/.local/share/loopy-browser"), Path("/root/.cache/loopy-browser")))
+                         (Path("/root/.local/share/omaroid-browser"), Path("/root/.cache/omaroid-browser")))
 
 
 if __name__ == "__main__":

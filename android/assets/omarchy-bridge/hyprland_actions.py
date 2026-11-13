@@ -16,7 +16,7 @@ import time
 
 sys.path.insert(0, str(Path(__file__).parent))
 from mac_commands import KEYS as EDIT_KEYS, OPERATIONS as EDIT_OPERATIONS
-import loopy_input
+import omaroid_input
 
 TERMINALS = frozenset({'foot', 'footclient', 'loopy-terminal', 'loopy-code', 'loopy-monitor',
     'loopy-cli-files', 'loopy-owned-omarchy', 'alacritty', 'kitty', 'org.wezfurlong.wezterm', 'com.mitchellh.ghostty'})
@@ -50,8 +50,8 @@ APPLICATIONS = {
     'monitor': '/usr/bin/foot --app-id=loopy-monitor /usr/bin/btop',
     'browser': '/usr/bin/bash /usr/share/omarchy/bin/omarchy-launch-browser',
     'launcher': '/usr/bin/bash /usr/share/omarchy/bin/omarchy-menu summon apps',
-    'remote': '/usr/bin/python /usr/share/loopy/omarchy-bridge/remote_bridge.py ssh',
-    'remote-desktop': '/usr/bin/python /usr/share/loopy/omarchy-bridge/remote_bridge.py desktop',
+    'remote': '/usr/bin/python /usr/share/omaroid/omarchy-bridge/remote_bridge.py ssh',
+    'remote-desktop': '/usr/bin/python /usr/share/omaroid/omarchy-bridge/remote_bridge.py desktop',
 }
 THEMES = {'Tokyo Night': "'Tokyo Night'", 'Catppuccin': 'Catppuccin', 'Nord': 'Nord'}
 
@@ -111,7 +111,7 @@ def action(job):
         if len(value) > 512 or not re.fullmatch(r'[A-Za-z0-9_.$]+/[A-Za-z0-9_.$]+', value):
             raise ValueError('Installed Android launcher component required')
         encoded = base64.urlsafe_b64encode(value.encode('ascii')).decode('ascii').rstrip('=')
-        return 'hl.dsp.exec_cmd(' + json.dumps('/usr/bin/python -B /usr/share/loopy/omarchy-bridge/inside_window.py --component ' + encoded) + ')'
+        return 'hl.dsp.exec_cmd(' + json.dumps('/usr/bin/python -B /usr/share/omaroid/omarchy-bridge/inside_window.py --component ' + encoded) + ')'
     if kind == 'launch' and value == 'overview':
         return WINDOWS['focus-next']
     if kind == 'launch' and value in APPLICATIONS:
@@ -185,7 +185,7 @@ class Hyprland:
             if (set(job) != {'action', 'operation'} or type(job['operation']) is not str
                     or job['operation'] not in EDIT_OPERATIONS):
                 raise ValueError('Unsupported editing action')
-            loopy_input.close() # Restore the physical keymap before resolving accelerator keysyms.
+            omaroid_input.close() # Restore the physical keymap before resolving accelerator keysyms.
             self._edit(job['operation'])
             return
         if isinstance(job, dict) and job.get('action') == 'input':
@@ -193,11 +193,11 @@ class Hyprland:
                     or '\0' in job['text'] or len(job['text'].encode('utf-8')) > 4096
                     or type(job['backspaces']) is not int or not 0 <= job['backspaces'] <= 64):
                 raise ValueError('Bounded Unicode input required')
-            loopy_input.inject(job['text'], job['backspaces'], timeout=5)
+            omaroid_input.inject(job['text'], job['backspaces'], timeout=5)
             return
         planned = action(job) # Validate before any input connection/cleanup side effect.
         if job['action'] == 'ime-key':
-            loopy_input.close()
+            omaroid_input.close()
         self._dispatch(planned)
 
     def _dispatch(self, planned):

@@ -15,8 +15,8 @@ import tempfile
 
 REPO = Path(__file__).resolve().parents[1]
 CATALOG = REPO / 'third_party/termux-omarchy-setup-20261009-08.lock.json'
-CATALOG_SHA = '52826eb46b8108a438e3c872b0e5e83e45ecab10be0ca82a70adf3a663287b69'
-KIT = 'LoopyOmarchy-Termux-native-setup-20261009-08'
+CATALOG_SHA = '80588b20e519071639e92bc8adc3409d3308ef859732facce9f944791e325b37'
+KIT = 'Omaroid-Termux-native-setup-20261009-08'
 SOURCES = frozenset(('omarchy.py omarchy_android.py omarchy_android_client.py omarchy_audio.py '
     'omarchy_boot.py omarchy_commands.py omarchy_guest_install.py omarchy_host_install.py '
     'omarchy_input.py omarchy_input_install.py omarchy_install.py omarchy_machine_id.py '

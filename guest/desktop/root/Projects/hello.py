@@ -1,4 +1,4 @@
-"""Loopy Desktop에서 Geany로 바로 수정해 볼 수 있는 예제."""
+"""Omaroid에서 Geany로 바로 수정해 볼 수 있는 예제."""
 
 
 def greeting(name: str) -> str:

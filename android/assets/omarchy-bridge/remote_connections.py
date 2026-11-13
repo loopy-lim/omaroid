@@ -107,7 +107,7 @@ def connect(endpoint, recent=RECENT, *, terminal='/usr/bin/foot'):
     # Validate a pre-existing file before opening a terminal. Unknown fields may
     # contain private data, so a malformed file is never silently replaced.
     load_recent(recent)
-    argv = [terminal, '--hold', '--app-id=loopy-remote', '--title=SSH · ' + value['user'] + '@' + value['host'], '--']
+    argv = [terminal, '--hold', '--app-id=omaroid-remote', '--title=SSH · ' + value['user'] + '@' + value['host'], '--']
     child = subprocess.Popen(argv + ssh_argv(value), stdin=subprocess.DEVNULL,
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
                              env=dict(os.environ, GDK_BACKEND='wayland'))
@@ -127,7 +127,7 @@ def main():
     gi.require_version('Gtk', '3.0')
     from gi.repository import Gio, Gtk
 
-    app = Gtk.Application(application_id='dev.loopy.RemoteConnections', flags=Gio.ApplicationFlags.NON_UNIQUE)
+    app = Gtk.Application(application_id='dev.omaroid.RemoteConnections', flags=Gio.ApplicationFlags.NON_UNIQUE)
     def activated(application):
         window = Gtk.ApplicationWindow(application=application, title='원격 SSH 연결')
         window.set_default_size(640, -1)

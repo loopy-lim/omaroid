@@ -103,7 +103,7 @@
 +++ b/src/render/gl/GLRenderbuffer.cpp
 @@ -1,4 +1,5 @@
  #include "GLRenderbuffer.hpp"
-+#include "LoopyShmReadback.hpp"
++#include "OmaroidShmReadback.hpp"
  #include "../Renderer.hpp"
  #include "../OpenGL.hpp"
  #include "../../Compositor.hpp"
@@ -134,7 +134,7 @@
 +    auto buffer = m_hlBuffer.lock();
 +    if (!buffer) return false;
 +    if (buffer->type() != Aquamarine::BUFFER_TYPE_SHM) return true;
-+    return LoopyOmarchy::resolveToSHM(GLFB(m_framebuffer)->m_fb, *buffer, m_shmScratch, LoopyOmarchy::RowOrder::TopToBottom);
++    return Omaroid::resolveToSHM(GLFB(m_framebuffer)->m_fb, *buffer, m_shmScratch, Omaroid::RowOrder::TopToBottom);
 +}
 --- a/src/render/GLRenderer.cpp
 +++ b/src/render/GLRenderer.cpp

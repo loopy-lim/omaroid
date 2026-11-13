@@ -26,7 +26,7 @@ probe-input-latency-wayland --nonce <32-lowerhex> --session <current-session-uui
 ```
 
 The socket is the Hyprland client socket under the owned short runtime, not Weston's
-`wayland-omarchy` socket. ROOT must verify the live runtime/session marker, socket identity,
+`wayland-omaroid` socket. ROOT must verify the live runtime/session marker, socket identity,
 and peer lineage before launch, and fence them again after the trial. The client verifies
 its own UID/PID/birth/session and the exact socket peer UID/PID/birth. It creates only its
 own SHM buffers and `xdg_toplevel`, with app-id/title `loopy-latency-<nonce>`.

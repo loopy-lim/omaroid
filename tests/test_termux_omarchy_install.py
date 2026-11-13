@@ -43,8 +43,8 @@ class InstallTests(unittest.TestCase):
             tool = self.prefix / 'bin' / name
             tool.write_text('#!/bin/sh\nexit 0\n')
             tool.chmod(0o700)
-        self.root = self.home / '.local/share/loopy-omarchy'
-        self.container = self.prefix / 'var/lib/proot-distro/containers/loopy-omarchy'
+        self.root = self.home / '.local/share/omaroid'
+        self.container = self.prefix / 'var/lib/proot-distro/containers/omaroid'
         self.packages = b'aquamarine 0.14.0-2\nchromium 151.0.7922.137-1\nhyprland 0.56.1-3\nmesa 1:26.2.1-1\nquickshell 0.3.1-1\n'
         inner = io.BytesIO()
         with tarfile.open(fileobj=inner, mode='w:xz') as archive:
@@ -102,7 +102,7 @@ class InstallTests(unittest.TestCase):
             self.assertEqual(args[1:], ['-W', '-f=${Version}', 'proot-distro'])
             return subprocess.CompletedProcess(args, 0, '5.8.0\n', '')
         self.assertEqual(args[0], str(self.prefix / 'bin/proot-distro'))
-        self.assertEqual(args[1:6], ['install', '--name', 'loopy-omarchy', '--architecture', 'aarch64'])
+        self.assertEqual(args[1:6], ['install', '--name', 'omaroid', '--architecture', 'aarch64'])
         self.assertEqual(Path(args[6]), self.root / 'bundle/rootfs.tar.xz')
         self.assertEqual(kwargs['env']['TERMUX__PREFIX'], str(self.prefix))
         self.container.mkdir(parents=True, mode=0o700)

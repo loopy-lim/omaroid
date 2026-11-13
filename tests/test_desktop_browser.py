@@ -13,10 +13,10 @@ from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
-WRAPPER = ROOT / "guest/desktop/usr/local/bin/loopy-browser"
+WRAPPER = ROOT / "guest/desktop/usr/local/bin/omaroid-browser"
 BACKEND = "/usr/bin/python3"
-BROWSER_SCRIPT = "/usr/local/lib/loopy/browser.py"
-UI_PATH = ROOT / "guest/desktop/usr/local/lib/loopy/desktop_ui.py"
+BROWSER_SCRIPT = "/usr/local/lib/omaroid/browser.py"
+UI_PATH = ROOT / "guest/desktop/usr/local/lib/omaroid/desktop_ui.py"
 spec = importlib.util.spec_from_file_location("browser_desktop_ui", UI_PATH)
 ui = importlib.util.module_from_spec(spec)
 old_bytecode = sys.dont_write_bytecode
@@ -32,12 +32,12 @@ class DesktopBrowserTests(unittest.TestCase):
         def choose_browser(entries, _title):
             return next(entry for entry in entries if entry.get("app") == "browser")
 
-        with patch.dict(os.environ, {"LOOPY_SESSION": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"}), \
+        with patch.dict(os.environ, {"OMAROID_SESSION": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"}), \
                 patch.object(ui, "android_entries", return_value=[]), \
                 patch.object(ui, "choose", side_effect=choose_browser), \
                 patch.object(ui.subprocess, "Popen") as launched:
             ui.menu()
-        launched.assert_called_once_with(["/usr/local/bin/loopy-browser"])
+        launched.assert_called_once_with(["/usr/local/bin/omaroid-browser"])
 
     def test_wrapper_exec_keeps_home_and_literal_arguments_and_scopes_cpu_policy(self):
         self.assertTrue(WRAPPER.is_file(), "Linux browser wrapper is missing")
@@ -66,7 +66,7 @@ class DesktopBrowserTests(unittest.TestCase):
             # script's fixed executable is substituted; production has no override.
             script = WRAPPER.read_text(encoding="utf-8")
             self.assertEqual(script.count(BACKEND), 1)
-            fixture = folder / "loopy-browser"
+            fixture = folder / "omaroid-browser"
             fixture.write_text(script.replace(BACKEND, shlex.quote(str(backend))), encoding="utf-8")
             fixture.chmod(0o755)
             marker = folder / "must-not-exist"

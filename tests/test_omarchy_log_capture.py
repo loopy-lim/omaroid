@@ -23,7 +23,7 @@ class OmarchyLogCaptureTests(unittest.TestCase):
 
     def test_real_child_exit_status_and_latest_output_are_retained_with_bounded_rotation(self):
         module = self.load()
-        with tempfile.TemporaryDirectory(prefix='loopy-omarchy-log-') as directory:
+        with tempfile.TemporaryDirectory(prefix='omaroid-log-') as directory:
             root = Path(directory)
             code = "import sys;sys.stdout.buffer.write(b'A'*4096+b'B'*4096+b'C'*4096);sys.stdout.flush();sys.exit(23)"
             result = module.supervise([sys.executable, '-c', code], root, limit=4096)
@@ -37,7 +37,7 @@ class OmarchyLogCaptureTests(unittest.TestCase):
 
     def test_real_child_exit_does_not_wait_forever_for_a_descendant_output_pipe(self):
         module = self.load()
-        with tempfile.TemporaryDirectory(prefix='loopy-omarchy-pipe-') as directory:
+        with tempfile.TemporaryDirectory(prefix='omaroid-pipe-') as directory:
             root = Path(directory)
             child = "import subprocess,sys;subprocess.Popen([sys.executable,'-c','import time;time.sleep(2)']);print('SHELL_EXITED',flush=True)"
             started = time.monotonic(); status = module.supervise([sys.executable, '-c', child], root)
@@ -47,7 +47,7 @@ class OmarchyLogCaptureTests(unittest.TestCase):
 
     def test_log_link_is_rejected_before_spawning_or_modifying_its_target(self):
         module = self.load()
-        with tempfile.TemporaryDirectory(prefix='loopy-omarchy-link-') as directory:
+        with tempfile.TemporaryDirectory(prefix='omaroid-link-') as directory:
             root = Path(directory); keep = root / 'keep'; keep.write_text('KEEP_USER_FILE')
             (root / 'omarchy-shell.log').symlink_to(keep)
             side_effect = root / 'unexpected-child'
@@ -58,7 +58,7 @@ class OmarchyLogCaptureTests(unittest.TestCase):
 
     def test_signal_is_forwarded_to_the_actual_child_and_exit_is_collected(self):
         self.load()
-        with tempfile.TemporaryDirectory(prefix='loopy-omarchy-signal-') as directory:
+        with tempfile.TemporaryDirectory(prefix='omaroid-signal-') as directory:
             root = Path(directory); helper = root / 'case.py'
             helper.write_text('import sys\nsys.path.insert(0,' + repr(str(MODULE.parent)) + ')\n'
                 + 'import log_capture\nraise SystemExit(log_capture.supervise([sys.executable,"-c",'

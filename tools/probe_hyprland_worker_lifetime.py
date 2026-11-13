@@ -25,7 +25,7 @@ sys.path.insert(0,sys.argv[1])
 from hyprland_actions import Hyprland
 from session_actions import Worker,configure_input
 runtime=Path(os.environ['XDG_RUNTIME_DIR'])
-token=os.environ['LOOPY_SESSION']; signature=os.environ['HYPRLAND_INSTANCE_SIGNATURE']
+token=os.environ['OMAROID_SESSION']; signature=os.environ['HYPRLAND_INSTANCE_SIGNATURE']
 with Worker(runtime,token,Hyprland(runtime/'hypr'/signature/'.socket.sock')) as worker:
     worker.compositor.query('activeworkspace')
     worker.display=configure_input(runtime,token,os.environ['WAYLAND_DISPLAY'])
@@ -39,7 +39,7 @@ def main():
     parser.add_argument('--output', required=True, type=Path)
     args = parser.parse_args()
     assert ROOT == Path('/workspace') and os.getuid() == 501 and os.uname().machine == 'aarch64'
-    assert Path('/etc/hostname').read_text().strip() == 'loopy-omarchy-build'
+    assert Path('/etc/hostname').read_text().strip() == 'omaroid-build'
     assert args.output.parent == ROOT / 'docs/validation/2026-10-06-omarchy'
     assert args.output.name.startswith('worker-native-') and digest(BINARY) == SHA
     args.output.mkdir(); resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
@@ -60,11 +60,11 @@ def main():
             runtime = Path(folder); runtime.chmod(0o700); token = str(uuid.uuid4())
             config = runtime / 'hyprland.lua'
             config.write_text('hl.config({animations={enabled=false},debug={disable_logs=false,enable_stdout_logs=true}})\n')
-            env = dict(PATH='/usr/bin:/bin', HOME=folder, USER='loopy', LOGNAME='loopy', LANG='C.UTF-8',
+            env = dict(PATH='/usr/bin:/bin', HOME=folder, USER='omaroid', LOGNAME='omaroid', LANG='C.UTF-8',
                 XDG_RUNTIME_DIR=folder, XDG_CONFIG_HOME=folder + '/config', XDG_CACHE_HOME=folder + '/cache',
                 XDG_DATA_HOME=folder + '/data', XDG_STATE_HOME=folder + '/state', LD_LIBRARY_PATH=str(LIBRARY),
                 WAYLAND_DISPLAY='loopy-parent', AQ_SHM_ONLY='1', LIBGL_ALWAYS_SOFTWARE='1',
-                HYPRLAND_NO_SD_NOTIFY='1', HYPRLAND_NO_SD_VARS='1', LOOPY_SESSION=token)
+                HYPRLAND_NO_SD_NOTIFY='1', HYPRLAND_NO_SD_VARS='1', OMAROID_SESSION=token)
             with (args.output / 'parent.log').open('x') as plog, (args.output / 'hyprland.log').open('x') as hlog, \
                  (args.output / 'worker.log').open('x') as wlog:
                 parent = subprocess.Popen([str(PARENT), str(runtime / 'loopy-parent'), '40', 'scene-fixture'],

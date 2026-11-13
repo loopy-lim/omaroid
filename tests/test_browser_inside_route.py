@@ -40,7 +40,7 @@ class BrowserInsideRouteTests(unittest.TestCase):
         self.launch = launch_module()
         self.wire = importlib.import_module('inside_wire')
         self.inside = importlib.import_module('inside_window')
-        self.directory = tempfile.TemporaryDirectory(prefix='loopy-browser-route-')
+        self.directory = tempfile.TemporaryDirectory(prefix='omaroid-browser-route-')
         self.addCleanup(self.directory.cleanup)
         self.catalog_directory = Path(self.directory.name)
         self.catalog_directory.chmod(0o700)
@@ -57,14 +57,14 @@ class BrowserInsideRouteTests(unittest.TestCase):
     def invoke(self, argv, token=TOKEN):
         original = list(argv)
         environment = dict(os.environ)
-        environment.pop('LOOPY_SESSION', None)
+        environment.pop('OMAROID_SESSION', None)
         if token is not None:
-            environment['LOOPY_SESSION'] = token
+            environment['OMAROID_SESSION'] = token
         native_open = os.open
 
         def open_catalog(path, flags, mode=0o777, *, dir_fd=None):
-            if os.fspath(path) == '/run/loopy':
-                self.catalog_reads.append('/run/loopy')
+            if os.fspath(path) == '/run/omaroid':
+                self.catalog_reads.append('/run/omaroid')
                 path = self.catalog_directory
             return native_open(path, flags, mode, dir_fd=dir_fd)
 

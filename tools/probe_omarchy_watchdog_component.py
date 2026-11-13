@@ -39,7 +39,7 @@ def sha(path):
 
 def main(candidate):
     if ROOT != Path('/workspace') or os.getuid() != 501 or os.uname().machine != 'aarch64' \
-            or Path('/etc/hostname').read_text().strip() != 'loopy-omarchy-build':
+            or Path('/etc/hostname').read_text().strip() != 'omaroid-build':
         raise ValueError('Named ordinary-user ARM VM required')
     binary = candidate / 'components/start-hyprland'
     receipt = candidate / 'build-receipt.json'
@@ -62,12 +62,12 @@ def main(candidate):
             child.chmod(0o700)
             log = private / 'launches.jsonl'
             env = dict(PATH='/usr/bin:/bin', HOME=folder, XDG_RUNTIME_DIR=folder,
-                       LOOPY_SESSION='watchdog-arm-1', LOOPY_TEST_LOG=str(log), LOOPY_TEST_MODE=mode,
+                       OMAROID_SESSION='watchdog-arm-1', LOOPY_TEST_LOG=str(log), LOOPY_TEST_MODE=mode,
                        LIBGL_ALWAYS_SOFTWARE='1', QT_QUICK_BACKEND='software', AQ_SHM_ONLY='1',
                        PYTHONDONTWRITEBYTECODE='1')
             if route != 'software':
                 env.update(GALLIUM_DRIVER='virpipe', EGL_PLATFORM='surfaceless',
-                           VTEST_SOCKET_NAME='/run/loopy/virgl-' + ('watchdog-arm-1' if route == 'owned' else 'foreign') + '.sock')
+                           VTEST_SOCKET_NAME='/run/omaroid/virgl-' + ('watchdog-arm-1' if route == 'owned' else 'foreign') + '.sock')
             process = subprocess.Popen([str(binary), '--no-nixgl', '--path', str(child)], env=env,
                                        cwd=private, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                        text=True, start_new_session=True)

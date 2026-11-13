@@ -16,7 +16,7 @@ from unittest import mock
 REPO = Path(__file__).resolve().parents[1]
 SOURCE = REPO / 'tools/package_termux_omarchy_setup.py'
 CATALOG = REPO / 'third_party/termux-omarchy-setup-20261009-08.lock.json'
-FROZEN_ARCHIVE = REPO / 'build/deliverables/LoopyOmarchy-Termux-native-setup-20261009-08.tar.gz'
+FROZEN_ARCHIVE = REPO / 'build/deliverables/Omaroid-Termux-native-setup-20261009-08.tar.gz'
 FROZEN_ARCHIVE_SHA = 'e6e1c4805d3be31a4f22efb31b2e5b73a1d3ae51604ea7bb4ff208dc75335d0f'
 ADVANCED_RUNTIME_SOURCES = ('omarchy_install.py', 'omarchy_resources.py', 'omarchy_runtime.py', 'processes.py')
 
@@ -107,11 +107,11 @@ class PackagingTests(unittest.TestCase):
         with tarfile.open(fileobj=io.BytesIO(data['workflow-payload.tar']), mode='r:') as archive:
             members = {row.name: archive.extractfile(row).read() for row in archive}
         # setup08 keeps its reviewed F13/F14 snapshot; current bindings.lua advances separately.
-        changed = 'guest/home/omarchy/.local/share/loopy-omarchy-profile/bindings.lua'
+        changed = 'guest/home/omarchy/.local/share/omaroid-profile/bindings.lua'
         self.assertEqual(hashlib.sha256(members[changed]).hexdigest(),
                          '1a8af509d9f543fba57dbf3cfa81aabfdf7c3397eb23fa96f98744cd86f66bb3')
         for name in ('zshrc', 'tmux.conf', 'git.zsh', 'git.plugin.zsh'):
-            self.assertEqual(members['guest/home/omarchy/.local/share/loopy-omarchy-profile/' + name],
+            self.assertEqual(members['guest/home/omarchy/.local/share/omaroid-profile/' + name],
                              (REPO / 'termux/profile' / name).read_bytes(), name)
         with tarfile.open(previous / 'workflow-payload.tar', 'r:') as archive:
             originals = {row.name: archive.extractfile(row).read() for row in archive}
@@ -170,7 +170,7 @@ class PackagingTests(unittest.TestCase):
     def test_complete_kit_contains_closed_sources_exact_manifests_and_no_device_claim(self):
         result=self.package()
         self.assertEqual(result['status'],'packaged-verified-bytes')
-        self.assertEqual(result['kit'], 'LoopyOmarchy-Termux-native-setup-20261009-08')
+        self.assertEqual(result['kit'], 'Omaroid-Termux-native-setup-20261009-08')
         self.assertEqual((self.output/'source-catalog.json').read_bytes(), CATALOG.read_bytes())
         self.assertFalse(result['fullDesktopConfigured'])
         self.assertFalse(result['freshDeviceInstallVerified'])

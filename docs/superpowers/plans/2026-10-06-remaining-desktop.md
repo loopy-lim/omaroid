@@ -13,7 +13,7 @@
 ## 원격 화면
 
 - [x] `tests/test_remote_desktop.py`: 주소·프로토콜·사용자 검증, 비밀 필드 거절, 실제 파일 모드·설정, symlink 거절과 자식 실행 실패 정리를 먼저 검사한다.
-- [x] `guest/desktop/usr/local/lib/loopy/remote_desktop.py`: `profile(protocol, host, user, port)`, `connection_text(endpoint)`, `connect(endpoint)`를 구현한다. argv는 고정 실행 파일과 전용 파일 경로만 포함한다.
+- [x] `guest/desktop/usr/local/lib/omaroid/remote_desktop.py`: `profile(protocol, host, user, port)`, `connection_text(endpoint)`, `connect(endpoint)`를 구현한다. argv는 고정 실행 파일과 전용 파일 경로만 포함한다.
 - [x] SSH 화면과 메뉴에 네이티브 화면 연결을 추가한다. Remmina의 비밀번호 저장 금지, clipboard/share 기본 비활성, TLS 확인을 유지한다.
 - [x] `tools/extend_remote_lock.py`: 두 기존 index의 SHA/크기를 검증하고 `remmina` 의존성을 잠근다. 모든 APK Q1과 datahash 검증 뒤 atomic lock을 갱신한다.
 - [x] rootfs·APK를 빌드하고 VM에서 실제 Remmina 창·원격 화면·입력 왕복을 확인한다.

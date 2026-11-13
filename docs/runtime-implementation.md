@@ -31,7 +31,7 @@
 
 ## 화면·수명주기
 
-시작 화면은 Sway의 왼쪽 작업공간 바와 wmenu 메뉴다. 오른쪽 상태 표시와 트레이는 제거했고 Android 전체 화면 표시를 포커스 복귀 시 다시 적용한다. WebKitGTK 2.48.1-r1과 PyGObject 3.52.3-r1을 사용하는 Loopy Browser, Geany 2.0-r0, foot, Mousepad, Thunar, nvim, btop, yazi 등을 포함한다. Firefox 후보의 GUI 시작 실패를 보존하고 브라우저를 교체했다. 브라우저는 별도 실행 스크립트에서 CPU Wayland 설정을 적용하고 GTK 창에서 주소창·탭·단축키를 관리한다. HOME·XDG 아래 loopy-browser 프로필과 쿠키를 저장하며 기존 Firefox·MiniBrowser 데이터는 보존한다. WebKit context의 Linux sandbox를 명시적으로 끄며 추가 Linux 브라우저 격리는 제공하지 않고 Android 앱 UID·SELinux·상속 프로세스 정책에 의존한다. `.desktop` 검색은 개수·파일 크기를 제한하고 shell 실행 없이 안전한 argv만 허용한다. Linux 런처에서 Android 앱을 고르면 원래 Android 창을 열고, 돌아올 때 서비스 안의 Sway·Linux 창을 유지한다.
+시작 화면은 Sway의 왼쪽 작업공간 바와 wmenu 메뉴다. 오른쪽 상태 표시와 트레이는 제거했고 Android 전체 화면 표시를 포커스 복귀 시 다시 적용한다. WebKitGTK 2.48.1-r1과 PyGObject 3.52.3-r1을 사용하는 Loopy Browser, Geany 2.0-r0, foot, Mousepad, Thunar, nvim, btop, yazi 등을 포함한다. Firefox 후보의 GUI 시작 실패를 보존하고 브라우저를 교체했다. 브라우저는 별도 실행 스크립트에서 CPU Wayland 설정을 적용하고 GTK 창에서 주소창·탭·단축키를 관리한다. HOME·XDG 아래 omaroid-browser 프로필과 쿠키를 저장하며 기존 Firefox·MiniBrowser 데이터는 보존한다. WebKit context의 Linux sandbox를 명시적으로 끄며 추가 Linux 브라우저 격리는 제공하지 않고 Android 앱 UID·SELinux·상속 프로세스 정책에 의존한다. `.desktop` 검색은 개수·파일 크기를 제한하고 shell 실행 없이 안전한 argv만 허용한다. Linux 런처에서 Android 앱을 고르면 원래 Android 창을 열고, 돌아올 때 서비스 안의 Sway·Linux 창을 유지한다.
 
 Activity 또는 Surface를 다시 만들면 화면 host를 재부착한다. 세션을 명시적으로 종료하지 않으면 Linux 프로세스·미저장 창 상태를 유지하도록 설계했다. 강제 프로세스 종료와 OEM 메모리 회수 후의 메모리 복구는 제공하지 않는다. 태블릿 모드에서는 Linux 화면·입력 소유권을 반납한다.
 
@@ -47,7 +47,7 @@ SHM snapshot 업로드·GPU 합성·주기적 화면 작업의 전력/성능 예
 
 데스크톱 클립보드는 `clip-android-$UUID`/`clip-guest-$UUID`를 원자적으로 교체하고 파일 이벤트로 감시한다. 포커스 있는 Android 창에서만 ClipboardManager에 접근하며 64KiB UTF-8 텍스트와 비움(clear)을 구분한다. 지원하지 않는 URI 클립보드와 초기 값 없음(nil)은 지우기로 해석하지 않는다. guest는 `wl-paste`/`wl-copy`로 Sway selection을 연결한다. Android IME와 클립보드는 서로 다른 텍스트 경로다. 공유 파일은 Android 문서 제공자와 Linux `/mnt/shared`를 연결하며 광범위 저장소 권한을 요구하지 않는다.
 
-Deskweft에서는 접근성 키 사전 필터, 장치 제거 시 held-key 정리와 OEM 설정의 분리 필요성을 확인해 설계에 참고했다. [원본 조사](research/deskweft-reuse.md)처럼 Deskweft는 Wayland host가 아니며, Lenovo OEM 설정 변경은 Shizuku/ADB shell 권한이 필요한 별도 선택 기능이다. Loopy Desktop의 일반 앱 실행 전제에 그 설정 쓰기를 넣지 않았고 코드도 복사하지 않았다.
+Deskweft에서는 접근성 키 사전 필터, 장치 제거 시 held-key 정리와 OEM 설정의 분리 필요성을 확인해 설계에 참고했다. [원본 조사](research/deskweft-reuse.md)처럼 Deskweft는 Wayland host가 아니며, Lenovo OEM 설정 변경은 Shizuku/ADB shell 권한이 필요한 별도 선택 기능이다. Omaroid의 일반 앱 실행 전제에 그 설정 쓰기를 넣지 않았고 코드도 복사하지 않았다.
 
 ## 빌드와 시험
 
@@ -59,7 +59,7 @@ python3 tools/prepare_desktop.py
 ANDROID_NDK_HOME="$HOME/Library/Android/sdk/ndk/27.1.12297006" ./dev/build --rootfs build/desktop/rootfs.tar.gz
 ```
 
-`build/loopy-desktop-debug.apk`, 테스트 APK, `build/build-receipt.json`이 생긴다. 이전 납품 `LoopyDesktop-2026-10-05-desktop-arm64.apk`는 보존하며 현재 빌드와 동일한 파일로 표현하지 않는다. 각 시험 폴더의 복사된 빌드 영수증이 해당 실행의 입력을 고정한다.
+`build/omaroid-debug.apk`, 테스트 APK, `build/build-receipt.json`이 생긴다. 이전 납품 `LoopyDesktop-2026-10-05-desktop-arm64.apk`는 보존하며 현재 빌드와 동일한 파일로 표현하지 않는다. 각 시험 폴더의 복사된 빌드 영수증이 해당 실행의 입력을 고정한다.
 
 ```sh
 python3 -W error::ResourceWarning -m unittest discover -s tests -p 'test_*.py'

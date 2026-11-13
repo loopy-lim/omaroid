@@ -4,11 +4,11 @@
 
 ## 현재 경계
 
-현재 [guest 런처](../../guest/desktop/usr/local/bin/loopy-desktop)는 Alpine ARM64 **musl** PRoot에서 Sway를 `WLR_RENDERER=pixman`으로 실행한다. Android의 [native host](../../native/wayland-host/src/gles.c)는 **bionic** EGL/GLES로 guest `wl_shm` surface를 합성하고 오류 시 CPU로 돌아간다. 이것은 Android 출력 합성 가속이며 Linux 프로그램의 OpenGL/Vulkan 실행을 GPU로 바꾸지는 않는다. `renderer=gles`도 물리 GPU의 증거는 아니다. VM의 ANGLE/SwiftShader는 소프트웨어일 수 있다.
+현재 [guest 런처](../../guest/desktop/usr/local/bin/omaroid)는 Alpine ARM64 **musl** PRoot에서 Sway를 `WLR_RENDERER=pixman`으로 실행한다. Android의 [native host](../../native/wayland-host/src/gles.c)는 **bionic** EGL/GLES로 guest `wl_shm` surface를 합성하고 오류 시 CPU로 돌아간다. 이것은 Android 출력 합성 가속이며 Linux 프로그램의 OpenGL/Vulkan 실행을 GPU로 바꾸지는 않는다. `renderer=gles`도 물리 GPU의 증거는 아니다. VM의 ANGLE/SwiftShader는 소프트웨어일 수 있다.
 
 PRoot의 `/dev` bind는 기존 파일을 보이게 할 뿐 커널 UID, DAC, SELinux 권한을 바꾸지 않는다. [RuntimeSession](../../android/src/dev/loopy/desktop/RuntimeSession.java)은 `env -i`를 사용하므로 아래 backend 환경변수를 선택한 probe/프로그램에 명시적으로 전달해야 한다. Android private bionic vendor 라이브러리를 musl guest에서 직접 `dlopen`하는 것은 ABI·loader namespace 문제가 있는 별도 경로다. [Android Vulkan loader 구조](https://source.android.com/docs/core/graphics/implement-vulkan), [PRoot 설명](https://proot-me.github.io/), [Android SELinux](https://source.android.com/docs/security/features/selinux).
 
-현재 rootfs에는 Mesa `25.1.9-r0`의 EGL/GLES/libgallium과 **같은 Alpine source commit의 `mesa-dri-gallium` frontend**가 포함된다. [guest EGL probe](../../guest/desktop/usr/local/lib/loopy/graphics_egl.py)는 실제 GLES2 context·RGBA `[51,102,153,255]` readback·renderer를 확인한다. [probe controller](../../guest/desktop/usr/local/lib/loopy/graphics_probe.py)는 이를 별도 child에서 실행하며 timeout·출력 제한·종료 상태·JSON schema·UID·provider identity를 검사한다. shader/texture/depth의 일반 3D 기능이나 모든 프로그램의 GPU 호환성 수락까지 의미하지 않는다. [고정 Alpine Mesa 빌드 정의](https://gitlab.alpinelinux.org/alpine/aports/-/blob/dd9d35b82a5100ea5a3440943a74ab3bf71db4e5/main/mesa/APKBUILD), [현재 package lock](../../third_party/desktop.lock.json).
+현재 rootfs에는 Mesa `25.1.9-r0`의 EGL/GLES/libgallium과 **같은 Alpine source commit의 `mesa-dri-gallium` frontend**가 포함된다. [guest EGL probe](../../guest/desktop/usr/local/lib/omaroid/graphics_egl.py)는 실제 GLES2 context·RGBA `[51,102,153,255]` readback·renderer를 확인한다. [probe controller](../../guest/desktop/usr/local/lib/omaroid/graphics_probe.py)는 이를 별도 child에서 실행하며 timeout·출력 제한·종료 상태·JSON schema·UID·provider identity를 검사한다. shader/texture/depth의 일반 3D 기능이나 모든 프로그램의 GPU 호환성 수락까지 의미하지 않는다. [고정 Alpine Mesa 빌드 정의](https://gitlab.alpinelinux.org/alpine/aports/-/blob/dd9d35b82a5100ea5a3440943a74ab3bf71db4e5/main/mesa/APKBUILD), [현재 package lock](../../third_party/desktop.lock.json).
 
 기본 선택은 검증된 **llvmpipe → softpipe → Cairo**다. VirGL은 session별 Android server와 guest offscreen probe까지 연결되어 있지만 일반 desktop의 hardware 기본값으로 고르지 않는다. 사용자는 `GPU alternatives / check` 메뉴에서 조건을 확인하고, 현재 session의 실제 socket과 pixel 증거가 유효할 때만 **VirGL 창 검사**를 명시적으로 실행할 수 있다. 이전 capability-fallback APK의 VM 시험은 **32/32 통과**했다. guest llvmpipe의 실제 GL pixel이 desktop에 도달했고, VirGL은 소켓 준비 후 EGL 초기화 gate에서 렌더링에 실패하여 CPU로 돌아갔으며 서버 종료가 확인됐다. 이 결과와 물리 GPU의 경계는 [capability/fallback 검증 기록](../capability-fallback-validation.md)과 [정확한 이전 capability-fallback VM 영수증](../validation/2026-10-06-capability-fallback-final-vm/receipt.json)에서 구분한다.
 
@@ -35,7 +35,7 @@ PRoot의 `/dev` bind는 기존 파일을 보이게 할 뿐 커널 UID, DAC, SELi
 
 VirGL은 guest Gallium 명령을 host renderer로 전달한다. host는 충분한 OpenGL/GLES 기능이 필요하며 장치 passthrough와 다르다. [Mesa VirGL](https://docs.mesa3d.org/drivers/virgl.html). 현재 공식 Termux의 `virglrenderer-android`는 NDK EGL/GLES와 libepoxy를 사용하므로 Android native server를 만드는 구체적 선례다. [고정 build.sh](https://github.com/termux/termux-packages/blob/7945fdb5a62d773e98cae56f2e43438d859f9009/packages/virglrenderer-android/build.sh).
 
-ABI 경계는 `musl Mesa → vtest protocol/FD → bionic virglrenderer → Android EGL/GLES`다. ELF를 서로 직접 link하지 않는다. [NativeGraphicsServer](../../android/src/dev/loopy/desktop/NativeGraphicsServer.java)는 APK `nativeLibraryDir`의 executable을 session worker에서 실행하고, 같은 APK UID의 private `files/wayland/virgl-TOKEN.sock`을 guest `/run/loopy/virgl-TOKEN.sock`에 연결한다. token·canonical parent·107바이트 UTF-8 path·소유 marker를 확인한다. 소유한 child와 IPC만 수거하며 종료 확인 실패는 handle을 남겨 재시도한다. [TerminalController](../../android/src/dev/loopy/desktop/TerminalController.java)는 guest 생존과 cleanup owner를 구분하고 UI thread 밖에서 수거한다.
+ABI 경계는 `musl Mesa → vtest protocol/FD → bionic virglrenderer → Android EGL/GLES`다. ELF를 서로 직접 link하지 않는다. [NativeGraphicsServer](../../android/src/dev/loopy/desktop/NativeGraphicsServer.java)는 APK `nativeLibraryDir`의 executable을 session worker에서 실행하고, 같은 APK UID의 private `files/wayland/virgl-TOKEN.sock`을 guest `/run/omaroid/virgl-TOKEN.sock`에 연결한다. token·canonical parent·107바이트 UTF-8 path·소유 marker를 확인한다. 소유한 child와 IPC만 수거하며 종료 확인 실패는 handle을 남겨 재시도한다. [TerminalController](../../android/src/dev/loopy/desktop/TerminalController.java)는 guest 생존과 cleanup owner를 구분하고 UI thread 밖에서 수거한다.
 
 서버는 **`--no-fork`**로 실행한다. 기본 vtest의 per-client fork 자식을 Java owner 밖에 남기지 않고 한 client씩 진단하려는 선택이다. 여러 창/프로그램의 동시 hardware session은 활성화하지 않는다. 이 확장은 client 격리·동시 GL context·오류/취소·resource lifetime을 별도로 구현·검증해야 한다. [pinned vtest server 소스](https://gitlab.freedesktop.org/virgl/virglrenderer/-/blob/virglrenderer-1.3.0/vtest/vtest_server.c).
 
@@ -45,7 +45,7 @@ guest Mesa의 변수는 `VTEST_SOCKET_NAME`, upstream 서버 환경변수는 `VT
 
 이전 capability-fallback VM에서 서버는 `Missing EGL_KHR_surfaceless_context or EGL_KHR_create_context`로 종료했고 guest `virpipe` child는 연결 종료로 실패했다. pinned winsys는 `eglInitialize` 후 두 extension 문자열을 요구하며 EGL core version을 고려하지 않는다. **이 gate 실패만으로 해당 기기 GPU의 미지원이 증명되지는 않는다.** EGL 1.5는 두 기능을 core에 포함하지만 context의 실제 surfaceless 수용과 GLES ≥3.0·pixel 검사는 여전히 필요하다. 이전 capability-fallback 영수증에는 EGL version/extension 목록이 없어 어떤 기능이 실제로 없었는지 판정할 수 없다. 다음 후보는 이 진단을 기록하고 core/KHR 조건을 구분해 실제 context·`eglMakeCurrent`·pixel을 검증하는 것이다. 진짜 surfaceless 미지원이면 pbuffer 생성·모든 context 바인딩·수명 관리가 필요하다. 현재 CLI에는 `--use-egl`이 없고 surfaceless flag를 제거해도 extension 검사와 `EGL_NO_SURFACE` 바인딩이 남으므로 flag 변경만으로 pbuffer fallback은 구현되지 않는다. [pinned EGL winsys](https://gitlab.freedesktop.org/virgl/virglrenderer/-/blob/virglrenderer-1.3.0/src/vrend/vrend_winsys_egl.c), [EGL 1.5 기능·context 규칙](https://registry.khronos.org/EGL/specs/eglspec.1.5.pdf).
 
-[session report](../../guest/desktop/usr/local/lib/loopy/graphics_session.py)는 JSON에 UID와 token을 묶고, 현재 token의 socket·`virpipe` provider·`virgl` renderer·실제 pixel 통과를 수동 경로의 조건으로 사용한다. socket inode 존재만으로 성공하지 않고 guest에서 socket type과 EGL readback을 검사한다. proxy 증거가 없거나 오래됐거나 socket이 사라지면 `loopy-gl --virgl`은 실행을 거부하고 기존 CPU desktop을 유지한다. [Android 표시](../../android/src/dev/loopy/desktop/GuestGraphicsStatus.java)는 proxy 픽셀 통과와 GUI/물리 GPU 미확인을 함께 표시한다.
+[session report](../../guest/desktop/usr/local/lib/omaroid/graphics_session.py)는 JSON에 UID와 token을 묶고, 현재 token의 socket·`virpipe` provider·`virgl` renderer·실제 pixel 통과를 수동 경로의 조건으로 사용한다. socket inode 존재만으로 성공하지 않고 guest에서 socket type과 EGL readback을 검사한다. proxy 증거가 없거나 오래됐거나 socket이 사라지면 `omaroid-gl --virgl`은 실행을 거부하고 기존 CPU desktop을 유지한다. [Android 표시](../../android/src/dev/loopy/desktop/GuestGraphicsStatus.java)는 proxy 픽셀 통과와 GUI/물리 GPU 미확인을 함께 표시한다.
 
 현재 구현의 offscreen 검사는 GLES2 clear/readback이다. 일반 guest 3D 또는 hardware 기본값으로 확대할 때 필요한 수락 계약은 다음과 같다.
 
@@ -131,25 +131,25 @@ Termux:X11은 Android APK와 companion Termux package가 둘 다 필요하며 PR
 
 1. 현재 화면은 host EGL/GLES로 합성한다. context/Surface 실패 시 현재 구현의 CPU 합성과 명시적 화면 복구를 사용한다.
 2. desktop 시작 시 관리 VirGL socket이 있으면 bounded guest `virpipe` offscreen probe를 실행한다. 성공해도 proxy 항목만 기록하며 hardware 기본값으로 고르지 않는다. 임의 Mesa 기본 driver의 desktop GPU 경로도 지원 완료로 취급하지 않는다.
-3. 기본 guest GL은 `LIBGL_ALWAYS_SOFTWARE=true`, `GALLIUM_DRIVER=llvmpipe`로 실제 context·known-pixel·renderer를 검사한다. 실패하면 `softpipe`, 둘 다 실패하면 기존 `GDK_GL=disable`, `GSK_RENDERER=cairo`, Sway pixman으로 간다. malformed JSON·다른 UID·timeout·비정상 child 종료·renderer 불일치는 해당 provider 실패다. [구현된 probe 정책](../../guest/desktop/usr/local/lib/loopy/graphics_probe.py), [Mesa software 환경변수](https://docs.mesa3d.org/envvars.html).
-4. 사용자가 메뉴의 **CPU OpenGL 창 검사** 또는 **VirGL 창 검사**를 선택하면 [GTK GLArea 검사 창](../../guest/desktop/usr/local/lib/loopy/graphics_demo.py)을 연다. VirGL은 현재 UID/token/pixel/socket 조건이 모두 맞을 때만 실행된다. GL context/readback 실패 시 Cairo 설명 창으로 전환하고 Linux session을 유지한다. socket·offscreen 통과와 실제 화면에 도달한 pixel은 서로 다른 검사다. [수동 선택 UI](../../guest/desktop/usr/local/lib/loopy/graphics_ui.py), [실행 guard](../../guest/desktop/usr/local/lib/loopy/graphics_session.py).
+3. 기본 guest GL은 `LIBGL_ALWAYS_SOFTWARE=true`, `GALLIUM_DRIVER=llvmpipe`로 실제 context·known-pixel·renderer를 검사한다. 실패하면 `softpipe`, 둘 다 실패하면 기존 `GDK_GL=disable`, `GSK_RENDERER=cairo`, Sway pixman으로 간다. malformed JSON·다른 UID·timeout·비정상 child 종료·renderer 불일치는 해당 provider 실패다. [구현된 probe 정책](../../guest/desktop/usr/local/lib/omaroid/graphics_probe.py), [Mesa software 환경변수](https://docs.mesa3d.org/envvars.html).
+4. 사용자가 메뉴의 **CPU OpenGL 창 검사** 또는 **VirGL 창 검사**를 선택하면 [GTK GLArea 검사 창](../../guest/desktop/usr/local/lib/omaroid/graphics_demo.py)을 연다. VirGL은 현재 UID/token/pixel/socket 조건이 모두 맞을 때만 실행된다. GL context/readback 실패 시 Cairo 설명 창으로 전환하고 Linux session을 유지한다. socket·offscreen 통과와 실제 화면에 도달한 pixel은 서로 다른 검사다. [수동 선택 UI](../../guest/desktop/usr/local/lib/omaroid/graphics_ui.py), [실행 guard](../../guest/desktop/usr/local/lib/omaroid/graphics_session.py).
 5. backend 전환 시 이전 `MESA_LOADER_DRIVER_OVERRIDE`, `GALLIUM_DRIVER`, `VTEST_SOCKET_NAME`, `VN_DEBUG`, `VK_DRIVER_FILES`, `VK_ICD_FILENAMES`를 지우고 다음 profile을 새로 만든다. Vulkan software는 실제 Lavapipe ICD가 있을 때 별도로 시험한다. Vulkan loader 존재만으로 Lavapipe를 가정하지 않는다.
 
 아래 명령은 현재 구현한 user/probe 진입점이다. 명령의 존재와 특정 APK의 runtime 통과는 별도로 판정한다. 관리 server가 이미 실행 중이면 같은 token으로 두 번째 server를 직접 시작하지 않는다.
 
 ```sh
 # guest terminal: 조건/실패 이유와 명시적 검사 메뉴
-loopy-graphics
+omaroid-graphics
 
 # 현재 session에서 검증된 CPU GL로 창 검사
-loopy-gl /usr/bin/python3 /usr/local/lib/loopy/graphics_demo.py
+omaroid-gl /usr/bin/python3 /usr/local/lib/omaroid/graphics_demo.py
 
 # 현재 session의 VirGL 픽셀 증거·실제 socket이 유효한 경우만 실행
-loopy-gl --virgl /usr/bin/python3 /usr/local/lib/loopy/graphics_demo.py
+omaroid-gl --virgl /usr/bin/python3 /usr/local/lib/omaroid/graphics_demo.py
 
 # 별도 bounded offscreen 진단. default desktop 선택을 바꾸지 않는다.
-python3 /usr/local/lib/loopy/graphics_probe.py \
-  --virgl-socket=/run/loopy/virgl-TOKEN.sock
+python3 /usr/local/lib/omaroid/graphics_probe.py \
+  --virgl-socket=/run/omaroid/virgl-TOKEN.sock
 ```
 
 probe는 제한 시간·exit code·stderr·host와 guest renderer·expected/actual pixel·선택/거부 이유를 기록한다. unsupported backend를 조용히 hardware로 표시하거나 무한 retry하지 않는다. 실제 app context가 device loss를 겪으면 기존 desktop을 유지하고 해당 app을 명시적으로 software profile에서 재시작한다.

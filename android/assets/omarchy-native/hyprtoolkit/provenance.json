@@ -22,7 +22,7 @@
     "tools/prepare_hyprtoolkit.py": "5d9cb90ace580aa2dbec32e78d40fc0bab686d838e4ab711f99930e70b90c817",
     "tools/build_omarchy_graphics.py": "5a5620bdb3d167267f15ab89dbb38d5a7e3eb0ba2e36c94d802e9fe390a4204a",
     "tools/prepare_omarchy.py": "12b33b3e961f56f55b4d36fc1aadaa2011c3c2ef5f9e052c7aea768f58ac182b",
-    "native/omarchy/hyprtoolkit/src/renderer/gl/LoopyShmReadback.cpp": "918439c6e9a5a739cac8379d74195532d12077f304d178b54124f0947e80470d",
-    "native/omarchy/hyprtoolkit/src/renderer/gl/LoopyShmReadback.hpp": "4f481b475b48a2cdd599ea5cf9f30bba13c929471f10087575f24560ce409ab7"
+    "native/omarchy/hyprtoolkit/src/renderer/gl/OmaroidShmReadback.cpp": "918439c6e9a5a739cac8379d74195532d12077f304d178b54124f0947e80470d",
+    "native/omarchy/hyprtoolkit/src/renderer/gl/OmaroidShmReadback.hpp": "4f481b475b48a2cdd599ea5cf9f30bba13c929471f10087575f24560ce409ab7"
   }
 }

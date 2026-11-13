@@ -11,8 +11,8 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'termux/omarchy_browser_default_install.py'
-ENTRY_SCRIPT = ROOT / 'termux/loopy-native-browser'
-ENTRY_DESKTOP = ROOT / 'termux/loopy-native-browser.desktop'
+ENTRY_SCRIPT = ROOT / 'termux/omaroid-native-browser'
+ENTRY_DESKTOP = ROOT / 'termux/omaroid-native-browser.desktop'
 
 
 def sha(data):
@@ -32,9 +32,9 @@ class BrowserDefaultTests(unittest.TestCase):
         self.folder = Path(self.tmp.name).resolve()
         self.home, self.prefix = self.folder / 'home', self.folder / 'prefix'
         self.home.mkdir(mode=0o700); self.prefix.mkdir(mode=0o700)
-        self.root = self.home / '.local/share/loopy-omarchy'
+        self.root = self.home / '.local/share/omaroid'
         self.root.mkdir(parents=True, mode=0o700)
-        self.rootfs = self.prefix / 'var/lib/proot-distro/containers/loopy-omarchy/rootfs'
+        self.rootfs = self.prefix / 'var/lib/proot-distro/containers/omaroid/rootfs'
         self.rootfs.mkdir(parents=True, mode=0o700)
         for target in ('install.lock', 'runtime-control.lock'): self.write(self.root / target, b'')
         backend = self.root / 'weston/x11-backend.so'
@@ -49,14 +49,14 @@ class BrowserDefaultTests(unittest.TestCase):
             uid=os.getuid(), root=self.identity(self.root), directory=self.identity(guard), files=guard_pins))
         self.installed = {'schema': 1, 'phase': 'INSTALLED', 'uid': os.getuid(),
             'root': self.identity(self.root), 'home': str(self.home), 'prefix': str(self.prefix),
-            'container': 'loopy-omarchy', 'bundle_sha256': self.m.base.OUTER_SHA,
+            'container': 'omaroid', 'bundle_sha256': self.m.base.OUTER_SHA,
             'container_identity': self.identity(self.rootfs.parent),
             'rootfs_identity': self.identity(self.rootfs),
             'managed_files': {'weston/x11-backend.so': sha(b'public backend')}}
         self.write_json(self.root / 'install.json', self.installed)
-        script = self.rootfs / 'usr/local/bin/loopy-native-browser'
+        script = self.rootfs / 'usr/local/bin/omaroid-native-browser'
         script.parent.mkdir(parents=True, mode=0o700); self.write(script, ENTRY_SCRIPT.read_bytes(), 0o755)
-        desktop = self.rootfs / 'home/omarchy/.local/share/applications/loopy-native-browser.desktop'
+        desktop = self.rootfs / 'home/omarchy/.local/share/applications/omaroid-native-browser.desktop'
         desktop.parent.mkdir(parents=True, mode=0o700); self.write(desktop, ENTRY_DESKTOP.read_bytes(), 0o644)
         for patch in (mock.patch.multiple(self.m.base, RUNTIME_SHA={},
                 HOST_FILES={'weston/x11-backend.so': 'fixture'}, FILE_SHA={'fixture': sha(b'public backend')}),
@@ -93,7 +93,7 @@ class BrowserDefaultTests(unittest.TestCase):
         self.assertEqual(result['phase'], 'INSTALLED')
         content = self.mimeapps()
         for key in self.m.DEFAULT_KEYS:
-            self.assertIn(f'{key}=loopy-native-browser.desktop\n'.encode(), content)
+            self.assertIn(f'{key}=omaroid-native-browser.desktop\n'.encode(), content)
         self.assertEqual(json.loads((self.root / 'browser-default.json').read_bytes()), result)
         self.assertEqual(sorted(p.name for p in (self.root / result['backupDirectory']).iterdir()), [])
         before = self.inventory(); row = self.install()
@@ -109,7 +109,7 @@ class BrowserDefaultTests(unittest.TestCase):
         result = self.install()
         self.assertEqual(result['previous']['sha256'], sha(previous))
         content = self.mimeapps()
-        self.assertIn(b'x-scheme-handler/http=loopy-native-browser.desktop\n', content)
+        self.assertIn(b'x-scheme-handler/http=omaroid-native-browser.desktop\n', content)
         self.assertNotIn(b'x-scheme-handler/http=chromium.desktop', content)
         self.assertIn(b'x-scheme-handler/mailto=mutt.desktop\n', content)
         self.assertIn(b'x-scheme-handler/http=firefox.desktop\n', content)
@@ -123,15 +123,15 @@ class BrowserDefaultTests(unittest.TestCase):
         before = self.inventory(); row = self.install()
         self.assertEqual(row['phase'], 'INSTALLED')
         self.assertEqual(json.loads((self.root / 'browser-default.json').read_bytes()), row)
-        self.assertIn(b'x-scheme-handler/http=loopy-native-browser.desktop\n', self.mimeapps())
+        self.assertIn(b'x-scheme-handler/http=omaroid-native-browser.desktop\n', self.mimeapps())
         self.assertNotEqual(self.inventory(), before)  # rerouting after restore writes new defaults
 
     def test_missing_or_tampered_entry_point_refuses_without_writes(self):
-        (self.rootfs / 'usr/local/bin/loopy-native-browser').unlink()
+        (self.rootfs / 'usr/local/bin/omaroid-native-browser').unlink()
         with self.assertRaises(ValueError): self.install()
         self.assertFalse((self.root / 'browser-default.json').exists())
-        self.write(self.rootfs / 'usr/local/bin/loopy-native-browser', ENTRY_SCRIPT.read_bytes(), 0o700)
-        target = self.rootfs / 'home/omarchy/.local/share/applications/loopy-native-browser.desktop'
+        self.write(self.rootfs / 'usr/local/bin/omaroid-native-browser', ENTRY_SCRIPT.read_bytes(), 0o700)
+        target = self.rootfs / 'home/omarchy/.local/share/applications/omaroid-native-browser.desktop'
         original = target.read_bytes()
         self.write(target, original + b'# trailing comment\n', 0o644)
         before = self.inventory()
@@ -158,7 +158,7 @@ class BrowserDefaultTests(unittest.TestCase):
         self.assertNotIn(b'mutt.desktopx-scheme-handler', content)
         self.assertNotIn(b'hand[Default Applications]', content)
         for key in self.m.DEFAULT_KEYS:
-            self.assertIn(f'{key}=loopy-native-browser.desktop\n'.encode(), content)
+            self.assertIn(f'{key}=omaroid-native-browser.desktop\n'.encode(), content)
         self.assertEqual((self.root / result['backupDirectory'] / 'mimeapps.list').read_bytes(),
                          b'# managed by hand\n[Default Applications]\nx-scheme-handler/mailto=mutt.desktop')
 

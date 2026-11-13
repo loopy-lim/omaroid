@@ -72,14 +72,14 @@ def main() -> int:
     scale = adb_shell(
         'run-as com.termux grep omarchy_monitor_scale '
         '/data/data/com.termux/files/usr/var/lib/proot-distro/containers/'
-        'loopy-omarchy/rootfs/home/omarchy/.config/hypr/monitors.lua | head -1').strip()
+        'omaroid/rootfs/home/omarchy/.config/hypr/monitors.lua | head -1').strip()
     sha = adb_shell(
         'run-as com.termux sha256sum '
         '/data/data/com.termux/files/usr/var/lib/proot-distro/containers/'
-        'loopy-omarchy/rootfs/opt/omarchy-android/hyprland/bin/Hyprland').split()[0]
+        'omaroid/rootfs/opt/omarchy-android/hyprland/bin/Hyprland').split()[0]
     state = adb_shell(
         'run-as com.termux cat '
-        '/data/data/com.termux/files/home/.local/share/loopy-omarchy/runtime-state.json')
+        '/data/data/com.termux/files/home/.local/share/omaroid/runtime-state.json')
     token = width = height = None
     try:
         st = json.loads(state)

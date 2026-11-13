@@ -87,14 +87,14 @@ def read(path, maximum, dir_fd=None):
 def context(home, prefix):
     uid = native_uid()
     home, prefix = Path(home).resolve(strict=True), Path(prefix).resolve(strict=True)
-    root = home / '.local/share/loopy-omarchy'
-    fd = walk(home, '.local/share/loopy-omarchy')
+    root = home / '.local/share/omaroid'
+    fd = walk(home, '.local/share/omaroid')
     try:
         require(stat.S_IMODE(os.fstat(fd).st_mode) == 0o700, 'terminal-root-mode')
         raw = read('install.json', 32768, fd)
         row = json.loads(raw)
         expected = dict(schema=1, phase='INSTALLED', uid=uid, root=identity(os.fstat(fd)),
-                        home=str(home), prefix=str(prefix), container='loopy-omarchy',
+                        home=str(home), prefix=str(prefix), container='omaroid',
                         bundle_sha256=BUNDLE_SHA, runtime_files=RUNTIME_SHA)
         require(isinstance(row, dict) and all(row.get(key) == value for key, value in expected.items()),
                 'terminal-install-identity')
@@ -103,8 +103,8 @@ def context(home, prefix):
             require(hashlib.sha256(read(name, 131072, fd)).hexdigest() == expected_sha,
                     'terminal-runtime-sha')
     finally: os.close(fd)
-    for relative, field in [('var/lib/proot-distro/containers/loopy-omarchy', 'container_identity'),
-                            ('var/lib/proot-distro/containers/loopy-omarchy/rootfs', 'rootfs_identity')]:
+    for relative, field in [('var/lib/proot-distro/containers/omaroid', 'container_identity'),
+                            ('var/lib/proot-distro/containers/omaroid/rootfs', 'rootfs_identity')]:
         fd = walk(prefix, relative)
         try: require(identity(os.fstat(fd)) == row.get(field), 'terminal-rootfs-identity')
         finally: os.close(fd)
@@ -122,7 +122,7 @@ def context(home, prefix):
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
     if args in (['--help'], ['-h']):
-        print('Usage: loopy-omarchy [start|stop|status|doctor] (default: start)')
+        print('Usage: omaroid [start|stop|status|doctor] (default: start)')
         return 0
     require(len(args) <= 1 and (not args or args[0] in ('start', 'stop', 'status', 'doctor')),
             'terminal-action')

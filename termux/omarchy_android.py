@@ -217,7 +217,7 @@ class NativeBrowser:
         scales = re.findall(r'^--force-device-scale-factor=(1\.25|2\.5)$', flags, re.M)
         if len(scales) != 1:
             raise AndroidFailure('browser-density-unavailable')
-        profile = runtime.home / '.config/loopy-native-chromium'
+        profile = runtime.home / '.config/omaroid-native-chromium'
         if profile.is_symlink():
             raise AndroidFailure('browser-profile-invalid')
         profile.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -238,7 +238,7 @@ class NativeBrowser:
                    MESA_LOADER_DRIVER_OVERRIDE='kgsl', MESA_VK_WSI_PRESENT_MODE='mailbox')
         for name in ('LD_PRELOAD', 'XAUTHORITY', 'WAYLAND_DISPLAY'):
             env.pop(name, None)
-        extension = runtime.rootfs / 'home/omarchy/.local/share/loopy-browser-performance'
+        extension = runtime.rootfs / 'home/omarchy/.local/share/omaroid-browser-performance'
         import hashlib
         expected = {'manifest.json': '4504d5e61c021b51fedc0361e9002f92246e114c4433e266cb850ab7c1ca0e84', 'prefer-h264.js': 'ffc68658e9dc5d2fa5ee526ca8ee00f484515f1055905e4eb31d9f1d48025684'}
         for name, digest in expected.items():
@@ -349,7 +349,7 @@ class VideoDirect:
         if not state or state.get('token') != self.token or state.get('phase') != 'ready' \
                 or not same_identity(self.owner, identity(self.owner['pid'], strict=True)):
             raise AndroidFailure('video-session-unavailable')
-        extension = runtime.rootfs / 'home/omarchy/.local/share/loopy-browser-performance'
+        extension = runtime.rootfs / 'home/omarchy/.local/share/omaroid-browser-performance'
         import hashlib
         expected = {'manifest.json': '4504d5e61c021b51fedc0361e9002f92246e114c4433e266cb850ab7c1ca0e84', 'prefer-h264.js': 'ffc68658e9dc5d2fa5ee526ca8ee00f484515f1055905e4eb31d9f1d48025684'}
         for name, digest in expected.items():

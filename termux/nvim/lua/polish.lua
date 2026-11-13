@@ -1,12 +1,12 @@
 local function open_in_vscode(args)
   local filepath = vim.fn.fnamemodify(args.file, ":p")
-  if vim.fn.executable "loopy-vscode" ~= 1 then
-    vim.notify("loopy-vscode is unavailable; keeping the buffer open", vim.log.levels.WARN)
+  if vim.fn.executable "omaroid-vscode" ~= 1 then
+    vim.notify("omaroid-vscode is unavailable; keeping the buffer open", vim.log.levels.WARN)
     return
   end
-  local job = vim.fn.jobstart({ "loopy-vscode", "-r", "--", filepath }, { detach = true })
+  local job = vim.fn.jobstart({ "omaroid-vscode", "-r", "--", filepath }, { detach = true })
   if job <= 0 then
-    vim.notify("Unable to start loopy-vscode; keeping the buffer open", vim.log.levels.WARN)
+    vim.notify("Unable to start omaroid-vscode; keeping the buffer open", vim.log.levels.WARN)
     return
   end
   vim.notify("Opening in VS Code: " .. vim.fn.fnamemodify(filepath, ":t"), vim.log.levels.INFO)

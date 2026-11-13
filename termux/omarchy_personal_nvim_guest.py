@@ -14,7 +14,7 @@ import uuid
 MANIFEST = 'personal-nvim-manifest.json'
 MANIFEST_SHA = 'edf332d32f47f2047ed2f69519bb9d47f5a61634e4a75c35879c006aa7c8eacb'
 MANIFEST_BYTES = 7199
-OWNER = '.local/share/loopy-omarchy-personal-nvim/owner.json'
+OWNER = '.local/share/omaroid-personal-nvim/owner.json'
 TARGET = '.config/nvim'
 
 

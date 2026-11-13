@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run inside guest (loopy-omarchy). Builds aquamarine + Hyprland with acquire-fence hand-off.
+# Run inside guest (omaroid). Builds aquamarine + Hyprland with acquire-fence hand-off.
 set -Eeuo pipefail
 cd /home/omarchy/export-fence-build
 exec > >(tee -a handoff-build.log) 2>&1

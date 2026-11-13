@@ -18,7 +18,7 @@ YouTube 재생 시 화면이 위에서 아래로 주사선처럼 그려지며 �
 - 이 복사가 "위→아래 밴드" 체감의 근원.
 
 ### 3. 4단계 중첩 컴포지팅
-- chrome → Xwayland(:0) → Hyprland → Weston(wayland-omarchy) → termux-x11(:20) → SurfaceFlinger.
+- chrome → Xwayland(:0) → Hyprland → Weston(wayland-omaroid) → termux-x11(:20) → SurfaceFlinger.
 - termux-x11이 상시 ~70% CPU(X11 wire SHM 업로드+AHB present 관리).
 
 ## 오늘 시도한 대안과 결과
@@ -101,7 +101,7 @@ YouTube 재생 시 화면이 위에서 아래로 주사선처럼 그려지며 �
 - 브라우저 재시작 시 자동 적용. 실험용 chrome/네이티브 AB 인스턴스는 모두 정리됨.
 
 ### 유저 유튜브 창의 실체
-- pid 10700 = `loopy-browser-performance`(proot-guard loader, 게스트 /usr/lib/chromium/chromium),
+- pid 10700 = `omaroid-browser-performance`(proot-guard loader, 게스트 /usr/lib/chromium/chromium),
   세션 supervisor(12377) 직계. 게스트 체인 경로 확정.
 
 ### 남은 병목 (우선순위)
@@ -132,7 +132,7 @@ YouTube 재생 시 화면이 위에서 아래로 주사선처럼 그려지며 �
 ### 배포 아티팩트 최종 상태 (2026-10-20 20:15)
 | 위치 | 내용 | 상태 |
 |---|---|---|
-| 디바이스 `~/.local/share/loopy-omarchy/omarchy_commands.py` | HEAD 기반 + `MESA_VK_WSI_PRESENT_MODE='mailbox'` (게스트 env) | 배포+게스트 python ast 검증 통과, `.bak-20261020` 백업 |
+| 디바이스 `~/.local/share/omaroid/omarchy_commands.py` | HEAD 기반 + `MESA_VK_WSI_PRESENT_MODE='mailbox'` (게스트 env) | 배포+게스트 python ast 검증 통과, `.bak-20261020` 백업 |
 | repo `termux/omarchy_commands.py` | 동일 내용 (diff 3줄 추가만) | syntax-ok |
 | 게스트 `chromium-flags.conf` | `--disable-vulkan-surface` 주석화 | 적용 완료 (실행 중 브라우저 17663 확인) |
 | 게스트 `/etc/profile.d/90-loopy-vulkan-mailbox.sh` | 터미널 실행분 env | 적용 완료 |

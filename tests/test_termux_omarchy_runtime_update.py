@@ -40,9 +40,9 @@ class RuntimeUpdateTests(unittest.TestCase):
         self.folder = Path(self.tmp.name).resolve()
         self.home, self.prefix = self.folder / 'home', self.folder / 'prefix'
         self.home.mkdir(mode=0o700); self.prefix.mkdir(mode=0o700)
-        self.root = self.home / '.local/share/loopy-omarchy'
+        self.root = self.home / '.local/share/omaroid'
         self.root.mkdir(parents=True, mode=0o700)
-        self.rootfs = self.prefix / 'var/lib/proot-distro/containers/loopy-omarchy/rootfs'
+        self.rootfs = self.prefix / 'var/lib/proot-distro/containers/omaroid/rootfs'
         self.rootfs.mkdir(parents=True, mode=0o700)
         self.sources = self.folder / 'sources'; self.sources.mkdir(mode=0o700)
         self.new = {name: ('VALUE = 1\n# ' + name + '\n').encode() for name in NAMES}
@@ -58,7 +58,7 @@ class RuntimeUpdateTests(unittest.TestCase):
             self.write(self.rootfs / target, data)
         self.installed = {'schema': 1, 'phase': 'INSTALLED', 'uid': os.getuid(),
             'root': self.identity(self.root), 'home': str(self.home), 'prefix': str(self.prefix),
-            'container': 'loopy-omarchy', 'bundle_sha256': self.m.base.OUTER_SHA,
+            'container': 'omaroid', 'bundle_sha256': self.m.base.OUTER_SHA,
             'container_identity': self.identity(self.rootfs.parent),
             'rootfs_identity': self.identity(self.rootfs),
             'managed_files': {'weston/x11-backend.so': sha(b'public backend')},

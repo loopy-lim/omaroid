@@ -32,7 +32,7 @@ class PersonalProfileTests(unittest.TestCase):
             path.write_text(text)
         self.expected = {name: hashlib.sha256(text.encode()).hexdigest() for name, text in
                          (('.config/foot/foot.ini', FOOT), ('.config/hypr/bindings.lua', BINDINGS))}
-        source = NEW if NEW.exists() else REPO / 'guest/desktop/usr/local/lib/loopy/shell_profile.py'
+        source = NEW if NEW.exists() else REPO / 'guest/desktop/usr/local/lib/omaroid/shell_profile.py'
         spec = importlib.util.spec_from_file_location('personal_profile_test', source)
         self.module = importlib.util.module_from_spec(spec); spec.loader.exec_module(self.module)
 
@@ -72,7 +72,7 @@ class PersonalProfileTests(unittest.TestCase):
     def test_changed_foot_is_rejected_before_installing_profile_files(self):
         (self.home / '.config/foot/foot.ini').write_text(FOOT + '# user edit\n')
         with self.assertRaises(ValueError): self.install()
-        self.assertFalse((self.home / '.local/share/loopy-omarchy-profile').exists())
+        self.assertFalse((self.home / '.local/share/omaroid-profile').exists())
         self.assertEqual((self.home / '.config/hypr/bindings.lua').read_text(), BINDINGS)
 
     def test_symlink_config_cannot_modify_an_external_file(self):
@@ -92,7 +92,7 @@ class PersonalProfileTests(unittest.TestCase):
         self.install(); first = (self.home / '.config/hypr/bindings.lua').read_bytes()
         self.install()
         self.assertEqual((self.home / '.config/hypr/bindings.lua').read_bytes(), first)
-        self.assertIn(b'loopy-omarchy-profile/bindings.lua', first)
+        self.assertIn(b'omaroid-profile/bindings.lua', first)
 
     def test_owned_source_upgrade_keeps_the_previous_bytes_in_a_new_backup(self):
         first = self.install()
@@ -101,12 +101,12 @@ class PersonalProfileTests(unittest.TestCase):
         self.assertNotEqual(first['backup'], second['backup'])
         self.assertEqual((Path(second['backup']) / 'profile/tmux.conf').read_bytes(),
                          b'# public profile fixture\n')
-        self.assertEqual((self.home / '.local/share/loopy-omarchy-profile/tmux.conf').read_bytes(),
+        self.assertEqual((self.home / '.local/share/omaroid-profile/tmux.conf').read_bytes(),
                          b'# revised public profile\n')
 
     def test_user_edits_to_installed_source_are_not_replaced_by_upgrade(self):
         self.install()
-        target = self.home / '.local/share/loopy-omarchy-profile/tmux.conf'
+        target = self.home / '.local/share/omaroid-profile/tmux.conf'
         target.write_bytes(b'# user edit\n')
         (self.bundle / 'tmux.conf').write_bytes(b'# replacement\n')
         with self.assertRaises(ValueError): self.install()

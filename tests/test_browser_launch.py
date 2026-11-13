@@ -129,7 +129,7 @@ class BrowserStartupChildTests(unittest.TestCase):
             child.stderr.close()
 
     def test_spawn_preserves_literal_argv_environment_and_profile_bytes(self):
-        with tempfile.TemporaryDirectory(prefix='loopy-browser-argv-') as directory:
+        with tempfile.TemporaryDirectory(prefix='omaroid-browser-argv-') as directory:
             base = Path(directory); profile = base / 'profile'; profile.mkdir()
             user = profile / 'Preferences'; user.write_bytes(b'KEEP_EXISTING_PROFILE\x00\xff')
             before = hashlib.sha256(user.read_bytes()).hexdigest()
@@ -158,7 +158,7 @@ class BrowserStartupChildTests(unittest.TestCase):
         self.assertEqual(fatal.kind, 'SUID_SANDBOX')
 
     def test_timeout_does_not_terminate_an_alive_child_or_change_profile(self):
-        with tempfile.TemporaryDirectory(prefix='loopy-browser-timeout-') as directory:
+        with tempfile.TemporaryDirectory(prefix='omaroid-browser-timeout-') as directory:
             profile = Path(directory) / 'Preferences'; profile.write_bytes(b'KEEP_USER_PROFILE')
             child = STATE.spawn([sys.executable, '-c', 'import time; time.sleep(10)'])
             self.addCleanup(self.stop_owned, child)
@@ -239,11 +239,11 @@ class BrowserInitialWorkerAdmissionTests(unittest.TestCase):
     """Exercise the production admission seam without GTK, Linux /proc or a device."""
     def setUp(self):
         self.launch = module('browser_launch')
-        self.expected = {'LOOPY_SESSION': 'public-worker-token',
+        self.expected = {'OMAROID_SESSION': 'public-worker-token',
                          'HYPRLAND_INSTANCE_SIGNATURE': 'public_signature_123',
-                         'XDG_RUNTIME_DIR': '/run/loopy/o12345678'}
+                         'XDG_RUNTIME_DIR': '/run/omaroid/o12345678'}
         self.row = {'pid': 17, 'uid': os.getuid(), 'birth': 100, 'ppid': 3, 'state': 'S'}
-        self.argv = b'/usr/bin/python\0-B\0/usr/share/loopy/omarchy-bridge/session_actions.py\0'
+        self.argv = b'/usr/bin/python\0-B\0/usr/share/omaroid/omarchy-bridge/session_actions.py\0'
 
     def environment(self, values=None):
         selected = self.expected if values is None else values
@@ -285,8 +285,8 @@ class BrowserInitialWorkerAdmissionTests(unittest.TestCase):
                                   'Unrelated process environment admitted as current worker')
 
     def test_missing_or_duplicate_selected_environment_is_refused(self):
-        for environment in (self.environment().replace(b'LOOPY_SESSION=public-worker-token\0', b''),
-                            self.environment() + b'LOOPY_SESSION=public-worker-token\0',
+        for environment in (self.environment().replace(b'OMAROID_SESSION=public-worker-token\0', b''),
+                            self.environment() + b'OMAROID_SESSION=public-worker-token\0',
                             self.environment()[:-1]):
             with self.subTest(size=len(environment)):
                 self.assertIsNone(self.admit(environment=environment))

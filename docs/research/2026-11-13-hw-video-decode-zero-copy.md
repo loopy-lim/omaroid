@@ -38,7 +38,7 @@
 - 위험 [계약]: vendor stride/modifier/fence 수명을 소비자에게 정확히 전달해야 한다. AHB handle의 AF_UNIX 전달(`AHardwareBuffer_sendHandleToUnixSocket`)은 ahb-wsi 실험이 이미 실증한 통로다[실측](`experiments/termux-x11-ahb-wsi/`).
 
 ### Stage 2 — 표시 통합 (비디오 모드)
-- Stage 1의 디코더 AHB를 Termux:X11 1255 modifier 소켓 프로토콜로 present(ahb-wsi의 전송 계약 재사용). 비디오 전체화면은 `loopy-video-direct` 1홉 모드와 같은 자리.
+- Stage 1의 디코더 AHB를 Termux:X11 1255 modifier 소켓 프로토콜로 present(ahb-wsi의 전송 계약 재사용). 비디오 전체화면은 `omaroid-video-direct` 1홉 모드와 같은 자리.
 - 수용: 디코드→표시까지 CPU copy 카운터 0(계측 삽입으로 증명), seek·resize·teardown·재생 재개 안정.
 - 기각: CPU copy 카운터 0 미달, 또는 seek·resize·teardown·재생 재개 불안정 시 경로 폐기.
 - 비목표: 일반 데스크톱 창 모드 통합(비디오 모드 먼저).

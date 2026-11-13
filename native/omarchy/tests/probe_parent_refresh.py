@@ -70,7 +70,7 @@ def main():
         config = runtime / "hyprland.lua"
         config.write_text("hl.config({debug={disable_logs=false,enable_stdout_logs=true,vfr=false}})\n")
         env = {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", "HOME": str(runtime / "home"),
-               "USER": "loopy", "LOGNAME": "loopy", "LD_LIBRARY_PATH": str(args.library),
+               "USER": "omaroid", "LOGNAME": "omaroid", "LD_LIBRARY_PATH": str(args.library),
                "XDG_RUNTIME_DIR": directory, "WAYLAND_DISPLAY": "loopy-parent", "WAYLAND_DEBUG": "1",
                "AQ_SHM_ONLY": "1", "LIBGL_ALWAYS_SOFTWARE": "1", "HYPRLAND_NO_SD_NOTIFY": "1",
                "HYPRLAND_NO_SD_VARS": "1", "XDG_CONFIG_HOME": str(runtime / "config"),

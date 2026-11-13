@@ -19,7 +19,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
 sys.path[:0] = [str(ROOT), str(ROOT / 'android/assets/omarchy-bridge')]
-import loopy_input
+import omaroid_input
 from tools.probe_hyprland_clipboard import PARENT, LIBRARY, digest
 from tools.probe_hyprland_rootless import stop
 
@@ -42,7 +42,7 @@ def main():
     parser.add_argument('--rounds', type=int, default=12)
     args = parser.parse_args()
     assert ROOT == Path('/workspace') and os.getuid() == 501 and os.uname().machine == 'aarch64'
-    assert Path('/etc/hostname').read_text().strip() == 'loopy-omarchy-build'
+    assert Path('/etc/hostname').read_text().strip() == 'omaroid-build'
     assert args.output.parent == ROOT / 'docs/validation/2026-10-06-omarchy'
     assert args.output.name.startswith('ime-native-') and 1 <= args.rounds <= 40
     assert digest(BINARY) == SHA
@@ -52,7 +52,7 @@ def main():
         'parent_sha256': digest(PARENT), 'foot_sha256': digest(Path('/usr/bin/foot')),
         'foot_version': subprocess.check_output(['foot', '--version'], text=True).strip(),
         'input_sources': {n: digest(ROOT / 'android/assets/omarchy-bridge' / n)
-                          for n in ('loopy_input.py', 'loopy_ime.py', 'loopy_input_trace.py')}, 'operations': []}
+                          for n in ('omaroid_input.py', 'omaroid_ime.py', 'omaroid_input_trace.py')}, 'operations': []}
     parent = compositor = foot = temporary = None
     try:
         temporary = tempfile.TemporaryDirectory(prefix='loopy-ime-')
@@ -69,11 +69,11 @@ def main():
             consumer.write_text('import sys,json,os\nfrom pathlib import Path\np=Path(sys.argv[1]);rows=[]\n'
                 'for line in sys.stdin:\n rows.append(line);t=p.with_suffix(".new");t.write_text(json.dumps(rows));os.replace(t,p)\n'
                 ' print("ACK " + str(len(rows)),flush=True)\n')
-            env = dict(PATH='/usr/bin:/bin', HOME=directory, USER='loopy', LOGNAME='loopy', LANG='C.UTF-8',
+            env = dict(PATH='/usr/bin:/bin', HOME=directory, USER='omaroid', LOGNAME='omaroid', LANG='C.UTF-8',
                 XDG_RUNTIME_DIR=directory, XDG_CONFIG_HOME=directory + '/config', XDG_CACHE_HOME=directory + '/cache',
                 XDG_DATA_HOME=directory + '/data', XDG_STATE_HOME=directory + '/state', LD_LIBRARY_PATH=str(LIBRARY),
                 FONTCONFIG_FILE=str(fonts), WAYLAND_DISPLAY='loopy-parent', AQ_SHM_ONLY='1', LIBGL_ALWAYS_SOFTWARE='1',
-                HYPRLAND_NO_SD_NOTIFY='1', HYPRLAND_NO_SD_VARS='1', LOOPY_SESSION='owned-ime-reference')
+                HYPRLAND_NO_SD_NOTIFY='1', HYPRLAND_NO_SD_VARS='1', OMAROID_SESSION='owned-ime-reference')
             with (args.output / 'parent.log').open('x') as plog, (args.output / 'hyprland.log').open('x') as hlog, \
                     (args.output / 'foot-protocol.log').open('x') as flog:
                 parent = subprocess.Popen([str(PARENT), str(runtime / 'loopy-parent'), '60', 'scene-fixture'],
@@ -94,8 +94,8 @@ def main():
                     '/usr/bin/python', '-u', str(consumer), str(witness)], env=dict(env, WAYLAND_DEBUG='client'),
                     stdout=flog, stderr=subprocess.STDOUT, start_new_session=True)
                 assert wait(active, [parent, compositor, foot]), 'Foot did not gain native initial focus'
-                os.environ.update({k: env[k] for k in ('LOOPY_SESSION', 'WAYLAND_DISPLAY', 'XDG_RUNTIME_DIR')})
-                loopy_input.IPC_ROOT = runtime
+                os.environ.update({k: env[k] for k in ('OMAROID_SESSION', 'WAYLAND_DISPLAY', 'XDG_RUNTIME_DIR')})
+                omaroid_input.IPC_ROOT = runtime
                 (runtime / 'display-owned-ime-reference').write_text(displays[0].name + '\n')
                 expected = []
                 def matches():
@@ -103,7 +103,7 @@ def main():
                     except (OSError, ValueError): return False
                 for index in range(args.rounds):
                     value = 'IME-' + str(index) + '-한글🙂\n'; expected.append(value); started = time.monotonic()
-                    loopy_input.inject(value, timeout=5)
+                    omaroid_input.inject(value, timeout=5)
                     passed = wait(matches, [parent, compositor, foot])
                     receipt['operations'].append({'round': index, 'kind': 'atomic', 'delivered': passed,
                         'elapsed_ms': round((time.monotonic() - started) * 1000)})
@@ -122,7 +122,7 @@ def main():
             for name in ('received.json', 'input-trace-owned-ime-reference.json'):
                 source = Path(temporary.name) / name
                 if source.is_file(): (args.output / name).write_bytes(source.read_bytes())
-        loopy_input.close(); stop(foot); stop(compositor); stop(parent)
+        omaroid_input.close(); stop(foot); stop(compositor); stop(parent)
         if temporary is not None: temporary.cleanup()
         receipt['owned_children_stopped'] = all(p is None or p.poll() is not None for p in (foot, compositor, parent))
         (args.output / 'receipt.json').write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + '\n')

@@ -15,7 +15,7 @@ def _directory(home):
     flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
     fd = os.open(home, flags)
     try:
-        for part in ('.local', 'state', 'loopy', 'omarchy-first-run-notices'):
+        for part in ('.local', 'state', 'omaroid', 'omarchy-first-run-notices'):
             if os.fstat(fd).st_uid != os.getuid():
                 raise ValueError('Owned notice state required')
             try: os.mkdir(part, 0o700, dir_fd=fd)
@@ -78,7 +78,7 @@ def deliver(home, name, command):
 
 
 def main():
-    if len(sys.argv) < 3 or not re.fullmatch(r'[A-Za-z0-9-]{1,64}', os.environ.get('LOOPY_SESSION', '')):
+    if len(sys.argv) < 3 or not re.fullmatch(r'[A-Za-z0-9-]{1,64}', os.environ.get('OMAROID_SESSION', '')):
         raise ValueError('Current Android Omarchy session required')
     return deliver(Path(os.environ['HOME']), sys.argv[1],
                    ['/usr/share/omarchy/bin/omarchy-notification-send', *sys.argv[2:]])

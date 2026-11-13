@@ -14,7 +14,7 @@ The owned VM's read-only Termux font probe returned `Noto Sans CJK KR`/`Regular`
 
 The [VM package preparation receipt](../validation/2026-10-06-native-termux-xfce-setup-Atkn7Q/receipt.json) records 249 installed packages, including xfce4-terminal `1.2.0`, VTE `2:0.84.1`, GTK3 `3.24.52`, i3 `4.25.1-1` and Termux:X11 native package `1.03.01-6`. Its managed source/installed/manifest hashes matched that preparation's helper snapshot; later compatibility fixes require a fresh upgrade and receipt. This is preparation via run-as; public RUN_COMMAND and visible/input acceptance remain separately recorded by the final APK test.
 
-The implementation is [termux/runtime.py](../../termux/runtime.py), its [private i3 configuration](../../termux/i3.config), and the [self-contained installer](../../android/assets/loopy-termux-setup.sh). Installation preserves the user's existing Termux property file and i3 profile, writes managed helpers only into `~/.local/share/loopy-native`, records their hashes and refuses to overwrite edited helpers. It grants no permission, changes no global system setting and needs no root. [Kit instructions](../../termux/README.md).
+The implementation is [termux/runtime.py](../../termux/runtime.py), its [private i3 configuration](../../termux/i3.config), and the [self-contained installer](../../android/assets/loopy-termux-setup.sh). Installation preserves the user's existing Termux property file and i3 profile, writes managed helpers only into `~/.local/share/omaroid-native`, records their hashes and refuses to overwrite edited helpers. It grants no permission, changes no global system setting and needs no root. [Kit instructions](../../termux/README.md).
 
 ## Companion identity and launcher
 
@@ -24,7 +24,7 @@ The implementation is [termux/runtime.py](../../termux/runtime.py), its [private
 | X11 APK | Standard universal debug nightly from 2026-10-05; source `e85aa491a99ee78e3569dba477e12ca4d79148e4` |
 | APK packages | `com.termux`, `com.termux.x11` |
 | Public X11 Activity | `com.termux.x11/com.termux.x11.MainActivity` |
-| Owned window tag | `loopy-native`; Intent data is this tag |
+| Owned window tag | `omaroid-native`; Intent data is this tag |
 | Native display | First verified unclaimed display in `:20`–`:99` |
 | Native companion package | `termux-x11-nightly` from official X11 repository |
 | Provenance | Pinned sizes/SHA-256 plus apksigner-verified certificate in [lock](../../third_party/termux.lock.json) and generated receipt |
@@ -130,16 +130,16 @@ eglinfo-system
 In one Termux terminal, run the server in the foreground on a new private diagnostic socket. Refuse an existing socket, and keep this terminal/process under explicit ownership:
 
 ```sh
-test ! -e "$HOME/.local/share/loopy-native/gpu-probe.sock" &&
+test ! -e "$HOME/.local/share/omaroid-native/gpu-probe.sock" &&
 virgl_test_server_android --no-fork \
-  --socket-path "$HOME/.local/share/loopy-native/gpu-probe.sock"
+  --socket-path "$HOME/.local/share/omaroid-native/gpu-probe.sock"
 ```
 
 In another terminal, substitute the helper's **verified owned display** for `:20`, then run a bounded client. `LIBGL_ALWAYS_SOFTWARE=true` selects Mesa's software-screen entry point here, while `GALLIUM_DRIVER=virpipe` replaces its rendering driver with the vtest proxy; it does not imply the remote host uses software:
 
 ```sh
 env DISPLAY=:20 LIBGL_ALWAYS_SOFTWARE=true GALLIUM_DRIVER=virpipe \
-  VTEST_SOCKET_NAME="$HOME/.local/share/loopy-native/gpu-probe.sock" \
+  VTEST_SOCKET_NAME="$HOME/.local/share/omaroid-native/gpu-probe.sock" \
   timeout 10s glxinfo -B
 ```
 

@@ -141,7 +141,7 @@ def verify_artifact(path: Path, artifact: dict) -> None:
 
 def download_artifact(artifact: dict, destination: Path) -> None:
     request = urllib.request.Request(
-        artifact["url"], headers={"User-Agent": "loopy-desktop-runtime-fetch/1"}
+        artifact["url"], headers={"User-Agent": "omaroid-runtime-fetch/1"}
     )
     opener = urllib.request.build_opener(RejectRedirects())
     started = time.monotonic()

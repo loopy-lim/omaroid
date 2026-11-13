@@ -41,9 +41,9 @@ Native Wayland 비교 시험은 소유권 확인 단계에서 중단됐다. West
 
 ## 전달물과 남은 범위
 
-[최신 runtime 업데이트 키트](../../build/deliverables/LoopyOmarchy-Runtime-guard-update-20261009-02.tar.gz)는 178,307바이트, SHA-256 `3771fe35b031f13b3bc23abfc0c692bc1597e79ee9afb650822d30018584ffcd`다. 기존 guard 설치에 TMPDIR을 이어 적용하거나 정확히 일치하는 legacy 소스에서 guard를 설치하는 경로를 제공한다. 전체 Omarchy 신규 설치 묶음이 아니다. [전달 기록](../../build/diagnostics/termux-omarchy-proot-guard-update-kit-20261009-02/delivery-receipt.json)
+[최신 runtime 업데이트 키트](../../build/deliverables/Omaroid-Runtime-guard-update-20261009-02.tar.gz)는 178,307바이트, SHA-256 `3771fe35b031f13b3bc23abfc0c692bc1597e79ee9afb650822d30018584ffcd`다. 기존 guard 설치에 TMPDIR을 이어 적용하거나 정확히 일치하는 legacy 소스에서 guard를 설치하는 경로를 제공한다. 전체 Omarchy 신규 설치 묶음이 아니다. [전달 기록](../../build/diagnostics/termux-omarchy-proot-guard-update-kit-20261009-02/delivery-receipt.json)
 
 원본 158개 요청은 실제 599개 설치 목록 기준 57개 충족·101개 미충족이다. Neovim 도구 설치 전 592개 기준 52개 충족 기록과 구분한다. 추가 전용 후보 329개에는 기존 네 패키지 버전·한 폰트 충돌이 남는다. [현재 목록 대조](../../build/diagnostics/termux-omarchy-coverage-post-nvim-20261009-01/receipt.json) 기존 네 패키지 업데이트·한 폰트 교체를 포함하면 158개 요청의 의존성이 해소되는 metadata 후보도 확보했지만, vendor 서명·실제 transaction·ABI·메뉴 기능 검증이 남아 설치 준비 완료로 보지 않는다. manual 51개와 shell QML 119개 기능 연결 확인도 남아 있다. [전체 후보](../research/2026-10-09-omarchy-full-transaction-options.md), [남은 작업 계획](../superpowers/plans/2026-10-09-termux-fresh-guard-ime-plan.md)
 
 
-신규 설치 묶음 06은 runtime 파일 점검 수정과 machine-ID 초기화 경로를 포함해 host에서 재패키징했다. 41,988,377바이트·SHA-256 `704b2d29b21b5472486cebbc266c764d2ae474838b7a9c153563472442bf7773`다. 이 묶음 자체의 신규 기기 설치와 전체 Omarchy 기능 검증은 수행하지 않았으며, 별도 설치한 Neovim 도구 7개도 포함하지 않는다. [신규 설치 묶음](../../build/deliverables/LoopyOmarchy-Termux-native-setup-20261009-06.tar.gz)
+신규 설치 묶음 06은 runtime 파일 점검 수정과 machine-ID 초기화 경로를 포함해 host에서 재패키징했다. 41,988,377바이트·SHA-256 `704b2d29b21b5472486cebbc266c764d2ae474838b7a9c153563472442bf7773`다. 이 묶음 자체의 신규 기기 설치와 전체 Omarchy 기능 검증은 수행하지 않았으며, 별도 설치한 Neovim 도구 7개도 포함하지 않는다. [신규 설치 묶음](../../build/deliverables/Omaroid-Termux-native-setup-20261009-06.tar.gz)

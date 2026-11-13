@@ -80,7 +80,7 @@ class InitialUrlTests(unittest.TestCase):
         view = next(node for node in run.body if isinstance(node, ast.ClassDef) and node.name == 'View')
         connected = next(node for node in view.body if isinstance(node, ast.FunctionDef) and node.name == 'connected')
         namespace = dict(wire=self.wire, Session=self.window.Session, initial_url=URL,
-                         application_id='dev.loopy.android.w' + 'a' * 32,
+                         application_id='dev.omaroid.android.w' + 'a' * 32,
                          os=types.SimpleNamespace(getuid=lambda: 10330))
         exec(compile(ast.Module(body=[connected], type_ignores=[]), 'actual-view-connected', 'exec'), namespace)
         window = types.SimpleNamespace(is_active=lambda: True)

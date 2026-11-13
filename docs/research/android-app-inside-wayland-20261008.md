@@ -33,7 +33,7 @@
 
 **사용자가 승인한 ADB shell broker 경로.** AOSP Shell은 `INTERNAL_SYSTEM_WINDOW`, `INJECT_EVENTS`, `MANAGE_ACTIVITY_TASKS`, `ACTIVITY_EMBEDDING` 등을 선언한다. display 실행 검사도 shell이 가질 수 있는 `INTERNAL_SYSTEM_WINDOW` 권한을 별도로 허용한다. 따라서 승인된 shell UID 2000 프로세스가 제한된 대상 task/display/input을 소유하고 Loopy와 연결하는 경로를 검증할 수 있다. 이는 소스에 근거한 가능성 판단이며, Lenovo의 실제 grant·SELinux·API 접근과 재연결 수명은 아직 증명하지 않았다. [Shell manifest:175–176,272–276,974–975](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-release/packages/Shell/AndroidManifest.xml#175), [ActivityTaskSupervisor.java:1242–1316](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-release/services/core/java/com/android/server/wm/ActivityTaskSupervisor.java#1242).
 
-broker는 사용자의 디버깅 승인과 살아 있는 shell 연결이 필요하다. `run-as dev.loopy.desktop`은 앱 UID로 바뀌므로 shell 권한을 유지하는 방법이 아니다. `MANAGE_ACTIVITY_TASKS`는 `signature|recents`, `ACTIVITY_EMBEDDING`은 `signature|privileged`이므로 현재 앱에 선언하거나 일반 `pm grant`를 호출하는 것으로 해결되지 않는다. [Android 16 권한 정의:4326–4332](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-release/core/res/AndroidManifest.xml#4326).
+broker는 사용자의 디버깅 승인과 살아 있는 shell 연결이 필요하다. `run-as dev.omaroid.app`은 앱 UID로 바뀌므로 shell 권한을 유지하는 방법이 아니다. `MANAGE_ACTIVITY_TASKS`는 `signature|recents`, `ACTIVITY_EMBEDDING`은 `signature|privileged`이므로 현재 앱에 선언하거나 일반 `pm grant`를 호출하는 것으로 해결되지 않는다. [Android 16 권한 정의:4326–4332](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-release/core/res/AndroidManifest.xml#4326).
 
 ## 일반 SDK와 Wayland 창의 경계
 
@@ -57,7 +57,7 @@ adb -s "$SERIAL" shell pm has-feature android.software.activities_on_secondary_d
 adb -s "$SERIAL" shell pm list libraries | rg '^library:androidx\.window\.(extensions|sidecar)$'
 adb -s "$SERIAL" shell dumpsys package com.android.shell |
   rg '^[[:space:]]*(userId=|android\.permission\.(INTERNAL_SYSTEM_WINDOW|INJECT_EVENTS|MANAGE_ACTIVITY_TASKS|ACTIVITY_EMBEDDING|CREATE_VIRTUAL_DEVICE|ADD_TRUSTED_DISPLAY): granted=)'
-adb -s "$SERIAL" shell dumpsys package dev.loopy.desktop |
+adb -s "$SERIAL" shell dumpsys package dev.omaroid.app |
   rg '^[[:space:]]*(userId=|android\.permission\.(EMBED_ANY_APP_IN_UNTRUSTED_MODE|MANAGE_ACTIVITY_TASKS|ACTIVITY_EMBEDDING): granted=)'
 ```
 

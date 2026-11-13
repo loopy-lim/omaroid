@@ -256,8 +256,8 @@ def install(payload, manifest, home, prefix, *, component=None):
     fd, locks = None, []
     try:
         home, prefix = Path(home).resolve(strict=True), Path(prefix).resolve(strict=True)
-        root = home / '.local/share/loopy-omarchy'
-        fd = base.walk(home, '.local/share/loopy-omarchy')
+        root = home / '.local/share/omaroid'
+        fd = base.walk(home, '.local/share/omaroid')
         require(fd is not None and stat.S_IMODE(os.fstat(fd).st_mode) == 0o700)
         locks.append(lock(fd, 'install.lock'))
         locks.append(lock(fd, 'runtime-control.lock'))

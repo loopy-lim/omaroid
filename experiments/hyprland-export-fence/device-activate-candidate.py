@@ -12,8 +12,8 @@ from pathlib import Path
 
 HOME = Path(os.environ['HOME'])
 PREFIX = Path(os.environ['PREFIX'])
-ROOT = HOME / '.local/share/loopy-omarchy'
-RF = PREFIX / 'var/lib/proot-distro/containers/loopy-omarchy/rootfs'
+ROOT = HOME / '.local/share/omaroid'
+RF = PREFIX / 'var/lib/proot-distro/containers/omaroid/rootfs'
 STOCK_HL = RF / 'opt/omarchy-android/hyprland'
 BASELINE_HL = RF / 'opt/omarchy-android/hyprland.baseline-pre-export-fence'
 CAND_HL = RF / 'opt/omarchy-android/hyprland-export-fence'
@@ -37,7 +37,7 @@ def main() -> None:
         raise SystemExit('hyprland candidate missing')
     if not (CAND_AQ / 'lib/libaquamarine.so.13').exists() and not list(CAND_AQ.glob('lib/libaquamarine.so*')):
         raise SystemExit('aquamarine candidate missing')
-    subprocess.run(['loopy-omarchy', 'stop'], check=True)
+    subprocess.run(['omaroid', 'stop'], check=True)
     swap_tree(STOCK_AQ, BASELINE_AQ, CAND_AQ)
     swap_tree(STOCK_HL, BASELINE_HL, CAND_HL)
     (ROOT / 'display-refresh.json').write_text('{"schema": 1, "refreshMhz": 120000}\n')
@@ -76,12 +76,12 @@ def main() -> None:
     install = json.loads(install_path.read_text())
     install['runtime_files']['omarchy_commands.py'] = new_sha
     install_path.write_text(json.dumps(install, separators=(',', ':'), sort_keys=True) + '\n')
-    wrapper = PREFIX / 'bin/loopy-omarchy'
+    wrapper = PREFIX / 'bin/omaroid'
     wt = wrapper.read_text()
     if old_sha in wt:
         wrapper.write_text(wt.replace(old_sha, new_sha))
         os.chmod(wrapper, 0o700)
-    out = subprocess.check_output(['loopy-omarchy', 'start'], text=True)
+    out = subprocess.check_output(['omaroid', 'start'], text=True)
     print(json.dumps({
         'HYPRLAND_GL_EXPORT_PROFILE': '1',
         'HYPRLAND_GL_EXPORT_HANDOFF': '1',

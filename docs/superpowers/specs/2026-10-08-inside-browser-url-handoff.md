@@ -51,9 +51,9 @@ GTK unique application + HANDLES_COMMAND_LINE은 Linux session bus를 통해 기
 
 추천은 기존 NON_UNIQUE/native View와 nonce를 유지하고, fixed browser 전용 **새 owned local handoff 모듈**을 추가하는 것이다. 이 registry는 아직 없다. registry는 발견용이며 task 소유권이나 실행 허가의 근거가 아니다.
 
-1. 현재 `/run/loopy` 아래 검증된 owned0700 하위 디렉터리에 session hash+fixed component로 범위를 정한 reservation과 socket을 만든다. atomic exclusive admission으로 동시 두 호출이 두 브라우저를 시작하지 못하게 한다. 작은 descriptor에는 owner UID/PID/birth, session hash, window nonce, backend generation, target component/UID, 양수 task/display, geometry epoch, socket identity와 state만 둔다. URI·전체 환경·raw authority token은 두지 않는다.
+1. 현재 `/run/omaroid` 아래 검증된 owned0700 하위 디렉터리에 session hash+fixed component로 범위를 정한 reservation과 socket을 만든다. atomic exclusive admission으로 동시 두 호출이 두 브라우저를 시작하지 못하게 한다. 작은 descriptor에는 owner UID/PID/birth, session hash, window nonce, backend generation, target component/UID, 양수 task/display, geometry epoch, socket identity와 state만 둔다. URI·전체 환경·raw authority token은 두지 않는다.
 2. descriptor는 O_NOFOLLOW/regular0600/한 링크/size bound/parent dev-inode와 읽기 전후 metadata로 확인한다. Unix endpoint의 실제 SO_PEERCRED UID/PID와 `/proc` birth를 양쪽에서 확인한다. 같은 UID라도 session/nonce/generation/target가 다르면 거부한다. client의 task 번호를 신뢰해 선택하거나 `/proc`의 일반 commandline·탭·title을 수집하지 않는다.
-3. 소유 View가 current catalog+GRANT/HELLO+OPENED를 거친 뒤에만 READY를 게시한다. URI 수신은 current LOOPY_SESSION과 exact registry stamp/lease를 socket 안에서 상호 확인한 뒤 허용한다. 구 broker 연결을 다른 sender에게 넘기지 않고 기존 Session actor가 요청을 직렬화한다.
+3. 소유 View가 current catalog+GRANT/HELLO+OPENED를 거친 뒤에만 READY를 게시한다. URI 수신은 current OMAROID_SESSION과 exact registry stamp/lease를 socket 안에서 상호 확인한 뒤 허용한다. 구 broker 연결을 다른 sender에게 넘기지 않고 기존 Session actor가 요청을 직렬화한다.
 4. 최초 URL은 STARTING owner에 immutable startup argument로 주고 OPEN_URL을 사용한다. 후속 URL은 READY owner에 bounded 한 요청씩 보낸다. 다수 요청의 순서를 보장하되 queue bound/deadline 초과는 BUSY로 반환한다. STARTING/closing/resize/unconfirmed cleanup에 새 task를 시작하지 않는다.
 5. registry absent이고 atomic reservation을 얻은 경우만 새 시작을 시도한다. stale/unreachable/unknown owner는 absent와 다르다. PID가 죽었다는 사실만으로 socket/lease/Android 자원 정리를 완료했다고 승인하지 않는다. 소유 자원의 cleanup 증명 없이 descriptor를 삭제하고 재시작하지 않는다.
 

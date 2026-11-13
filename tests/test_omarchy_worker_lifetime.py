@@ -21,8 +21,8 @@ import session_actions as worker
 real_path = pathlib.Path
 def mapped(value):
     value = str(value)
-    if value == '/run/loopy': return root
-    if value == '/run/loopy/o00000001': return root / 'runtime'
+    if value == '/run/omaroid': return root
+    if value == '/run/omaroid/o00000001': return root / 'runtime'
     return real_path(value)
 worker.Path = mapped
 def watch(queue):
@@ -31,8 +31,8 @@ def watch(queue):
     queue.consume()
     while not (root / 'finish').exists(): time.sleep(.01)
 worker.Worker.watch = watch
-os.environ.update(XDG_RUNTIME_DIR='/run/loopy/o00000001',
-    HYPRLAND_INSTANCE_SIGNATURE=signature, LOOPY_SESSION='owned', WAYLAND_DISPLAY='wayland-new')
+os.environ.update(XDG_RUNTIME_DIR='/run/omaroid/o00000001',
+    HYPRLAND_INSTANCE_SIGNATURE=signature, OMAROID_SESSION='owned', WAYLAND_DISPLAY='wayland-new')
 worker.main()
 '''
 
@@ -265,7 +265,7 @@ class WorkerLifetimeTests(unittest.TestCase):
         worker = module('session_actions')
         with tempfile.TemporaryDirectory(prefix='hl-display-', dir='/tmp') as folder:
             root = Path(folder); marker = root / 'display-owned'
-            previous = worker.loopy_input.IPC_ROOT
+            previous = worker.omaroid_input.IPC_ROOT
             try:
                 with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as server:
                     server.bind(str(root / 'wayland-1'))
@@ -279,7 +279,7 @@ class WorkerLifetimeTests(unittest.TestCase):
                     binding.close()
                     self.assertEqual(marker.read_text(), 'new owner\n')
             finally:
-                worker.loopy_input.IPC_ROOT = previous
+                worker.omaroid_input.IPC_ROOT = previous
 
     def test_first_start_accepts_queued_jobs_but_replacement_rejects_old_input(self):
         worker, ipc = module('session_actions'), module('hyprland_actions')

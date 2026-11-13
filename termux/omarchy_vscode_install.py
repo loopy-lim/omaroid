@@ -14,11 +14,11 @@ import omarchy_proot as guard
 import omarchy_vscode_archive as archive
 
 JOURNAL = 'vscode-install.json'
-RELATIVE = 'opt/loopy-vscode'
+RELATIVE = 'opt/omaroid-vscode'
 SUPPORT = {
-    'loopy-vscode': ('usr/local/bin/loopy-vscode', 0o700,
+    'omaroid-vscode': ('usr/local/bin/omaroid-vscode', 0o700,
         '41481a28f3966ab5285a511ed4e5170175e94dbbad1fb46c72ec8d29903e4cb0'),
-    'loopy-vscode.desktop': ('usr/share/applications/loopy-vscode.desktop', 0o600,
+    'omaroid-vscode.desktop': ('usr/share/applications/omaroid-vscode.desktop', 0o600,
         '69840e643b88db972374400c1e10293f5026f0d74595a60c40088796eab2b23e'),
 }
 require = base.require
@@ -68,7 +68,7 @@ def support_snapshot(rootfs, relative):
 def publish_support(rootfs, name, data):
     relative, mode, expected = SUPPORT[name]; path = PurePosixPath(relative)
     fd = base.walk(rootfs, str(path.parent), True)
-    temporary = '.loopy-vscode-' + uuid.uuid4().hex
+    temporary = '.omaroid-vscode-' + uuid.uuid4().hex
     try:
         target = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | base.NOFOLLOW, mode, dir_fd=fd)
         with os.fdopen(target, 'wb') as output:
@@ -122,9 +122,9 @@ def install(payload_path, home, prefix):
     fd, locks = None, []
     try:
         home, prefix = Path(home).resolve(strict=True), Path(prefix).resolve(strict=True)
-        root = home / '.local/share/loopy-omarchy'
+        root = home / '.local/share/omaroid'
         rootfs = prefix / 'var/lib/proot-distro/containers' / base.CONTAINER / 'rootfs'
-        fd = base.walk(home, '.local/share/loopy-omarchy')
+        fd = base.walk(home, '.local/share/omaroid')
         require(fd is not None and stat.S_IMODE(os.fstat(fd).st_mode) == 0o700)
         before = installed_base(root, fd, home, prefix)
         for name in ('install.lock', 'runtime-control.lock'): locks.append(adapters.lock(fd, name))
@@ -147,8 +147,8 @@ def install(payload_path, home, prefix):
         installed_base(root, fd, home, prefix, before)
         opt = base.walk(rootfs, 'opt', True)
         try:
-            os.mkdir('loopy-vscode', 0o700, dir_fd=opt); os.fsync(opt)
-            parent = archive.child(opt, 'loopy-vscode')
+            os.mkdir('omaroid-vscode', 0o700, dir_fd=opt); os.fsync(opt)
+            parent = archive.child(opt, 'omaroid-vscode')
         finally: os.close(opt)
         try:
             stage = '.stage-' + uuid.uuid4().hex

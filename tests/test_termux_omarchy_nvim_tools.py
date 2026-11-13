@@ -165,14 +165,14 @@ class InstallerFixture(PayloadFixture):
         self.host = importlib.util.module_from_spec(spec); spec.loader.exec_module(self.host)
         self.home, self.prefix = self.root / 'home', self.root / 'prefix'
         self.home.mkdir(mode=0o700); self.prefix.mkdir(mode=0o700)
-        self.managed = self.home / '.local/share/loopy-omarchy'; self.managed.mkdir(parents=True, mode=0o700)
-        self.rootfs = self.prefix / 'var/lib/proot-distro/containers/loopy-omarchy/rootfs'
+        self.managed = self.home / '.local/share/omaroid'; self.managed.mkdir(parents=True, mode=0o700)
+        self.rootfs = self.prefix / 'var/lib/proot-distro/containers/omaroid/rootfs'
         self.rootfs.mkdir(parents=True, mode=0o700)
         patch = mock.patch.multiple(self.host.base, HOST_FILES={}, FILE_SHA={})
         patch.start(); self.addCleanup(patch.stop)
         identity = self.host.base.identity
         row = {'schema': 1, 'phase': 'INSTALLED', 'uid': os.getuid(), 'root': identity(self.managed.stat()),
-               'home': str(self.home), 'prefix': str(self.prefix), 'container': 'loopy-omarchy',
+               'home': str(self.home), 'prefix': str(self.prefix), 'container': 'omaroid',
                'bundle_sha256': self.host.base.OUTER_SHA, 'container_identity': identity(self.rootfs.parent.stat()),
                'rootfs_identity': identity(self.rootfs.stat()), 'managed_files': {}}
         self.write(self.managed / 'install.json', json.dumps(row).encode())
@@ -198,7 +198,7 @@ class InstallerFixture(PayloadFixture):
         def transport(argv, **kwargs):
             self.calls.append((argv, kwargs['env']))
             self.assertEqual(argv[1:5], ['login', '--isolated', '--user', 'root'])
-            split = argv.index('--'); self.assertEqual(argv[split - 1], 'loopy-omarchy')
+            split = argv.index('--'); self.assertEqual(argv[split - 1], 'omaroid')
             self.assertEqual(argv[split + 1:split + 3], ['/usr/bin/python3', '-c'])
             stage = self.rootfs / argv[split + 4].lstrip('/')
             commands = self.guest_commands.get(str(stage))

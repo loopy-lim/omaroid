@@ -149,7 +149,7 @@ def run(encoded,initial_url=None):
     import gi
     gi.require_version('Gtk','3.0');gi.require_version('Gdk','3.0');gi.require_version('GdkPixbuf','2.0');gi.require_foreign('cairo')
     from gi.repository import Gtk,Gdk,GdkPixbuf,GLib,Gio
-    application_id='dev.loopy.android.w'+secrets.token_hex(16)
+    application_id='dev.omaroid.android.w'+secrets.token_hex(16)
     GLib.set_prgname(application_id)
     app=Gtk.Application(application_id=application_id,flags=Gio.ApplicationFlags.NON_UNIQUE)
 
@@ -191,7 +191,7 @@ def run(encoded,initial_url=None):
         def controls(self):
             try:
                 from platform_action import request
-                request('/run/loopy',os.environ.get('LOOPY_SESSION'),'inside-backend')
+                request('/run/omaroid',os.environ.get('OMAROID_SESSION'),'inside-backend')
             except Exception:self.label.set_text('현재 세션의 Android 연결 관리 화면을 열 수 없습니다. Loopy 메뉴에서 확인하세요.')
         def start(self):
             if self.dead or self.close_at is not None or self.connecting:return
@@ -204,7 +204,7 @@ def run(encoded,initial_url=None):
             def acquire():
                 sock=None
                 try:
-                    token=os.environ.get('LOOPY_SESSION','');target=wire.catalog('/run/loopy',token,encoded)
+                    token=os.environ.get('OMAROID_SESSION','');target=wire.catalog('/run/omaroid',token,encoded)
                     sock,identity=wire.connect(token)
                     result=(sock,identity,token,target)
                 except Exception:

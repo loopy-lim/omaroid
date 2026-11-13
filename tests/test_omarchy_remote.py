@@ -9,7 +9,7 @@ from tests.test_omarchy_actions import OwnedSocket, module
 class OmarchyRemoteTests(unittest.TestCase):
     def test_native_remote_actions_dispatch_connection_tools(self):
         ipc = module('hyprland_actions')
-        with tempfile.TemporaryDirectory(prefix='loopy-remote-ipc-', dir='/tmp') as directory:
+        with tempfile.TemporaryDirectory(prefix='omaroid-remote-ipc-', dir='/tmp') as directory:
             path = Path(directory) / 'ctl'
             peer = OwnedSocket(path, [[b'ok']] * 2)
             try:
@@ -19,8 +19,8 @@ class OmarchyRemoteTests(unittest.TestCase):
             finally:
                 peer.close()
             self.assertEqual(peer.requests, [
-                'dispatch hl.dsp.exec_cmd("/usr/bin/python /usr/share/loopy/omarchy-bridge/remote_bridge.py ssh")',
-                'dispatch hl.dsp.exec_cmd("/usr/bin/python /usr/share/loopy/omarchy-bridge/remote_bridge.py desktop")',
+                'dispatch hl.dsp.exec_cmd("/usr/bin/python /usr/share/omaroid/omarchy-bridge/remote_bridge.py ssh")',
+                'dispatch hl.dsp.exec_cmd("/usr/bin/python /usr/share/omaroid/omarchy-bridge/remote_bridge.py desktop")',
             ])
 
 

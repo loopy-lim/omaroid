@@ -169,7 +169,7 @@ def main():
             raise InputFailure('input-arguments-invalid')
         home = Path('/data/data/com.termux/files/home').resolve()
         prefix = Path('/data/data/com.termux/files/usr').resolve()
-        root = home / '.local/share/loopy-omarchy'
+        root = home / '.local/share/omaroid'
         env = dict(os.environ, HOME=str(home), PREFIX=str(prefix), TERMUX__HOME=str(home),
                    TERMUX__PREFIX=str(prefix), PATH=f'{prefix}/bin:/system/bin', TMPDIR=str(prefix / 'tmp'))
         operation = {'apply': apply, 'ensure': ensure, 'restore': restore}[action]

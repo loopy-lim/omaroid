@@ -94,10 +94,10 @@ def write_stage(fd, name, files):
 def install(directory, home, prefix):
     files = source_files(directory)
     home, prefix = Path(home).resolve(strict=True), Path(prefix).resolve(strict=True)
-    root = home / '.local/share/loopy-omarchy'
+    root = home / '.local/share/omaroid'
     fd, locks = None, []
     try:
-        fd = base.walk(home, '.local/share/loopy-omarchy')
+        fd = base.walk(home, '.local/share/omaroid')
         base.require(fd is not None and stat.S_IMODE(os.fstat(fd).st_mode) == 0o700,
                      'proot-managed-root')
         before = installed_base(root, fd, home, prefix)

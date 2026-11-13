@@ -73,7 +73,7 @@ def main():
     if args.load_config and not args.trace_dialog:
         parser.error('load-config acceptance requires the original dialog output witness')
     assert ROOT == Path('/workspace') and os.getuid() == 501 and os.uname().machine == 'aarch64'
-    assert Path('/etc/hostname').read_text().strip() == 'loopy-omarchy-build'
+    assert Path('/etc/hostname').read_text().strip() == 'omaroid-build'
     assert args.output.parent == ROOT / 'docs/validation/2026-10-06-omarchy'
     assert args.output.name.startswith('watchdog-native-')
     binary = args.binary
@@ -121,11 +121,11 @@ def main():
                         + '\ncode=$?\nprintf "%s\\n" "$code" >' + shlex.quote(str(args.output / 'dialog-exit.txt'))
                         + '\ncat ' + shlex.quote(str(args.output / 'dialog-stdout.log')) + '\nexit "$code"\n')
                     dialog.chmod(0o700)
-            env = dict(PATH=str(programs) + ':/usr/bin:/bin', HOME=folder, USER='loopy', LOGNAME='loopy', LANG='C.UTF-8',
+            env = dict(PATH=str(programs) + ':/usr/bin:/bin', HOME=folder, USER='omaroid', LOGNAME='omaroid', LANG='C.UTF-8',
                 XDG_RUNTIME_DIR=folder, XDG_CONFIG_HOME=folder + '/config', XDG_CACHE_HOME=folder + '/cache',
                 XDG_DATA_HOME=folder + '/data', XDG_STATE_HOME=folder + '/state', LD_LIBRARY_PATH=str(LIBRARY),
                 WAYLAND_DISPLAY='loopy-parent', AQ_SHM_ONLY='1', LIBGL_ALWAYS_SOFTWARE='1',
-                HYPRLAND_NO_SD_NOTIFY='1', HYPRLAND_NO_SD_VARS='1', LOOPY_SESSION='owned-watchdog-reference')
+                HYPRLAND_NO_SD_NOTIFY='1', HYPRLAND_NO_SD_VARS='1', OMAROID_SESSION='owned-watchdog-reference')
             if toolkit:
                 env['LD_LIBRARY_PATH'] = str(toolkit.parent) + ':' + env['LD_LIBRARY_PATH']
             with (args.output / 'parent.log').open('x') as plog, (args.output / 'hyprland.log').open('x') as hlog:

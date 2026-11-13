@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-SOURCE = Path(__file__).resolve().parents[1] / "guest/desktop/usr/local/lib/loopy/desktop_clipboard.py"
+SOURCE = Path(__file__).resolve().parents[1] / "guest/desktop/usr/local/lib/omaroid/desktop_clipboard.py"
 spec = importlib.util.spec_from_file_location("desktop_clipboard_recurrence", SOURCE)
 clip = importlib.util.module_from_spec(spec)
 previous_bytecode = sys.dont_write_bytecode

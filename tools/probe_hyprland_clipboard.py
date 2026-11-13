@@ -21,7 +21,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / 'android/assets/omarchy-bridge')]
 from tools.probe_hyprland_rootless import stop
 from wayland_clipboard import Client, UINT, parse_string, string
 
-PARENT = Path('/var/tmp/loopy-omarchy-target/debug/examples/omarchy_parent')
+PARENT = Path('/var/tmp/omaroid-target/debug/examples/omarchy_parent')
 LIBRARY = Path('/var/tmp/loopy-aquamarine-cursor')
 PROTOCOLS = ('zwlr_data_control_manager_v1', 'ext_data_control_manager_v1')
 
@@ -109,7 +109,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     assert ROOT == Path('/workspace') and os.getuid() == 501 and os.uname().machine == 'aarch64'
-    assert Path('/etc/hostname').read_text().strip() == 'loopy-omarchy-build'
+    assert Path('/etc/hostname').read_text().strip() == 'omaroid-build'
     assert args.binary.is_file() and digest(args.binary) == args.sha256
     assert args.output.parent == ROOT / 'docs/validation/2026-10-06-omarchy'
     assert args.output.name.startswith('clipboard-native-')
@@ -125,7 +125,7 @@ def main():
             runtime = Path(directory); runtime.chmod(0o700)
             config = runtime / 'hyprland.lua'
             config.write_text('hl.config({animations={enabled=false},debug={disable_logs=false,enable_stdout_logs=true}})\n')
-            env = dict(PATH='/usr/bin:/bin', HOME=directory, USER='loopy', LOGNAME='loopy', LANG='C.UTF-8',
+            env = dict(PATH='/usr/bin:/bin', HOME=directory, USER='omaroid', LOGNAME='omaroid', LANG='C.UTF-8',
                        XDG_RUNTIME_DIR=directory, XDG_CONFIG_HOME=directory + '/config', XDG_CACHE_HOME=directory + '/cache',
                        XDG_DATA_HOME=directory + '/data', XDG_STATE_HOME=directory + '/state', LD_LIBRARY_PATH=str(LIBRARY),
                        WAYLAND_DISPLAY='loopy-parent', AQ_SHM_ONLY='1', LIBGL_ALWAYS_SOFTWARE='1',

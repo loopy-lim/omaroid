@@ -33,7 +33,7 @@ class CodeSizeTests(unittest.TestCase):
             guest = checker.ROOT / 'guest/desktop/usr/share/fonts'
             guest.mkdir(parents=True)
             (guest / 'font.ttf').write_bytes(b'\x00\x01\x00\x00\xff')
-            vendor = checker.ROOT / 'guest/desktop/usr/share/loopy/shell/powerlevel10k/internal'
+            vendor = checker.ROOT / 'guest/desktop/usr/share/omaroid/shell/powerlevel10k/internal'
             vendor.mkdir(parents=True)
             (vendor / 'p10k.zsh').write_text('# pinned upstream\n' * 1000)
             config = checker.ROOT / 'guest/desktop/.zshrc'

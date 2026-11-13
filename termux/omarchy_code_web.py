@@ -15,7 +15,7 @@ import time
 from urllib.parse import urlencode
 
 COMMIT = '2a59476c9bfcb90b3ddc372c36762471b7dfad1c'
-CLI = '/opt/loopy-vscode/1.141.0/bin/code-tunnel'
+CLI = '/opt/omaroid-vscode/1.141.0/bin/code-tunnel'
 BRIDGE = '/usr/local/bin/omarchy-proot-settings'
 PORT = 8765
 
@@ -193,7 +193,7 @@ def main():
     try:
         target = destination(sys.argv[1:])
         session_token, owner = session()
-        base = private_dir(Path.home() / '.local/share/loopy-code-web')
+        base = private_dir(Path.home() / '.local/share/omaroid-code-web')
         for name in ('cli', 'data', 'tmp'): private_dir(base / name)
         fd = os.open(base / 'launcher.lock', os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
         with os.fdopen(fd, 'r+') as lock:

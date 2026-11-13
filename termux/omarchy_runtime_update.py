@@ -315,9 +315,9 @@ def update(sources, home, prefix):
     guarded_pins = dict(tmpdir_pins)
     guarded_pins['omarchy_commands.py'] = OLD_COMMANDS_SHA
     home, prefix = Path(home).resolve(strict=True), Path(prefix).resolve(strict=True)
-    root, fd, locks = home / '.local/share/loopy-omarchy', None, []
+    root, fd, locks = home / '.local/share/omaroid', None, []
     try:
-        fd = base.walk(home, '.local/share/loopy-omarchy')
+        fd = base.walk(home, '.local/share/omaroid')
         require(fd is not None and stat.S_IMODE(os.fstat(fd).st_mode) == 0o700)
         # Established runtime locks must already exist; idempotence creates no files.
         for name in ('install.lock', 'runtime-control.lock'):

@@ -9,7 +9,7 @@
 
 | 항목 | 기록 |
 | --- | --- |
-| 앱 APK | `build/loopy-desktop-debug.apk` |
+| 앱 APK | `build/omaroid-debug.apk` |
 | 빌드 범위 | ARM64, min API 28, target API 36, Alpine 3.22.6 + Sway 1.10.1 |
 | 직전 후보 전체 VM 실행 | [desktop-session-scoped](validation/2026-10-05-desktop-session-scoped/receipt.json) — 14/14 |
 | 설정 수정 후 VM | [desktop-validated](validation/2026-10-05-desktop-validated/receipt.json) — 14/14 |

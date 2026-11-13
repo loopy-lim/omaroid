@@ -14,7 +14,7 @@ import unittest
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-GUEST = ROOT / "guest/desktop/usr/local/lib/loopy"
+GUEST = ROOT / "guest/desktop/usr/local/lib/omaroid"
 PROBE = GUEST / "graphics_probe.py"
 
 
@@ -174,11 +174,11 @@ class GraphicsProbeTests(unittest.TestCase):
     def test_proxy_socket_is_explicit_validated_and_cannot_inject_environment(self):
         probe = load("graphics_probe")
         self.assertTrue(callable(getattr(probe, "validate_socket", None)), "validated VirGL socket API is missing")
-        socket = "/run/loopy/virgl-test-123.sock"
+        socket = "/run/omaroid/virgl-test-123.sock"
         self.assertEqual(probe.validate_socket(socket), socket)
-        invalid = ("/tmp/virgl-test.sock", "/run/loopy/../virgl-test.sock",
-                   "/run/loopy/virgl-test.sock\nLD_PRELOAD=evil", "/run/loopy/virgl-.sock",
-                   "/run/loopy/virgl-" + "a" * 65 + ".sock", "/run/loopy/virgl-test.sock/extra")
+        invalid = ("/tmp/virgl-test.sock", "/run/omaroid/../virgl-test.sock",
+                   "/run/omaroid/virgl-test.sock\nLD_PRELOAD=evil", "/run/omaroid/virgl-.sock",
+                   "/run/omaroid/virgl-" + "a" * 65 + ".sock", "/run/omaroid/virgl-test.sock/extra")
         for path in invalid:
             with self.subTest(path=path):
                 with self.assertRaises(ValueError): probe.validate_socket(path)
@@ -204,7 +204,7 @@ class GraphicsProbeTests(unittest.TestCase):
     def test_proxy_timeout_falls_through_both_software_candidates(self):
         probe = load("graphics_probe")
         self.assertTrue(callable(getattr(probe, "socket_available", None)), "VirGL socket inventory is missing")
-        socket = "/run/loopy/virgl-test.sock"
+        socket = "/run/omaroid/virgl-test.sock"
         calls = []
 
         def attempts(provider, virgl_socket=None):
@@ -223,7 +223,7 @@ class GraphicsProbeTests(unittest.TestCase):
     def test_no_socket_or_regular_file_never_claims_proxy_ready(self):
         probe = load("graphics_probe")
         self.assertTrue(callable(getattr(probe, "socket_available", None)), "VirGL socket inventory is missing")
-        socket = "/run/loopy/virgl-test.sock"
+        socket = "/run/omaroid/virgl-test.sock"
         with mock.patch.object(probe.os, "lstat", return_value=type("Info", (), {"st_mode": stat.S_IFREG})()):
             self.assertFalse(probe.socket_available(socket))
         with mock.patch.object(probe, "socket_available", return_value=False):
@@ -234,14 +234,14 @@ class GraphicsProbeTests(unittest.TestCase):
 
     def test_socket_symlink_is_not_an_app_owned_socket(self):
         probe = load("graphics_probe")
-        socket = "/run/loopy/virgl-test.sock"
+        socket = "/run/omaroid/virgl-test.sock"
         with mock.patch.object(probe.os, "stat", return_value=type("Info", (), {"st_mode": stat.S_IFSOCK})()), \
              mock.patch.object(probe.os, "lstat", return_value=type("Info", (), {"st_mode": stat.S_IFLNK})()):
             self.assertFalse(probe.socket_available(socket))
 
     def test_ready_proxy_still_probes_cpu_and_child_receives_only_explicit_socket(self):
         probe = load("graphics_probe")
-        socket = "/run/loopy/virgl-test.sock"
+        socket = "/run/omaroid/virgl-test.sock"
         calls = []
 
         def attempts(provider, virgl_socket=None):
@@ -315,7 +315,7 @@ void glReadPixels(int x,int y,int w,int h,unsigned int format,unsigned int type,
 class EGLABIContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.workspace = tempfile.TemporaryDirectory(prefix="loopy-graphics-abi-")
+        cls.workspace = tempfile.TemporaryDirectory(prefix="omaroid-graphics-abi-")
         cls.addClassCleanup(cls.workspace.cleanup)
         source = Path(cls.workspace.name) / "egl.c"
         cls.binary = source.with_suffix(".so")

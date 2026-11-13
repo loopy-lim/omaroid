@@ -1,4 +1,4 @@
-# Loopy Desktop — Android 위의 Linux Wayland 데스크톱
+# Omaroid — Android 위의 Linux Wayland 데스크톱
 
 **2026-10-19 저장소 재구성:** 이 프로젝트는 이제 Termux 경로만 유지한다. 예전 APK 방식의 Android 앱(`android/src`·`res`·manifest와 그 전용 빌드·프로브·VM 도구와 테스트)은 삭제했고, `android/assets`는 현재 Termux 설치가 쓰는 페이로드 저장소로 남긴다. 아래의 APK 시절 기록은 검증 이력 문서로만 남는다.
 
@@ -37,7 +37,7 @@ Y900 13에서 실제 Arch ARM64·Hyprland·Quickshell을 실행하고 **원본 O
 
 명시적인 Omarchy 실행 API에 기존 Linux HOME과 분리된 영구 HOME을 연결했습니다. 실제 Android 앱 권한에서 원본 설정 10,077항목·약 58.6MB의 모든 파일 해시, 링크, 기존 HOME과 새 설정의 재시작 보존을 확인했습니다. [HOME 검증 기록](docs/validation/2026-10-06-omarchy/checkpoint-separate-omarchy-home.json)을 보존하고, [새 후보](build/deliverables/LoopyDesktop-2026-10-07-omarchy-tablet-input-bridge-arm64.apk)에 원본 감독 스크립트의 Android 파일 로그와 최종 태블릿 입력 설정을 추가했습니다. 데스크톱 활성화 UI 연결은 계속 진행 중입니다.
 
-기본 실행 경로는 **Loopy Desktop → Wayland 호스트 → Sway**입니다. Termux:X11/i3는 Wayland 세션이 아닌 [중단된 별도 실험](docs/native-termux-validation.md)이며 일반 앱 메뉴·설정·별도 홈 런처에서 제외했습니다. Termux 설치는 기본 데스크톱 사용에 필요하지 않습니다.
+기본 실행 경로는 **Omaroid → Wayland 호스트 → Sway**입니다. Termux:X11/i3는 Wayland 세션이 아닌 [중단된 별도 실험](docs/native-termux-validation.md)이며 일반 앱 메뉴·설정·별도 홈 런처에서 제외했습니다. Termux 설치는 기본 데스크톱 사용에 필요하지 않습니다.
 
 원본 Omarchy 세션에서 Android `KeyboardRouter`와 실제 명령 큐를 거쳐 Meta+1…0 작업공간 전환·Meta+Shift+1…0 창 이동을 추가로 검증했습니다. 원본 Hyprland 소켓에 직접 연결하는 작업자는 세션별 순서·용량·응답 시간을 제한하고, 명령마다 별도 프로세스를 만들지 않습니다. [작업자 실행 기록](docs/validation/2026-10-06-omarchy/checkpoint-production-omarchy-actions.json)은 정확한 별도 검증 APK에 해당합니다. 현재 제품 후보에는 해당 구현을 포함하지만 제품 프로필 선택·전환 복구, 전체 앱 실행과 실사용 성능 검증은 진행 중입니다.
 
@@ -89,7 +89,7 @@ python3 tools/build_virgl_android.py
 ANDROID_NDK_HOME="$HOME/Library/Android/sdk/ndk/27.1.12297006" ./dev/build --rootfs build/desktop/rootfs.tar.gz
 ```
 
-빌드 출력은 `build/loopy-desktop-debug.apk`, `build/loopy-desktop-test.apk`, `build/build-receipt.json`입니다. `dev/build`의 기본 rootfs도 `build/desktop/rootfs.tar.gz`이며, 옵션은 사용할 이미지를 명확히 기록하기 위해 표시했습니다. 패키지 payload를 구성할 때 guest 설치 스크립트·트리거를 실행하지 않습니다.
+빌드 출력은 `build/omaroid-debug.apk`, `build/omaroid-test.apk`, `build/build-receipt.json`입니다. `dev/build`의 기본 rootfs도 `build/desktop/rootfs.tar.gz`이며, 옵션은 사용할 이미지를 명확히 기록하기 위해 표시했습니다. 패키지 payload를 구성할 때 guest 설치 스크립트·트리거를 실행하지 않습니다.
 
 VM 시험은 명시한 serial에서 `ro.kernel.qemu=1`을 확인하고 빌드 영수증의 APK 해시를 대조한 뒤 설치합니다. 실기기 설치에 이 도구를 사용하지 않습니다.
 

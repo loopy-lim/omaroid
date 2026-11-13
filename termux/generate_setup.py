@@ -32,7 +32,7 @@ from pathlib import Path
 payload = base64.b64decode(''' + repr(encoded) + ''', validate=True)
 if hashlib.sha256(payload).hexdigest() != ''' + repr(digest) + ''':
     raise SystemExit('native installer payload hash mismatch')
-with tempfile.TemporaryDirectory(prefix='loopy-native-') as temporary:
+with tempfile.TemporaryDirectory(prefix='omaroid-native-') as temporary:
     source = Path(temporary)
     with zipfile.ZipFile(io.BytesIO(payload)) as archive:
         if set(archive.namelist()) != set(''' + repr(FILES) + ''') or any(i.file_size > 65536 for i in archive.infolist()):

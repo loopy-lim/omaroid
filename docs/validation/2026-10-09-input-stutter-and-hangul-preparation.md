@@ -35,13 +35,13 @@
 
 준비 bundle:
 
-- `build/deliverables/LoopyOmarchy-Korean-input-update-20261009-01.tar.gz`
+- `build/deliverables/Omaroid-Korean-input-update-20261009-01.tar.gz`
 - SHA-256 `46b45b23e6a8984412dea4937eb3f3dd3975e6b377f80e77c6a5d9382f0159e0`
 - 18,442,018바이트, 31개 파일
 
 APK:
 
-- `build/deliverables/LoopyOmarchy-TermuxX11-language-key-fix-20261009-01.apk`
+- `build/deliverables/Omaroid-TermuxX11-language-key-fix-20261009-01.apk`
 - SHA-256 `c620ec2b22dbe971561c8391dcc8ab73068588803f1c7794eca8a2d3e2eeb44c`
 - 기존 설치 APK와 같은 서명 인증서, 16 KiB zip alignment 확인
 

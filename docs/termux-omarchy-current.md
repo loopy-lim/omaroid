@@ -22,30 +22,30 @@
 2. 기본 Termux 터미널에서 아래 명령을 실행한다.
 
 ```sh
-loopy-omarchy
+omaroid
 ```
 
 이미 Linux가 켜져 있으면 기존 세션으로 복귀하며, 종료된 상태면 새 세션을 시작하는 명령이다. Linux 내부 Foot 터미널이나 별도로 들어간 PRoot 셸 대신 기본 Termux에서 실행한다. Android로 잠시 나왔을 때는 Termux:X11 앱으로 돌아가거나 같은 명령을 실행한다.
 
 | 목적 | 기본 Termux에서 실행 |
 | --- | --- |
-| 열기·복귀 | `loopy-omarchy` 또는 `loopy-omarchy start` |
-| 상태 확인 | `loopy-omarchy status` |
-| 진단 | `loopy-omarchy doctor` |
-| 완전히 종료 | 작업을 저장한 뒤 `loopy-omarchy stop` |
+| 열기·복귀 | `omaroid` 또는 `omaroid start` |
+| 상태 확인 | `omaroid status` |
+| 진단 | `omaroid doctor` |
+| 완전히 종료 | 작업을 저장한 뒤 `omaroid stop` |
 
 [최신 시작 명령 확인](../build/diagnostics/termux-omarchy-terminal-foreground-start-device-20261009-01/receipt.json)에서 Termux를 앞에 띄운 뒤 기본 명령을 실행해 exit 0·같은 세션 ready·기존 Chromium/Code 창·키보드 설정 보존을 확인했다. 이 확인은 실행 중인 세션으로 복귀하는 흐름이며 태블릿 재부팅 후 새 시작의 추가 수락과 구분한다.
 
-백그라운드에서 Android 화면을 열려던 이전 시험에는 `Activity not started, unknown error code 102`가 있었다. 오류를 무시하도록 바꾸지 않았다. Termux 앱을 직접 연 상태에서 명령을 실행하는 경로를 사용한다. 반복되면 터미널의 정확한 오류와 `loopy-omarchy status` 결과로 확인한다.
+백그라운드에서 Android 화면을 열려던 이전 시험에는 `Activity not started, unknown error code 102`가 있었다. 오류를 무시하도록 바꾸지 않았다. Termux 앱을 직접 연 상태에서 명령을 실행하는 경로를 사용한다. 반복되면 터미널의 정확한 오류와 `omaroid status` 결과로 확인한다.
 
 ### 시작 실패 코드와 복구 (2026-10-19 정리)
 
-`loopy-omarchy`가 Termux 터미널에 `{"schema":1,"status":"failed","reason":"..."}` 한 줄로 끝날 때, reason 코드는 고정된 공개 코드이고 각 코드의 경계는 소스와 테스트로 고정돼 있다. `loopy-omarchy status`와 `doctor`는 2026-10-19부터 세션 상태에서 도출한 `recovery` 필드를 함께 응답한다(`reboot-and-start`·`stop-then-start`·`retry-after-reboot`·`retry-start`·`start`·`none`). 아래 표는 코드별 의미와 복구 경로다.
+`omaroid`가 Termux 터미널에 `{"schema":1,"status":"failed","reason":"..."}` 한 줄로 끝날 때, reason 코드는 고정된 공개 코드이고 각 코드의 경계는 소스와 테스트로 고정돼 있다. `omaroid status`와 `doctor`는 2026-10-19부터 세션 상태에서 도출한 `recovery` 필드를 함께 응답한다(`reboot-and-start`·`stop-then-start`·`retry-after-reboot`·`retry-start`·`start`·`none`). 아래 표는 코드별 의미와 복구 경로다.
 
 | reason | 의미 | 복구 |
 | --- | --- | --- |
-| `previous-cleanup-unconfirmed` / `supervisor-lost-cleanup-unconfirmed` | 같은 부팅 안에서 감시자 프로세스가 Android에 정리돼 종료 확인이 남지 않은 상태. 태블릿을 며칠 두면 Android가 백그라운드 Termux 프로세스를 정리하므로 다음 시작 때 이 코드가 나온다. omarchy_boot의 설계상 같은 부팅 복구는 거부하며, 다른 커널 부팅만이 이전 프로세스 부재를 증명한다 | **태블릿을 재부팅**한 뒤 `loopy-omarchy`. 다른 부팅 증명 위의 복구 경로(장부 대조·소켓·잠금 정리)가 실행된다 |
-| `boot-regular-unrecorded` 외 `boot-` 코드 | 재부팅 복구 중 런타임 장부와 다른 파일·프로세스를 발견해 정리를 거부한 상태 | 재시작으로도 같으면 상태를 지우지 말고 `loopy-omarchy status` 출력과 함께 기록한다 |
+| `previous-cleanup-unconfirmed` / `supervisor-lost-cleanup-unconfirmed` | 같은 부팅 안에서 감시자 프로세스가 Android에 정리돼 종료 확인이 남지 않은 상태. 태블릿을 며칠 두면 Android가 백그라운드 Termux 프로세스를 정리하므로 다음 시작 때 이 코드가 나온다. omarchy_boot의 설계상 같은 부팅 복구는 거부하며, 다른 커널 부팅만이 이전 프로세스 부재를 증명한다 | **태블릿을 재부팅**한 뒤 `omaroid`. 다른 부팅 증명 위의 복구 경로(장부 대조·소켓·잠금 정리)가 실행된다 |
+| `boot-regular-unrecorded` 외 `boot-` 코드 | 재부팅 복구 중 런타임 장부와 다른 파일·프로세스를 발견해 정리를 거부한 상태 | 재시작으로도 같으면 상태를 지우지 말고 `omaroid status` 출력과 함께 기록한다 |
 | `launcher-activity-unavailable` | Termux:X11 활동 시작이 1회 재시도 후에도 거부됨 | Termux를 앞에 둔 상태에서 재실행. 반복되면 Termux:X11 앱 상태를 확인한다 |
 | `launcher-input-unavailable` / `launcher-input-unconfirmed` | Termux:X11 설정 조회가 냉시작 재시도 후에도 준비되지 않음 | 몇 초 뒤 재실행 |
 | `terminal-` 접두사 | 설치 신원·런타임 해시 불일치. 설치된 파일을 임의로 바꾸면 나온다 | 임의 수정 없이 설치·업데이트 절차를 다시 실행한다 |
@@ -97,16 +97,16 @@ Caps+D/F는 존재하는 작업공간을 이전·다음으로 순환하는 설�
 
 ## Linux 안에서 앱 열기
 
-Alt+Space 메뉴에서 앱 이름을 검색한다. 아래 명령은 **Linux 안의 Foot 터미널**에서 사용한다. 앞의 `loopy-omarchy` 시작 명령과 실행 위치가 다르다.
+Alt+Space 메뉴에서 앱 이름을 검색한다. 아래 명령은 **Linux 안의 Foot 터미널**에서 사용한다. 앞의 `omaroid` 시작 명령과 실행 위치가 다르다.
 
 | 목적 | Linux 터미널에서 실행 |
 | --- | --- |
 | Chromium | `gtk-launch chromium` |
-| VS Code | `loopy-vscode` |
-| SSH 개발 서버를 VS Code로 열기 | `loopy-vscode --folder-uri vscode-remote://ssh-remote+loopy-development/home/loopy` |
+| VS Code | `omaroid-vscode` |
+| SSH 개발 서버를 VS Code로 열기 | `omaroid-vscode --folder-uri vscode-remote://ssh-remote+loopy-development/home/loopy` |
 | SSH 터미널 접속 | `ssh loopy-development` |
-| Notion 독립 창 | `loopy-launch-webapp https://www.notion.so` |
-| Figma 독립 창 | `loopy-launch-webapp https://www.figma.com` |
+| Notion 독립 창 | `omaroid-launch-webapp https://www.notion.so` |
+| Figma 독립 창 | `omaroid-launch-webapp https://www.figma.com` |
 | 원격 연결 선택 메뉴 | `omarchy-remote` |
 | Android Wi-Fi 설정 열기 | `omarchy-proot-settings wifi` |
 
@@ -114,9 +114,9 @@ Notion·Figma는 같은 Chromium 프로필을 사용하는 주소창 없는 웹 
 
 ## 10월 10일 설치본과 당시 실제 입력 확인
 
-10월 10일 설치본은 [직접 입력 수정 APK](../build/termux-x11-keybridge-direct-input-20261010-01/artifact/LoopyOmarchy-TermuxX11-keybridge-direct-input-candidate-20261010-01.apk), SHA-256 `64ed17827121d6118bb001ce1bc85ba030d475a5f32f6f57a695d83abaa7fd71`다. [업데이트 설치](../build/diagnostics/termux-omarchy-direct-input-update-device-20261010-03/install-receipt.json)는 데이터·UID·기존 opt-in marker 보존과 같은 설치 해시를 확인했다. [정상 시작](../build/diagnostics/termux-omarchy-direct-input-update-device-20261010-03/start-receipt.json)은 새 세션 `2e9eb6a1-c83f-466b-8bb5-f053c6f3fcc2`·bar/background·화면 1920×1280·개인 설정 보존을 확인했다. Caps+D/F의 새 APK 실제 입력 수락은 아래 후속 시험으로 구분한다.
+10월 10일 설치본은 [직접 입력 수정 APK](../build/termux-x11-keybridge-direct-input-20261010-01/artifact/Omaroid-TermuxX11-keybridge-direct-input-candidate-20261010-01.apk), SHA-256 `64ed17827121d6118bb001ce1bc85ba030d475a5f32f6f57a695d83abaa7fd71`다. [업데이트 설치](../build/diagnostics/termux-omarchy-direct-input-update-device-20261010-03/install-receipt.json)는 데이터·UID·기존 opt-in marker 보존과 같은 설치 해시를 확인했다. [정상 시작](../build/diagnostics/termux-omarchy-direct-input-update-device-20261010-03/start-receipt.json)은 새 세션 `2e9eb6a1-c83f-466b-8bb5-f053c6f3fcc2`·bar/background·화면 1920×1280·개인 설정 보존을 확인했다. Caps+D/F의 새 APK 실제 입력 수락은 아래 후속 시험으로 구분한다.
 
-직접 입력 수정 전 설치본은 [Caps 호환 수정 APK](../build/termux-x11-keybridge-handoff-20261009-01/artifact07/LoopyOmarchy-TermuxX11-keybridge-handoff-candidate-20261009-01.apk)다. SHA-256 `01c788af1397604aa8a9b8d1f215afcff7693eb5296d85740d686b714ac35049`. [설치 확인](../build/diagnostics/termux-omarchy-keybridge-handoff-install-device-20261009-01/receipt.json)은 데이터 삭제 없이 업데이트·UID 유지·현재 KeyBridge 설정 보존을 확인했다. [새 시작 확인](../build/diagnostics/termux-omarchy-keybridge-handoff-start-device-20261009-02/receipt.json)은 세션 `044bceeb-c5d3-4f59-97d8-a827143e9e02`·원본 바와 배경·개인 설정·화면과 키보드 설정 보존을 확인했다. [새 APK 실제 입력 확인](../build/diagnostics/termux-omarchy-caps-check-device-20261009-02/physical-report.json)에서 Caps 방향키·트랙패드·Alt+Tab은 정상이며 Caps+D/F 전환은 실패했다. 확인 창의 방향키 counts는 왼쪽 7·아래 5·위 4·오른쪽 8, 예상 밖 입력 0이다. 확인 창 두 개는 정상 종료·제거하고 기존 작업공간과 focus를 복원했다. Caps+Shift와 단독 한/영 탭은 이번 수락 범위에 없다.
+직접 입력 수정 전 설치본은 [Caps 호환 수정 APK](../build/termux-x11-keybridge-handoff-20261009-01/artifact07/Omaroid-TermuxX11-keybridge-handoff-candidate-20261009-01.apk)다. SHA-256 `01c788af1397604aa8a9b8d1f215afcff7693eb5296d85740d686b714ac35049`. [설치 확인](../build/diagnostics/termux-omarchy-keybridge-handoff-install-device-20261009-01/receipt.json)은 데이터 삭제 없이 업데이트·UID 유지·현재 KeyBridge 설정 보존을 확인했다. [새 시작 확인](../build/diagnostics/termux-omarchy-keybridge-handoff-start-device-20261009-02/receipt.json)은 세션 `044bceeb-c5d3-4f59-97d8-a827143e9e02`·원본 바와 배경·개인 설정·화면과 키보드 설정 보존을 확인했다. [새 APK 실제 입력 확인](../build/diagnostics/termux-omarchy-caps-check-device-20261009-02/physical-report.json)에서 Caps 방향키·트랙패드·Alt+Tab은 정상이며 Caps+D/F 전환은 실패했다. 확인 창의 방향키 counts는 왼쪽 7·아래 5·위 4·오른쪽 8, 예상 밖 입력 0이다. 확인 창 두 개는 정상 종료·제거하고 기존 작업공간과 focus를 복원했다. Caps+Shift와 단독 한/영 탭은 이번 수락 범위에 없다.
 
 [이전 Caps 호환 APK 세션의 앱 복구](../build/diagnostics/termux-omarchy-keybridge-handoff-apps-start-device-20261009-01/receipt.json)는 기존 프로필의 Chromium(Xwayland)·Code(native Wayland) 창을 다시 열고 같은 PID·생성 시각과 창을 20.984초 유지했음을 확인했다. 런타임·개인 설정·화면과 입력 설정을 보존했다. 새 공개 프로필이나 GPU 시험을 실행한 결과가 아니다.
 
@@ -126,11 +126,11 @@ Notion·Figma는 같은 Chromium 프로필을 사용하는 주소창 없는 웹 
 
 2026-10-10 Home/End 추가 전 Caps+D/F 설정의 SHA-256은 `a26499b94237655f75a2185ffe4e04c2a3080332b29d05c08ea7d744109e5b40`다. APK를 다시 설치하지 않고 `bindings.lua`만 변경했다. 호스트 실제 Lua 프로필 검사 4개와 설정 조회 parser 검사 14개는 통과했지만 [사용자 재시험 03](../build/diagnostics/termux-omarchy-caps-check-device-20261009-03/physical-report.json)은 작업공간이 전환되지 않고 창 전환처럼 보인다는 보고로 실패다. 두 확인 창은 자동 종료됐고 후속 정리에서 파일 제거·원래 작업공간과 focus 복구를 확인했다. 키 등록·reload 성공을 실제 전환 성공으로 표시하지 않는다.
 
-[직접 입력 수정 후보](../build/termux-x11-keybridge-direct-input-20261010-01/artifact/receipt.json)는 Android가 접근성 필터를 거치지 않고 보낸 F13/F14도 공통 listener에서 처리하도록 연결했다. 호스트 53개 검사·실제 DEX 연결·기존 그래픽/트랙패드 코드 보존을 확인했고 위 설치 기록으로 기기에 적용했다. 설치 SHA-256은 `64ed17827121d6118bb001ce1bc85ba030d475a5f32f6f57a695d83abaa7fd71`이다. [직접 입력 수정 APK](../build/termux-x11-keybridge-direct-input-20261010-01/artifact/LoopyOmarchy-TermuxX11-keybridge-direct-input-candidate-20261010-01.apk)는 사용자의 작업 저장·업데이트 승인 후 적용했다. 설치 전 점검 실패와 정상 종료 재시도 이력은 상세 검증 기록에 보존한다.
+[직접 입력 수정 후보](../build/termux-x11-keybridge-direct-input-20261010-01/artifact/receipt.json)는 Android가 접근성 필터를 거치지 않고 보낸 F13/F14도 공통 listener에서 처리하도록 연결했다. 호스트 53개 검사·실제 DEX 연결·기존 그래픽/트랙패드 코드 보존을 확인했고 위 설치 기록으로 기기에 적용했다. 설치 SHA-256은 `64ed17827121d6118bb001ce1bc85ba030d475a5f32f6f57a695d83abaa7fd71`이다. [직접 입력 수정 APK](../build/termux-x11-keybridge-direct-input-20261010-01/artifact/Omaroid-TermuxX11-keybridge-direct-input-candidate-20261010-01.apk)는 사용자의 작업 저장·업데이트 승인 후 적용했다. 설치 전 점검 실패와 정상 종료 재시도 이력은 상세 검증 기록에 보존한다.
 
 [Caps 수정 검사](../build/termux-x11-keybridge-handoff-20261009-01/artifact07/receipt.json)는 호스트 29사례와 실제 APK의 helper 연결·기존 클래스 1,663개 decoded-identical·payload 493개 중 492개 바이트 보존을 확인했다. KeyInterceptor의 호출 하나만 교체하고 helper 클래스 4개를 추가했다. 이전 트랙패드 클래스·native·manifest는 보존했다. 기본 동작은 꺼져 있고, 현재 기기는 검토한 KeyBridge 설정의 SHA를 담은 private marker로 호환 처리를 켰다. 이는 해당 설정의 명시적 적용 기록이며 다른 앱의 설정 변경을 실시간 추적하지 않는다. 이후 KeyBridge의 Caps 매핑을 변경하면 이 호환 설정도 재검토해야 한다. Android 잠금 조합은 변경하지 않았다.
 
-앞서 실제 트랙패드 수락을 받은 APK는 [입력 상태 재발 방어 수정본](../build/termux-x11-trackpad-lifecycle-20261009-01/artifact/LoopyOmarchy-TermuxX11-trackpad-lifecycle-candidate-20261009-01.apk)이다.
+앞서 실제 트랙패드 수락을 받은 APK는 [입력 상태 재발 방어 수정본](../build/termux-x11-trackpad-lifecycle-20261009-01/artifact/Omaroid-TermuxX11-trackpad-lifecycle-candidate-20261009-01.apk)이다.
 
 - APK SHA-256: `dd801ee0ae7132144b14a8af93f9bed834733cd8ea65fb070f3db75d0924dc24`.
 - 당시 설치 후 세션: `a57f9028-0c31-4592-a074-0e0dc764eafa`.
@@ -177,7 +177,7 @@ VS Code 확장은 사용자 요청대로 추가 동기화를 강제하지 않고
 
 native Zink와 guest KGSL 설정은 서로 다른 실행 구간에 맞춰져 있다. Chromium의 기존 가속 경로와 사용자 프로필을 보존하며 전체 환경변수를 일괄 변경하지 않는다. 영상 인코딩·디코딩은 앞선 Chromium 검사에서 software였고, 이를 하드웨어 가속으로 표시하지 않는다.
 
-현재 디스플레이 요청은 60 Hz다. 실제 60 FPS 유지·입력 지연·144 FPS·지속 zero-copy는 별도 측정이 필요하다. [VS Code 공개 프로필 비교](../build/diagnostics/termux-omarchy-vscode-gpu-public-trial-device-20261009-01/receipt.json)에서는 두 경로 모두 상태 명령이 exit 0으로 종료됐지만 GPU 정보가 없었다. 이를 가속 성공으로 판정하지 않는다. 시험 자식은 정리했고 기존 Code·설정·창·세션을 보존했다. 기존 앱의 실행 옵션은 변경하지 않았다. [설치된 실행 설정](../termux/omarchy_commands.py), [VS Code 실행 경로](../termux/loopy-vscode)
+현재 디스플레이 요청은 60 Hz다. 실제 60 FPS 유지·입력 지연·144 FPS·지속 zero-copy는 별도 측정이 필요하다. [VS Code 공개 프로필 비교](../build/diagnostics/termux-omarchy-vscode-gpu-public-trial-device-20261009-01/receipt.json)에서는 두 경로 모두 상태 명령이 exit 0으로 종료됐지만 GPU 정보가 없었다. 이를 가속 성공으로 판정하지 않는다. 시험 자식은 정리했고 기존 Code·설정·창·세션을 보존했다. 기존 앱의 실행 옵션은 변경하지 않았다. [설치된 실행 설정](../termux/omarchy_commands.py), [VS Code 실행 경로](../termux/omaroid-vscode)
 
 이후 별도 공개 프로필의 GPU 정보 조회 시험 중 Linux 전체가 종료됐다. [종료 조사](../build/diagnostics/termux-omarchy-gpu-trial-unexpected-exit-device-20261009-01/host-candidate-safety-audit.md)에서 시험 프로필을 감시되는 임시 경로에 남긴 위험을 확인했다. 종료 후 일반 파일은 258개로 운영 함수의 256개 제한을 넘었다. 종료 신호는 남았지만 최초 종료를 확정할 오류 기록은 없어 원인 추정과 구분한다. 두 GPU 시험 실행기는 재실행을 차단했다. [복구 기록](../build/diagnostics/termux-omarchy-gpu-trial-unexpected-exit-device-20261009-01/recovery-receipt02.json)은 이전 파일·상태를 삭제하거나 성공 상태로 고치지 않고 별도 경로에 보존했으며, 이후 정상 런타임 시작으로 당시 `044bceeb…` 세션을 복구했다. 이 시험으로 가속 개선을 주장하지 않는다.
 
@@ -185,8 +185,8 @@ native Zink와 guest KGSL 설정은 서로 다른 실행 구간에 맞춰져 있
 
 | 자료 | 포함 범위 |
 | --- | --- |
-| [setup08](../build/deliverables/LoopyOmarchy-Termux-native-setup-20261009-08.tar.gz) | 앞선 PRoot 임시 경로 수정·단축키. SHA-256 `e6e1c4805d3be31a4f22efb31b2e5b73a1d3ae51604ea7bb4ff208dc75335d0f` |
-| [resources-update01](../build/deliverables/LoopyOmarchy-Termux-resources-update-20261009-01.tar.gz) | 후속 자원 감시·프로세스 추적·대응 터미널 명령. SHA-256 `fbc1f982600e1187d670456a33ff6c75528d97efea0e8d010cefa73d9f6f5cff` |
+| [setup08](../build/deliverables/Omaroid-Termux-native-setup-20261009-08.tar.gz) | 앞선 PRoot 임시 경로 수정·단축키. SHA-256 `e6e1c4805d3be31a4f22efb31b2e5b73a1d3ae51604ea7bb4ff208dc75335d0f` |
+| [resources-update01](../build/deliverables/Omaroid-Termux-resources-update-20261009-01.tar.gz) | 후속 자원 감시·프로세스 추적·대응 터미널 명령. SHA-256 `fbc1f982600e1187d670456a33ff6c75528d97efea0e8d010cefa73d9f6f5cff` |
 | [통합 workflow·개발 도구 확인](termux-omarchy-installation.md#현재-개발-도구까지-통합한-묶음) | 별도 빈 container에서 서명 도구 29개 신규 transaction·workflow 15개 적용·새 PTY 확인. native bootstrap·새 GUI·전체 새 기기 수락은 별도 |
 | 최신 Termux:X11 APK | 위 직접 입력 수정본과 현재 설정의 private opt-in marker. setup08과 별도 적용; 설치 receipt의 SHA로 구분 |
 | 후속 Caps 작업공간 설정 | `bindings.lua`의 `code:191`/`code:192` 연결. 현재 기기에 별도 적용했으며 고정 setup08에는 포함되지 않음 |

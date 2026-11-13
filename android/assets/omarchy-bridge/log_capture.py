@@ -109,8 +109,8 @@ def supervise(argv, directory, limit=1048576):
 
 
 def main():
-    directory = os.environ.get('LOOPY_OMARCHY_LOG_DIR', '')
-    if not re.fullmatch(r'/run/loopy/o[0-9a-f]{8}/logs', directory):
+    directory = os.environ.get('OMAROID_LOG_DIR', '')
+    if not re.fullmatch(r'/run/omaroid/o[0-9a-f]{8}/logs', directory):
         raise ValueError('Owned Omarchy session log path required')
     if sys.argv[1:] != ['--', 'quickshell', '-n', '-p', '/usr/share/omarchy/shell']:
         raise ValueError('Only the pinned original shell launch is accepted')

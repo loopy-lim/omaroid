@@ -21,7 +21,7 @@ except ImportError:
 def checked_sources(root):
     root = Path(root); paths = []
     for name in ('remote_connections.py', 'remote_desktop.py'):
-        source = root / 'guest/desktop/usr/local/lib/loopy' / name
+        source = root / 'guest/desktop/usr/local/lib/omaroid' / name
         asset = root / 'android/assets/omarchy-bridge' / name
         if any(path.is_symlink() or not path.is_file() for path in (source, asset)) \
                 or source.read_bytes() != asset.read_bytes():

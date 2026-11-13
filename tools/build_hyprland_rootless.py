@@ -17,7 +17,7 @@ from tools.build_omarchy_graphics import apply_guarded_patch, extract_source
 from tools.prepare_omarchy import load_lock, relative, verify_file
 
 DEPENDENCIES = {
-    "stephenberry/glaze": "subprojects/loopy-glaze",
+    "stephenberry/glaze": "subprojects/omaroid-glaze",
     "canihavesomecoffee/udis86": "subprojects/udis86",
     "hyprwm/hyprland-protocols": "subprojects/hyprland-protocols",
 }

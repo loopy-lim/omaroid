@@ -4,7 +4,7 @@
  
  #include "helpers/Logger.hpp"
  #include "helpers/Nix.hpp"
-+#include "helpers/LoopyGpuRecovery.hpp"
++#include "helpers/OmaroidGpuRecovery.hpp"
  #include "core/State.hpp"
  #include "core/Instance.hpp"
  
@@ -12,7 +12,7 @@
      if (Nix::shouldUseNixGL())
          g_logger->log(Hyprutils::CLI::LOG_DEBUG, "Hyprland was compiled with Nix - will use nixGL");
  
-+    LoopyOmarchy::CGpuRecovery gpuRecovery;
++    Omaroid::CGpuRecovery gpuRecovery;
      bool safeMode    = false;
      bool lockedCrash = false;
  
@@ -21,15 +21,15 @@
  
          if (!RET) {
 +            const auto recovery = gpuRecovery.unexpectedExit();
-+            if (recovery == LoopyOmarchy::CGpuRecovery::Action::FAILED) {
++            if (recovery == Omaroid::CGpuRecovery::Action::FAILED) {
 +                g_logger->log(Hyprutils::CLI::LOG_ERR, "Loopy GPU recovery exhausted; stopping watchdog");
 +                return 1;
 +            }
-+            if (recovery == LoopyOmarchy::CGpuRecovery::Action::SOFTWARE_RETRY)
++            if (recovery == Omaroid::CGpuRecovery::Action::SOFTWARE_RETRY)
 +                g_logger->log(Hyprutils::CLI::LOG_WARN, "Loopy GPU session failed; retrying once on software");
              g_logger->log(Hyprutils::CLI::LOG_ERR, "Hyprland exit not-cleanly, restarting");
 -            safeMode = true;
-+            safeMode = recovery != LoopyOmarchy::CGpuRecovery::Action::SOFTWARE_RETRY;
++            safeMode = recovery != Omaroid::CGpuRecovery::Action::SOFTWARE_RETRY;
              continue;
          }
  

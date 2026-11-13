@@ -16,7 +16,7 @@ API28+, ARM64, 일반 앱 UID. 파일당 500줄 이하. 기존 세션/설정 보
 
 ### Task 1: Mesa loader and bounded guest probe
 
-**Files:** `third_party/desktop.lock.json`, `guest/desktop/usr/local/lib/loopy/graphics_probe.py`, `graphics_egl.py`, `tests/test_graphics_probe.py`, `tests/test_graphics_packaging.py`.
+**Files:** `third_party/desktop.lock.json`, `guest/desktop/usr/local/lib/omaroid/graphics_probe.py`, `graphics_egl.py`, `tests/test_graphics_probe.py`, `tests/test_graphics_packaging.py`.
 
 **Interface:** `collect() -> dict` returns schema1/UID/devices/providers/selected; each candidate reports renderer and actual RGBA verification.
 
@@ -27,9 +27,9 @@ API28+, ARM64, 일반 앱 UID. 파일당 500줄 이하. 기존 세션/설정 보
 
 ### Task 2: Session selection, diagnostics, and visible GL check
 
-**Files:** `graphics_session.py`, `graphics_demo.py`, `guest/desktop/usr/local/bin/loopy-desktop`, `loopy-gl`, `loopy-graphics`, `desktop_ui.py`, `android/src/dev/loopy/desktop/GuestGraphicsStatus.java`, new host/VM graphics tests.
+**Files:** `graphics_session.py`, `graphics_demo.py`, `guest/desktop/usr/local/bin/omaroid`, `omaroid-gl`, `omaroid-graphics`, `desktop_ui.py`, `android/src/dev/loopy/desktop/GuestGraphicsStatus.java`, new host/VM graphics tests.
 
-**Interface:** Session record `graphics-<token>.json`, UID/current token required. Launcher `graphics_session.py <token>` sets only predefined GL variables and execs Sway. `loopy-gl <argv>` uses the current session software route.
+**Interface:** Session record `graphics-<token>.json`, UID/current token required. Launcher `graphics_session.py <token>` sets only predefined GL variables and execs Sway. `omaroid-gl <argv>` uses the current session software route.
 
 - [x] Test token/UID validation, unknown selection fallback, environment sanitization, stale reports.
 - [x] Persist bounded atomic report and apply validated route at next session start, preserving pixman/cairo defaults.

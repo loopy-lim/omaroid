@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wall-clock the real `loopy-omarchy` re-entry on the device. Read-only wrapper.
+"""Wall-clock the real `omaroid` re-entry on the device. Read-only wrapper.
 
 Runs inside the primary Termux shell and times the actual user entry command.
 No settings are changed and no component boundaries are attributed: this
@@ -80,9 +80,9 @@ def main():
             or os.getuid() <= 0:
         # adb shell or a foreign UID would measure a different trust domain entirely.
         parser.error('run inside the primary-user native Termux shell')
-    command = [str(Path(prefix) / 'bin' / 'loopy-omarchy')]
+    command = [str(Path(prefix) / 'bin' / 'omaroid')]
     with args.output.open('x') as output:
-        result = {'schema': 1, 'readOnly': True, 'command': 'loopy-omarchy',
+        result = {'schema': 1, 'readOnly': True, 'command': 'omaroid',
                   'runs': measure(command, args.runs, args.timeout, args.pause)}
         result['summary'] = summarize(result['runs'])
         json.dump(result, output, indent=2)

@@ -1,14 +1,14 @@
-# Loopy Desktop 빠른 시작
+# Omaroid 빠른 시작
 
 Android 위에서 실제 Linux 앱인 **Loopy Browser · WebKit·Geany 2.0·Mousepad·Thunar·foot**를 Sway 창으로 사용하도록 구성했습니다. 브라우저는 자체 GTK3 UI와 실제 WebKitGTK 2.48.1 엔진을 사용합니다.
 
-기본 실행 경로는 **Loopy Desktop의 Wayland/Sway 데스크톱**이다. 대상은 Y900 13 **TB522FU**다. [현재 APK와 검증 범위](../build/deliverables/LoopyDesktop-2026-10-07-native-prompt-arm64/README.md)와 [실기기 점검](y900-test-checklist.md)을 확인한다. Android VM의 합성 입력은 물리 USB/Bluetooth 입력과 GPU 성능의 수락을 대신하지 않는다. 이번 작업에서는 실기기를 연결하거나 변경하지 않았다.
+기본 실행 경로는 **Omaroid의 Wayland/Sway 데스크톱**이다. 대상은 Y900 13 **TB522FU**다. [현재 APK와 검증 범위](../build/deliverables/LoopyDesktop-2026-10-07-native-prompt-arm64/README.md)와 [실기기 점검](y900-test-checklist.md)을 확인한다. Android VM의 합성 입력은 물리 USB/Bluetooth 입력과 GPU 성능의 수락을 대신하지 않는다. 이번 작업에서는 실기기를 연결하거나 변경하지 않았다.
 
 현재 APK는 372,636,567바이트(약 355MiB)이며 압축을 푼 Linux 파일과 준비 중 임시 파일을 저장할 공간이 추가로 필요하다. 고정 패키지는 **262개**다. 업데이트할 때 기존 브라우저 프로필·프로젝트·Linux 설정은 보존한다. 이전 APK 이력은 [기존 검증](capability-fallback-validation.md)에 있다.
 
 ## Wayland 데스크톱 처음 열기
 
-1. 제공된 APK를 설치하고 **Loopy Desktop**을 엽니다. 업데이트할 때는 기존 앱을 삭제하지 말고 데이터를 보존합니다.
+1. 제공된 APK를 설치하고 **Omaroid**을 엽니다. 업데이트할 때는 기존 앱을 삭제하지 말고 데이터를 보존합니다.
 2. 첫 실행은 Linux 파일을 준비하므로 시간이 걸립니다. 이미지 크기와 기기의 저장장치 성능에 따라 소요 시간이 다릅니다.
 3. 물리 키보드나 마우스·트랙패드가 처음 감지되면 **실사용 준비 · 권한/진단**이 한 번 열립니다. 이미 연결한 채 처음 실행해도 표시됩니다. 아래 항목을 필요한 만큼 설정하고 **완료**로 닫습니다. 다시 연결하거나 앱을 다시 열어도 반복해서 안내하지 않습니다.
 4. Android의 전체 화면 안내가 뜨면 사용자가 직접 확인 버튼을 눌러 닫습니다.
@@ -27,10 +27,10 @@ Android 앱을 실행하면 원래 Android 창이 열립니다. Linux 창 안에
 | 항목 | 사용 방법 |
 | --- | --- |
 | 키보드 입력 우선권 | **입력 우선권 설정**에서 사용자가 **Loopy 입력 우선권** 접근성 서비스를 켭니다. **사용 설정됨 · 서비스 연결 대기**와 **키보드 우선권 연결됨**은 다른 상태입니다. 화면 내용은 읽지 않습니다. 기본 Ctrl+Alt로 먼저 사용하고, 연결 후 설정에서 Super/Command 또는 Alt를 선택합니다. |
-| APK 설치 후 접근성 제한 | Android 13 이상에서 사용 설정이 제한되면 **Loopy Desktop 앱 정보**를 열어 메뉴의 **제한된 설정 허용**을 선택한 뒤 다시 시도합니다. |
+| APK 설치 후 접근성 제한 | Android 13 이상에서 사용 설정이 제한되면 **Omaroid 앱 정보**를 열어 메뉴의 **제한된 설정 허용**을 선택한 뒤 다시 시도합니다. |
 | 세션 알림 | Android 13 이상에서 **세션 알림 허용**을 눌러 OS 권한 창을 엽니다. 허용하면 알림의 복귀·**Linux 세션 종료** 버튼을 쓸 수 있습니다. 거부 후에는 **알림 설정**에서 변경하며 데스크톱 사용은 계속할 수 있습니다. |
-| 백그라운드 세션 · 선택 | 화면을 끈 뒤 작업이 중단되는 경우 **배터리 최적화 설정**에서 Loopy Desktop의 예외 여부를 직접 선택합니다. 예외 설정도 강제 종료·메모리 회수 뒤 미저장 상태를 복원하지는 않습니다. |
-| 기본 홈 · 선택 | **기본 홈 선택**에서 Loopy Desktop을 선택하면 Android 홈 버튼으로 돌아올 수 있습니다. API 29 이상에서는 지원되는 Home 역할 선택 창을 열고, 다른 버전이나 기기에서는 홈 설정으로 연결합니다. 원래 홈으로 돌리려면 **기본 홈 변경**에서 기존 Android 홈을 선택합니다. |
+| 백그라운드 세션 · 선택 | 화면을 끈 뒤 작업이 중단되는 경우 **배터리 최적화 설정**에서 Omaroid의 예외 여부를 직접 선택합니다. 예외 설정도 강제 종료·메모리 회수 뒤 미저장 상태를 복원하지는 않습니다. |
+| 기본 홈 · 선택 | **기본 홈 선택**에서 Omaroid을 선택하면 Android 홈 버튼으로 돌아올 수 있습니다. API 29 이상에서는 지원되는 Home 역할 선택 창을 열고, 다른 버전이나 기기에서는 홈 설정으로 연결합니다. 원래 홈으로 돌리려면 **기본 홈 변경**에서 기존 Android 홈을 선택합니다. |
 
 준비 화면이 권한이나 기본 홈을 자동으로 변경하지는 않습니다. 제조사 예약 키와 시스템 제스처의 전체 제어는 일반 앱의 공개 API만으로 보장하지 않습니다. 필요한 설정 화면을 열 수 없으면 준비 화면에 안내를 표시하며 Linux 세션을 종료하지 않습니다.
 
@@ -77,7 +77,7 @@ Caps를 길게 누르기만 하면 언어가 바뀌지 않습니다. 화면 키�
 | Ctrl+R / F5 | 새로고침 |
 
 HTTP·HTTPS 주소를 열며 일반 검색어는 DuckDuckGo HTTPS 검색으로 연결합니다. 주소창에서 Escape를 누르면 페이지로 포커스가 돌아갑니다. 마지막 탭을 닫으면 브라우저 창도 닫힙니다.
-쿠키·웹 데이터는 HOME/XDG 아래 별도 `loopy-browser` 디렉터리를 사용합니다. 기본 데이터 경로는 `/root/.local/share/loopy-browser`, 캐시는 `/root/.cache/loopy-browser`이며 쿠키 파일은 `cookies.sqlite`입니다. 기존 Firefox·MiniBrowser 프로필이나 프로젝트는 지우거나 자동 가져오지 않습니다.
+쿠키·웹 데이터는 HOME/XDG 아래 별도 `omaroid-browser` 디렉터리를 사용합니다. 기본 데이터 경로는 `/root/.local/share/omaroid-browser`, 캐시는 `/root/.cache/omaroid-browser`이며 쿠키 파일은 `cookies.sqlite`입니다. 기존 Firefox·MiniBrowser 프로필이나 프로젝트는 지우거나 자동 가져오지 않습니다.
 브라우저의 Linux 렌더링은 Wayland와 CPU를 사용합니다. [정확한 설정과 공식 근거](research/linux-browser-code-editor.md)를 참고하세요. Android 화면 출력의 GLES 경로는 아래 **화면 출력과 GPU**와 구분합니다.
 이 UI는 추가 Linux WebKit 프로세스 샌드박스를 명시적으로 끕니다. 별도 bypass 환경변수는 설정하지 않으며 추가 namespace 격리를 제공하지 않습니다. 기본 격리는 Android 앱 UID·SELinux·상속된 앱 정책에 의존하고 PRoot 자체는 보안 경계가 아닙니다.
 외부 HTTPS 확인 주소는 `https://example.com`입니다. 현재 APK의 확인 범위는 [현재 검증 기록](wayland-native-validation.md)을 참고하세요. 검색·다른 사이트·Private DNS·VPN은 각각 별도로 확인합니다. 이전 MiniBrowser 입력 실패와 worker 정책 관찰은 [구성 기록](research/linux-browser-code-editor.md#minibrowser-입력-관찰과-자체-ui-선택)에 보존하며, 이전 APK나 별도 `run-as` 결과를 현재 일반 앱의 성공으로 대신 쓰지 않습니다.
@@ -123,7 +123,7 @@ Linux 프로세스를 끝내려면 **세션 종료**를 누릅니다. Android �
 
 이 GLES 경로는 Linux가 만든 화면을 Android Surface에 표시하는 데 사용합니다. 새 세션에서 Mesa 픽셀 검사를 실행하고 **llvmpipe → softpipe → Cairo**를 선택합니다. Sway·WebKit의 기본 출력은 pixman/Cairo입니다. 데스크톱 메뉴 **GPU alternatives / check**에서 CPU OpenGL 창과 조건부 VirGL 창을 검사할 수 있습니다. OpenGL 창 초기화 실패는 Cairo 안내 창으로 내려가며 현재 세션은 유지됩니다.
 
-터미널의 `loopy-gl <프로그램> [인수]`는 해당 세션에서 확인된 CPU GL을 적용합니다. `loopy-gl --virgl <프로그램> [인수]`는 실제 VirGL 픽셀 검사와 살아 있는 소켓이 있어야 시작하며, 현재 한 앱씩 사용하는 선택 검사 경로입니다. GTK Wayland proxy 창에는 GLES 프로필을 선택하며, 기본 데스크톱·브라우저를 일괄 VirGL로 바꾸지 않습니다. 최신 VM에서는 proxy readback과 실제 창의 Android Surface 표시를 검사합니다. VirGL 실패·직접 드라이버 부재는 기본 CPU 데스크톱을 막지 않습니다. 재검사는 현재 앱을 재시작하지 않으며 기본 경로는 다음 세션 시작에서 결정됩니다.
+터미널의 `omaroid-gl <프로그램> [인수]`는 해당 세션에서 확인된 CPU GL을 적용합니다. `omaroid-gl --virgl <프로그램> [인수]`는 실제 VirGL 픽셀 검사와 살아 있는 소켓이 있어야 시작하며, 현재 한 앱씩 사용하는 선택 검사 경로입니다. GTK Wayland proxy 창에는 GLES 프로필을 선택하며, 기본 데스크톱·브라우저를 일괄 VirGL로 바꾸지 않습니다. 최신 VM에서는 proxy readback과 실제 창의 Android Surface 표시를 검사합니다. VirGL 실패·직접 드라이버 부재는 기본 CPU 데스크톱을 막지 않습니다. 재검사는 현재 앱을 재시작하지 않으며 기본 경로는 다음 세션 시작에서 결정됩니다.
 
 **실사용 준비 · 권한/진단 → 대체 방법**에서 물리 키보드 설정·현재 입력기 선택·접근성 설정을 열 수 있습니다. Meta/Win 예약 키가 막히면 기본 Ctrl+Alt 또는 화면 버튼을 사용하고, 원시 접점이 없는 트랙패드는 일반 이동·클릭·스크롤로 계속 사용합니다. ADB·Shizuku·root·관리 기기는 각각 별도 조건과 backend가 필요한 경로로 안내합니다.
 

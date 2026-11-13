@@ -22,11 +22,11 @@ class HyprlandPreparationTests(unittest.TestCase):
             expected = root / "build/omarchy-sources/hyprland-shm"
             for name in ("src/render/OpenGL.cpp", "src/output/Monitor.cpp"):
                 self.assertEqual((output / name).read_bytes(), (expected / name).read_bytes())
-            for name in ("src/render/gl/LoopyShmReadback.cpp", "src/render/gl/LoopyShmReadback.hpp"):
+            for name in ("src/render/gl/OmaroidShmReadback.cpp", "src/render/gl/OmaroidShmReadback.hpp"):
                 self.assertEqual((output / name).read_bytes(), (root / "native/omarchy/hyprland" / name).read_bytes())
             self.assertTrue((output / "subprojects/udis86/LICENSE").is_file())
             self.assertTrue((output / "subprojects/hyprland-protocols/LICENSE").is_file())
-            self.assertTrue((output / "subprojects/loopy-glaze/LICENSE").is_file())
+            self.assertTrue((output / "subprojects/omaroid-glaze/LICENSE").is_file())
             with self.assertRaises(ValueError):
                 prepare(root / "third_party/omarchy.lock.json", cache, output)
 

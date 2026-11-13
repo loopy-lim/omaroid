@@ -4,11 +4,11 @@ import hashlib
 import json
 from omarchy_proot import selection
 
-CONTAINER = 'loopy-omarchy'
+CONTAINER = 'omaroid'
 HYPR = '/opt/omarchy-android/hyprland'
 AQUA = '/opt/omarchy-android/aquamarine'
 MESA = '/opt/omarchy-android/mesa'
-SOCKET = 'wayland-omarchy'
+SOCKET = 'wayland-omaroid'
 
 
 def display_refresh(root):

@@ -4,7 +4,7 @@
 
 ## Notion·Figma
 
-새 `/usr/local/bin/loopy-launch-webapp`은 기존 PRoot 웹 앱 실행기의 기본 옵션과 Unix Pulse 오디오를 사용한다. 기존 Omarchy 실행기를 덮어쓰지 않는다. 사용자 앱 목록에 Notion·Figma 항목을 추가했다. 두 항목 모두 `gtk-launch`로 실행한 뒤 별도의 새 mapped window를 확인했다. 현재 Chromium 창은 Xwayland를 사용한다. Wayland compositor 위에서 모든 앱이 Wayland native라는 의미는 아니다.
+새 `/usr/local/bin/omaroid-launch-webapp`은 기존 PRoot 웹 앱 실행기의 기본 옵션과 Unix Pulse 오디오를 사용한다. 기존 Omarchy 실행기를 덮어쓰지 않는다. 사용자 앱 목록에 Notion·Figma 항목을 추가했다. 두 항목 모두 `gtk-launch`로 실행한 뒤 별도의 새 mapped window를 확인했다. 현재 Chromium 창은 Xwayland를 사용한다. Wayland compositor 위에서 모든 앱이 Wayland native라는 의미는 아니다.
 
 - [설치 기록](../../build/diagnostics/termux-omarchy-webapps-install-device-20261009-01/receipt.json): 새 파일 3개, 기존 실행기와 설치 기록 보존, 세션 재시작 없음.
 - [실제 실행 기록](../../build/diagnostics/termux-omarchy-webapps-launch-device-20261009-01/receipt.json): Notion·Figma 각각 새 창, 두 창 모두 실제 Chromium PID 29275. 로그인과 문서 편집은 미검증. 창은 사용을 위해 열어두었다.
@@ -32,7 +32,7 @@ VS Code는 설치·CLI·확장 목록과 짧은 로컬 Wayland 창 표시까지 
 
 ### 임시 경로 수정 뒤의 재검사
 
-현재 세션에서 정상 `gtk-launch chromium`과 `loopy-vscode --folder-uri vscode-remote://ssh-remote+loopy-development/home/loopy`를 실제 Hyprland에서 실행했다. Chromium은 3.593초, VS Code는 5.627초에 mapped window로 관찰됐고 35초 관찰 마지막에도 두 창과 동일 Linux 세션이 유지됐다. Chromium은 Xwayland, VS Code는 Wayland native다. [동시 실행](../../build/diagnostics/termux-omarchy-final-app-launch-device-20261009-01/receipt.json)
+현재 세션에서 정상 `gtk-launch chromium`과 `omaroid-vscode --folder-uri vscode-remote://ssh-remote+loopy-development/home/loopy`를 실제 Hyprland에서 실행했다. Chromium은 3.593초, VS Code는 5.627초에 mapped window로 관찰됐고 35초 관찰 마지막에도 두 창과 동일 Linux 세션이 유지됐다. Chromium은 Xwayland, VS Code는 Wayland native다. [동시 실행](../../build/diagnostics/termux-omarchy-final-app-launch-device-20261009-01/receipt.json)
 
 후속 검사에서 Remote-SSH resolver와 askpass가 실행되고 password 종류의 인증 요청까지 도달했다. 로그 원문·비밀번호·창 제목은 기록하지 않았다. 사용자는 처음 로그인을 나중에 진행한다고 답했지만 이후 실제 연결됐다고 확인했다. 새 로그에는 해당 별칭의 resolved 기록과 exec server 생성·cache 기록이 각각 1회 있다. 연결 재시도 중 resolver error 1회도 있어 이를 숨기지 않는다. 최신 고정 오류 분류에는 GPU exit 11·FATAL·extension host 비정상 종료·glue/f2fs·메모리 할당 실패가 없다. 원격 연결 성립은 사용자 확인과 로그를 함께 근거로 하며, 원격 파일 편집·장시간 안정성은 별도다. [인증 단계](../../build/diagnostics/termux-omarchy-final-code-health-device-20261009-02/receipt.json), [사용자 연결 확인 후 검사](../../build/diagnostics/termux-omarchy-final-code-health-device-20261009-03/receipt.json)
 

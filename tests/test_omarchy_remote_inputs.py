@@ -22,7 +22,7 @@ class OmarchyRemoteInputsTests(unittest.TestCase):
         from tools.omarchy_remote_inputs import checked_inputs
         paths = checked_inputs(ROOT)
         self.assertIn(ROOT / 'android/assets/omarchy-remote-client.tar.gz', paths)
-        self.assertIn(ROOT / 'guest/desktop/usr/local/lib/loopy/remote_connections.py', paths)
+        self.assertIn(ROOT / 'guest/desktop/usr/local/lib/omaroid/remote_connections.py', paths)
         self.assertIn(ROOT / 'third_party/omarchy-remote-signing-key.asc', paths)
 
     def test_stale_derived_helper_is_rejected_before_packaging(self):
@@ -30,10 +30,10 @@ class OmarchyRemoteInputsTests(unittest.TestCase):
         from tools.omarchy_remote_inputs import checked_sources
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            for directory in ('android/assets/omarchy-bridge', 'guest/desktop/usr/local/lib/loopy'):
+            for directory in ('android/assets/omarchy-bridge', 'guest/desktop/usr/local/lib/omaroid'):
                 (root / directory).mkdir(parents=True)
                 for name in ('remote_connections.py', 'remote_desktop.py'):
-                    shutil.copyfile(ROOT / 'guest/desktop/usr/local/lib/loopy' / name, root / directory / name)
+                    shutil.copyfile(ROOT / 'guest/desktop/usr/local/lib/omaroid' / name, root / directory / name)
             path = root / 'android/assets/omarchy-bridge/remote_connections.py'
             original = path.read_bytes(); path.write_bytes(original + b'\n# stale\n')
             with self.assertRaises(ValueError): checked_sources(root)

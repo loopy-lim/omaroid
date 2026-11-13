@@ -1,12 +1,12 @@
 # Android 위 Linux 창 연결 선례 조사
 
-조사일: 2026-10-05. 목표는 **Android를 호스트로 유지**하고 ARM64 Linux 앱의 Wayland 창을 각각 Android 창과 Surface에 연결하는 것이다. 아래의 “동작”은 해당 프로젝트의 소스·문서가 구현하거나 주장하는 범위다. Loopy Desktop의 실행 검증을 뜻하지 않는다. 현재 이 저장소에는 제품 앱이 없고 VM에서 확인한 것은 네이티브 실행과 공유 메모리·파일 디스크립터 전달까지다([프로젝트 README](../../README.md)).
+조사일: 2026-10-05. 목표는 **Android를 호스트로 유지**하고 ARM64 Linux 앱의 Wayland 창을 각각 Android 창과 Surface에 연결하는 것이다. 아래의 “동작”은 해당 프로젝트의 소스·문서가 구현하거나 주장하는 범위다. Omaroid의 실행 검증을 뜻하지 않는다. 현재 이 저장소에는 제품 앱이 없고 VM에서 확인한 것은 네이티브 실행과 공유 메모리·파일 디스크립터 전달까지다([프로젝트 README](../../README.md)).
 
 ## 가장 직접적인 선례: Anland 6.x
 
 [Anland `851e1bd`](https://github.com/SuperTurtleDev/anland/tree/851e1bdd2896af94214b1be7f3b3f9595b903da2)는 `xdg_toplevel` 하나를 Android Activity·Surface 하나로 대응시키고 Android SurfaceFlinger에 표시한다. 앱 전환 화면의 독립 작업, 창별 입력·IME·클립보드도 설계에 포함된다([README](https://github.com/SuperTurtleDev/anland/blob/851e1bdd2896af94214b1be7f3b3f9595b903da2/README.md#L27-L48), [`AwlWindowActivity`](https://github.com/SuperTurtleDev/anland/blob/851e1bdd2896af94214b1be7f3b3f9595b903da2/app/libawl/src/main/java/com/anlandnext/awl/AwlWindowActivity.java#L41-L64)). 이는 “Linux 앱별 Android 창”이라는 최종 형태와 맞닿아 있다.
 
-| 필요한 경계 | Anland의 실제 위치 | Loopy Desktop에 주는 단서 |
+| 필요한 경계 | Anland의 실제 위치 | Omaroid에 주는 단서 |
 | --- | --- | --- |
 | Wayland 창 생성·크기 협상 | [`awl_xdg.c`](https://github.com/SuperTurtleDev/anland/blob/851e1bdd2896af94214b1be7f3b3f9595b903da2/services/waylandbridge/awl_xdg.c) | Android Activity의 Surface 크기를 Wayland configure에 반영하는 흐름 참고 |
 | Surface 수명·태스크 | [`AwlWindowActivity.java`](https://github.com/SuperTurtleDev/anland/blob/851e1bdd2896af94214b1be7f3b3f9595b903da2/app/libawl/src/main/java/com/anlandnext/awl/AwlWindowActivity.java#L481-L504) | 창 생성·재크기·종료 시 Surface 재연결과 작업 정리 참고 |
@@ -29,7 +29,7 @@
 
 [Lindroid](https://github.com/Linux-on-droid/vendor_lindroid)는 LXC·libhybris·Android HWComposer 연결과 **AOSP 패치**를 명시한다([공식 README](https://github.com/Linux-on-droid/vendor_lindroid/blob/eadbb70f13209133d96a5355464388db8c6578de/README.md)). KWin 같은 compositor의 화면을 Android에 전달하는 방식이어서 창별 태스크 목표 및 “초기 AOSP 수정 없음” 조건에는 맞지 않는다. 비교 대상으로만 남긴다.
 
-Wayland 프로토콜 구현을 새로 크게 쓰지 않으려면 [Smithay](https://github.com/Smithay/smithay)의 compositor 구성 요소 또는 [`libweston`](https://wayland.pages.freedesktop.org/weston/toc/libweston/compositor.html)을 좁은 실험 대상으로 검토할 수 있다. 두 프로젝트는 Wayland 쪽 기반을 제공하지만 Android Activity/Surface 브리지를 완제품으로 제공한다는 근거는 없다([Smithay 설명](https://github.com/Smithay/smithay), [libweston API](https://wayland.pages.freedesktop.org/weston/toc/libweston/compositor.html)). Loopy Desktop의 Android ARM64 빌드·패키징 가능성도 아직 확인하지 않았다.
+Wayland 프로토콜 구현을 새로 크게 쓰지 않으려면 [Smithay](https://github.com/Smithay/smithay)의 compositor 구성 요소 또는 [`libweston`](https://wayland.pages.freedesktop.org/weston/toc/libweston/compositor.html)을 좁은 실험 대상으로 검토할 수 있다. 두 프로젝트는 Wayland 쪽 기반을 제공하지만 Android Activity/Surface 브리지를 완제품으로 제공한다는 근거는 없다([Smithay 설명](https://github.com/Smithay/smithay), [libweston API](https://wayland.pages.freedesktop.org/weston/toc/libweston/compositor.html)). Omaroid의 Android ARM64 빌드·패키징 가능성도 아직 확인하지 않았다.
 
 ## 이 저장소에 옮길 설계 결론
 

@@ -71,7 +71,7 @@ def plan(root=ROOT):
 
 def verify_signatures(packages, cache, key, gpg='gpg'):
     receipts = []
-    with tempfile.TemporaryDirectory(prefix='loopy-remote-gpg-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='omaroid-remote-gpg-') as temporary:
         home = Path(temporary); home.chmod(0o700)
         subprocess.run([gpg, '--batch', '--homedir', str(home), '--import', str(key)],
                        check=True, capture_output=True, timeout=10)
@@ -123,7 +123,7 @@ def prepare(root=ROOT, *, output=None, gpg='gpg', icons=None, publish=True):
     signatures = verify_signatures(result['added_packages'], cache, key, gpg)
     # Bind only RDP and VNC plugins. Optional credential/discovery/execution
     # plugins never enter the plugin directory used by this remote client.
-    with tempfile.TemporaryDirectory(prefix='loopy-remote-plugins-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='omaroid-remote-plugins-') as temporary:
         extras = {}
         icon_receipt = None
         if icons is not None:
@@ -165,7 +165,7 @@ def prepare(root=ROOT, *, output=None, gpg='gpg', icons=None, publish=True):
                  root / PROVENANCE: (json.dumps(result, indent=2) + '\n').encode(),
                  root / INVENTORY: inventory_text(result, files)}
     for name in ('remote_connections.py', 'remote_desktop.py'):
-        generated[root / 'android/assets/omarchy-bridge' / name] = (root / 'guest/desktop/usr/local/lib/loopy' / name).read_bytes()
+        generated[root / 'android/assets/omarchy-bridge' / name] = (root / 'guest/desktop/usr/local/lib/omaroid' / name).read_bytes()
     if not publish:
         (output / 'remote-provenance.json').write_bytes(generated[root / PROVENANCE])
         (output / 'remote-inventory').write_bytes(generated[root / INVENTORY])

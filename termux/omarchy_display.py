@@ -34,7 +34,7 @@ def transform(monitors, flags, scale):
 
 
 def atomic_write(path, content):
-    temp = path.with_name(path.name + '.loopy-display-tmp')
+    temp = path.with_name(path.name + '.omaroid-display-tmp')
     with temp.open('x') as out:
         os.chmod(temp, path.stat().st_mode & 0o777)
         out.write(content)
@@ -49,13 +49,13 @@ def main():
     args = parser.parse_args()
     home = Path(os.environ['HOME'])
     prefix = Path(os.environ['PREFIX'])
-    root = home / '.local/share/loopy-omarchy'
+    root = home / '.local/share/omaroid'
     lock = os.open(root / 'display.lock', os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     state = json.loads((root / 'runtime-state.json').read_text())
     if state.get('terminationConfirmed') is not True:
-        raise ValueError('Save work and run loopy-omarchy stop before changing density')
-    guest = prefix / 'var/lib/proot-distro/containers/loopy-omarchy/rootfs/home/omarchy'
+        raise ValueError('Save work and run omaroid stop before changing density')
+    guest = prefix / 'var/lib/proot-distro/containers/omaroid/rootfs/home/omarchy'
     paths = [guest / '.config/hypr/monitors.lua', guest / '.config/chromium-flags.conf']
     for path in paths:
         if path.is_symlink() or not path.is_file() or path.stat().st_uid != os.getuid():
@@ -89,7 +89,7 @@ def main():
         atomic_write(path, content)
     print(json.dumps({'profile': args.profile, 'displayScale': percent, 'desktopScale': scale,
                       'sha256': {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},
-                      'next': 'loopy-omarchy start'}))
+                      'next': 'omaroid start'}))
 
 
 if __name__ == '__main__':

@@ -1,4 +1,4 @@
-# Loopy Desktop에 반영할 해결안
+# Omaroid에 반영할 해결안
 
 상태: 2026-10-05, 외부 구현 조사에 기반한 설계를 실제 APK 초기 구현으로 연결했다.
 일반 앱 UID에서 PRoot/Alpine/foot → Wayland → Android Surface와 키·스크롤·텍스트 clipboard를 VM에서 확인했다.

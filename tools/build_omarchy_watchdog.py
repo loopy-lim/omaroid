@@ -57,7 +57,7 @@ def protected_inputs():
 
 def vm_guard():
     if ROOT != Path('/workspace') or os.getuid() != 501 or os.uname().machine != 'aarch64' \
-            or Path('/etc/hostname').read_text().strip() != 'loopy-omarchy-build':
+            or Path('/etc/hostname').read_text().strip() != 'omaroid-build':
         raise ValueError('Named owned ARM VM and ordinary uid501 required')
 
 
@@ -110,7 +110,7 @@ def captured_commands():
 def adapt(commands, source, glaze):
     result = []
     for command in commands:
-        result.append([part.replace(str(OLD_SOURCE / 'subprojects/loopy-glaze'), str(glaze))
+        result.append([part.replace(str(OLD_SOURCE / 'subprojects/omaroid-glaze'), str(glaze))
                        .replace(str(OLD_SOURCE), str(source)) for part in command])
     return result
 
@@ -183,7 +183,7 @@ def build(source, output):
     archive = ROOT / ('build/omarchy-sources/hyprland-' + source_guard.COMMIT + '.tar.gz')
     source_guard.verify_file(archive, source_guard.ARCHIVE_SHA256)
     guard_names = [Path(__file__), Path(source_guard.__file__), source_guard.PATCH, source_guard.METADATA,
-                   source_guard.MODULES / 'LoopyGpuRecovery.hpp', IMAGE, REFERENCE, archive,
+                   source_guard.MODULES / 'OmaroidGpuRecovery.hpp', IMAGE, REFERENCE, archive,
                    ROOT / 'tools/omarchy_remote_elf.py']
     guard_names += [ROOT / name for name in source_guard.DEPENDENCIES]
     guards = {str(path): identity(path) for path in guard_names}
@@ -200,8 +200,8 @@ def build(source, output):
     compiler = {path: rootfs_identity(path, manifest) for path in compiler_paths}
     lines, captured = captured_commands()
     reference = json.loads(REFERENCE.read_text())['source_files']
-    glaze_files = {name.removeprefix('subprojects/loopy-glaze/'): digest for name, digest in reference.items()
-                   if name.startswith('subprojects/loopy-glaze/')}
+    glaze_files = {name.removeprefix('subprojects/omaroid-glaze/'): digest for name, digest in reference.items()
+                   if name.startswith('subprojects/omaroid-glaze/')}
     if not 100 < len(glaze_files) < 4096:
         raise ValueError('Pinned full real Glaze source inventory required')
     output.mkdir()
@@ -211,7 +211,7 @@ def build(source, output):
     shutil.copytree(source, candidate_source)
     glaze = private / 'glaze'
     for name, expected in glaze_files.items():
-        origin = OLD_SOURCE / 'subprojects/loopy-glaze' / name
+        origin = OLD_SOURCE / 'subprojects/omaroid-glaze' / name
         if origin.is_symlink() or sha(origin) != expected:
             raise ValueError('Frozen real Glaze input changed: ' + name)
         destination = glaze / name

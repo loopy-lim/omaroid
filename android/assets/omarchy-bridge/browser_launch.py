@@ -89,7 +89,7 @@ def process_rows(leader, clients, uid):
 
 def worker_identity(pid, expected):
     """Admit the fixed action worker only within the same process lifetime."""
-    keys = {'LOOPY_SESSION', 'HYPRLAND_INSTANCE_SIGNATURE', 'XDG_RUNTIME_DIR'}
+    keys = {'OMAROID_SESSION', 'HYPRLAND_INSTANCE_SIGNATURE', 'XDG_RUNTIME_DIR'}
     if (type(pid) is not int or not 0 < pid < 2**31 or type(expected) is not dict
             or set(expected) != keys or any(type(value) is not str or not value
                 or '\0' in value or len(value) > 8192 for value in expected.values())):
@@ -106,7 +106,7 @@ def worker_identity(pid, expected):
         if not owned(first):
             return None
         path = Path('/proc') / str(pid)
-        if _read(path / 'cmdline', 4096) != b'/usr/bin/python\0-B\0/usr/share/loopy/omarchy-bridge/session_actions.py\0':
+        if _read(path / 'cmdline', 4096) != b'/usr/bin/python\0-B\0/usr/share/omaroid/omarchy-bridge/session_actions.py\0':
             return None
         environment = _read(path / 'environ', 16384)
         if not environment.endswith(b'\0'):
@@ -130,12 +130,12 @@ def worker_identity(pid, expected):
 
 class Compositor:
     def __init__(self):
-        token = os.environ.get('LOOPY_SESSION', '')
+        token = os.environ.get('OMAROID_SESSION', '')
         signature = os.environ.get('HYPRLAND_INSTANCE_SIGNATURE', '')
         runtime = os.environ.get('XDG_RUNTIME_DIR', '')
         if (not re.fullmatch('[A-Za-z0-9-]{1,64}', token)
                 or not re.fullmatch('[A-Za-z0-9_-]{1,128}', signature)
-                or not re.fullmatch('/run/loopy(?:/o[0-9a-f]{8})?', runtime)
+                or not re.fullmatch('/run/omaroid(?:/o[0-9a-f]{8})?', runtime)
                 or not os.environ.get('WAYLAND_DISPLAY')):
             raise ValueError('Current owned Wayland session required')
         self.path = Path(runtime) / 'hypr' / signature / '.socket.sock'
@@ -151,12 +151,12 @@ class Compositor:
             self.owner = identity(pid)
             if actual_uid != os.getuid() or self.owner is None or self.owner['uid'] != actual_uid:
                 raise ValueError('Current compositor identity required')
-            self.ready = Path('/run/loopy') / ('actions-' + token + '.ready.json')
+            self.ready = Path('/run/omaroid') / ('actions-' + token + '.ready.json')
             self.record = self._ready()
             if (self.record.get('token') != token or self.record.get('signature') != signature
                     or self.record.get('uid') != os.getuid()):
                 raise ValueError('Current action worker required')
-            self.worker_environment = {'LOOPY_SESSION': token, 'HYPRLAND_INSTANCE_SIGNATURE': signature,
+            self.worker_environment = {'OMAROID_SESSION': token, 'HYPRLAND_INSTANCE_SIGNATURE': signature,
                                        'XDG_RUNTIME_DIR': runtime}
             self.worker = worker_identity(self.record['pid'], self.worker_environment)
             if self.worker is None or self.worker['uid'] != os.getuid():
@@ -209,7 +209,7 @@ def run(argv):
     import gi
     gi.require_version('Gtk', '3.0'); gi.require_version('Gdk', '3.0')
     from gi.repository import Gtk, Gdk, GLib, Gio
-    name = 'dev.loopy.browser.startup.w' + secrets.token_hex(16)
+    name = 'dev.omaroid.browser.startup.w' + secrets.token_hex(16)
     app = Gtk.Application(application_id=name, flags=Gio.ApplicationFlags.NON_UNIQUE)
     GLib.set_prgname(name)
 
@@ -241,7 +241,7 @@ def run(argv):
                     or display.__gtype__.name != 'GdkWaylandDisplay'):
                 self.render('UNAVAILABLE'); return
             app.hold()
-            threading.Thread(target=self.observe, name='loopy-browser-startup', daemon=True).start()
+            threading.Thread(target=self.observe, name='omaroid-browser-startup', daemon=True).start()
 
         def observe(self):
             child = compositor = reader = None
@@ -259,7 +259,7 @@ def run(argv):
                             if not data:
                                 fatal.finish(); return
                             fatal.feed(data)
-                reader = threading.Thread(target=drain, name='loopy-browser-stderr', daemon=True); reader.start()
+                reader = threading.Thread(target=drain, name='omaroid-browser-stderr', daemon=True); reader.start()
                 owner = identity(child.pid)
                 attempt = state.Startup(child.pid, os.getuid(), owner['birth'] if owner else 1, started)
                 while True:

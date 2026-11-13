@@ -30,11 +30,11 @@ Android 프로세스 한도는 기존 4096, Termux 배터리 최적화 예외 �
 
 ## 적용된 자료
 
-- APK: `build/deliverables/LoopyOmarchy-performance-20261012/LoopyOmarchy-TermuxX11-connection-lifetime.apk`
+- APK: `build/deliverables/Omaroid-performance-20261012/Omaroid-TermuxX11-connection-lifetime.apk`
 - APK SHA-256: `37f6474db094c5875ba4ca4db44a8a890f91c829e2b3ad1c0dc8fee71029c525`
 - 새 세션: `733ac973-fc50-43cc-91dd-375079b070bf`, 1920×1280, 배율 1.25, 요청 60Hz.
 - 업데이트: `termux/omarchy_performance_update.py`. 정확한 이전 해시와 정상 종료 상태를 요구하며 원본 실행 파일·설정·설치 기록을 보존한다. 중단된 transaction은 백업을 남기고 자동 덮어쓰기를 거부한다.
-- 태블릿 백업: `~/.local/share/loopy-omarchy/performance-predecessor-20261012`.
+- 태블릿 백업: `~/.local/share/omaroid/performance-predecessor-20261012`.
 - 크래시 뒤 남은 이전 세션은 삭제하거나 정상 종료로 위장하지 않고 `recovery-d120adc4-55fc-41dd-8b91-caab53da9838`에 보존했다.
 - 전체 실행 근거: `build/diagnostics/termux-omarchy-performance-20261012/`.
 

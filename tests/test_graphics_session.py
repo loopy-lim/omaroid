@@ -15,7 +15,7 @@ TOKEN = '12345678-1234-1234-1234-123456789abc'
 class GraphicsSessionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        path = ROOT / 'guest/desktop/usr/local/lib/loopy/graphics_session.py'
+        path = ROOT / 'guest/desktop/usr/local/lib/omaroid/graphics_session.py'
         spec = importlib.util.spec_from_file_location('graphics_session', path)
         cls.module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.module)
@@ -72,7 +72,7 @@ class GraphicsSessionTests(unittest.TestCase):
 
     def test_proxy_requires_verified_current_session_and_live_socket(self):
         report = self.report()
-        report['virglSocket'] = '/run/loopy/virgl-' + TOKEN + '.sock'
+        report['virglSocket'] = '/run/omaroid/virgl-' + TOKEN + '.sock'
         report['providers'].append(dict(id='virpipe', status='ready', pixelVerified=True, renderer='virgl (ANGLE)'))
         with patch('graphics_probe.socket_available', return_value=True):
             environment = self.module.proxy_environment(report, TOKEN, {})
@@ -87,10 +87,10 @@ class GraphicsSessionTests(unittest.TestCase):
 
     def test_proxy_execution_keeps_native_gles_profile_without_enabling_default_desktop_gl(self):
         report = self.report()
-        report['virglSocket'] = '/run/loopy/virgl-' + TOKEN + '.sock'
+        report['virglSocket'] = '/run/omaroid/virgl-' + TOKEN + '.sock'
         report['providers'].append(dict(id='virpipe', status='ready', pixelVerified=True,
                                         renderer='virgl (ANGLE)'))
-        with patch.dict(os.environ, LOOPY_SESSION=TOKEN), \
+        with patch.dict(os.environ, OMAROID_SESSION=TOKEN), \
                 patch.object(self.module, 'read_report', return_value=report), \
                 patch('graphics_probe.socket_available', return_value=True), \
                 patch.object(self.module.os, 'execvpe', side_effect=RuntimeError('exec boundary')) as execute:

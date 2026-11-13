@@ -115,7 +115,7 @@ research note names who waits on the FD (Aquamarine vs Weston).
 
 ## Non-goals
 
-- `loopy-display performance` / scale compromise packaged as “GPU accel”
+- `omaroid-display performance` / scale compromise packaged as “GPU accel”
 - `AQ_ANDROID_DMABUF_HEAP/VULKAN=1` in the same trial
 - Changing Termux:X11 AHB / `graphics-ahb` selection
 - Touching Loopy SHM-only `native/omarchy/patches/hyprland-shm-renderer.patch`

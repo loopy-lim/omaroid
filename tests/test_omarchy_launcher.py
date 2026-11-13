@@ -18,7 +18,7 @@ class LauncherTests(unittest.TestCase):
         self.base = Path(self.temp.name)
         self.home, self.prefix = self.base / 'home', self.base / 'usr'
         self.home.mkdir(mode=0o700); self.prefix.mkdir(mode=0o700)
-        self.managed = self.home / '.local/share/loopy-omarchy'
+        self.managed = self.home / '.local/share/omaroid'
         self.managed.mkdir(mode=0o700, parents=True)
         for name in ('omarchy_runtime.py', 'omarchy_resources.py', 'processes.py',
                      'omarchy_input.py', 'omarchy_boot.py', 'install.json'):
