@@ -7,12 +7,12 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-HELPER = ROOT / 'guest/desktop/usr/local/lib/loopy/desktop_actions.py'
+HELPER = ROOT / 'guest/desktop/usr/local/lib/omaroid/desktop_actions.py'
 spec = importlib.util.spec_from_file_location('desktop_settings_actions', HELPER)
 actions = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(actions)
 ui = actions.ui
-THEMES = ROOT / 'guest/desktop/usr/share/loopy/themes.json'
+THEMES = ROOT / 'guest/desktop/usr/share/omaroid/themes.json'
 
 
 class DesktopSettingsTests(unittest.TestCase):
@@ -34,7 +34,7 @@ class DesktopSettingsTests(unittest.TestCase):
 
     def test_changed_modifier_and_theme_apply_then_reload(self):
         actions.execute({'action': 'modifier', 'name': 'META'})
-        self.assertEqual((self.home / '.config/loopy/modifier').read_text(), 'set $mod Mod4\n')
+        self.assertEqual((self.home / '.config/omaroid/modifier').read_text(), 'set $mod Mod4\n')
         self.sway.assert_called_once_with('reload')
         self.sway.reset_mock()
         actions.execute({'action': 'theme', 'name': 'forest'})
@@ -42,11 +42,11 @@ class DesktopSettingsTests(unittest.TestCase):
         self.sway.assert_called_once_with('reload')
 
     def test_missing_generated_settings_are_repaired(self):
-        (self.home / '.config/loopy/modifier').unlink()
+        (self.home / '.config/omaroid/modifier').unlink()
         actions.execute({'action': 'modifier', 'name': 'CTRL_ALT'})
         self.sway.assert_called_once_with('reload')
         self.sway.reset_mock()
-        (self.home / '.config/loopy/gtk.css').unlink()
+        (self.home / '.config/omaroid/gtk.css').unlink()
         actions.execute({'action': 'theme', 'name': 'slate'})
-        self.assertTrue((self.home / '.config/loopy/gtk.css').is_file())
+        self.assertTrue((self.home / '.config/omaroid/gtk.css').is_file())
         self.sway.assert_called_once_with('reload')

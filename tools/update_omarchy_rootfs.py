@@ -19,7 +19,7 @@ REFERENCE = ROOT / "build/deliverables/Omarchy-2026-10-07-arm64-output-orientati
 OUTPUT = ROOT / "build/deliverables/Omarchy-2026-10-07-arm64-output-orientation-rootfs"
 OLD_ARCHIVE = "1c4bcab5564c613a3dcc40b564d76183431c70b0c76af2ecad6a8bc5ae2ad66e"
 OLD_MANIFEST = "4dae31a22076512d40b8a839d8750b18874baa5dee0e090319d94b1fb81a0ac2"
-PROVENANCE = "usr/share/loopy/omarchy-reference-provenance.json"
+PROVENANCE = "usr/share/omaroid/omarchy-reference-provenance.json"
 
 
 def main():
@@ -56,7 +56,7 @@ def main():
     print(json.dumps({"stage": "verified-current-source-and-binaries", "source_files": len(reference["source_files"]),
                       "preserved_original_packages": 921, "base_archive_sha256": OLD_ARCHIVE}), flush=True)
     from compression import zstd
-    with tempfile.TemporaryDirectory(prefix="loopy-omarchy-public-provenance-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="omaroid-public-provenance-") as temporary:
         original = None
         with zstd.open(BASE / "rootfs.tar.zst", "rb") as stream, tarfile.open(fileobj=stream, mode="r|") as archive:
             for member in archive:

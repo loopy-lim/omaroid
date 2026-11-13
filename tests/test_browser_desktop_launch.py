@@ -31,7 +31,7 @@ record=pathlib.Path(os.environ['LOOPY_TEST_RECORD'])
 def observed(kind,value,code):
  record.write_text(json.dumps({'kind':kind,'value':value}))
  return code
-helper='/usr/share/loopy/omarchy-bridge/browser_desktop_launch.py'
+helper='/usr/share/omaroid/omarchy-bridge/browser_desktop_launch.py'
 if args[:3]!=['/usr/bin/python','-B',helper]:
  raise SystemExit(observed('linux',args,23))
 assets=pathlib.Path(os.environ['LOOPY_TEST_ASSETS']);sys.path.insert(0,str(assets))
@@ -53,7 +53,7 @@ inside.run=lambda encoded:observed('inside',encoded,17)
 sys.modules['inside_window']=inside
 native_open=os.open
 def catalog_open(path,flags,mode=0o777,*,dir_fd=None):
- if os.fspath(path)=='/run/loopy':path=os.environ['LOOPY_TEST_CATALOG']
+ if os.fspath(path)=='/run/omaroid':path=os.environ['LOOPY_TEST_CATALOG']
  return native_open(path,flags,mode,dir_fd=dir_fd)
 os.open=catalog_open
 def fallback(file,values):
@@ -68,7 +68,7 @@ raise SystemExit(module.main(args[3:]))
 
 class BrowserDesktopLaunchTests(unittest.TestCase):
     def setUp(self):
-        self.directory = tempfile.TemporaryDirectory(prefix='loopy-browser-desktop-')
+        self.directory = tempfile.TemporaryDirectory(prefix='omaroid-browser-desktop-')
         self.addCleanup(self.directory.cleanup)
         self.base = Path(self.directory.name)
         self.catalog_directory = self.base / 'catalog'
@@ -88,7 +88,7 @@ class BrowserDesktopLaunchTests(unittest.TestCase):
     def invoke(self, argv, commandline='/usr/bin/chromium %U', absent=False):
         if self.record.exists():
             self.record.unlink()
-        environment = dict(os.environ, LOOPY_SESSION=TOKEN, BASH_ENV=str(self.bash_environment),
+        environment = dict(os.environ, OMAROID_SESSION=TOKEN, BASH_ENV=str(self.bash_environment),
                            LOOPY_TEST_PYTHON=sys.executable, LOOPY_TEST_RUNNER=str(self.runner),
                            LOOPY_TEST_RECORD=str(self.record), LOOPY_TEST_ASSETS=str(ASSETS),
                            LOOPY_TEST_CATALOG=str(self.catalog_directory),

@@ -12,7 +12,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 SDK = (Path.home() / 'Library/Android/sdk')
 JAVA = Path('/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin')
-BASE = ROOT / 'build/termux-x11-keybridge-direct-input-20261010-01/artifact/LoopyOmarchy-TermuxX11-keybridge-direct-input-candidate-20261010-01.apk'
+BASE = ROOT / 'build/termux-x11-keybridge-direct-input-20261010-01/artifact/Omaroid-TermuxX11-keybridge-direct-input-candidate-20261010-01.apk'
 SOURCE = ROOT / 'native/termux-x11/connection-lifetime'
 OUT = ROOT / 'build/termux-x11-connection-lifetime-20261012'
 
@@ -47,7 +47,7 @@ def main():
     config=(signing/'official-public-signing.gradle').read_text()
     env['LOOPY_PUBLIC_STORE_PASSWORD']=re.search(r"storePassword '([^']+)'",config)[1]
     env['LOOPY_PUBLIC_KEY_PASSWORD']=re.search(r"keyPassword '([^']+)'",config)[1]
-    apk=OUT/'LoopyOmarchy-TermuxX11-connection-lifetime.apk'
+    apk=OUT/'Omaroid-TermuxX11-connection-lifetime.apk'
     run('sign',[build/'apksigner','sign','--ks',signing/'termux-public-dev-keystore.jks','--ks-key-alias',re.search(r"keyAlias '([^']+)'",config)[1],'--ks-pass','env:LOOPY_PUBLIC_STORE_PASSWORD','--key-pass','env:LOOPY_PUBLIC_KEY_PASSWORD','--out',apk,OUT/'aligned.apk'])
     cert=run('verify-signature',[build/'apksigner','verify','--verbose','--print-certs',apk])
     assert re.findall(r'Signer #\d+ certificate SHA-256 digest: ([a-f0-9]+)',cert)==['b6da01480eefd5fbf2cd3771b8d1021ec791304bdd6c4bf41d3faabad48ee5e1']

@@ -138,7 +138,7 @@ class OmarchyBootTests(unittest.TestCase):
             link.symlink_to(target)
             regular = runtime.short / 'owned-guest-lock'
             regular.write_bytes(b'public-owned-lock')
-            path = runtime.short / 'wayland-omarchy'
+            path = runtime.short / 'wayland-omaroid'
             with socket.socket(socket.AF_UNIX) as endpoint:
                 endpoint.bind(str(path))
                 module.capture(runtime.short, runtime.prefix, value, [])

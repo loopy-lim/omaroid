@@ -10,7 +10,7 @@ import zipfile
 from tools import termux_x11_process as process
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = ROOT / 'build/deliverables/LoopyOmarchy-TermuxX11-process-fix-20261009-01.apk'
+BASE = ROOT / 'build/deliverables/Omaroid-TermuxX11-process-fix-20261009-01.apk'
 LIBRARY = 'lib/arm64-v8a/libXlorie.so'
 OFFSET = 411744
 

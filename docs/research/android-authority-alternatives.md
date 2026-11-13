@@ -1,6 +1,6 @@
 # Android 입력·권한 대체 경로
 
-2026-10-06 조사. Android 공식 SDK 문서, Android 16 AOSP 소스, Shizuku의 공식 안내·API 저장소를 현재 Loopy Desktop 소스와 대조했다. 물리 Android 기기는 연결하지 않았으며 ADB 설정 쓰기, 권한 부여, root 실행, Device Owner 등록, 초기화는 수행하지 않았다. APK별 실행 증거는 [입력·권한·GPU 검증](../daily-use-gpu-validation.md)에 있다. 아래 고급 입력 backend는 별도 구현·기기 검증이 필요한 제안이며, 공개 설정과 대체 경로 안내는 `대체 방법` 패널에 구현했다.
+2026-10-06 조사. Android 공식 SDK 문서, Android 16 AOSP 소스, Shizuku의 공식 안내·API 저장소를 현재 Omaroid 소스와 대조했다. 물리 Android 기기는 연결하지 않았으며 ADB 설정 쓰기, 권한 부여, root 실행, Device Owner 등록, 초기화는 수행하지 않았다. APK별 실행 증거는 [입력·권한·GPU 검증](../daily-use-gpu-validation.md)에 있다. 아래 고급 입력 backend는 별도 구현·기기 검증이 필요한 제안이며, 공개 설정과 대체 경로 안내는 `대체 방법` 패널에 구현했다.
 
 실사용의 우선 경로는 **기존 Activity 입력 → 필요할 때 사용자 접근성 → 입력기·OEM 설정의 선택적 조정 → 별도 승인한 ADB/Shizuku → 전용 관리 기기 또는 root/OS 통합**이다. 이것은 모든 기능이 단계마다 자동으로 확장되는 순서가 아니다. 입력 관찰, 입력 소비, Android 다른 앱으로 주입, 홈 복귀, 알림, 절전 예외는 서로 다른 능력이다. Android는 runtime·signature·special 권한을 구분하며, signature 권한은 일반 사용자 승인으로 얻지 못한다. [Android 권한 종류](https://developer.android.com/guide/topics/permissions/overview#permission-types).
 
@@ -48,7 +48,7 @@
 
 Android 16의 shell은 `INJECT_EVENTS`를 선언한다. InputManagerService의 주입 API는 이 권한을 확인하지만, 전역 pointer monitor는 별도의 `MONITOR_INPUT`을 요구한다. 조사한 Shell manifest에는 후자가 없다. 따라서 **shell 주입 성공은 물리 키 interception·raw 접점 관찰 성공의 증거가 아니다**. OEM의 추가 제한도 실제 호출 결과로 확인해야 한다. [Shell manifest](https://android.googlesource.com/platform/frameworks/base/+/android16-release/packages/Shell/AndroidManifest.xml), [주입·monitor 권한 검사](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-release/services/core/java/com/android/server/input/InputManagerService.java#992).
 
-선택적 Shizuku backend를 추가한다면 사용자 승인 후 UserService에서 제한된 작업만 제공하고, UID 2000/0·Binder 생존·Android 버전·작업별 결과를 표시한다. 연결 상실 시 큐를 멈추고 해당 backend가 소유한 입력을 정리하는 설계가 필요하다. 비SDK API를 사용하는 UserService는 정상 Android 앱 process가 아니므로 일반 Context API도 그대로 기대하면 안 된다. **현재 Loopy Desktop에는 Shizuku 통합이 없다.** [Shizuku UserService 설명](https://github.com/RikkaApps/Shizuku-API#userservice), [현재 manifest](../../android/AndroidManifest.xml).
+선택적 Shizuku backend를 추가한다면 사용자 승인 후 UserService에서 제한된 작업만 제공하고, UID 2000/0·Binder 생존·Android 버전·작업별 결과를 표시한다. 연결 상실 시 큐를 멈추고 해당 backend가 소유한 입력을 정리하는 설계가 필요하다. 비SDK API를 사용하는 UserService는 정상 Android 앱 process가 아니므로 일반 Context API도 그대로 기대하면 안 된다. **현재 Omaroid에는 Shizuku 통합이 없다.** [Shizuku UserService 설명](https://github.com/RikkaApps/Shizuku-API#userservice), [현재 manifest](../../android/AndroidManifest.xml).
 
 ADB의 `install -g`도 실제 Android 16 shell 구현에서 runtime permission 부여 옵션이다. manifest의 모든 이름을 signature·접근성 사용자 선택·홈 역할·배터리 예외로 변환하는 ‘grant all’ 기능이 아니다. 지금 필요한 알림은 사용자 요청으로 해결하고, 입력 주입 때문에 일반 APK에 `INJECT_EVENTS`를 추가해 `pm grant`로 얻을 수 있다고 안내하지 않는다. [PackageManager shell 도움말](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-release/services/core/java/com/android/server/pm/PackageManagerShellCommand.java#4776), [signature 권한 규칙](https://developer.android.com/guide/topics/permissions/overview#signature_permissions).
 

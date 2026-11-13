@@ -153,14 +153,14 @@ class ToolsInstallerTests(PayloadFixture, unittest.TestCase):
         self.host_pin.start(); self.addCleanup(self.host_pin.stop)
         self.home, self.prefix = self.stage / 'home', self.stage / 'prefix'
         self.home.mkdir(mode=0o700); self.prefix.mkdir(mode=0o700)
-        self.managed = self.home / '.local/share/loopy-omarchy'; self.managed.mkdir(parents=True, mode=0o700)
-        self.rootfs = self.prefix / 'var/lib/proot-distro/containers/loopy-omarchy/rootfs'
+        self.managed = self.home / '.local/share/omaroid'; self.managed.mkdir(parents=True, mode=0o700)
+        self.rootfs = self.prefix / 'var/lib/proot-distro/containers/omaroid/rootfs'
         self.rootfs.mkdir(parents=True, mode=0o700)
         self.base_patch = mock.patch.multiple(self.host.base, HOST_FILES={}, FILE_SHA={})
         self.base_patch.start(); self.addCleanup(self.base_patch.stop)
         identity = self.host.base.identity
         record = {'schema': 1, 'phase': 'INSTALLED', 'uid': os.getuid(), 'root': identity(self.managed.stat()),
-                  'home': str(self.home), 'prefix': str(self.prefix), 'container': 'loopy-omarchy',
+                  'home': str(self.home), 'prefix': str(self.prefix), 'container': 'omaroid',
                   'bundle_sha256': self.host.base.OUTER_SHA, 'container_identity': identity(self.rootfs.parent.stat()),
                   'rootfs_identity': identity(self.rootfs.stat()), 'managed_files': {}}
         (self.managed / 'install.json').write_text(json.dumps(record)); (self.managed / 'install.json').chmod(0o600)
@@ -172,7 +172,7 @@ class ToolsInstallerTests(PayloadFixture, unittest.TestCase):
         (self.managed / 'runtime-state.json').chmod(0o600)
         self.missing = False
         def transport(argv, **kwargs):
-            self.assertEqual(argv[1:7], ['login', '--isolated', '--user', 'root', 'loopy-omarchy', '--'])
+            self.assertEqual(argv[1:7], ['login', '--isolated', '--user', 'root', 'omaroid', '--'])
             guest_stage = self.rootfs / argv[10].lstrip('/')
             commands = PackageCommands(guest_stage, self.rows)
             if not self.missing: commands.db.write_text(json.dumps({'original': '7-1', 'editor': '1-1', 'remote': '1-1'}))

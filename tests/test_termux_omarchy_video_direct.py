@@ -11,8 +11,8 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'termux/omarchy_video_direct_install.py'
-SCRIPT = ROOT / 'termux/loopy-video-direct'
-DESKTOP = ROOT / 'termux/loopy-video-direct.desktop'
+SCRIPT = ROOT / 'termux/omaroid-video-direct'
+DESKTOP = ROOT / 'termux/omaroid-video-direct.desktop'
 
 
 def sha(data):
@@ -33,9 +33,9 @@ class VideoDirectTests(unittest.TestCase):
         self.folder = Path(self.tmp.name).resolve()
         self.home, self.prefix = self.folder / 'home', self.folder / 'prefix'
         self.home.mkdir(mode=0o700); self.prefix.mkdir(mode=0o700)
-        self.root = self.home / '.local/share/loopy-omarchy'
+        self.root = self.home / '.local/share/omaroid'
         self.root.mkdir(parents=True, mode=0o700)
-        self.rootfs = self.prefix / 'var/lib/proot-distro/containers/loopy-omarchy/rootfs'
+        self.rootfs = self.prefix / 'var/lib/proot-distro/containers/omaroid/rootfs'
         self.rootfs.mkdir(parents=True, mode=0o700)
         for target in ('install.lock', 'runtime-control.lock'): self.write(self.root / target, b'')
         backend = self.root / 'weston/x11-backend.so'
@@ -50,7 +50,7 @@ class VideoDirectTests(unittest.TestCase):
             uid=os.getuid(), root=self.identity(self.root), directory=self.identity(guard), files=guard_pins))
         self.installed = {'schema': 1, 'phase': 'INSTALLED', 'uid': os.getuid(),
             'root': self.identity(self.root), 'home': str(self.home), 'prefix': str(self.prefix),
-            'container': 'loopy-omarchy', 'bundle_sha256': self.m.base.OUTER_SHA,
+            'container': 'omaroid', 'bundle_sha256': self.m.base.OUTER_SHA,
             'container_identity': self.identity(self.rootfs.parent),
             'rootfs_identity': self.identity(self.rootfs),
             'managed_files': {'weston/x11-backend.so': sha(b'public backend')}}
@@ -82,8 +82,8 @@ class VideoDirectTests(unittest.TestCase):
     def test_fresh_install_publishes_both_entry_points_with_idempotent_rerun(self):
         result = self.install()
         self.assertEqual(result['phase'], 'INSTALLED')
-        script = self.rootfs / 'usr/local/bin/loopy-video-direct'
-        desktop = self.rootfs / 'home/omarchy/.local/share/applications/loopy-video-direct.desktop'
+        script = self.rootfs / 'usr/local/bin/omaroid-video-direct'
+        desktop = self.rootfs / 'home/omarchy/.local/share/applications/omaroid-video-direct.desktop'
         self.assertEqual(script.read_bytes(), SCRIPT.read_bytes())
         self.assertEqual(desktop.read_bytes(), DESKTOP.read_bytes())
         self.assertEqual(script.stat().st_mode & 0o777, 0o755)
@@ -93,7 +93,7 @@ class VideoDirectTests(unittest.TestCase):
         self.assertEqual(row, result); self.assertEqual(self.inventory(), before)
 
     def test_existing_entry_point_is_preserved_and_refuses(self):
-        target = self.rootfs / 'usr/local/bin/loopy-video-direct'
+        target = self.rootfs / 'usr/local/bin/omaroid-video-direct'
         target.parent.mkdir(parents=True, mode=0o700)
         self.write(target, SCRIPT.read_bytes(), 0o755)
         before = self.inventory()
@@ -103,7 +103,7 @@ class VideoDirectTests(unittest.TestCase):
 
     def test_tampered_installed_entry_point_refuses_idempotent_rerun(self):
         result = self.install()
-        target = self.rootfs / 'usr/local/bin/loopy-video-direct'
+        target = self.rootfs / 'usr/local/bin/omaroid-video-direct'
         original = target.read_bytes()
         self.write(target, original + b'\n# tampered\n', 0o755)
         with self.assertRaises(ValueError): self.install()

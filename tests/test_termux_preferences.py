@@ -24,7 +24,7 @@ class NativePreferenceTests(unittest.TestCase):
         self.addCleanup(sys.path.remove, str(ROOT / 'termux'))
         spec = importlib.util.spec_from_file_location('native_preferences', ROOT / 'termux/preferences.py')
         self.prefs = importlib.util.module_from_spec(spec); spec.loader.exec_module(self.prefs)
-        self.temp = tempfile.TemporaryDirectory(prefix='loopy-native-prefs-')
+        self.temp = tempfile.TemporaryDirectory(prefix='omaroid-native-prefs-')
         self.addCleanup(self.temp.cleanup)
         self.base = Path(self.temp.name)
         self.state = self.base / 'values.json'

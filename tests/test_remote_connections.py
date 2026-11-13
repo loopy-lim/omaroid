@@ -10,7 +10,7 @@ import warnings
 from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / 'guest/desktop/usr/local/lib/loopy/remote_connections.py'
+SOURCE = ROOT / 'guest/desktop/usr/local/lib/omaroid/remote_connections.py'
 
 
 def helper():
@@ -45,7 +45,7 @@ class RemoteConnectionsTests(unittest.TestCase):
         with patch.object(ui.sys, 'argv', [str(source), 'remote']), \
                 patch.object(ui.subprocess, 'Popen') as spawn:
             ui.main()
-        spawn.assert_called_once_with(['/usr/local/bin/loopy-remote'])
+        spawn.assert_called_once_with(['/usr/local/bin/omaroid-remote'])
 
     def test_normalizes_ip_and_international_dns_without_commands(self):
         self.assertEqual(self.profile('[2001:db8::1]')['host'], '2001:db8::1')

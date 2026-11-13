@@ -40,7 +40,7 @@ class Scheduler:
                 callback()
 
     def network(self):
-        with patch.dict(os.environ, {'LOOPY_SESSION': 'token-1'}):
+        with patch.dict(os.environ, {'OMAROID_SESSION': 'token-1'}):
             while self.workers or self.idles:
                 workers, self.workers = self.workers, []
                 for worker in workers:
@@ -128,7 +128,7 @@ class ViewHarness:
              'SMOOTH_SCROLL_MASK', 'KEY_PRESS_MASK', 'KEY_RELEASE_MASK')})
         namespace = dict(module.__dict__, Gtk=gtk, Gdk=types.SimpleNamespace(EventMask=masks),
             GLib=self.scheduler, threading=self.scheduler, wire=transport,
-            application_id='dev.loopy.android.w' + 'a' * 32, encoded='owned-component', initial_url=None,
+            application_id='dev.omaroid.android.w' + 'a' * 32, encoded='owned-component', initial_url=None,
             app=types.SimpleNamespace(quit=lambda: None))
         exec(compile(ast.Module(body=[view], type_ignores=[]), str(WINDOW), 'exec'), namespace)
         self.view = namespace['View']()

@@ -3,7 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 
-NAMES = ('mac_commands.py', 'loopy_chords.py', 'loopy_input.py', 'loopy_ime.py', 'loopy_input_trace.py')
+NAMES = ('mac_commands.py', 'omaroid_chords.py', 'omaroid_input.py', 'omaroid_ime.py', 'omaroid_input_trace.py')
 
 
 def checked_inputs(root):
@@ -27,7 +27,7 @@ def checked_inputs(root):
     inputs = [Path(__file__).resolve(), provenance]
     for name in NAMES:
         asset = assets / name
-        source = root / 'guest/desktop/usr/local/lib/loopy' / name
+        source = root / 'guest/desktop/usr/local/lib/omaroid' / name
         data = regular(asset, 262144)
         if regular(source, 262144) != data or hashlib.sha256(data).hexdigest() != record['files'][name]:
             raise ValueError('Native input source changed; regenerate the matched public asset: ' + name)

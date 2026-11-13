@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-NAMES = ('mac_commands.py', 'loopy_chords.py', 'loopy_input.py', 'loopy_ime.py', 'loopy_input_trace.py')
+NAMES = ('mac_commands.py', 'omaroid_chords.py', 'omaroid_input.py', 'omaroid_ime.py', 'omaroid_input_trace.py')
 
 
 def validator():
@@ -21,7 +21,7 @@ def validator():
 
 def fixture(root):
     assets = root / 'android/assets/omarchy-bridge'; assets.mkdir(parents=True)
-    source = root / 'guest/desktop/usr/local/lib/loopy'; source.mkdir(parents=True)
+    source = root / 'guest/desktop/usr/local/lib/omaroid'; source.mkdir(parents=True)
     hashes = {}
     for name in NAMES:
         data = ('PUBLIC_FIXTURE_' + name).encode()
@@ -44,19 +44,19 @@ class OmarchyInputAssetTests(unittest.TestCase):
         check = validator()
         with tempfile.TemporaryDirectory(prefix='loopy-input-assets-') as d:
             root = Path(d); assets, source = fixture(root)
-            original = (assets / 'loopy_input.py').read_bytes()
-            (assets / 'loopy_input.py').write_bytes(b'STALE_COPY')
+            original = (assets / 'omaroid_input.py').read_bytes()
+            (assets / 'omaroid_input.py').write_bytes(b'STALE_COPY')
             with self.assertRaises(ValueError): check(root)
-            (assets / 'loopy_input.py').write_bytes(original)
-            (source / 'loopy_input.py').write_bytes(b'NEW_SOURCE')
+            (assets / 'omaroid_input.py').write_bytes(original)
+            (source / 'omaroid_input.py').write_bytes(b'NEW_SOURCE')
             with self.assertRaises(ValueError): check(root)
 
     def test_symlinked_input_cannot_be_accepted_or_modify_its_target(self):
         check = validator()
         with tempfile.TemporaryDirectory(prefix='loopy-input-assets-') as d:
             root = Path(d); assets, _ = fixture(root)
-            outside = root / 'keep'; outside.write_bytes((assets / 'loopy_ime.py').read_bytes())
-            (assets / 'loopy_ime.py').unlink(); (assets / 'loopy_ime.py').symlink_to(outside)
+            outside = root / 'keep'; outside.write_bytes((assets / 'omaroid_ime.py').read_bytes())
+            (assets / 'omaroid_ime.py').unlink(); (assets / 'omaroid_ime.py').symlink_to(outside)
             with self.assertRaises(ValueError): check(root)
             self.assertTrue(outside.read_bytes().startswith(b'PUBLIC_FIXTURE_'))
 

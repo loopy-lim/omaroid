@@ -17,7 +17,7 @@ import time
 
 sys.path.insert(0, str(Path(__file__).parent))
 from hyprland_actions import Hyprland, CompositorLifetime
-import loopy_input
+import omaroid_input
 from omarchy_clipboard import Relay
 
 
@@ -67,7 +67,7 @@ def configure_input(runtime, token, display):
                 if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_size > 65
                         or source.read(66) != expected):
                     raise ValueError('Existing session display record differs; data preserved')
-        loopy_input.IPC_ROOT = runtime
+        omaroid_input.IPC_ROOT = runtime
         return DisplayBinding(directory, marker, info)
     finally:
         os.close(directory)
@@ -335,7 +335,7 @@ class Worker:
 def main():
     runtime = os.environ.get('XDG_RUNTIME_DIR', '')
     signature = os.environ.get('HYPRLAND_INSTANCE_SIGNATURE', '')
-    if not re.fullmatch(r'/run/loopy(?:/o[0-9a-f]{8})?', runtime):
+    if not re.fullmatch(r'/run/omaroid(?:/o[0-9a-f]{8})?', runtime):
         raise ValueError('Owned session runtime directory required')
     if not re.fullmatch(r'[0-9a-f]{7,64}_[0-9]{1,20}_[0-9]{1,20}', signature):
         raise ValueError('Original compositor instance required')
@@ -345,7 +345,7 @@ def main():
     signal.signal(signal.SIGHUP, stop)
     client = Hyprland(Path(runtime) / 'hypr' / signature / '.socket.sock')
     try:
-        with Worker(Path('/run/loopy'), os.environ.get('LOOPY_SESSION'), client, signature=signature) as worker:
+        with Worker(Path('/run/omaroid'), os.environ.get('OMAROID_SESSION'), client, signature=signature) as worker:
             client.query('activeworkspace')
             worker.display = configure_input(Path(runtime), worker.token, os.environ.get('WAYLAND_DISPLAY'))
             worker.ready(signature)

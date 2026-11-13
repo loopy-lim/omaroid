@@ -33,10 +33,10 @@ class HostInstallTests(unittest.TestCase):
         self.prefix = Path(self.tmp.name).resolve() / 'prefix'
         self.home.mkdir(mode=0o700)
         self.prefix.mkdir(mode=0o700)
-        self.root = self.home / '.local/share/loopy-omarchy'
+        self.root = self.home / '.local/share/omaroid'
         self.root.mkdir(parents=True, mode=0o700)
         self.host = self.root / 'weston-host'
-        self.container = self.prefix / 'var/lib/proot-distro/containers/loopy-omarchy'
+        self.container = self.prefix / 'var/lib/proot-distro/containers/omaroid'
         self.container.mkdir(parents=True, mode=0o700)
         (self.container / 'rootfs').mkdir(mode=0o700)
         self.backend = b'public fixture backend'
@@ -50,7 +50,7 @@ class HostInstallTests(unittest.TestCase):
         self.addCleanup(base_patch.stop)
         row = {'schema': 1, 'uid': os.getuid(), 'root': self.identity(self.root),
                'home': str(self.home), 'prefix': str(self.prefix),
-               'container': 'loopy-omarchy', 'bundle_sha256': self.m.base.OUTER_SHA,
+               'container': 'omaroid', 'bundle_sha256': self.m.base.OUTER_SHA,
                'phase': 'INSTALLED', 'container_identity': self.identity(self.container),
                'rootfs_identity': self.identity(self.container / 'rootfs'),
                'managed_files': {'weston/x11-backend.so': digest(self.backend)}}

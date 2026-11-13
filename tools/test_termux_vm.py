@@ -62,7 +62,7 @@ class VmPreparation:
         return self.run(['shell', '-T', shlex.join(arguments)], **kwargs)
 
     def guard(self):
-        if self.vmroot.name != 'loopy-desktop-vm.Atkn7Q' or not self.vmroot.is_dir():
+        if self.vmroot.name != 'omaroid-vm.Atkn7Q' or not self.vmroot.is_dir():
             raise RuntimeError('Expected current explicitly owned Atkn7Q VM root')
         configs = list((self.vmroot / 'avd').glob('*.avd/config.ini'))
         if len(configs) != 1 or 'avd.name = Loopy_Feasibility' not in configs[0].read_text():
@@ -128,7 +128,7 @@ class VmPreparation:
                     log='setup-context.txt')
         self.termux(content=setup.read_bytes(), timeout=900, log='setup-install.txt')
         self.receipt['mutations'].append('native packages and owned Loopy runtime installed by setup script')
-        self.termux(command="dpkg-query -W -f='${Package} ${Version}\\n'; cat \"$HOME/.local/share/loopy-native/installed.json\"",
+        self.termux(command="dpkg-query -W -f='${Package} ${Version}\\n'; cat \"$HOME/.local/share/omaroid-native/installed.json\"",
                     log='native-packages.txt')
         self.receipt['setup_ready'] = True
         self.receipt['finished_at'] = datetime.datetime.now(datetime.timezone.utc).isoformat()
@@ -182,7 +182,7 @@ termux-reload-settings
         self.receipt['mutations'].append('allow-external-apps=true selected for this disposable VM only')
         _, versions = self.termux(command="dpkg-query -W -f='${Package} ${Version}\\n'", log='native-packages.txt')
         self.receipt['native_package_versions'] = dict(line.split(' ', 1) for line in versions.splitlines() if ' ' in line)
-        _, manifest = self.termux(command='cat "$HOME/.local/share/loopy-native/installed.json"', log='installed-runtime.json')
+        _, manifest = self.termux(command='cat "$HOME/.local/share/omaroid-native/installed.json"', log='installed-runtime.json')
         self.receipt['installed_runtime'] = json.loads(manifest)
         self.receipt['setup_ready'] = True
         self.receipt['finished_at'] = datetime.datetime.now(datetime.timezone.utc).isoformat()

@@ -77,7 +77,7 @@ def main():
     args = parser.parse_args()
     hostname = Path("/etc/hostname")
     if ROOT != Path("/workspace") or os.uname().machine != "aarch64" or os.getuid() == 0 \
-            or not hostname.is_file() or hostname.read_text().strip() != "loopy-omarchy-build":
+            or not hostname.is_file() or hostname.read_text().strip() != "omaroid-build":
         parser.error("requires ordinary user in the named scoped Arch ARM reference VM")
     output = args.output_directory
     if output.parent != ROOT / "build/deliverables" or output.exists() or output.is_symlink():
@@ -115,7 +115,7 @@ def main():
         extras[destination] = path
     for path in sorted((reference / "licenses").rglob("*")):
         if path.is_file():
-            extras["usr/share/licenses/loopy-omarchy-reference/" + path.relative_to(reference / "licenses").as_posix()] = path
+            extras["usr/share/licenses/omaroid-reference/" + path.relative_to(reference / "licenses").as_posix()] = path
     reserve = prepared["download_bytes"] + 256 * 1024**2
     if shutil.disk_usage(output.parent).free < reserve:
         parser.error("insufficient space for a separate compressed complete runtime")
@@ -133,7 +133,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="loopy-rootfs-public-") as temporary:
         record = Path(temporary) / "provenance.json"
         record.write_text(json.dumps(provenance, indent=2) + "\n")
-        extras["usr/share/loopy/omarchy-reference-provenance.json"] = record
+        extras["usr/share/omaroid/omarchy-reference-provenance.json"] = record
         result = bundle(output, prepared["packages"], cache / "packages", extras=extras, replace=set(extras),
                         source={"path": archive, "prefix": ("omarchy-" + source["commit"], "usr/share/omarchy")},
                         progress=progress)

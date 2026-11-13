@@ -45,7 +45,7 @@ def main():
     parser.add_argument('--toolkit-build-receipt', type=Path)
     args = parser.parse_args()
     assert ROOT == Path('/workspace') and os.getuid() == 501 and os.uname().machine == 'aarch64'
-    assert Path('/etc/hostname').read_text().strip() == 'loopy-omarchy-build'
+    assert Path('/etc/hostname').read_text().strip() == 'omaroid-build'
     assert args.output.parent == ROOT / 'docs/validation/2026-10-06-omarchy'
     assert args.output.name.startswith('toolkit-pixels-')
     assert digest(BINARY) == SHA
@@ -73,11 +73,11 @@ def main():
             receipt['fixture_binary_sha256'] = digest(binary)
             config = runtime / 'hyprland.lua'
             config.write_text('hl.config({animations={enabled=false},debug={disable_logs=false,enable_stdout_logs=true}})\n')
-            env = dict(PATH='/usr/bin:/bin', HOME=folder, USER='loopy', LOGNAME='loopy', LANG='C.UTF-8',
+            env = dict(PATH='/usr/bin:/bin', HOME=folder, USER='omaroid', LOGNAME='omaroid', LANG='C.UTF-8',
                 XDG_RUNTIME_DIR=folder, XDG_CONFIG_HOME=folder + '/config', XDG_CACHE_HOME=folder + '/cache',
                 XDG_DATA_HOME=folder + '/data', XDG_STATE_HOME=folder + '/state', LD_LIBRARY_PATH=str(LIBRARY),
                 WAYLAND_DISPLAY='loopy-parent', AQ_SHM_ONLY='1', LIBGL_ALWAYS_SOFTWARE='1',
-                HYPRLAND_NO_SD_NOTIFY='1', HYPRLAND_NO_SD_VARS='1', LOOPY_SESSION='owned-toolkit-pixels')
+                HYPRLAND_NO_SD_NOTIFY='1', HYPRLAND_NO_SD_VARS='1', OMAROID_SESSION='owned-toolkit-pixels')
             if toolkit:
                 env['LD_LIBRARY_PATH'] = str(toolkit.parent) + ':' + env['LD_LIBRARY_PATH']
             with (args.output / 'parent.log').open('x') as plog, (args.output / 'hyprland.log').open('x') as hlog, \

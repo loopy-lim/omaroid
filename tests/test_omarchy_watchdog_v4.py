@@ -26,14 +26,14 @@ class WatchdogV4ProcessTests(legacy.OmarchyWatchdogProcessTests):
 
     def start(self, mode, *, gpu=True, route=None):
         log = self.work / (self.id().split('.')[-1] + str(time.monotonic_ns()) + '.jsonl')
-        env = {'PATH': os.defpath, 'LOOPY_SESSION': 'current-1', 'LOOPY_TEST_LOG': str(log),
+        env = {'PATH': os.defpath, 'OMAROID_SESSION': 'current-1', 'LOOPY_TEST_LOG': str(log),
                'LOOPY_TEST_MODE': mode, 'LIBGL_ALWAYS_SOFTWARE': '1',
                'QT_QUICK_BACKEND': 'software', 'LOOPY_TEST_KEEP': 'owned-session'}
         if gpu:
-            env.update(GALLIUM_DRIVER='virpipe', VTEST_SOCKET_NAME=route or '/run/loopy/virgl-current-1.sock',
+            env.update(GALLIUM_DRIVER='virpipe', VTEST_SOCKET_NAME=route or '/run/omaroid/virgl-current-1.sock',
                        EGL_PLATFORM='surfaceless')
         child = subprocess.Popen([str(self.binary), '--path', str(self.child), '--no-nixgl', '--',
-                                  '--config', '/run/loopy/private/hyprland.lua'],
+                                  '--config', '/run/omaroid/private/hyprland.lua'],
             env=env, cwd=self.work, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             text=True, start_new_session=True)
         return child, log
@@ -45,9 +45,9 @@ class WatchdogV4ProcessTests(legacy.OmarchyWatchdogProcessTests):
         self.assertEqual(env['LIBGL_ALWAYS_SOFTWARE'], '1')
         self.assertEqual(env['QT_QUICK_BACKEND'], 'software')
         self.assertEqual(env['LOOPY_TEST_KEEP'], 'owned-session')
-        self.assertEqual(env['LOOPY_SESSION'], 'current-1')
+        self.assertEqual(env['OMAROID_SESSION'], 'current-1')
         self.assertNotIn('--safe-mode', launch['args'], 'owned software recovery disabled normal config/start callbacks')
-        self.assertEqual(launch['args'][launch['args'].index('--config') + 1], '/run/loopy/private/hyprland.lua')
+        self.assertEqual(launch['args'][launch['args'].index('--config') + 1], '/run/omaroid/private/hyprland.lua')
 
     def test_normal_private_config_is_replayed_once_after_owned_gpu_exit(self):
         code, launches, errors = self.finish(*self.start('recover'))
@@ -55,11 +55,11 @@ class WatchdogV4ProcessTests(legacy.OmarchyWatchdogProcessTests):
         self.assertEqual(len(launches), 2)
         for launch in launches:
             self.assertNotIn('--safe-mode', launch['args'])
-            self.assertEqual(launch['args'][launch['args'].index('--config') + 1], '/run/loopy/private/hyprland.lua')
+            self.assertEqual(launch['args'][launch['args'].index('--config') + 1], '/run/omaroid/private/hyprland.lua')
         self.assert_software(launches[1])
 
     def test_existing_software_and_foreign_gpu_restart_still_enter_safe_mode(self):
-        for gpu, route in ((False, None), (True, '/run/loopy/virgl-stale.sock')):
+        for gpu, route in ((False, None), (True, '/run/omaroid/virgl-stale.sock')):
             with self.subTest(gpu=gpu):
                 code, launches, errors = self.finish(*self.start('software', gpu=gpu, route=route))
                 self.assertEqual(code, 0, errors)

@@ -33,7 +33,7 @@ def main():
         env = os.environ.copy()
         env.update(XDG_RUNTIME_DIR=directory, WAYLAND_DISPLAY="loopy-parent", LD_LIBRARY_PATH=str(library), WAYLAND_DEBUG="1")
         with (args.output / "parent.log").open("w") as log:
-            parent = subprocess.Popen(["/var/tmp/loopy-omarchy-target/debug/examples/omarchy_parent", str(runtime / "loopy-parent"), "5", "pixel-fixture"], stdout=log, stderr=subprocess.STDOUT)
+            parent = subprocess.Popen(["/var/tmp/omaroid-target/debug/examples/omarchy_parent", str(runtime / "loopy-parent"), "5", "pixel-fixture"], stdout=log, stderr=subprocess.STDOUT)
             try:
                 deadline = time.monotonic() + 2
                 while not (runtime / "loopy-parent").exists():
@@ -56,7 +56,7 @@ def main():
                   "platform": "isolated Arch ARM64 VM", "library_sha256": identity(library / "libaquamarine.so.0.15.1"),
                   "fixture_binary_sha256": identity(fixture),
                   "fixture_source_sha256": identity("/workspace/native/omarchy/tests/wayland_shm.cpp"),
-                  "parent_binary_sha256": identity("/var/tmp/loopy-omarchy-target/debug/examples/omarchy_parent"),
+                  "parent_binary_sha256": identity("/var/tmp/omaroid-target/debug/examples/omarchy_parent"),
                   "probe_source_sha256": identity(__file__), "lock_sha256": identity("/workspace/third_party/omarchy.lock.json"),
                   "physical_device": False, "hardware_gpu": False, "omarchy_support_complete": False}
         (args.output / "receipt.json").write_text(json.dumps(result, indent=2) + "\n")

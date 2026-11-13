@@ -46,7 +46,7 @@ def main(argv=None):
     directory(home)
     directory(prefix)
     managed = home
-    for part in ('.local', 'share', 'loopy-omarchy'):
+    for part in ('.local', 'share', 'omaroid'):
         managed /= part
         directory(managed)
     if stat.S_IMODE(managed.lstat().st_mode) != 0o700:

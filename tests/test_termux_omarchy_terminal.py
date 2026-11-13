@@ -48,19 +48,19 @@ class TerminalCommandTests(unittest.TestCase):
         (self.prefix / 'bin').mkdir(mode=0o700)
         self.interpreter = self.prefix / 'bin/python3'
         self.interpreter.write_bytes(b'public interpreter'); self.interpreter.chmod(0o700)
-        self.root = self.home / '.local/share/loopy-omarchy'
+        self.root = self.home / '.local/share/omaroid'
         self.root.mkdir(parents=True, mode=0o700)
         for name, expected in self.launcher.RUNTIME_SHA.items():
             candidates = (REPO / 'termux' / name,
-                REPO / 'build/deliverables/LoopyOmarchy-Termux-native-setup-20261009-08' / name)
+                REPO / 'build/deliverables/Omaroid-Termux-native-setup-20261009-08' / name)
             data = next(path.read_bytes() for path in candidates
                         if hashlib.sha256(path.read_bytes()).hexdigest() == expected)
             (self.root / name).write_bytes(data)
             (self.root / name).chmod(0o600)
-        self.container = self.prefix / 'var/lib/proot-distro/containers/loopy-omarchy'
+        self.container = self.prefix / 'var/lib/proot-distro/containers/omaroid'
         self.rootfs = self.container / 'rootfs'; self.rootfs.mkdir(parents=True, mode=0o700)
         self.record = dict(schema=1, phase='INSTALLED', uid=os.getuid(), root=identity(self.root),
-            home=str(self.home), prefix=str(self.prefix), container='loopy-omarchy',
+            home=str(self.home), prefix=str(self.prefix), container='omaroid',
             bundle_sha256=self.launcher.BUNDLE_SHA, container_identity=identity(self.container),
             rootfs_identity=identity(self.rootfs), runtime_files=self.launcher.RUNTIME_SHA)
         self.write_record()
@@ -73,7 +73,7 @@ class TerminalCommandTests(unittest.TestCase):
         self.proc.write_text('Name:\tpython\nUid:\t' + '\t'.join([str(os.getuid())] * 4) + '\n')
         self.launcher.PROC_STATUS = self.proc
         self.launcher.HOME, self.launcher.PREFIX = self.home, self.prefix
-        self.command = self.prefix / 'bin/loopy-omarchy'
+        self.command = self.prefix / 'bin/omaroid'
         self.source = self.path / 'omarchy_terminal.py'
         shutil.copyfile(SOURCE, self.source); self.source.chmod(0o600)
 
@@ -170,7 +170,7 @@ class TerminalCommandTests(unittest.TestCase):
         with mock.patch.object(self.installer, 'publish', side_effect=conflict):
             with self.assertRaises(OSError): self.install()
         self.assertEqual(self.command.read_bytes(), b'public concurrent command')
-        self.assertFalse(any(p.name.startswith('.loopy-omarchy-') for p in self.command.parent.iterdir()))
+        self.assertFalse(any(p.name.startswith('.omaroid-') for p in self.command.parent.iterdir()))
 
     def test_replaced_bin_directory_is_refused_without_publishing_to_detached_directory(self):
         original = self.installer.load_source
@@ -193,7 +193,7 @@ class TerminalCommandTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.installer.install(self.source, self.home, self.prefix)
         self.assertFalse(self.command.exists())
-        self.assertFalse((self.prefix / 'previous-bin/loopy-omarchy').exists())
+        self.assertFalse((self.prefix / 'previous-bin/omaroid').exists())
 
     def test_real_exec_boundary_forwards_status_and_removes_python_overrides(self):
         self.interpreter.write_text('#!' + sys.executable + '\n' +
@@ -219,7 +219,7 @@ class TerminalCommandTests(unittest.TestCase):
             read = module.read
             def changed_mode(path, maximum, dir_fd=None):
                 result = read(path, maximum, dir_fd)
-                if path == 'loopy-omarchy': self.command.chmod(0o600)
+                if path == 'omaroid': self.command.chmod(0o600)
                 return result
             module.read = changed_mode
             return module, data
@@ -263,11 +263,11 @@ class TerminalCommandTests(unittest.TestCase):
         self.assertEqual(journal['phase'], 'INSTALLED')
         self.assertEqual(journal['previousLauncherSHA256'], hashlib.sha256(self.old_command).hexdigest())
         backup = self.root / journal['backupDirectory']
-        self.assertEqual((backup / 'loopy-omarchy').read_bytes(), self.old_command)
-        self.assertEqual((backup / 'loopy-omarchy').stat().st_mode & 0o777, 0o600)
+        self.assertEqual((backup / 'omaroid').read_bytes(), self.old_command)
+        self.assertEqual((backup / 'omaroid').stat().st_mode & 0o777, 0o600)
         after = snapshot(self.home)
         for name, value in runtime_before.items():
-            if name != '.local/share/loopy-omarchy': self.assertEqual(after[name], value, name)
+            if name != '.local/share/omaroid': self.assertEqual(after[name], value, name)
         before = snapshot(self.path)
         self.assertEqual(self.install()['status'], 'unchanged')
         self.assertEqual(snapshot(self.path), before)
@@ -275,7 +275,7 @@ class TerminalCommandTests(unittest.TestCase):
     def test_command_migration_failure_keeps_backup_and_unknown_journal(self):
         self.migration_fixture(); replace = os.replace
         def interrupted(source, destination, **kwargs):
-            if destination == 'loopy-omarchy': raise OSError('public command migration interruption')
+            if destination == 'omaroid': raise OSError('public command migration interruption')
             return replace(source, destination, **kwargs)
         with mock.patch.object(self.installer.os, 'replace', side_effect=interrupted):
             with self.assertRaises((ValueError, OSError)): self.install()
@@ -283,7 +283,7 @@ class TerminalCommandTests(unittest.TestCase):
         self.assertTrue(path.exists(), 'command migration journal missing')
         journal = json.loads(path.read_bytes())
         self.assertEqual(journal['phase'], 'UPDATE_UNKNOWN')
-        self.assertEqual((self.root / journal['backupDirectory'] / 'loopy-omarchy').read_bytes(), self.old_command)
+        self.assertEqual((self.root / journal['backupDirectory'] / 'omaroid').read_bytes(), self.old_command)
         self.assertEqual(self.command.read_bytes(), self.old_command)
         self.rejected()
 
@@ -294,7 +294,7 @@ class TerminalCommandTests(unittest.TestCase):
         try: self.install()
         except ValueError as error: self.fail('Exact command migration unavailable: ' + str(error))
         journal = json.loads((self.root / 'terminal-command-update.json').read_bytes())
-        (self.root / journal['backupDirectory'] / 'loopy-omarchy').write_bytes(b'public changed backup')
+        (self.root / journal['backupDirectory'] / 'omaroid').write_bytes(b'public changed backup')
         self.rejected()
 
     def test_successor_migration_replaces_stale_predecessor_journal(self):
@@ -315,7 +315,7 @@ class TerminalCommandTests(unittest.TestCase):
         self.assertEqual(journal['previousLauncherSHA256'], self.installer.PREVIOUS_SOURCE_SHA)
         self.assertEqual(journal['launcherSHA256'], self.installer.SOURCE_SHA)
         backup = self.root / journal['backupDirectory']
-        self.assertEqual((backup / 'loopy-omarchy').read_bytes(), self.old_command)
+        self.assertEqual((backup / 'omaroid').read_bytes(), self.old_command)
 
     def test_modified_predecessor_bytes_still_refuse_under_prior_journal(self):
         self.migration_fixture()

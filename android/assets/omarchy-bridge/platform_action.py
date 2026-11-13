@@ -63,4 +63,4 @@ def request(directory, token, action, payload=None):
 if __name__ == '__main__':
     if len(sys.argv) not in (2, 3):
         raise SystemExit('Android action and optional app/web address required')
-    request('/run/loopy', os.environ.get('LOOPY_SESSION'), *sys.argv[1:])
+    request('/run/omaroid', os.environ.get('OMAROID_SESSION'), *sys.argv[1:])

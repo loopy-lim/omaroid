@@ -1,5 +1,5 @@
 """Bounded Mac editing semantics. Never reinterpret Ctrl+C on the physical keyboard."""
-import loopy_chords
+import omaroid_chords
 
 # Key names resolved to native evdev codes by the session editing keyboard.
 KEYS = {
@@ -45,4 +45,4 @@ def execute(operation, sway):
         key, modifiers = KEYS[operation]
         if terminal and operation in ('copy', 'paste'): modifiers = ('ctrl', 'shift')
         sequence = [(key, modifiers)]
-    loopy_chords.inject(sequence)
+    omaroid_chords.inject(sequence)

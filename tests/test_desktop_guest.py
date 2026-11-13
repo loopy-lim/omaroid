@@ -13,7 +13,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-UI_PATH = Path(__file__).resolve().parents[1] / "guest/desktop/usr/local/lib/loopy/desktop_ui.py"
+UI_PATH = Path(__file__).resolve().parents[1] / "guest/desktop/usr/local/lib/omaroid/desktop_ui.py"
 CLIP_PATH = UI_PATH.with_name("desktop_clipboard.py")
 ACTION_PATH = UI_PATH.with_name("desktop_actions.py")
 
@@ -77,7 +77,7 @@ class DesktopGuestTests(unittest.TestCase):
         self.assertEqual(ui.application_command("files", self.directory)[0], "thunar")
         self.assertEqual(ui.application_command("code", self.directory)[-1], "nvim")
         self.assertEqual(ui.application_command("cli-files", self.directory)[-2], "yazi")
-        self.assertEqual(ui.application_command("browser", self.directory), ["/usr/local/bin/loopy-browser"])
+        self.assertEqual(ui.application_command("browser", self.directory), ["/usr/local/bin/omaroid-browser"])
         self.assertEqual(ui.application_command("code-ide", self.directory), ["geany", str(self.directory / "Projects/hello.py")])
         with self.assertRaises(ValueError):
             ui.application_command("arbitrary-shell", self.directory)
@@ -97,7 +97,7 @@ class DesktopGuestTests(unittest.TestCase):
                          [{"label": "Code IDE", "argv": [str(binaries / "geany"), "--new-instance"]}])
 
     def test_persistent_home_replaces_only_known_default_and_creates_missing_sample(self):
-        product_defaults = Path(__file__).resolve().parents[1] / "guest/desktop/usr/share/loopy/defaults"
+        product_defaults = Path(__file__).resolve().parents[1] / "guest/desktop/usr/share/omaroid/defaults"
         product_root = Path(__file__).resolve().parents[1] / "guest/desktop/root"
         self.assertEqual((product_defaults / "sway/config").read_bytes(), (product_root / ".config/sway/config").read_bytes())
         self.assertEqual((product_defaults / "Projects/hello.py").read_bytes(), (product_root / "Projects/hello.py").read_bytes())
@@ -132,9 +132,9 @@ class DesktopGuestTests(unittest.TestCase):
         ui.apply_theme("light", self.directory, themes)
         self.assertEqual(user.read_text(), "gaps inner 13\n")
         self.assertEqual(base.read_text(), "[main]\nfont=Custom Mono:size=15\n")
-        self.assertIn("Custom Mono:size=15", (self.directory / ".config/loopy/foot.ini").read_text())
-        self.assertIn("set $background #ddeeff", (self.directory / ".config/loopy/theme").read_text())
-        self.assertEqual(json.loads((self.directory / ".config/loopy/preferences.json").read_text())["theme"], "light")
+        self.assertIn("Custom Mono:size=15", (self.directory / ".config/omaroid/foot.ini").read_text())
+        self.assertIn("set $background #ddeeff", (self.directory / ".config/omaroid/theme").read_text())
+        self.assertEqual(json.loads((self.directory / ".config/omaroid/preferences.json").read_text())["theme"], "light")
         with self.assertRaises(ValueError):
             ui.apply_theme("arbitrary", self.directory, themes)
 
@@ -170,7 +170,7 @@ class DesktopGuestTests(unittest.TestCase):
     def test_action_jobs_preserve_unicode_as_arguments_and_reject_untrusted_commands(self):
         self.assertIsNotNone(actions, "The persistent desktop action worker has not been implemented")
         job = {"action": "input", "text": "한글; $(touch /tmp/unsafe)", "backspaces": 2}
-        with patch.object(actions.loopy_input, "inject") as inject:
+        with patch.object(actions.omaroid_input, "inject") as inject:
             actions.execute(job)
             inject.assert_called_once_with(text="한글; $(touch /tmp/unsafe)", backspaces=2)
         for app in ("browser", "code-ide", "code", "cli-files"):
@@ -247,7 +247,7 @@ class DesktopGuestTests(unittest.TestCase):
                     processes.append(process)
                     return process
                 with patch.object(helper.subprocess, "Popen", side_effect=popen), patch.object(helper.signal, "signal"), \
-                     patch.dict(os.environ, {"LOOPY_SESSION": token}), patch.object(actions.ui, "IPC", self.directory), \
+                     patch.dict(os.environ, {"OMAROID_SESSION": token}), patch.object(actions.ui, "IPC", self.directory), \
                      patch.object(clip, "paths", return_value=(self.directory / "android", self.directory / "guest")):
                     helper.watch()
                 self.assertIn(["/bin/busybox", "inotifyd", "-", str(self.directory) + ":yw"], calls)

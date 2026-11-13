@@ -31,7 +31,7 @@ class OmarchyInputTests(unittest.TestCase):
         source = new if self.new_profile else REPO / 'termux/preferences.py'
         spec = importlib.util.spec_from_file_location('omarchy_input_test', source)
         self.module = importlib.util.module_from_spec(spec); spec.loader.exec_module(self.module)
-        self.temp = tempfile.TemporaryDirectory(prefix='loopy-omarchy-input-')
+        self.temp = tempfile.TemporaryDirectory(prefix='omaroid-input-')
         self.addCleanup(self.temp.cleanup)
         self.base = Path(self.temp.name)
         self.values_path = self.base / 'values.json'

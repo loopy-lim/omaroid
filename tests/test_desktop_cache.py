@@ -6,12 +6,12 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "guest/desktop/usr/local/bin/loopy-cache"
+SCRIPT = ROOT / "guest/desktop/usr/local/bin/omaroid-cache"
 
 
 class DesktopCacheTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix="loopy-cache-test-")
+        self.temp = tempfile.TemporaryDirectory(prefix="omaroid-cache-test-")
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.log = self.root / "calls.txt"

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Real GLES3 shader/FBO/blend/readback using owned pixels and actual AQ memory.
-#include "../hyprland/src/render/gl/LoopyShmReadback.hpp"
+#include "../hyprland/src/render/gl/OmaroidShmReadback.hpp"
 #include <aquamarine/backend/Backend.hpp>
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
@@ -56,7 +56,7 @@ int main() {
     glGenBuffers(1, &pack); glBindBuffer(GL_PIXEL_PACK_BUFFER, pack); glBufferData(GL_PIXEL_PACK_BUFFER, 128, nullptr, GL_STREAM_READ);
     glPixelStorei(GL_PACK_ALIGNMENT, 8); glPixelStorei(GL_PACK_ROW_LENGTH, 7); glPixelStorei(GL_PACK_SKIP_ROWS, 1); glPixelStorei(GL_PACK_SKIP_PIXELS, 1);
     std::vector<uint8_t> scratch;
-    if (!LoopyOmarchy::resolveToSHM(fb, *buffer, scratch)) return fail("FBO readback failed");
+    if (!Omaroid::resolveToSHM(fb, *buffer, scratch)) return fail("FBO readback failed");
     for (auto [name, expected] : {std::pair{GL_PIXEL_PACK_BUFFER_BINDING, static_cast<GLint>(pack)},
              {GL_PACK_ALIGNMENT, 8}, {GL_PACK_ROW_LENGTH, 7}, {GL_PACK_SKIP_ROWS, 1}, {GL_PACK_SKIP_PIXELS, 1}}) {
         GLint value = -1; glGetIntegerv(name, &value);
@@ -71,7 +71,7 @@ int main() {
     // Hyprland's final output projection puts the desktop's top row at GL y=0.
     // Unlike a conventional bottom-origin FBO, this output must not be flipped
     // again before Wayland interprets SHM row zero as the top of the desktop.
-    if (!LoopyOmarchy::resolveToSHM(fb, *buffer, scratch, LoopyOmarchy::RowOrder::TopToBottom))
+    if (!Omaroid::resolveToSHM(fb, *buffer, scratch, Omaroid::RowOrder::TopToBottom))
         return fail("Hyprland output row order is unsupported");
     auto [nativeRows, nativeFormat, nativeLength] = buffer->beginDataPtr(0);
     if (!nativeRows || nativeFormat != DRM_FORMAT_ARGB8888 || nativeLength != 128)
@@ -80,17 +80,17 @@ int main() {
         if (std::abs(static_cast<int>(nativeRows[y*64+x*4+c])-expected[1-y][c]) > 1)
             return fail("Hyprland output was vertically flipped");
     buffer->endDataPtr(); buffer->backendPin();
-    if (LoopyOmarchy::resolveToSHM(fb, *buffer, scratch)) return fail("in-flight buffer overwritten");
+    if (Omaroid::resolveToSHM(fb, *buffer, scratch)) return fail("in-flight buffer overwritten");
     buffer->backendUnpin();
-    if (LoopyOmarchy::resolveToSHM(0, *buffer, scratch)) return fail("undefined framebuffer falsely accepted");
-    if (!LoopyOmarchy::resolveToSHM(fb, *buffer, scratch)) return fail("recovery/reuse failed");
+    if (Omaroid::resolveToSHM(0, *buffer, scratch)) return fail("undefined framebuffer falsely accepted");
+    if (!Omaroid::resolveToSHM(fb, *buffer, scratch)) return fail("recovery/reuse failed");
     glClearColor(0, 0, 0, 0); glClear(GL_COLOR_BUFFER_BIT); glDrawArrays(GL_TRIANGLES, 0, 3);
-    if (!LoopyOmarchy::resolveToSHM(fb, *buffer, scratch)) return fail("transparent ARGB readback failed");
+    if (!Omaroid::resolveToSHM(fb, *buffer, scratch)) return fail("transparent ARGB readback failed");
     auto [alphaPixels, alphaFormat, alphaLength] = buffer->beginDataPtr(0);
     if (!alphaPixels || std::abs(static_cast<int>(alphaPixels[67])-128) > 1) return fail("ARGB alpha lost");
     buffer->endDataPtr();
     auto opaque = backend->primaryAllocator->acquire(Aquamarine::SAllocatorBufferParams{.size = {3, 2}, .format = DRM_FORMAT_XRGB8888}, nullptr);
-    if (!opaque || !LoopyOmarchy::resolveToSHM(fb, *opaque, scratch)) return fail("XRGB readback failed");
+    if (!opaque || !Omaroid::resolveToSHM(fb, *opaque, scratch)) return fail("XRGB readback failed");
     auto [opaquePixels, opaqueFormat, opaqueLength] = opaque->beginDataPtr(0);
     if (!opaquePixels || opaqueFormat != DRM_FORMAT_XRGB8888 || opaquePixels[67] != 255 ||
         std::abs(static_cast<int>(opaquePixels[66])-128) > 1) return fail("XRGB opacity/channel mismatch");

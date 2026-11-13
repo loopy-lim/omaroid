@@ -7,7 +7,7 @@ Anland의 루트 데몬은 채택하지 않았다.
 
 아래는 공식 소스·문서에서 확인한 선례다. 이 프로젝트에서 빌드하거나 VM/Y900에서 실행한 결과와 구분한다.
 현재 직접 실행한 증거는 [기존 VM 감사](device-capabilities.md)에 있다.
-이를 반영한 [Loopy Desktop 해결안](solution-proposal.md)에는 모듈 책임과 다음 검증 순서를 적었다.
+이를 반영한 [Omaroid 해결안](solution-proposal.md)에는 모듈 책임과 다음 검증 순서를 적었다.
 
 ## 비교
 

@@ -48,7 +48,7 @@
 | 경계 | 무엇이 일어나는가 | 증거 종류 |
 | --- | --- | --- |
 | App GL/Vulkan → Hyprland | Turnip/KGSL 렌더 **[계약+부분 실측]** (`GL_RENDERER`/compositing enabled는 부분 증거) | [native fence 검증](../validation/2026-10-12-native-fence-desktop.md) |
-| Hyprland → Weston | `HYPRLAND_GL_DMABUF_EXPORT=1`이면 EGL export DMA-BUF 시도; 실패 시 SHM + `glReadPixels`/BGRA **[계약]** | BlackFireAlex v0.1.1 [KGSL presentation patch](https://github.com/BlackFireAlex/omarchy-android/blob/c189d33bf34a7a50fad3ff46bbd97e5c29b48910/patches/hyprland/0001-render-carry-proven-Android-KGSL-presentation-path.patch); Loopy `LoopyShmReadback.cpp`는 SHM 전용 경로 |
+| Hyprland → Weston | `HYPRLAND_GL_DMABUF_EXPORT=1`이면 EGL export DMA-BUF 시도; 실패 시 SHM + `glReadPixels`/BGRA **[계약]** | BlackFireAlex v0.1.1 [KGSL presentation patch](https://github.com/BlackFireAlex/omarchy-android/blob/c189d33bf34a7a50fad3ff46bbd97e5c29b48910/patches/hyprland/0001-render-carry-proven-Android-KGSL-presentation-path.patch); Loopy `OmaroidShmReadback.cpp`는 SHM 전용 경로 |
 | Aquamarine allocator | `AQ_ANDROID_DMABUF_VULKAN/HEAP=0`이면 Wayland에서 **SHM allocator**가 primary **[계약]** | 로컬 pin [aquamarine KGSL patch](../../build/omarchy-v011-source/patches/aquamarine/0001-wayland-carry-proven-Android-KGSL-buffer-pipeline.patch) `Backend.cpp` |
 | Export 성공 시 sync | export path는 `glFinish()` 후 parent에 샘플링 허용; “native-fence hand-off는 다음 최적화” 주석 **[계약]** | 위 Hyprland patch `GLRenderbuffer::unbind` |
 | Weston → Termux:X11 (stock Turnip raw FD) | DRI3 raw FD → Present GPU offload **0/N** **[실측 2026-10-12]** | [가속 조사](2026-10-12-y900-graphics-acceleration.md) `0/294 present copies offloaded to GPU` |
@@ -218,7 +218,7 @@ upstream stock Aquamarine env 문서에는 이 Android 플래그가 없다([docs
 
 ### Game-priority 적용 **[실측·의도적]**
 
-게임 체감 우선으로 `loopy-display performance` 적용 후 재시작(세션 `00000000-0000-4000-8000-000000000000`). 해상도 타협이지 “새 GPU 드라이버”가 아니다. HiDPI 복귀: stop → `loopy-display hidpi` → start.
+게임 체감 우선으로 `omaroid-display performance` 적용 후 재시작(세션 `00000000-0000-4000-8000-000000000000`). 해상도 타협이지 “새 GPU 드라이버”가 아니다. HiDPI 복귀: stop → `omaroid-display hidpi` → start.
 
 ### DroidDesk와의 차이 (참고)
 

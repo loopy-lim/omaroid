@@ -70,7 +70,7 @@ class BrowserUrlRouteTests(unittest.TestCase):
         self.inside = importlib.import_module('inside_window')
         self.launch = module('browser_launch')
         self.desktop = module('browser_desktop_launch')
-        self.directory = tempfile.TemporaryDirectory(prefix='loopy-browser-url-')
+        self.directory = tempfile.TemporaryDirectory(prefix='omaroid-browser-url-')
         self.addCleanup(self.directory.cleanup)
         self.base = Path(self.directory.name)
         self.catalog_directory = self.base / 'catalog'
@@ -80,7 +80,7 @@ class BrowserUrlRouteTests(unittest.TestCase):
         self.inside_error = None
         self.environment = {key: value for key, value in os.environ.items()
                             if key not in ('CHROME_USER_DATA_DIR', 'CHROME_CONFIG_HOME')}
-        self.environment['LOOPY_SESSION'] = TOKEN
+        self.environment['OMAROID_SESSION'] = TOKEN
 
     def catalog(self, text=None, token=TOKEN):
         path = self.catalog_directory / ('apps-' + token + '.tsv')
@@ -92,8 +92,8 @@ class BrowserUrlRouteTests(unittest.TestCase):
         native_open = os.open
 
         def open_catalog(path, flags, mode=0o777, *, dir_fd=None):
-            if os.fspath(path) == '/run/loopy':
-                self.catalog_reads.append('/run/loopy')
+            if os.fspath(path) == '/run/omaroid':
+                self.catalog_reads.append('/run/omaroid')
                 path = self.catalog_directory
             return native_open(path, flags, mode, dir_fd=dir_fd)
 
@@ -299,7 +299,7 @@ RUNNER = r'''import importlib.util,json,os,pathlib,shlex,sys,types
 args=sys.argv[1:];record=pathlib.Path(os.environ['LOOPY_TEST_RECORD'])
 def observed(kind,value,code):
  record.write_text(json.dumps({'kind':kind,'value':value}));return code
-helper='/usr/share/loopy/omarchy-bridge/browser_desktop_launch.py'
+helper='/usr/share/omaroid/omarchy-bridge/browser_desktop_launch.py'
 if args[:3]!=['/usr/bin/python','-B',helper]:raise SystemExit(observed('linux',args,23))
 assets=pathlib.Path(os.environ['LOOPY_TEST_ASSETS']);sys.path.insert(0,str(assets))
 class Desktop:
@@ -317,7 +317,7 @@ inside.run=lambda encoded,**kwargs:observed('inside',{'encoded':encoded,**kwargs
 sys.modules['inside_window']=inside
 native_open=os.open
 def catalog_open(path,flags,mode=0o777,*,dir_fd=None):
- if os.fspath(path)=='/run/loopy':path=os.environ['LOOPY_TEST_CATALOG']
+ if os.fspath(path)=='/run/omaroid':path=os.environ['LOOPY_TEST_CATALOG']
  return native_open(path,flags,mode,dir_fd=dir_fd)
 os.open=catalog_open
 os.execvp=lambda file,values:observed('linux',list(values),23)
@@ -329,7 +329,7 @@ raise SystemExit(value.main(args[3:]))
 
 class BrowserUrlTransportTests(unittest.TestCase):
     def test_actual_bash_transport_forwards_exact_stock_gtk_url_to_inside(self):
-        with tempfile.TemporaryDirectory(prefix='loopy-browser-url-transport-') as directory:
+        with tempfile.TemporaryDirectory(prefix='omaroid-browser-url-transport-') as directory:
             base = Path(directory)
             catalog = base / 'catalog'
             catalog.mkdir(mode=0o700)
@@ -343,7 +343,7 @@ class BrowserUrlTransportTests(unittest.TestCase):
             record = base / 'result.json'
             environment = {key: value for key, value in os.environ.items()
                            if key not in ('CHROME_USER_DATA_DIR', 'CHROME_CONFIG_HOME')}
-            environment.update(LOOPY_SESSION=TOKEN, BASH_ENV=str(bash), LOOPY_TEST_PYTHON=sys.executable,
+            environment.update(OMAROID_SESSION=TOKEN, BASH_ENV=str(bash), LOOPY_TEST_PYTHON=sys.executable,
                                LOOPY_TEST_RUNNER=str(runner), LOOPY_TEST_RECORD=str(record),
                                LOOPY_TEST_ASSETS=str(ASSETS), LOOPY_TEST_CATALOG=str(catalog),
                                PYTHONDONTWRITEBYTECODE='1')

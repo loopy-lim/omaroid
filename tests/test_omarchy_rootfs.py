@@ -144,7 +144,7 @@ class OmarchyRootfsTests(unittest.TestCase):
         for name, data in (("desc", b"%NAME%\none\n\n%VERSION%\n1-1\n"),
                            ("files", b"%FILES%\nusr/bin/tool\n"), ("mtree", b"public mtree")):
             (metadata / name).write_bytes(data)
-        for name in ("home/loopy/.ssh/id_ed25519", "etc/machine-id", "etc/shadow", "etc/ssh/ssh_host_rsa_key"):
+        for name in ("home/omaroid/.ssh/id_ed25519", "etc/machine-id", "etc/shadow", "etc/ssh/ssh_host_rsa_key"):
             path = vm / name; path.parent.mkdir(parents=True, exist_ok=True); path.write_bytes(b"private")
         cache = vm / "usr/share/glib-2.0/schemas/gschemas.compiled"
         cache.parent.mkdir(parents=True); cache.write_bytes(b"generated public schema")

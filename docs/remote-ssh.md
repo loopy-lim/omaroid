@@ -4,7 +4,7 @@ Loopy의 원격 연결은 다른 Linux·macOS 서버에 접속하는 **SSH 클�
 
 처음 연결할 때는 터미널의 서버 지문을 확인하고 인증합니다. 비밀번호·개인 키 내용은 연결 화면이나 최근 연결 파일에 저장하지 않습니다. 이미 사용자가 관리하는 `~/.ssh/config`, 키, `known_hosts`는 OpenSSH의 일반 동작을 따릅니다. 최근 연결에는 호스트·사용자·포트만 최대 16개 저장하며, 다시 선택해 터미널을 열 수 있습니다. 자동으로 인증하거나 연결 성공을 선언하지 않습니다.
 
-실제 Omarchy의 `원격 연결` 작업은 기존 Hyprland IPC를 통해 `/usr/share/loopy/omarchy-bridge/remote_bridge.py ssh`를 실행합니다. Omarchy 이미지에 이미 있는 Arch ARM `openssh` 10.5p1-1과 `foot`을 사용합니다. 연결 화면의 RDP/VNC 버튼도 같은 버전의 도구를 실행합니다. Python/GTK 도구는 기존 Omarchy HOME에서 endpoint 파일을 읽고, SSH 자식에만 Wayland 환경을 지정합니다.
+실제 Omarchy의 `원격 연결` 작업은 기존 Hyprland IPC를 통해 `/usr/share/omaroid/omarchy-bridge/remote_bridge.py ssh`를 실행합니다. Omarchy 이미지에 이미 있는 Arch ARM `openssh` 10.5p1-1과 `foot`을 사용합니다. 연결 화면의 RDP/VNC 버튼도 같은 버전의 도구를 실행합니다. Python/GTK 도구는 기존 Omarchy HOME에서 endpoint 파일을 읽고, SSH 자식에만 Wayland 환경을 지정합니다.
 
 접속 시도는 10초와 한 번의 시도로 제한합니다. 연결된 세션에는 30초 간격의 SSH keepalive와 세 번의 응답 제한을 사용합니다. 접속 실패나 종료 뒤에도 `foot --hold`로 터미널을 남겨 이유를 읽을 수 있습니다. 새 연결은 연결 화면에서 다시 엽니다. 이 옵션들의 의미는 [공식 OpenSSH 설정 설명](https://man.openbsd.org/ssh_config.5)과 [고정 Foot 1.22.3의 옵션 구현](https://codeberg.org/dnkl/foot/src/tag/1.22.3/main.c)에 따릅니다.
 

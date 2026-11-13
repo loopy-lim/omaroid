@@ -1,5 +1,5 @@
 #!/usr/bin/python3
 import sys
-sys.path.insert(0, '/usr/local/lib/loopy-omarchy')
+sys.path.insert(0, '/usr/local/lib/omaroid')
 from omarchy_android_client import main
 sys.exit(main())

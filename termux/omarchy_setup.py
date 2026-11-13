@@ -1,4 +1,4 @@
-"""One command for pinned native components, adapters and personal workflow."""
+"""One command for pinned native Omarchy components (personal workflow removed)."""
 import argparse
 import json
 import os
@@ -19,8 +19,8 @@ import omarchy_machine_id as machine_id
 def existing_runtime(home, prefix, sources):
     """A fresh setup never upgrades or fills gaps in an existing runtime."""
     home, prefix = Path(home).resolve(strict=True), Path(prefix).resolve(strict=True)
-    root = home / '.local/share/loopy-omarchy'
-    fd, locks = base.walk(home, '.local/share/loopy-omarchy'), []
+    root = home / '.local/share/omaroid'
+    fd, locks = base.walk(home, '.local/share/omaroid'), []
     if fd is None:
         return False
     try:
@@ -65,7 +65,7 @@ def main(argv=None):
         stage = 'guest-validation'
         guest.Payload(args.guest_payload, args.guest_manifest)
         stage = 'workflow-validation'
-        workflow.validate(args.workflow_payload, args.workflow_manifest)
+        # Personal profile / workflow payload intentionally skipped (omaroid = Omarchy-only).
         stage = 'tools-validation'
         tools.validate(args.tools_dir)
         stage = 'proot-validation'
@@ -90,7 +90,7 @@ def main(argv=None):
         stage = 'tools-installation'
         developer = tools.install(args.tools_dir, home, prefix)
         stage = 'workflow-installation'
-        personal = workflow.install(args.workflow_payload, args.workflow_manifest, home, prefix)
+        personal = {'schema': 1, 'status': 'skipped-personal-profile'}
         stage = 'input-installation'
         ime = korean.install(args.input_dir, args.input_payload, args.input_manifest, home, prefix)
         print(json.dumps({'schema': 1, 'status': 'installed-components', 'base': installed,

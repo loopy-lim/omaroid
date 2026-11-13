@@ -43,7 +43,7 @@ class RuntimeEnvironmentTests(unittest.TestCase):
             home, prefix = Path(temp) / 'home', Path(temp) / 'usr'
             home.mkdir(); prefix.mkdir()
             runtime = self.runtime(home, prefix)
-            managed = home.resolve() / '.local/share/loopy-omarchy/weston-host'
+            managed = home.resolve() / '.local/share/omaroid/weston-host'
             expected = ':'.join(str(p) for p in
                                 (managed / 'lib/weston', managed / 'lib', prefix.resolve() / 'lib'))
             self.assertEqual(runtime.env.get('LD_LIBRARY_PATH'), expected,
@@ -66,11 +66,11 @@ class RuntimeEnvironmentTests(unittest.TestCase):
     def test_cleanup_removes_only_recorded_owned_socket_after_retirement(self):
         with tempfile.TemporaryDirectory() as temp:
             runtime, value = self.cleanup_fixture(temp)
-            path = runtime.short / 'wayland-omarchy'
+            path = runtime.short / 'wayland-omaroid'
             with socket.socket(socket.AF_UNIX) as child:
                 child.bind(str(path))
                 item = path.lstat()
-                value['resources']['runtime:wayland-omarchy'] = [item.st_dev, item.st_ino,
+                value['resources']['runtime:wayland-omaroid'] = [item.st_dev, item.st_ino,
                                                                item.st_uid, item.st_mode]
             # Retained native child has exited/reaped; this test owns no guest process.
             try:
@@ -83,14 +83,14 @@ class RuntimeEnvironmentTests(unittest.TestCase):
     def test_cleanup_refuses_replacement_inode_and_preserves_unowned_other_display(self):
         with tempfile.TemporaryDirectory() as temp:
             runtime, value = self.cleanup_fixture(temp)
-            path = runtime.short / 'wayland-omarchy'
+            path = runtime.short / 'wayland-omaroid'
             foreign = runtime.prefix / 'tmp/.X11-unix/X21'
             foreign.parent.mkdir(parents=True)
             foreign.write_bytes(b'other-display')
             with socket.socket(socket.AF_UNIX) as old:
                 old.bind(str(path))
                 item = path.lstat()
-                value['resources']['runtime:wayland-omarchy'] = [item.st_dev, item.st_ino,
+                value['resources']['runtime:wayland-omaroid'] = [item.st_dev, item.st_ino,
                                                                item.st_uid, item.st_mode]
                 path.unlink()
                 with socket.socket(socket.AF_UNIX) as replacement:

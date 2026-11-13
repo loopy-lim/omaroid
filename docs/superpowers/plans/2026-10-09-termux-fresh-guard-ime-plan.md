@@ -106,7 +106,7 @@
 
 실제 entry는 `termux/omarchy_setup.py`이며 `termux/setup.py`는 없다. `termux/generate_setup.py`는 runtime/processes/preferences/install/i3.config 5파일을 embed하는 i3/X11 생성기다. Omarchy archive 생성기로 바꾸거나 재사용하지 않는다.
 
-현재 `omarchy_setup.py`의 prevalidation과 install stage는 base/host/guest/tools/workflow뿐이다. guard·IME import/argument/prevalidation/install/result가 모두 없다. 최신 source의 runtime pin은 11파일이지만 배포한 `LoopyOmarchy-Termux-native-setup-20261009-05`는 옛 9파일이며 guard installer·native3·IME7/config5가 빠졌다. `LoopyOmarchy-Runtime-guard-update-20261009-02.tar.gz`는 기존 설치를 위한 제한된 migration kit이며 fresh installer가 아니다.
+현재 `omarchy_setup.py`의 prevalidation과 install stage는 base/host/guest/tools/workflow뿐이다. guard·IME import/argument/prevalidation/install/result가 모두 없다. 최신 source의 runtime pin은 11파일이지만 배포한 `Omaroid-Termux-native-setup-20261009-05`는 옛 9파일이며 guard installer·native3·IME7/config5가 빠졌다. `Omaroid-Runtime-guard-update-20261009-02.tar.gz`는 기존 설치를 위한 제한된 migration kit이며 fresh installer가 아니다.
 
 ### 재사용할 pin과 component 경계
 
@@ -156,7 +156,7 @@ ime = input.install(args.input_dir, args.input_payload, args.input_manifest, hom
 
 ### Task 6: 재현 가능한 새 fresh archive 생성
 
-**Files:** 새 `tools/package_termux_omarchy_setup.py`, 새 `tests/test_package_termux_omarchy_setup.py`; 새 출력 `build/deliverables/LoopyOmarchy-Termux-native-setup-20261009-06/`와 `.tar.gz`, `.sha256`; 설치 문서의 새 버전 안내. 기존 setup01–05와 guard kit01/02는 불변이다.
+**Files:** 새 `tools/package_termux_omarchy_setup.py`, 새 `tests/test_package_termux_omarchy_setup.py`; 새 출력 `build/deliverables/Omaroid-Termux-native-setup-20261009-06/`와 `.tar.gz`, `.sha256`; 설치 문서의 새 버전 안내. 기존 setup01–05와 guard kit01/02는 불변이다.
 
 - [ ] builder는 명시한 source/payload 경로와 **존재하지 않는 output**만 받고 기존 출력은 덮어쓰지 않는 실제 filesystem 테스트부터 작성한다. 이름만 유지한 다른 bytes·symlink·hardlink·extra member를 거절한다.
 - [ ] 현재 setup/installers와 RuntimeSources11, Weston·guest·workflow payload, tools29, native3, IME7의 archive+signature, 입력 config5를 포함한다. `proot-guard/`에는 strict validator가 허용하는 3파일만 두고 license/provenance는 상위 metadata 경로에 둔다. `korean-input/`은 developer tools와 분리한다.

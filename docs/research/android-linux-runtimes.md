@@ -1,4 +1,4 @@
-# Android 위 Linux 실행 선례와 Loopy Desktop에 대한 적용
+# Android 위 Linux 실행 선례와 Omaroid에 대한 적용
 
 이 문서는 앱 구현 전의 외부 조사 기록입니다. 이후 일반 APK에서 Linux/foot/Wayland 실행을 구현하고
 VM에서 확인했습니다. 현재 상태는 [구현·검증 문서](../runtime-implementation.md)를 기준으로 봅니다.
@@ -31,12 +31,12 @@ VM에서 확인했습니다. 현재 상태는 [구현·검증 문서](../runtime
   [실행 코드](https://github.com/localdesktop/localdesktop.github.io/blob/e6a8b580a3376e842cca2e44327a99498d7fb6dc/src/android/proot/process.rs#L44-L51)는 `nativeLibraryDir/libproot.so`를 시작하고 `PROOT_LOADER`를 같은 디렉터리의 `libproot_loader.so`로 지정한다. [내장 PRoot](https://github.com/localdesktop/localdesktop.github.io/blob/e6a8b580a3376e842cca2e44327a99498d7fb6dc/patches/build-proot-android/build/proot/src/execve/enter.c#L708-L715)는 guest 파일의 실행 요청을 loader 경로로 바꾼다. 즉 targetSdk 28로 제한을 피하는 설계가 아니라 native-library 실행 경로와 PRoot loader를 사용한다.
   [Android 10 정책](https://developer.android.com/about/versions/10/behavior-changes-10#execute-permission)은 target 29 이상 일반 앱이 쓰기 가능한 app home 파일을 직접 `execve()`하지 못하게 한다. Local Desktop도 [rootfs를 앱 데이터에 풀고](https://github.com/localdesktop/localdesktop.github.io/blob/e6a8b580a3376e842cca2e44327a99498d7fb6dc/src/android/proot/setup.rs#L74-L85) [loader를 통한 지원 검사](https://github.com/localdesktop/localdesktop.github.io/blob/e6a8b580a3376e842cca2e44327a99498d7fb6dc/src/android/proot/process.rs#L83-L100)를 한다. 이 구조는 이식할 후보 경로의 근거이지, 모든 Android 버전·OEM에서 guest ELF 실행을 보장하지 않는다.
 - **Anland:** [창별 브리지의 확인한 소스·조건](android-graphics-bridges.md#가장-직접적인-선례-anland-6x).
-  `xdg_toplevel`별 Android Activity·Surface 대응의 직접 선례다. 다만 root·모듈·컨테이너 전제와 GPU 렌더링 경로를 분리해서 참고해야 한다. Loopy Desktop의 무root 초기 경로와 CPU 복사 출력에는 별도 구현·검증이 필요하다.
+  `xdg_toplevel`별 Android Activity·Surface 대응의 직접 선례다. 다만 root·모듈·컨테이너 전제와 GPU 렌더링 경로를 분리해서 참고해야 한다. Omaroid의 무root 초기 경로와 CPU 복사 출력에는 별도 구현·검증이 필요하다.
 - **Termux:X11:** [PRoot 연결](https://github.com/termux/termux-x11#using-with-proot-environment), [chroot 안내와 SELinux 주의](https://github.com/termux/termux-x11#using-with-chroot-environment), [GPLv3](https://github.com/termux/termux-x11/blob/master/LICENSE). [TermuxService 코드](https://github.com/termux/termux-app/blob/master/app/src/main/java/com/termux/app/TermuxService.java)는 foreground notification과 사용자가 켜고 끄는 wake lock의 실제 예다. 이는 화면 밖 실행 가능성을 보여줄 뿐, Android 절전 중 Linux 프로세스의 지속 실행이나 배터리 목표를 보장하지 않는다. [Android cached app freezer](https://source.android.com/docs/core/perf/cached-apps-freezer)도 별도 고려해야 한다.
 - **Lindroid:** [프로젝트 공식 설명·설치 조건](https://lindroid.org/), [AOSP 통합 소스](https://github.com/Linux-on-droid/vendor_lindroid). compositor와 Android 그래픽 버퍼 연결은 중요한 기술 선례다. 하지만 AOSP 패치·전용 커널을 전제하므로 일반 Y900 APK 경로의 구현 재료로 바로 사용할 수 없다. 직접 코드 재사용 전 각 구성요소 라이선스를 따로 확인해야 한다.
 - **Droidspaces:** [root와 커널 전제](https://github.com/MGHazz/Droidspaces#rooting-requirements), [Android 설치 안내](https://www.droidspaces.org/docs/installation-android.html), [SELinux 옵션](https://github.com/MGHazz/Droidspaces#features), [GPL-3.0](https://github.com/MGHazz/Droidspaces/blob/main/LICENSE). root 사용자가 선택한 경우의 별도 backend 선례다. root만 있다고 모든 Y900 커널에 필요한 namespace/cgroup이 생기지는 않는다.
 
-## Loopy Desktop에 추가할 판단
+## Omaroid에 추가할 판단
 
 초기 실행 경로의 기준점은 **Android 앱 내부 ARM64 rootfs + PRoot**다. 이는 root·mount namespace·`chroot` 권한에 의존하지 않는 선례가 있고, 이번 VM의 `EPERM` 결과와도 맞는다.
 다만 VM에서 확인한 것은 ADB 셸 `ptrace`까지다. 설치 APK의 앱 UID와 해당 기기의 SELinux 정책에서 **native-library 경로의 PRoot·loader와 앱 데이터 rootfs**로 배포판의 동적 링커·패키지 관리자·한 개 GUI 앱을 실제 실행하는 시험이 먼저 필요하다.
@@ -44,7 +44,7 @@ VM에서 확인했습니다. 현재 상태는 [구현·검증 문서](../runtime
 
 런타임 인터페이스는 PRoot에 고정하지 않고, 권한과 커널 능력이 **실제로 확인된 기기**에서만 RootChroot/Namespace 구현으로 교체할 수 있게 둔다. [Droidspaces의 요구 조건](https://github.com/MGHazz/Droidspaces#requirements)과 [Lindroid 설치 조건](https://lindroid.org/)은 root 백엔드를 “보편 APK 기능”으로 표기하면 안 되는 근거다. SELinux 전역 permissive 전환은 채택하지 않는다.
 
-화면은 Local Desktop의 Android 내부 Wayland 연결 방식과 **Anland의 `xdg_toplevel`별 Android Activity·Surface 구현**을 함께 참고한다. Anland는 개별 창 매핑의 직접 선례지만 root·모듈·컨테이너가 전제다. Loopy Desktop의 무root PRoot 경로에서 같은 창 동작을 재현했거나 Y900에서 실행했다는 증거는 없다. [화면 브리지 조사](android-graphics-bridges.md), [Local Desktop 구성](https://github.com/localdesktop/localdesktop.github.io/blob/e6a8b580a3376e842cca2e44327a99498d7fb6dc/README.md#how-it-works).
+화면은 Local Desktop의 Android 내부 Wayland 연결 방식과 **Anland의 `xdg_toplevel`별 Android Activity·Surface 구현**을 함께 참고한다. Anland는 개별 창 매핑의 직접 선례지만 root·모듈·컨테이너가 전제다. Omaroid의 무root PRoot 경로에서 같은 창 동작을 재현했거나 Y900에서 실행했다는 증거는 없다. [화면 브리지 조사](android-graphics-bridges.md), [Local Desktop 구성](https://github.com/localdesktop/localdesktop.github.io/blob/e6a8b580a3376e842cca2e44327a99498d7fb6dc/README.md#how-it-works).
 
 첫 검증 범위는 Wayland 앱 한 개의 `xdg_toplevel` → Android Activity·Surface 하나다. surface 생성·버퍼·포커스·키/스크롤·클립보드를 확인한다. resize/ack의 수명 규칙은 초기 설계에 포함하고 여러 창은 MVP 0.2에서 검증한다. 한국어 IME 조합은 MVP 0.1 이후 별도 입력 확장 검사다. [Wayland 아키텍처](https://wayland.freedesktop.org/architecture.html), [AOSP multi-window](https://source.android.com/docs/core/display/multi-window).
 

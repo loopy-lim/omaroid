@@ -164,7 +164,7 @@
  #include "GLTexture.hpp"
  #include "Renderbuffer.hpp"
  #include "Sync.hpp"
-+#include "LoopyShmReadback.hpp"
++#include "OmaroidShmReadback.hpp"
  
  #include <cmath>
  #include <hyprutils/memory/Casts.hpp>
@@ -211,7 +211,7 @@
      if (m_currentRBO) {
 +        auto buffer = m_currentRBO->m_hlBuffer.lock();
 +        if (buffer && buffer->shm().success)
-+            RASSERT(LoopyOmarchy::resolveToSHM(m_currentRBO->getFB()->getFBID(), *buffer, m_shmScratch, LoopyOmarchy::RowOrder::TopToBottom), "SHM framebuffer readback failed");
++            RASSERT(Omaroid::resolveToSHM(m_currentRBO->getFB()->getFBID(), *buffer, m_shmScratch, Omaroid::RowOrder::TopToBottom), "SHM framebuffer readback failed");
          m_currentRBO->unbind();
          m_currentRBO.reset();
  

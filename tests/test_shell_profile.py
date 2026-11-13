@@ -4,7 +4,7 @@ import sys
 import tempfile
 import unittest
 
-LIB = Path(__file__).resolve().parents[1] / 'guest/desktop/usr/local/lib/loopy'
+LIB = Path(__file__).resolve().parents[1] / 'guest/desktop/usr/local/lib/omaroid'
 sys.path.insert(0, str(LIB))
 import shell_profile
 import desktop_ui
@@ -16,7 +16,7 @@ class ShellProfileTests(unittest.TestCase):
             root = Path(tmp).resolve(); source = root / 'source'; source.mkdir()
             (source / 'zshrc').write_text('fixture'); (source / 'tmux.conf').write_text('fixture')
             home = root / 'home'; shell_profile.install(home, source)
-            self.assertEqual((home / '.zshrc').read_text(), 'source /usr/share/loopy/shell/zshrc\n')
+            self.assertEqual((home / '.zshrc').read_text(), 'source /usr/share/omaroid/shell/zshrc\n')
             (home / '.zshrc').write_text('my existing profile\n')
             shell_profile.install(home, source)
             self.assertEqual((home / '.zshrc').read_text(), 'my existing profile\n')

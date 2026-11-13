@@ -10,12 +10,12 @@ import stat
 import uuid
 
 FILES = ('zshrc', 'tmux.conf', 'bindings.lua', 'git.zsh', 'git.plugin.zsh')
-MANAGED = '.local/share/loopy-omarchy-profile'
+MANAGED = '.local/share/omaroid-profile'
 CONFIGS = ('.config/foot/foot.ini', '.config/hypr/bindings.lua')
 TMUX = '.config/tmux/tmux.conf'
-INCLUDE = 'dofile(os.getenv("HOME") .. "/.local/share/loopy-omarchy-profile/bindings.lua")\n'
-ENTRIES = {'.zshrc': b'source "$HOME/.local/share/loopy-omarchy-profile/zshrc"\n',
-           '.tmux.conf': b'source-file ~/.local/share/loopy-omarchy-profile/tmux.conf\n'}
+INCLUDE = 'dofile(os.getenv("HOME") .. "/.local/share/omaroid-profile/bindings.lua")\n'
+ENTRIES = {'.zshrc': b'source "$HOME/.local/share/omaroid-profile/zshrc"\n',
+           '.tmux.conf': b'source-file ~/.local/share/omaroid-profile/tmux.conf\n'}
 
 
 def digest(data):
@@ -116,7 +116,7 @@ def install(home, source, expected):
     targets = [home / name for name in expected]
     for path in [*targets, home / MANAGED / 'owner.json']:
         parents(path, home)
-    lock_fd = os.open(home / '.loopy-omarchy-profile.lock', os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    lock_fd = os.open(home / '.omaroid-profile.lock', os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
     with os.fdopen(lock_fd, 'wb') as lock:
         lock_info = os.fstat(lock.fileno())
         if not stat.S_ISREG(lock_info.st_mode) or lock_info.st_uid != os.getuid() or lock_info.st_nlink != 1:
@@ -149,12 +149,12 @@ def install(home, source, expected):
                    CONFIGS[1]: bindings if previous else
                    bindings.rstrip(b'\n') + b'\n\n-- Loopy personal tablet bindings.\n' + INCLUDE.encode()}
         if TMUX in original:
-            include = b'source-file ~/.local/share/loopy-omarchy-profile/tmux.conf\n'
+            include = b'source-file ~/.local/share/omaroid-profile/tmux.conf\n'
             tmux = original[TMUX]
             updated[TMUX] = tmux if include.strip() in tmux else tmux.rstrip(b'\n') + b'\n\n# Loopy personal tablet overrides.\n' + include
         if previous and previous['sources'] == hashes and updated == original:
             return dict(previous, unchanged=True)
-        backup = home / '.local/state/loopy-omarchy-profile' / str(uuid.uuid4())
+        backup = home / '.local/state/omaroid-profile' / str(uuid.uuid4())
         owner = {'schema': 1, 'uid': os.getuid(), 'status': 'prepared', 'sources': hashes,
                  'before': {name: digest(data) for name, data in original.items()},
                  'after': {name: digest(data) for name, data in updated.items()},

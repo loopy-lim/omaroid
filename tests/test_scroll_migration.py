@@ -9,11 +9,11 @@ import unittest
 
 
 PRODUCT = Path(__file__).resolve().parents[1]
-LIB = PRODUCT / "guest/desktop/usr/local/lib/loopy"
+LIB = PRODUCT / "guest/desktop/usr/local/lib/omaroid"
 sys.path.insert(0, str(LIB))
-DEFAULTS = PRODUCT / "guest/desktop/usr/share/loopy/defaults"
+DEFAULTS = PRODUCT / "guest/desktop/usr/share/omaroid/defaults"
 spec = importlib.util.spec_from_file_location("desktop_ui_scroll_migration",
-    PRODUCT / "guest/desktop/usr/local/lib/loopy/desktop_ui.py")
+    PRODUCT / "guest/desktop/usr/local/lib/omaroid/desktop_ui.py")
 ui = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ui)
 

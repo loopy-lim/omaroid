@@ -126,14 +126,14 @@ class OmarchyActionTests(unittest.TestCase):
             root = Path(d)
             server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM); server.bind(str(root / 'wayland-1'))
             try:
-                previous = worker.loopy_input.IPC_ROOT
+                previous = worker.omaroid_input.IPC_ROOT
                 try:
                     configure(root, 'owned', 'wayland-1')
                     self.assertEqual((root / 'display-owned').read_bytes(), b'wayland-1\n')
                     configure(root, 'owned', 'wayland-1')
-                    self.assertEqual(worker.loopy_input.IPC_ROOT, root)
+                    self.assertEqual(worker.omaroid_input.IPC_ROOT, root)
                 finally:
-                    worker.loopy_input.IPC_ROOT = previous
+                    worker.omaroid_input.IPC_ROOT = previous
             finally:
                 server.close()
 

@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULE = ROOT / 'guest/desktop/usr/local/lib/loopy/remote_desktop.py'
+MODULE = ROOT / 'guest/desktop/usr/local/lib/omaroid/remote_desktop.py'
 
 
 class RemoteDesktopTests(unittest.TestCase):

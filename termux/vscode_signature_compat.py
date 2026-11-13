@@ -13,7 +13,7 @@ import stat
 ORIGINAL_SHA256 = '62dbbc4da520c1b2923a862487e68714542f364bd600ea3a3049e9bd3ab59c5d'
 ORIGINAL_BYTES = 16409133
 BACKUP_NAME = 'vsce-sign.loopy-original-62dbbc4da520c1b2'
-ORIGINAL_GUEST_PATH = ('/opt/loopy-vscode/1.141.0/resources/app/'
+ORIGINAL_GUEST_PATH = ('/opt/omaroid-vscode/1.141.0/resources/app/'
                        'node_modules.asar.unpacked/@vscode/vsce-sign/bin/' + BACKUP_NAME)
 
 

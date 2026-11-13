@@ -173,11 +173,11 @@ def replace_file(rootfs, name, expected, data):
 
 def install(home, prefix):
     home, prefix = Path(home).resolve(strict=True), Path(prefix).resolve(strict=True)
-    root = home / '.local/share/loopy-omarchy'
+    root = home / '.local/share/omaroid'
     rootfs = prefix / 'var/lib/proot-distro/containers' / base.CONTAINER / 'rootfs'
     fd, locks, saved = None, [], None
     try:
-        fd = base.walk(home, '.local/share/loopy-omarchy')
+        fd = base.walk(home, '.local/share/omaroid')
         require(fd is not None, 'machine-id-root-missing')
         installed = context(root, fd, home, prefix)
         for name in ('install.lock', 'runtime-control.lock'):

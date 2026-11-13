@@ -33,9 +33,9 @@ class GuestInstallTests(unittest.TestCase):
         self.home, self.prefix = root / 'home', root / 'prefix'
         self.home.mkdir(mode=0o700)
         self.prefix.mkdir(mode=0o700)
-        self.root = self.home / '.local/share/loopy-omarchy'
+        self.root = self.home / '.local/share/omaroid'
         self.root.mkdir(parents=True, mode=0o700)
-        self.container = self.prefix / 'var/lib/proot-distro/containers/loopy-omarchy'
+        self.container = self.prefix / 'var/lib/proot-distro/containers/omaroid'
         self.rootfs = self.container / 'rootfs'
         self.rootfs.mkdir(parents=True, mode=0o700)
         self.old = {'usr/share/omarchy/panel.qml': b'public original panel',

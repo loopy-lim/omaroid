@@ -1,7 +1,7 @@
 # Y900의 Linux Chromium·Wayland 실행 경계
 
 확인일: 2026-10-08. 대상은 Android 16의 Lenovo Y900 `TB522FU`,
-`Y900-REDACTED`와 일반 앱 `dev.loopy.desktop`의 Omarchy 환경이다. 이 조사에서
+`Y900-REDACTED`와 일반 앱 `dev.omaroid.app`의 Omarchy 환경이다. 이 조사에서
 기기 실행·설치·설정·프로필 변경은 하지 않았다. 아래 실기기 결과는 기존
 진단 파일의 결과이며, 이번 소스 변경의 실기기 합격을 뜻하지 않는다.
 

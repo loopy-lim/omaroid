@@ -67,7 +67,7 @@ def verify(directory, *, expected_archive_sha256, expected_manifest_sha256, prog
                     raise ValueError("image redirects a file through a non-directory")
             if kind == "file":
                 hashed, size = hashlib.sha256(), 0
-                capture = name == "usr/share/loopy/omarchy-reference-provenance.json" \
+                capture = name == "usr/share/omaroid/omarchy-reference-provenance.json" \
                     or name.startswith("var/lib/pacman/local/") and name.endswith("/desc")
                 if capture and member.size > 1024**2:
                     raise ValueError("oversized public image metadata")
@@ -80,7 +80,7 @@ def verify(directory, *, expected_archive_sha256, expected_manifest_sha256, prog
                 if size != member.size or hashed.hexdigest() != expected["sha256"]:
                     raise ValueError("actual file bytes differ: " + name)
                 files += 1; total += size
-                if name == "usr/share/loopy/omarchy-reference-provenance.json":
+                if name == "usr/share/omaroid/omarchy-reference-provenance.json":
                     provenance = json.loads(data)
                 elif data is not None:
                     fields = {lines[0]: lines[1:] for block in data.decode().split("\n\n") if (lines := block.splitlines())}

@@ -13,7 +13,7 @@ def main():
     for path in ROOT.rglob("*"):
         relative = path.relative_to(ROOT)
         # Pinned upstream shell sources and the exported Mac prompt are payloads.
-        shell = ("guest", "desktop", "usr", "share", "loopy", "shell")
+        shell = ("guest", "desktop", "usr", "share", "omaroid", "shell")
         if relative.parts[:7] == shell + ("powerlevel10k",) or relative.parts == shell + ("p10k.zsh",):
             continue
         # Validation records contain verbatim upstream source, not local modules.

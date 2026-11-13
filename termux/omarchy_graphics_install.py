@@ -65,4 +65,4 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('driver', type=Path)
     args = parser.parse_args()
-    print(json.dumps(install(Path('/data/data/com.termux/files/home/.local/share/loopy-omarchy'), args.driver)))
+    print(json.dumps(install(Path('/data/data/com.termux/files/home/.local/share/omaroid'), args.driver)))

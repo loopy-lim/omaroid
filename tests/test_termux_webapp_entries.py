@@ -8,7 +8,7 @@ import test_omarchy_webapp_launch as shared
 
 class StandaloneWebappTests(shared.WebappAudioTests):
     def setUp(self):
-        patcher = mock.patch.object(shared, 'SOURCE', shared.ROOT / 'termux/loopy-launch-webapp')
+        patcher = mock.patch.object(shared, 'SOURCE', shared.ROOT / 'termux/omaroid-launch-webapp')
         patcher.start()
         self.addCleanup(patcher.stop)
         super().setUp()
@@ -35,7 +35,7 @@ class StandaloneWebappTests(shared.WebappAudioTests):
                 self.assertEqual(entry['Icon'], 'chromium')
                 self.assertNotIn('StartupWMClass', entry)
                 argv = shlex.split(entry['Exec'])
-                self.assertEqual(argv, ['/usr/local/bin/loopy-launch-webapp', url])
+                self.assertEqual(argv, ['/usr/local/bin/omaroid-launch-webapp', url])
                 row = self.run_webapp(argv[1:])
                 self.assertEqual(row['argv'][-1], '--app=' + url)
 

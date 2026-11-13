@@ -18,7 +18,7 @@ Omarchy는 Alpine 패키지를 실행하지 않는다. 기존 고정 Arch ARM �
 
 추가 자산은 7,701,324바이트이며 추출된 2,469항목·28,446,633바이트를 앱 전용의 별도 버전에 보관한다. `RemoteClientRuntime`은 기반 이미지의 설치 표식과 자산 SHA256, 모든 일반 파일의 해시 및 링크를 확인한다. 기존 버전이 손상됐거나 수정되면 그대로 보존하고 시작을 멈춘다. 원본 이미지·사용자 HOME·Mac/KeyBridge 프로필을 변경하지 않는다.
 
-기존 Hyprland 세션에 `/loopy-remote-client`, 선택한 RDP/VNC 플러그인의 `/usr/lib/remmina`, Remmina 자료의 `/usr/share/remmina`만 bind한다. 자식 Remmina에만 추가 라이브러리·자료 검색 경로를 넘긴다. 전역 `LD_LIBRARY_PATH`를 변경하지 않는다. Remmina가 실제로 읽는 고정 플러그인 경로에는 RDP와 VNC만 넣으며 비밀번호 저장·원격 명령·추가 credential 플러그인을 넣지 않는다. 플러그인 경로는 [고정 원본의 초기화 구현](https://gitlab.com/Remmina/Remmina/-/blob/v1.4.43/src/remmina_plugin_manager.c)에 따른다.
+기존 Hyprland 세션에 `/omaroid-remote-client`, 선택한 RDP/VNC 플러그인의 `/usr/lib/remmina`, Remmina 자료의 `/usr/share/remmina`만 bind한다. 자식 Remmina에만 추가 라이브러리·자료 검색 경로를 넘긴다. 전역 `LD_LIBRARY_PATH`를 변경하지 않는다. Remmina가 실제로 읽는 고정 플러그인 경로에는 RDP와 VNC만 넣으며 비밀번호 저장·원격 명령·추가 credential 플러그인을 넣지 않는다. 플러그인 경로는 [고정 원본의 초기화 구현](https://gitlab.com/Remmina/Remmina/-/blob/v1.4.43/src/remmina_plugin_manager.c)에 따른다.
 
 Android에서 glycin의 SVG·PNG 파일 로더는 사용할 수 없는 namespace를 요청한다. 원격 자산에는 서명된 기존 Adwaita와 Remmina 아이콘 826개 원본 항목에서 생성한 Adwaita 720개·Remmina 43개 아이콘의 원시 픽셀 캐시를 추가했다. GTK 3.24.52의 [캐시 읽기 경로](https://github.com/GNOME/gtk/blob/3.24.52/gtk/gtkiconcache.c)는 이 픽셀로 pixbuf를 직접 만들며 파일 디코더를 호출하지 않는다. 심볼 아이콘은 [같은 버전의 색상 마스크 생성 방식](https://github.com/GNOME/gtk/blob/3.24.52/gtk/encodesymbolic.c)을 따르므로 GTK의 밝은 테마·어두운 테마 색상을 사용한다. 기존 자식 전용 자료 검색 경로에만 적용하며 glycin이나 다른 이미지 디코더의 sandbox 정책은 바꾸지 않는다.
 

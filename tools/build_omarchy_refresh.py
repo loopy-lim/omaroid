@@ -66,7 +66,7 @@ def prepare_candidate(destination):
 
 def vm_guard():
     if ROOT != Path("/workspace") or os.uname().machine != "aarch64" or os.getuid() != 501 \
-            or Path("/etc/hostname").read_text().strip() != "loopy-omarchy-build":
+            or Path("/etc/hostname").read_text().strip() != "omaroid-build":
         raise ValueError("named owned ARM VM and ordinary uid501 required")
 
 

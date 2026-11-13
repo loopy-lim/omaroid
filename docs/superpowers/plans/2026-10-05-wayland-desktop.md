@@ -1,4 +1,4 @@
-# Loopy Desktop 제품 구현 계획
+# Omaroid 제품 구현 계획
 
 최신 사용자 승인: Omarchy 수준 화면·입력·Android 우선권 처리까지 구현. 실기기 수락은 추후. 이전 terminal-only 종료 기준은 철회됐다.
 

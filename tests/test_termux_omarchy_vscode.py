@@ -48,9 +48,9 @@ class VSCodeTests(unittest.TestCase):
         self.folder = Path(self.tmp.name).resolve()
         self.home, self.prefix = self.folder / 'home', self.folder / 'prefix'
         self.home.mkdir(mode=0o700); self.prefix.mkdir(mode=0o700)
-        self.root = self.home / '.local/share/loopy-omarchy'
+        self.root = self.home / '.local/share/omaroid'
         self.root.mkdir(parents=True, mode=0o700)
-        self.container = self.prefix / 'var/lib/proot-distro/containers/loopy-omarchy'
+        self.container = self.prefix / 'var/lib/proot-distro/containers/omaroid'
         self.rootfs = self.container / 'rootfs'; self.rootfs.mkdir(parents=True, mode=0o700)
         backend = self.root / 'weston/x11-backend.so'; backend.parent.mkdir(mode=0o700)
         backend.write_bytes(b'public backend'); backend.chmod(0o600)
@@ -58,7 +58,7 @@ class VSCodeTests(unittest.TestCase):
                                     FILE_SHA={'fixture': sha(backend.read_bytes())})
         patch.start(); self.addCleanup(patch.stop)
         self.record = dict(schema=1, phase='INSTALLED', uid=os.getuid(), root=identity(self.root),
-            home=str(self.home), prefix=str(self.prefix), container='loopy-omarchy',
+            home=str(self.home), prefix=str(self.prefix), container='omaroid',
             bundle_sha256=self.m.base.OUTER_SHA, container_identity=identity(self.container),
             rootfs_identity=identity(self.rootfs), managed_files={'weston/x11-backend.so': sha(backend.read_bytes())})
         self.write_json(self.root / 'install.json', self.record)
@@ -79,7 +79,7 @@ class VSCodeTests(unittest.TestCase):
         (self.rootfs / 'home/omarchy/.config/user-settings').write_bytes(b'public user settings')
         (self.rootfs / 'var/lib/pacman/local/fixture').write_bytes(b'public installed packages')
         self.tar = self.folder / 'official-fixture.tar.gz'
-        self.release = self.rootfs / 'opt/loopy-vscode/1.141.0'
+        self.release = self.rootfs / 'opt/omaroid-vscode/1.141.0'
         self.journal = self.root / self.m.JOURNAL
         self.entries = self.minimum_entries()
         self.make_archive()
@@ -119,7 +119,7 @@ class VSCodeTests(unittest.TestCase):
         self.assertEqual((snapshot(self.home), snapshot(self.prefix)), before)
 
     def test_first_install_preserves_active_session_profiles_packages_and_base(self):
-        originals = {p: snapshot(p) for p in [self.rootfs / 'home', self.rootfs / 'var/lib/pacman', self.home / '.local/share/loopy-omarchy/weston']}
+        originals = {p: snapshot(p) for p in [self.rootfs / 'home', self.rootfs / 'var/lib/pacman', self.home / '.local/share/omaroid/weston']}
         state, base = (self.root / 'runtime-state.json').read_bytes(), (self.root / 'install.json').read_bytes()
         row = self.install()
         self.assertEqual(row['phase'], 'INSTALLED'); self.assertEqual(row['version'], '1.141.0')
@@ -132,7 +132,7 @@ class VSCodeTests(unittest.TestCase):
         self.assertEqual(stat.S_IMODE((self.release / 'code').stat().st_mode), 0o700)
         self.assertEqual(stat.S_IMODE((self.release / 'resources/app/package.json').stat().st_mode), 0o600)
         self.assertEqual(stat.S_IMODE(self.journal.stat().st_mode), 0o600)
-        self.assertTrue((self.rootfs / 'usr/local/bin/loopy-vscode').is_file())
+        self.assertTrue((self.rootfs / 'usr/local/bin/omaroid-vscode').is_file())
         self.assertFalse((self.rootfs / 'usr/bin/code').exists())
 
     def test_repeat_preserves_mutable_portable_data_and_all_mtimes(self):
@@ -181,17 +181,17 @@ class VSCodeTests(unittest.TestCase):
 
     def test_unknown_version_parent_or_stage_is_preserved(self):
         for leaf in ['1.141.0', '.stage-public', 'other-version']:
-            p = self.rootfs / 'opt/loopy-vscode' / leaf; p.mkdir(parents=True, mode=0o700)
+            p = self.rootfs / 'opt/omaroid-vscode' / leaf; p.mkdir(parents=True, mode=0o700)
             (p / 'public-file').write_bytes(b'keep'); self.reject_unchanged(); shutil.rmtree(p)
-        (self.rootfs / 'opt/loopy-vscode').rmdir()
+        (self.rootfs / 'opt/omaroid-vscode').rmdir()
 
     def test_existing_launcher_and_desktop_are_never_replaced(self):
-        for name in ['usr/local/bin/loopy-vscode', 'usr/share/applications/loopy-vscode.desktop']:
+        for name in ['usr/local/bin/omaroid-vscode', 'usr/share/applications/omaroid-vscode.desktop']:
             p = self.rootfs / name; p.write_bytes(b'public existing'); self.reject_unchanged(); p.unlink()
 
     def test_symlink_parent_never_writes_outside(self):
         outside = self.folder / 'outside'; outside.mkdir(mode=0o700)
-        (self.rootfs / 'opt/loopy-vscode').symlink_to(outside)
+        (self.rootfs / 'opt/omaroid-vscode').symlink_to(outside)
         self.reject_unchanged(); self.assertEqual(list(outside.iterdir()), [])
 
     def test_missing_guard_wrong_uid_root_and_base_are_rejected(self):
@@ -216,7 +216,7 @@ class VSCodeTests(unittest.TestCase):
     def test_partial_failure_is_preserved_and_retry_refused(self):
         with mock.patch.object(self.m.host, 'publish_directory', side_effect=OSError('public publish failure')):
             with self.assertRaises(OSError): self.install()
-        self.assertTrue(any((self.rootfs / 'opt/loopy-vscode').iterdir()))
+        self.assertTrue(any((self.rootfs / 'opt/omaroid-vscode').iterdir()))
         self.reject_unchanged()
 
     def test_private_data_symlink_and_support_mutation_are_rejected(self):
@@ -226,8 +226,8 @@ class VSCodeTests(unittest.TestCase):
 
     def test_wrapper_preserves_arguments_exit_and_private_environment(self):
         code = self.folder / 'code'; code.write_text('#!/bin/sh\npython3 -c \'import json,os,sys; print(json.dumps({"args":sys.argv[1:],"pulse":os.environ["PULSE_SERVER"],"tmp":os.environ["TMPDIR"]}))\' "$@"\nexit 17\n'); code.chmod(0o700)
-        wrapper = self.folder / 'launch'; text = (TERMUX / 'loopy-vscode').read_text()
-        text = text.replace('/opt/loopy-vscode/1.141.0/bin/code', str(code)); wrapper.write_text(text); wrapper.chmod(0o700)
+        wrapper = self.folder / 'launch'; text = (TERMUX / 'omaroid-vscode').read_text()
+        text = text.replace('/opt/omaroid-vscode/1.141.0/bin/code', str(code)); wrapper.write_text(text); wrapper.chmod(0o700)
         args = ['file with spaces', ';touch public-marker', '']
         result = subprocess.run([str(wrapper), *args], text=True, capture_output=True)
         self.assertEqual(result.returncode, 17, result.stderr)

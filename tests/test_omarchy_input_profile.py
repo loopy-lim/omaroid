@@ -56,7 +56,7 @@ class OmarchyInputProfileTests(unittest.TestCase):
         original = ROOT / 'build/omarchy-sources/omarchy/default/hypr/bindings/tiling.lua'
         self.assertTrue(original.is_file(), 'pinned original Omarchy bindings required')
         before = original.read_bytes()
-        with tempfile.TemporaryDirectory(prefix='loopy-omarchy-input-') as directory:
+        with tempfile.TemporaryDirectory(prefix='omaroid-input-') as directory:
             script = Path(directory) / 'verify.lua'
             script.write_text(HARNESS)
             result = subprocess.run([LUA, str(script), str(original),

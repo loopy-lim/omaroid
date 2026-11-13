@@ -26,7 +26,7 @@ def selection(argv):
         except ValueError:
             return None
     try:
-        wire.catalog('/run/loopy', os.environ.get('LOOPY_SESSION', ''), ENCODED)
+        wire.catalog('/run/omaroid', os.environ.get('OMAROID_SESSION', ''), ENCODED)
     except (OSError, ValueError, UnicodeError):
         return None
     return ENCODED, initial_url

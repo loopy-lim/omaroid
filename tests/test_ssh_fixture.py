@@ -30,13 +30,13 @@ class SshFixtureTests(unittest.TestCase):
                 base = [str(SSH), '-T', '-F', 'none', '-o', 'StrictHostKeyChecking=yes', '-o',
                     f'UserKnownHostsFile={known}', '-o', 'BatchMode=yes', '-o', 'PreferredAuthentications=none',
                     '-o', 'ConnectTimeout=5', '-p', str(value['port']), '-l']
-                foreign = subprocess.run(base + ['foreign', '--', '127.0.0.1', 'loopy-remote-witness'],
+                foreign = subprocess.run(base + ['foreign', '--', '127.0.0.1', 'omaroid-remote-witness'],
                                          capture_output=True, text=True, timeout=10)
                 self.assertNotEqual(foreign.returncode, 0)
                 arbitrary = subprocess.run(base + ['loopy-fixture', '--', '127.0.0.1', 'touch /tmp/forbidden'],
                                            capture_output=True, text=True, timeout=10)
                 self.assertNotEqual(arbitrary.returncode, 0)
-                witness = subprocess.run(base + ['loopy-fixture', '--', '127.0.0.1', 'loopy-remote-witness'],
+                witness = subprocess.run(base + ['loopy-fixture', '--', '127.0.0.1', 'omaroid-remote-witness'],
                                          capture_output=True, text=True, timeout=10)
                 self.assertEqual(witness.returncode, 0, witness.stderr)
                 self.assertEqual(witness.stdout, 'LOOPY_REMOTE_SSH:' + value['nonce'] + '\n')

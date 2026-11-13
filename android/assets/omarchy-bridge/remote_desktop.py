@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import remote_connections as ssh
 
 PROFILES = Path.home() / '.local/share/loopy/remote-desktop'
-REMOTE_RUNTIME = Path('/loopy-remote-client')
+REMOTE_RUNTIME = Path('/omaroid-remote-client')
 
 
 def profile(protocol, host, user='', port=None):
@@ -21,7 +21,7 @@ def profile(protocol, host, user='', port=None):
         raise ValueError('RDP 또는 VNC를 선택하세요.')
     if port is None:
         port = 3389 if protocol == 'RDP' else 5900
-    address = ssh.profile(host, 'loopy', port)
+    address = ssh.profile(host, 'omaroid', port)
     if not isinstance(user, str) or len(user) > 256 or user != user.strip() \
             or any(ord(char) < 32 or ord(char) == 127 for char in user):
         raise ValueError('사용자 이름을 확인하세요. DOMAIN\\user와 이메일 이름을 사용할 수 있습니다.')
@@ -106,7 +106,7 @@ def main():
     gi.require_version('Gtk', '3.0')
     from gi.repository import Gio, Gtk
 
-    app = Gtk.Application(application_id='dev.loopy.RemoteDesktop', flags=Gio.ApplicationFlags.NON_UNIQUE)
+    app = Gtk.Application(application_id='dev.omaroid.RemoteDesktop', flags=Gio.ApplicationFlags.NON_UNIQUE)
 
     def activated(application):
         window = Gtk.ApplicationWindow(application=application, title='원격 화면 · RDP/VNC')

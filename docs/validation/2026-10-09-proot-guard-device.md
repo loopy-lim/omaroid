@@ -28,4 +28,4 @@ Fcitx 생존과 환경 상속만으로 Hangul 조합·확정 입력을 확인했
 
 ## 업데이트 키트
 
-[보호 runtime 업데이트 키트](../../build/deliverables/LoopyOmarchy-Runtime-guard-update-20261009-01.tar.gz)는 25개 파일, 175,074바이트이며 SHA-256은 `dc8663fc70627e88ee3faecedc1873337a946bb42e03e11108c5ecfc4e05697c`다. 전달 기록의 범위는 기존 관리 환경용 업데이트이며 `fullOmarchyInstaller: false`다. [전달 기록](../../build/diagnostics/termux-omarchy-proot-guard-update-kit-20261009-01/delivery-receipt.json)
+[보호 runtime 업데이트 키트](../../build/deliverables/Omaroid-Runtime-guard-update-20261009-01.tar.gz)는 25개 파일, 175,074바이트이며 SHA-256은 `dc8663fc70627e88ee3faecedc1873337a946bb42e03e11108c5ecfc4e05697c`다. 전달 기록의 범위는 기존 관리 환경용 업데이트이며 `fullOmarchyInstaller: false`다. [전달 기록](../../build/diagnostics/termux-omarchy-proot-guard-update-kit-20261009-01/delivery-receipt.json)

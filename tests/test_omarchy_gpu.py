@@ -117,16 +117,16 @@ class OmarchyGPUProbeTests(unittest.TestCase):
                                  {1: 0, 2: 14, 8: 13}.get(failure, 15))
 
     def test_missing_socket_exits_with_one_bounded_failure_line(self):
-        result = subprocess.run([sys.executable, str(PROBE), '--socket', '/run/loopy/virgl-missing.sock'],
+        result = subprocess.run([sys.executable, str(PROBE), '--socket', '/run/omaroid/virgl-missing.sock'],
                                 capture_output=True, text=True, timeout=3,
                                 env=dict(os.environ, GALLIUM_DRIVER='virpipe',
-                                         VTEST_SOCKET_NAME='/run/loopy/virgl-missing.sock'))
+                                         VTEST_SOCKET_NAME='/run/omaroid/virgl-missing.sock'))
         self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(result.stdout, 'LOOPY_OMARCHY_GPU_UNAVAILABLE_V1\n')
+        self.assertEqual(result.stdout, 'OMAROID_GPU_UNAVAILABLE_V1\n')
         self.assertLess(len(result.stderr), 512)
 
     def test_foreign_socket_uid_cannot_launch_gl_or_publish_ready(self):
-        socket = '/run/loopy/virgl-current.sock'
+        socket = '/run/omaroid/virgl-current.sock'
         info = SimpleNamespace(st_mode=stat.S_IFSOCK | 0o600, st_uid=os.getuid() + 1)
         output = io.StringIO()
         with mock.patch.object(sys, 'argv', [str(PROBE), '--socket', socket]), \
@@ -136,4 +136,4 @@ class OmarchyGPUProbeTests(unittest.TestCase):
                 contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(self.probe.main(), 69)
         gl.assert_not_called()
-        self.assertEqual(output.getvalue(), 'LOOPY_OMARCHY_GPU_UNAVAILABLE_V1\n')
+        self.assertEqual(output.getvalue(), 'OMAROID_GPU_UNAVAILABLE_V1\n')

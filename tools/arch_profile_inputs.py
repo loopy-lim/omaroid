@@ -10,7 +10,7 @@ def digest(path):
 
 
 def check_compositor_only_update(before, after):
-    allowed = {'usr/bin/Hyprland', 'usr/bin/hyprctl', 'usr/share/loopy/omarchy-reference-provenance.json'}
+    allowed = {'usr/bin/Hyprland', 'usr/bin/hyprctl', 'usr/share/omaroid/omarchy-reference-provenance.json'}
     original, current = before['files'], after['files']
     if original.keys() != current.keys() or any(original[name] != current[name] for name in original if name not in allowed):
         raise ValueError('Arch shell/compiler/completion inventory changed; regenerate native cache')
@@ -70,8 +70,8 @@ def checked_inputs(root):
         for member in archive:
             entries += 1; name = member.name.rstrip('/')
             if entries > 256 or name.startswith('/') or '..' in name.split('/') or name in actual \
-                    or not any(name == p or name.startswith(p + '/') for p in ('usr/share/loopy/shell', 'usr/share/zsh/plugins')) \
-                    and name not in ('usr', 'usr/share', 'usr/share/loopy', 'usr/share/zsh'):
+                    or not any(name == p or name.startswith(p + '/') for p in ('usr/share/omaroid/shell', 'usr/share/zsh/plugins')) \
+                    and name not in ('usr', 'usr/share', 'usr/share/omaroid', 'usr/share/zsh'):
                 raise ValueError('Bounded portable profile paths required')
             if member.isdir(): continue
             if not member.isfile() or member.size > 8 * 1024**2 - total:

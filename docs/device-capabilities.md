@@ -1,4 +1,4 @@
-# Loopy Desktop 기기 기능 감사
+# Omaroid 기기 기능 감사
 
 조사 날짜: 2026-10-05 (Asia/Seoul).
 

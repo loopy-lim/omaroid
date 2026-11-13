@@ -1,6 +1,6 @@
 # Y900 13 현재 구현과 검증
 
-대상은 Lenovo TB522FU, ADB serial `Y900-REDACTED`, Android 패키지 `dev.loopy.desktop`입니다. 현재 실제 세션은 Android Surface → Loopy Wayland 호스트 → PRoot의 Arch ARM64·Hyprland·Omarchy입니다. Termux 설치 없이 실행하며, Android OS를 교체한 결과는 아닙니다. 아래 날짜별 기록은 당시 APK의 이력입니다. 최신 상태는 먼저 나오는 기록을 기준으로 봅니다.
+대상은 Lenovo TB522FU, ADB serial `Y900-REDACTED`, Android 패키지 `dev.omaroid.app`입니다. 현재 실제 세션은 Android Surface → Loopy Wayland 호스트 → PRoot의 Arch ARM64·Hyprland·Omarchy입니다. Termux 설치 없이 실행하며, Android OS를 교체한 결과는 아닙니다. 아래 날짜별 기록은 당시 APK의 이력입니다. 최신 상태는 먼저 나오는 기록을 기준으로 봅니다.
 
 ## 2026-10-08 · 전체 출력 GPU·셸·SSH 후속 검증
 

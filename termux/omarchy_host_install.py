@@ -213,8 +213,8 @@ def install(payload, manifest, home, prefix):
     fd, lock = None, None
     try:
         home, prefix = Path(home).resolve(strict=True), Path(prefix).resolve(strict=True)
-        root = home / '.local/share/loopy-omarchy'
-        fd = base.walk(home, '.local/share/loopy-omarchy')
+        root = home / '.local/share/omaroid'
+        fd = base.walk(home, '.local/share/omaroid')
         require(fd is not None and stat.S_IMODE(os.fstat(fd).st_mode) == 0o700)
         installed = base.read_journal(fd)
         require(installed.get('schema') == 1 and installed.get('phase') == 'INSTALLED'

@@ -17,7 +17,7 @@ static std::string typed;
 static void tick() {
     backend->addTimer(std::chrono::milliseconds(60), [](auto, void*) {
         ++ticks;
-        const bool ready = clicked && typed == "loopy" && ticks >= 24;
+        const bool ready = clicked && typed == "omaroid" && ticks >= 24;
         top->rebuild()->color([ready] { return ready ? CHyprColor{1.F, 0.F, 0.F} : CHyprColor{0.F, 0.F, 1.F}; })->commence();
         bottom->rebuild()->color([ready] { return ready ? CHyprColor{0.F, 1.F, 0.F} : CHyprColor{0.F, 0.F, ticks % 2 ? 0.5F : 1.F}; })->commence();
         if (ready) {

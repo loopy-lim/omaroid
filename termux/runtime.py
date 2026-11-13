@@ -17,7 +17,7 @@ from processes import (OwnedProcesses, atomic_json, enable_subreaper, identity, 
 import preferences
 
 ACTIONS = {'start', 'stop', 'doctor', 'input', 'restore'}
-TAG = 'loopy-native'
+TAG = 'omaroid-native'
 
 
 def validate_request(action, request):
@@ -46,7 +46,7 @@ def encode_result(response):
 class Runtime:
     def __init__(self, home, prefix):
         self.home, self.prefix = Path(home), Path(prefix)
-        self.root = private_directory(self.home, '.local/share/loopy-native')
+        self.root = private_directory(self.home, '.local/share/omaroid-native')
         self.path = self.root / 'state.json'
         self.env = os.environ.copy()
         for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'DBUS_SESSION_BUS_ADDRESS', 'LD_LIBRARY_PATH',

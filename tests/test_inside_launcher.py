@@ -16,7 +16,7 @@ class InsideLauncherTests(unittest.TestCase):
     def test_component_becomes_only_the_fixed_inside_client_argument(self):
         component = 'dev.fixture.app/dev.fixture.app.MainActivity'
         encoded = base64.urlsafe_b64encode(component.encode('ascii')).decode().rstrip('=')
-        command = '/usr/bin/python -B /usr/share/loopy/omarchy-bridge/inside_window.py --component ' + encoded
+        command = '/usr/bin/python -B /usr/share/omaroid/omarchy-bridge/inside_window.py --component ' + encoded
         self.assertEqual(actions.action({'action': 'android-inside', 'component': component}),
                          'hl.dsp.exec_cmd(' + json.dumps(command) + ')')
 

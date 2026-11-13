@@ -125,11 +125,11 @@ class OmarchyWatchdogProcessTests(unittest.TestCase):
 
     def start(self, mode, *, gpu=True, route=None):
         log = self.work / (self.id().split('.')[-1] + str(time.monotonic_ns()) + '.jsonl')
-        env = {'PATH': os.defpath, 'LOOPY_SESSION': 'current-1', 'LOOPY_TEST_LOG': str(log),
+        env = {'PATH': os.defpath, 'OMAROID_SESSION': 'current-1', 'LOOPY_TEST_LOG': str(log),
                'LOOPY_TEST_MODE': mode, 'LIBGL_ALWAYS_SOFTWARE': '1',
                'QT_QUICK_BACKEND': 'software', 'LOOPY_TEST_KEEP': 'owned-session'}
         if gpu:
-            env.update(GALLIUM_DRIVER='virpipe', VTEST_SOCKET_NAME=route or '/run/loopy/virgl-current-1.sock',
+            env.update(GALLIUM_DRIVER='virpipe', VTEST_SOCKET_NAME=route or '/run/omaroid/virgl-current-1.sock',
                        EGL_PLATFORM='surfaceless')
         child = subprocess.Popen([str(self.binary), '--path', str(self.child), '--no-nixgl'],
             env=env, cwd=self.work, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -153,7 +153,7 @@ class OmarchyWatchdogProcessTests(unittest.TestCase):
         self.assertEqual(env['LIBGL_ALWAYS_SOFTWARE'], '1')
         self.assertEqual(env['QT_QUICK_BACKEND'], 'software')
         self.assertEqual(env['LOOPY_TEST_KEEP'], 'owned-session')
-        self.assertEqual(env['LOOPY_SESSION'], 'current-1')
+        self.assertEqual(env['OMAROID_SESSION'], 'current-1')
         self.assertIn('--safe-mode', launch['args'])
 
     def test_first_abnormal_gpu_exit_retries_real_child_with_software_environment(self):
@@ -185,7 +185,7 @@ class OmarchyWatchdogProcessTests(unittest.TestCase):
                 self.assertEqual(launches[0]['env']['GALLIUM_DRIVER'], 'virpipe')
 
     def test_initial_software_and_foreign_route_keep_original_restart_behavior(self):
-        for gpu, route in ((False, None), (True, '/run/loopy/virgl-stale.sock'),
+        for gpu, route in ((False, None), (True, '/run/omaroid/virgl-stale.sock'),
                            (True, '/tmp/virgl-current-1.sock')):
             with self.subTest(gpu=gpu, route=route):
                 child, log = self.start('software', gpu=gpu, route=route)
@@ -256,7 +256,7 @@ class OmarchyWatchdogSourceGuardTests(unittest.TestCase):
         self.assertEqual(receipt['producer_sha256'], prepare.sha(prepare.__file__))
 
     def test_metadata_patch_and_policy_drift_never_publish_a_candidate(self):
-        policy = self.modules / 'LoopyGpuRecovery.hpp'
+        policy = self.modules / 'OmaroidGpuRecovery.hpp'
         for target in (self.metadata_path, self.patch, policy):
             with self.subTest(input=target.name):
                 original = target.read_bytes()

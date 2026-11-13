@@ -7,7 +7,7 @@ import stat
 import sys
 from omarchy_code_web import exclusive, private_dir, read_private
 
-SOURCE = Path('/opt/loopy-vscode/1.141.0/data/user-data/User')
+SOURCE = Path('/opt/omaroid-vscode/1.141.0/data/user-data/User')
 LIMIT = 2 * 1024 * 1024
 
 
@@ -43,7 +43,7 @@ def export_profile(source, output):
     payload = (json.dumps(template, ensure_ascii=False, indent=2) + '\n').encode()
     if len(payload) > 4 * LIMIT: raise ValueError('profile-export-bounds')
     digest = hashlib.sha256(payload).hexdigest()
-    target = output / ('loopy-omarchy-' + digest[:16] + '.code-profile')
+    target = output / ('omaroid-' + digest[:16] + '.code-profile')
     try: exclusive(target, payload)
     except FileExistsError:
         if read_private(target, 4 * LIMIT) != payload: raise ValueError('profile-export-collision')
@@ -60,7 +60,7 @@ def export_profile(source, output):
 def main():
     try:
         if len(sys.argv) != 1: raise ValueError('profile-export-arguments')
-        result = export_profile(SOURCE, Path.home() / '.local/share/loopy-code-web/profile-import')
+        result = export_profile(SOURCE, Path.home() / '.local/share/omaroid-code-web/profile-import')
         print(str(result))  # Path only; never print settings, tokens, or extension state.
         return 0
     except (OSError, ValueError):

@@ -1,7 +1,7 @@
 # Android 입력·권한·창 관리 선례
 
 조사일: 2026-10-05. 아래는 공식 문서와 소스 조사 결과다.
-외부 앱을 설치하거나 Loopy Desktop 입력 코드를 구현한 결과가 아니다.
+외부 앱을 설치하거나 Omaroid 입력 코드를 구현한 결과가 아니다.
 참조 버전은 [upstream-snapshot.json](upstream-snapshot.json)에 기록했다.
 
 ## Key Mapper: 키 정책과 시스템 제어 분리
@@ -60,7 +60,7 @@ swipe/hold 이벤트를 제공하고 동작 해석을 호출자에 맡긴다.
 Linux 창 브리지의 대체재가 아니며 MVP 0.3의 셸 참고 대상으로 둔다.
 라이선스는 [Apache-2.0](https://github.com/farmerbb/Taskbar/blob/e2a00b9a3f3adda069059abb9aebcb8b4e18954f/LICENSE).
 
-## Loopy Desktop에 반영할 판단
+## Omaroid에 반영할 판단
 
 1. MVP 0.1은 포커스된 Linux Activity의 공개 Android 입력 경로부터 검증한다.
 2. 키 상태 정책은 플랫폼과 분리한다. 장치 분리·포커스 상실·서비스 종료에서 눌린 키를 해제하고 중복 주입을 막는다.

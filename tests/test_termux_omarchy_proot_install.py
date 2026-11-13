@@ -51,9 +51,9 @@ class ProotInstallTests(unittest.TestCase):
         self.home, self.prefix = self.directory / 'home', self.directory / 'prefix'
         self.home.mkdir(mode=0o700)
         self.prefix.mkdir(mode=0o700)
-        self.root = self.home / '.local/share/loopy-omarchy'
+        self.root = self.home / '.local/share/omaroid'
         self.root.mkdir(parents=True, mode=0o700)
-        self.container = self.prefix / 'var/lib/proot-distro/containers/loopy-omarchy'
+        self.container = self.prefix / 'var/lib/proot-distro/containers/omaroid'
         self.rootfs = self.container / 'rootfs'
         self.rootfs.mkdir(parents=True, mode=0o700)
         backend = self.root / 'weston/x11-backend.so'
@@ -65,7 +65,7 @@ class ProotInstallTests(unittest.TestCase):
         patch.start()
         self.addCleanup(patch.stop)
         self.base_record = dict(schema=1, phase='INSTALLED', uid=os.getuid(), root=identity(self.root),
-            home=str(self.home), prefix=str(self.prefix), container='loopy-omarchy',
+            home=str(self.home), prefix=str(self.prefix), container='omaroid',
             bundle_sha256=self.m.base.OUTER_SHA, container_identity=identity(self.container),
             rootfs_identity=identity(self.rootfs), managed_files={'weston/x11-backend.so': digest(backend.read_bytes())})
         self.base_journal = self.root / 'install.json'

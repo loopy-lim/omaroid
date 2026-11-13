@@ -145,7 +145,7 @@ syscall stop용 임시 x7 값이 guest 시그널 컨텍스트에 쓰이지 않�
 `webkit2gtk-4.1` `2.48.1-r1` 패키지의
 `/usr/libexec/webkit2gtk-4.1/MiniBrowser`를 포함한다. WebKitGTK와 JavaScriptCore는
 `LGPL-2.0-or-later AND BSD-2-Clause`이며, 정확한 패키지 SHA-256과 종속 패키지의
-라이선스·출처는 잠금 파일과 이미지의 `usr/share/loopy/DESKTOP-NOTICE.txt`에 기록한다.
+라이선스·출처는 잠금 파일과 이미지의 `usr/share/omaroid/DESKTOP-NOTICE.txt`에 기록한다.
 [Alpine 빌드 정의](https://gitlab.alpinelinux.org/alpine/aports/-/blob/e9caef1999c50e8a16d8cfaf287b9d83adc59880/community/webkit2gtk-4.1/APKBUILD)는
 GTK3 MiniBrowser 빌드를 활성화한다. 대응 upstream 소스는
 [WebKitGTK 2.48.1](https://webkitgtk.org/releases/webkitgtk-2.48.1.tar.xz)이다.
@@ -184,7 +184,7 @@ APK 빌드 성공, 앱 UID 실행, VM 및 실제 기기 동작은 별도 검증 
 Linux 셸 프로필로 적용했다. 각 원본의 SHA-256은
 `docs/validation/2026-10-06-y900-tablet-fit/mac-shell-source.json`에 기록한다.
 Powerlevel10k와 Oh My Zsh의 MIT 라이선스는 rootfs의
-`/usr/share/loopy/shell/powerlevel10k/LICENSE`, `/usr/share/loopy/shell/OMZ-LICENSE`에 포함한다.
+`/usr/share/omaroid/shell/powerlevel10k/LICENSE`, `/usr/share/omaroid/shell/OMZ-LICENSE`에 포함한다.
 Mac의 바이너리, 셸 기록, SSH 개인 키와 인증 환경 변수는 포함하지 않는다.
 
 JetBrainsMono Nerd Font Mono Regular는 현재 Mac에 설치된 폰트의 동일 바이트를

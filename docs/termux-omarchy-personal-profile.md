@@ -1,3 +1,5 @@
+> **2026-11-13:** 개인 프로필 설치는 omaroid(Omarchy-only) 방향에서 제거됐다. 아래 본문은 이력이다.
+
 # Termux Omarchy의 개인 셸·키 설정
 
 앞선 [실제 PTY 검사](../build/diagnostics/termux-omarchy-terminal-profile-pty-device-20261009-02/receipt.json)는 zsh 시작 0.148–0.152초, Git alias·Neovim 기본 편집기·fzf·zoxide·입력 제안·문법 강조와 별도 tmux 서버의 Ctrl+A·Alt+1…0 전체 창 전환을 확인했다. [구성 검사](../build/diagnostics/termux-omarchy-terminal-convenience-readonly-device-20261009-01/receipt.json)의 Linux profile hash와 rc source 연결도 일치한다. 기본 Termux의 기존 `.zshrc`는 별도 보존 대상이다. 후속으로 개인 AstroNvim 설정과 81개 잠금 plugin을 오프라인 설치했으며, 설치·시작 검사와 GUI 수락을 아래에서 구분한다. 물리 키 전달·화면 지연의 완료 증거로 사용하지 않는다.
@@ -17,11 +19,11 @@
 
 셸 설정은 Linux용 pnpm/Bun/Cargo 경로, 설치된 경우의 Neovim/FVM alias, completion cache와 기존 Oh My Zsh Git alias를 연결한다. fzf/fd/eza/bat/zoxide 및 syntax/autosuggestion plugin은 로컬에 있을 때만 초기화한다. 현재 이 도구들과 Neovim을 서명된 패키지로 추가했으며 새 셸은 `EDITOR=nvim`, vi/vim alias, fzf widget과 두 plugin을 사용한다. 실제 PTY 시작은 3회 0.113–0.133초였고 ZLE option 경고가 없었다. 터미널 없이 강제로 interactive 검사한 경우의 경고와 구분한다. 시작할 때 네트워크 설치나 plugin 다운로드를 하지 않는다. Mac의 개인 환경변수·인증 정보·SSH·셸 기록은 옮기지 않았다. Powerlevel10k 전체 외형, 개인 Neovim의 plugin build·LSP와 FVM 등 전체 개발 toolchain이 모두 준비된 상태는 아니다.
 
-개인 파일은 `~/.local/share/loopy-omarchy-profile/`에 있다. 기존 `.zshrc`와 `.tmux.conf`가 없을 때만 source entry를 만들며, 이미 있는 사용자 파일을 교체하지 않는다. Omarchy는 XDG `~/.config/tmux/tmux.conf`를 먼저 읽으므로 현재 설치본에는 해당 파일 끝에 개인 override를 추가했다. 새 tmux 서버가 이 설정을 사용한다. 이미 실행 중인 다른 tmux 서버의 설정을 강제로 바꾸는 작업은 하지 않는다.
+개인 파일은 `~/.local/share/omaroid-profile/`에 있다. 기존 `.zshrc`와 `.tmux.conf`가 없을 때만 source entry를 만들며, 이미 있는 사용자 파일을 교체하지 않는다. Omarchy는 XDG `~/.config/tmux/tmux.conf`를 먼저 읽으므로 현재 설치본에는 해당 파일 끝에 개인 override를 추가했다. 새 tmux 서버가 이 설정을 사용한다. 이미 실행 중인 다른 tmux 서버의 설정을 강제로 바꾸는 작업은 하지 않는다.
 
 [installer](../termux/omarchy_personal.py)는 실행 CLI가 아닌 `install(home, source, expected)` API다. 검토한 Foot/Hypr/tmux SHA가 일치할 때만 적용한다. 사용자 편집, symlink, 공유 쓰기 권한, 모호한 Foot INI, 부분 적용 journal을 발견하면 덮어쓰지 않는다. 현재 값과 원래 바이트를 확인하는 보호가 있으나 다른 편집기와의 원자적 CAS를 제공하지 않으므로 적용 중 설정을 동시에 편집하지 않는다.
 
-원본과 변경 이력은 `~/.local/state/loopy-omarchy-profile/`에 보존했다. 최초 `00000000-0000-4000-8000-000000000000`는 원래 Foot/Hypr 설정, 후속 `00000000-0000-4000-8000-000000000000`는 직전 Foot/Hypr 설정과 원래 XDG tmux, 변경 전 개인 tmux source를 포함한다. `owner.json`의 `previousBackup`이 연결된다. 이 API에는 자동 restore 명령이 없다. 복원할 때는 두 receipt의 before/after SHA와 사용자 편집을 먼저 대조해야 하며 최신 backup만 복사하면 최초 설정 전체로 돌아가는 것이 아니다.
+원본과 변경 이력은 `~/.local/state/omaroid-profile/`에 보존했다. 최초 `00000000-0000-4000-8000-000000000000`는 원래 Foot/Hypr 설정, 후속 `00000000-0000-4000-8000-000000000000`는 직전 Foot/Hypr 설정과 원래 XDG tmux, 변경 전 개인 tmux source를 포함한다. `owner.json`의 `previousBackup`이 연결된다. 이 API에는 자동 restore 명령이 없다. 복원할 때는 두 receipt의 before/after SHA와 사용자 편집을 먼저 대조해야 하며 최신 backup만 복사하면 최초 설정 전체로 돌아가는 것이 아니다.
 
 [설치 영수증](../build/diagnostics/termux-omarchy-personal-install-device-20261009-02/receipt.json), [실제 tmux 검사](../build/diagnostics/termux-omarchy-personal-cli-device-20261009-03/receipt.json), [Foot 크기 검사](../build/diagnostics/termux-omarchy-personal-font-device-20261009-03/receipt.json)에 정확한 source/config SHA와 결과가 있다. 물리 Meta/Alt 배열 교환, 한글 IME와 현재 KeyBridge의 실제 전체 키 전달은 남아 있다. Termux:X11의 Android 키보드 서비스 연결 상태는 [권한 문서](termux-omarchy-validation.md#권한과-키보드-서비스)에서 별도로 확인한다.
 

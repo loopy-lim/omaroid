@@ -8,7 +8,7 @@
 
 **Tech Stack:** Java Android API, NDK/Rust Wayland 호스트, pinned PRoot, Alpine ARM64 minirootfs, Python 표준 라이브러리 빌드/검증 도구.
 
-**Spec:** [초기 해결안](../../solution-proposal.md), 사용자 첨부 Loopy Desktop 명세의 MVP 0.1.
+**Spec:** [초기 해결안](../../solution-proposal.md), 사용자 첨부 Omaroid 명세의 MVP 0.1.
 
 ## Global Constraints
 
@@ -24,7 +24,7 @@
 
 Files: `third_party/runtime.lock.json`, `third_party/NOTICE.md`, `tools/fetch_runtime.py`, `tools/build_android.py`, `tests/test_runtime_artifacts.py`, `tests/test_android_build.py`, `dev/build`.
 
-Interface: downloader populates `build/runtime/arm64-v8a/libproot.so`, `libproot_loader.so`, `build/runtime/rootfs.tar.gz`; build consumes `android/AndroidManifest.xml`, `android/src/`, assets and native libraries, outputs `build/loopy-desktop-debug.apk` and build receipt.
+Interface: downloader populates `build/runtime/arm64-v8a/libproot.so`, `libproot_loader.so`, `build/runtime/rootfs.tar.gz`; build consumes `android/AndroidManifest.xml`, `android/src/`, assets and native libraries, outputs `build/omaroid-debug.apk` and build receipt.
 
 - [x] Write and run failing integrity tests for missing artifact, checksum mismatch and preserved cache on failure.
 - [x] Implement pinned official-source fetch with SHA verification and atomic writes; retain upstream licensing provenance.

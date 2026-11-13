@@ -16,14 +16,14 @@ import omarchy_proot as guard
 JOURNAL = 'browser-default.json'
 # Reviewed entry points must already exist in the guest; this component only routes to them.
 ENTRY_POINTS = {
-    'loopy-native-browser': ('usr/local/bin/loopy-native-browser', 0o755,
+    'omaroid-native-browser': ('usr/local/bin/omaroid-native-browser', 0o755,
         '4c8fcfe16f836735168064d99dafa4a8acdc01092231a4d04cdc7329b0c8f189'),
-    'loopy-native-browser.desktop': ('home/omarchy/.local/share/applications/loopy-native-browser.desktop', 0o644,
+    'omaroid-native-browser.desktop': ('home/omarchy/.local/share/applications/omaroid-native-browser.desktop', 0o644,
         '752e35e941927262558d38a055fc26b3a743d9d7076393e8109184d70f6d5501'),
 }
 RELATIVE_MIMEAPPS = 'home/omarchy/.config/mimeapps.list'
 DEFAULT_KEYS = ('x-scheme-handler/http', 'x-scheme-handler/https', 'text/html')
-ENTRY = 'loopy-native-browser.desktop'
+ENTRY = 'omaroid-native-browser.desktop'
 SECTION = 'Default Applications'
 NOFOLLOW = os.O_NOFOLLOW | os.O_CLOEXEC
 
@@ -173,9 +173,9 @@ def backup_bytes(fd, row):
 
 def prepare(home, prefix):
     home, prefix = Path(home).resolve(strict=True), Path(prefix).resolve(strict=True)
-    root = home / '.local/share/loopy-omarchy'
+    root = home / '.local/share/omaroid'
     rootfs = prefix / 'var/lib/proot-distro/containers' / base.CONTAINER / 'rootfs'
-    fd = base.walk(home, '.local/share/loopy-omarchy')
+    fd = base.walk(home, '.local/share/omaroid')
     require(fd is not None and stat.S_IMODE(os.fstat(fd).st_mode) == 0o700)
     return home, prefix, root, rootfs, fd
 

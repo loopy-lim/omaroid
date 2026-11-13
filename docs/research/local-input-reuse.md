@@ -2,7 +2,7 @@
 
 조사일: 2026-10-05. 범위는 `~/dev/ll3/KeyBridge`와 `~/dev/ll3/Andra`의 현재 소스 확인이었다. 두 경로 모두 이 작업 환경에 존재하지 않는다. 상위 `~/dev/ll3` 목록에서도 두 이름을 찾지 못했다. 따라서 해당 프로젝트의 `AGENTS.md`·`CONTEXT.md`·README·라이선스·입력 구현을 읽지 못했고, Git commit SHA와 작업 트리 상태도 확인할 수 없다. 이 문서는 두 프로젝트의 기능, API, 빌드 또는 기기 동작을 검증했다는 뜻이 아니다.
 
-## 현재 확인한 Loopy Desktop의 경계
+## 현재 확인한 Omaroid의 경계
 
 - [README](../../README.md)는 저장소를 기기 진단 도구와 VM 감사 결과의 단계로 규정하며 제품 앱과 Linux 런타임이 아직 없다고 명시한다. 코드 파일은 500줄 이내로 유지하고 책임이 늘면 모듈을 나누는 규칙도 이 파일에 있다.
 - [기기 기능 감사](../device-capabilities.md)는 VM에서 키보드 기능과 가상 트랙패드 분류를 관찰했지만, 물리 키보드 전환, 실제 트랙패드 스크롤·제스처, 한글 전환을 검증하지 않았다. Caps 전송도 지정 evdev 장치의 DOWN/UP으로 확인되지 않았다.
@@ -11,7 +11,7 @@
 
 ## 재사용 판단
 
-| 후보 | 현재 소스로 확인한 사실 | Loopy Desktop에 남은 판단 |
+| 후보 | 현재 소스로 확인한 사실 | Omaroid에 남은 판단 |
 | --- | --- | --- |
 | KeyBridge | 지정 경로 부재. 모듈, 공개 API, 이벤트 수명 관리, 권한 경로, 라이선스, commit SHA, dirty state 모두 미확인 | `OutputPipeline`, synthetic key-up, Shizuku, heartbeat는 과거 조사에서 나온 **검색 단서**일 뿐이다. 소스를 확보하면 키 down/up 균형, 취소·장치 분리 시 복구, 권한 없는 경로, Android 주입 어댑터를 확인해야 한다. |
 | Andra | 지정 경로 부재. 입력 코어·Android 주입·설정 모듈, 라이선스, commit SHA, dirty state 모두 미확인 | Caps tap/hold 상태기계, 포인터·제스처 변환, 앱 경계와 확장 지점을 실제 코드에서 확인해야 한다. |

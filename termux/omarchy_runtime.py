@@ -26,14 +26,14 @@ from omarchy_audio import AudioFailure, command as audio_command, ready as audio
 from omarchy_android import (AndroidFailure, command as android_command,
                              ready as android_ready, start as start_android)
 
-CONTAINER = 'loopy-omarchy'
-TAG = 'loopy-omarchy'
+CONTAINER = 'omaroid'
+TAG = 'omaroid'
 BUNDLE = '7e9f1cd67533bc0d3988b5cb3831aef52f1527dd90391d9d868ed9345021cdb2'
 BACKEND = '8cfb78a4a1a146596228c34f55562c3325c10bc355a5dff5f5765ca77093ea0e'
 HYPR = '/opt/omarchy-android/hyprland'
 AQUA = '/opt/omarchy-android/aquamarine'
 MESA = '/opt/omarchy-android/mesa'
-SOCKET = 'wayland-omarchy'
+SOCKET = 'wayland-omaroid'
 ACTIONS = {'start', 'stop', 'status', 'doctor'}
 
 class Failure(ValueError):
@@ -84,7 +84,7 @@ def recovery_guidance(value, live, ready):
 class Runtime:
     def __init__(self, home, prefix):
         self.home, self.prefix = Path(home).resolve(), Path(prefix).resolve()
-        self.root = private_directory(self.home, '.local/share/loopy-omarchy')
+        self.root = private_directory(self.home, '.local/share/omaroid')
         self.path = self.root / 'runtime-state.json'
         self.short = self.home.parents[1] / 'lr'
         self.host = self.root / 'weston-host'

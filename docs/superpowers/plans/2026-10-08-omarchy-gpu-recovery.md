@@ -29,7 +29,7 @@
 
 ## Task 2: Guarded watchdog candidate
 
-**Files:** `native/omarchy/watchdog/LoopyGpuRecovery.hpp`, `native/omarchy/patches/hyprland-gpu-recovery.{patch,json}`, `tools/prepare_omarchy_watchdog.py`, `tests/test_omarchy_watchdog.py`.
+**Files:** `native/omarchy/watchdog/OmaroidGpuRecovery.hpp`, `native/omarchy/patches/hyprland-gpu-recovery.{patch,json}`, `tools/prepare_omarchy_watchdog.py`, `tests/test_omarchy_watchdog.py`.
 
 - [x] Compile and run pinned native `main.cpp` and `Instance.cpp` with host adapters for logging/memory/file-descriptor dependencies, using real child processes and watchdog pipes. First GPU failure must result in a software child; another abnormal exit must stop at two launches. Run the baseline and record the failed environment assertion.
 - [x] Add the small recovery policy and guarded patch. Capture only the exact current-session `virpipe` socket route. On the first abnormal exit clear driver/socket/EGL overrides, set the prepared software variables, and latch recovery. On the next abnormal exit return failure. Leave the existing RET=true branch intact.
@@ -47,4 +47,4 @@ Validation: 19 targeted tests passed on the final source. Baseline Java selectio
 
 Final source candidate: `build/diagnostics/gpu-gui-failure-20261008/watchdog-source-v3`. Earlier v1/v2 receipts remain preserved and are superseded because producer/metadata identity changed. Verify before building with `python3 tools/prepare_omarchy_watchdog.py --verify build/diagnostics/gpu-gui-failure-20261008/watchdog-source-v3`. Compiled, packaged, and Android GUI accepted remain false.
 
-Canonical protection: The policy was moved outside the frozen Hyprland module namespace to `native/omarchy/watchdog/LoopyGpuRecovery.hpp`; the existing shared patch helper is unchanged. The frozen parent-refresh gate passed with 1993 checked inputs and the same AQ `47e20a15` / HL `f9bef874` binary identities. Production Java selection is frozen after this validation; root owns subsequent builds/install and readiness wording.
+Canonical protection: The policy was moved outside the frozen Hyprland module namespace to `native/omarchy/watchdog/OmaroidGpuRecovery.hpp`; the existing shared patch helper is unchanged. The frozen parent-refresh gate passed with 1993 checked inputs and the same AQ `47e20a15` / HL `f9bef874` binary identities. Production Java selection is frozen after this validation; root owns subsequent builds/install and readiness wording.

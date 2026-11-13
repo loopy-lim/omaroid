@@ -7,9 +7,9 @@ import stat
 import sys
 
 RENDERER = 'virgl (Adreno (TM) 830)'
-READY = 'LOOPY_OMARCHY_GPU_READY_V1'
-UNAVAILABLE = 'LOOPY_OMARCHY_GPU_UNAVAILABLE_V1'
-SOCKET = re.compile(r'/run/loopy/virgl-[A-Za-z0-9-]{1,64}\.sock\Z')
+READY = 'OMAROID_GPU_READY_V1'
+UNAVAILABLE = 'OMAROID_GPU_UNAVAILABLE_V1'
+SOCKET = re.compile(r'/run/omaroid/virgl-[A-Za-z0-9-]{1,64}\.sock\Z')
 RGBA = [51, 102, 153, 255]
 VERTEX = b'''#version 300 es
 const vec2 positions[3] = vec2[3](vec2(-1.0,-1.0),vec2(3.0,-1.0),vec2(-1.0,3.0));

@@ -30,27 +30,27 @@
       "bytes": 3187
     },
     {
-      "path": "termux/loopy-code-web",
+      "path": "termux/omaroid-code-web",
       "sha256": "306b00e520d12fd3066f52d6e7283b88dee7b417e72c85d195316f9403b36ac9",
       "bytes": 132
     },
     {
-      "path": "termux/loopy-code-web-export-profile",
+      "path": "termux/omaroid-code-web-export-profile",
       "sha256": "7b4159ed6660ff4cdb8516d1b1c49e3242ba342f201b65628634b97fb091d4c4",
       "bytes": 136
     },
     {
-      "path": "termux/loopy-code-web.desktop",
+      "path": "termux/omaroid-code-web.desktop",
       "sha256": "2ab81c707f25451bb3835daa2824fac8cabc91ae5a44e57868ae32bbe0919d60",
       "bytes": 304
     },
     {
-      "path": "termux/loopy-native-browser",
+      "path": "termux/omaroid-native-browser",
       "sha256": "4c8fcfe16f836735168064d99dafa4a8acdc01092231a4d04cdc7329b0c8f189",
       "bytes": 932
     },
     {
-      "path": "termux/loopy-native-browser.desktop",
+      "path": "termux/omaroid-native-browser.desktop",
       "sha256": "752e35e941927262558d38a055fc26b3a743d9d7076393e8109184d70f6d5501",
       "bytes": 254
     },
@@ -391,7 +391,7 @@
     "xwayland_sha256": "87f549719ab28d39b4ba432513064881dd2b25815f01610de03b4fc381efac6f",
     "futex_sha256": "ffd9e69982a4937fe6ce3c23379fb6fd3980660c2b63cfee2b57cc2d34f4e87c",
     "loaded_browser_gpu_libraries": [
-      "/data/data/com.termux/files/home/.local/share/loopy-omarchy/graphics-native-futex/libxshmfence.so",
+      "/data/data/com.termux/files/home/.local/share/omaroid/graphics-native-futex/libxshmfence.so",
       "/data/data/com.termux/files/usr/lib/chromium/libvulkan.so.1",
       "/data/data/com.termux/files/usr/lib/libvulkan_freedreno.so"
     ],

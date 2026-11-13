@@ -13,7 +13,7 @@ MANIFEST = 'personal-nvim-plugins-manifest.json'
 ARCHIVE = 'personal-nvim-plugins.tar.gz'
 MANIFEST_SHA = 'a01ee2bdfa620220975e7a9c465857b729b3ff0d9a45ff4aae0ad4f02748ee77'
 MANIFEST_BYTES = 1242388
-OWNER = '.local/share/loopy-omarchy-personal-nvim-plugins/owner.json'
+OWNER = '.local/share/omaroid-personal-nvim-plugins/owner.json'
 TARGET = '.local/share/nvim/lazy'
 
 

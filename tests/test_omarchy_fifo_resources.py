@@ -118,7 +118,7 @@ class RuntimeFIFOTests(unittest.TestCase):
         self.assertTrue((self.base / 'retained-original').is_fifo())
 
     def test_critical_socket_replacement_stays_refused(self):
-        path = self.short / 'wayland-omarchy'
+        path = self.short / 'wayland-omaroid'
         with socket.socket(socket.AF_UNIX) as first, socket.socket(socket.AF_UNIX) as second:
             first.bind(str(path)); self.capture(); path.rename(self.base / 'retained-socket')
             second.bind(str(path))

@@ -1,6 +1,6 @@
 # Termux의 격리 Omarchy 설치와 재실행
 
-2026-10-09 기준 경로는 기존 Termux의 **새 `loopy-omarchy` 컨테이너 → patched Hyprland/Quickshell → private Weston 14 → Termux:X11**이다. 게스트 앱은 Wayland를 사용하고 Android 화면은 X11 Activity가 표시한다. 별도의 i3 kit나 기존 Loopy Android 내부 앱 세션을 Omarchy로 대체 표시하지 않는다. 기존 Termux HOME, 다른 컨테이너, Loopy 프로필과 설정을 유지한다.
+2026-10-09 기준 경로는 기존 Termux의 **새 `omaroid` 컨테이너 → patched Hyprland/Quickshell → private Weston 14 → Termux:X11**이다. 게스트 앱은 Wayland를 사용하고 Android 화면은 X11 Activity가 표시한다. 별도의 i3 kit나 기존 Loopy Android 내부 앱 세션을 Omarchy로 대체 표시하지 않는다. 기존 Termux HOME, 다른 컨테이너, Loopy 프로필과 설정을 유지한다.
 
 실제 Omarchy 화면·GPU 픽셀·런처 재실행과 짧은 native Surface 관찰은 확인했다. 새 격리 Linux의 DNS/HTTPS, zsh·tmux·ripgrep 실행과 기존 XWayland 경로의 Chromium GPU 합성·공개 페이지 입력도 확인했다. 전용 AAudio 출력, Linux 볼륨·음소거와 Omarchy 오디오 메뉴도 연결했다. 개인 zsh/tmux/KeyBridge 바인딩을 추가하고 실제 tmux Alt 숫자·Foot 글자 크기 조절을 검사했다. Neovim·fd·fzf·Yazi·Waypipe와 개인 셸의 선택 도구를 추가했고 정상 Omarchy 런처에서 편집기/파일 관리자 표시와 공개 파일 저장을 확인했다. 사용자가 Lenovo Security 최초 동의와 자동 시작 허용을 완료한 뒤 키보드 서비스의 실제 연결을 확인했다. 물리 입력은 사용자 확인 대기다. [현재 검증 문서](termux-omarchy-validation.md)에 정확한 범위를 구분했다.
 
@@ -9,15 +9,15 @@
 ROOT가 검토한 런처를 관리 디렉터리에 배포한 뒤 **기본 Termux 셸**에서 실행한다.
 
 ```sh
-python "$HOME/.local/share/loopy-omarchy/omarchy.py"
+python "$HOME/.local/share/omaroid/omarchy.py"
 ```
 
 인수 없이 실행하면 `start`다. 종료·상태 조회는 같은 런처의 고정 동작을 사용한다.
 
 ```sh
-python "$HOME/.local/share/loopy-omarchy/omarchy.py" stop
-python "$HOME/.local/share/loopy-omarchy/omarchy.py" status
-python "$HOME/.local/share/loopy-omarchy/omarchy.py" doctor
+python "$HOME/.local/share/omaroid/omarchy.py" stop
+python "$HOME/.local/share/omaroid/omarchy.py" status
+python "$HOME/.local/share/omaroid/omarchy.py" doctor
 ```
 
 `start`는 고정된 `com.termux.x11/com.termux.x11.MainActivity`를 Termux의 `$PREFIX/bin/am`으로 연 뒤 입력 helper의 `ensure`를 실행한다. 소유한 10개 preset이 맞는지 확인하며, 원래 9개 snapshot이면 원본을 유지하고 accessibility 자동 실행 설정 하나만 추가한다. 사용자 변경은 덮어쓰지 않고 멈춘다. 이 확인이 성공해야 런타임을 시작한다. `stop/status/doctor`는 Activity나 입력 설정을 변경하지 않는다.
@@ -66,7 +66,7 @@ omarchy-proot-audio mute-toggle
 적용된 Omarchy 입력 preset의 원본은 `omarchy-input.json`에 보존돼 있다. 이를 되돌리는 고정 helper 명령은 다음과 같다.
 
 ```sh
-python "$HOME/.local/share/loopy-omarchy/omarchy_input.py" restore "$(python -c 'import uuid; print(uuid.uuid4())')"
+python "$HOME/.local/share/omaroid/omarchy_input.py" restore "$(python -c 'import uuid; print(uuid.uuid4())')"
 ```
 
 helper가 적용한 값과 현재 값이 같은 알려진 설정만 복원한다. 현재 10개 snapshot과 옛 9개 snapshot 모두 지원하며, 관찰된 사용자 변경과 관련 없는 키는 보존한다. 부분 실패는 snapshot을 유지한다. CLI는 X11 전역 preference 저장소를 사용하고 조회·쓰기는 원자적 CAS가 아니므로 동시에 편집하지 않는다. 권한 grant나 accessibility 서비스 목록 자체를 복원하는 명령은 아니다. [정확한 preset·Escape 동작·검증 범위](termux-omarchy-validation.md#입력-설정과-되돌리기)를 확인한다.
@@ -101,26 +101,26 @@ helper가 적용한 값과 현재 값이 같은 알려진 설정만 복원한다
 ## 재현 순서
 
 1. 기존 `com.termux`/`com.termux.x11` 설치와 서명을 유지한다. 기본 Termux UID/SELinux 컨텍스트에서 작업한다. `run-as`는 준비 수단이며 실제 앱 컨텍스트 실행을 대신하는 수락 증거가 아니다. Python, proot-distro **5.8.x**, termux-x11-nightly, xprop, xwininfo, native pulseaudio/pactl와 AAudio sink, D-Bus와 native Mesa/Turnip 의존성을 먼저 확인한다. 실제 고정 버전/ABI와 패키지 추가는 별도 검토 단계다. 현재 추가 의존성 `libc++=30`도 private Weston 로더의 준비 조건이다.
-2. outer bundle을 새 소유 staging 경로에 둔다. 현재 staging은 `$HOME/.local/share/loopy-omarchy-install-stage-20261009-01/bundle.tar`다. [installer](../termux/omarchy_install.py)는 outer hash, `SHA256SUMS`, manifest와 package closure를 모두 확인한 뒤 새 컨테이너만 설치한다. host에는 guest rootfs의 절대 symlink를 추출하지 않는다.
-3. [native + guest setup 묶음](../build/deliverables/LoopyOmarchy-Termux-native-setup-20261009-05.tar.gz)과 [archive checksum](../build/deliverables/LoopyOmarchy-Termux-native-setup-20261009-05.tar.gz.sha256)을 대조하고 본인 소유 0700 폴더·0600 일반 파일로 준비한다. base installer, native 런처 9개, private Weston14와 guest 오디오/Android 설정, 개인 셸·키 설정·앱/원격 런처 payload와 서명된 개발 도구 29개·manifest·license를 포함한다. 같은 폴더에서 `python ./omarchy_setup.py --bundle <owned bundle.tar>`로 호출한다. 별도 소스·payload 경로는 `--sources`, `--weston-payload`, `--weston-manifest`, `--guest-payload`, `--guest-manifest`, `--workflow-payload`, `--workflow-manifest`, `--tools-dir`로 지정한다. [통합 명령](../termux/omarchy_setup.py)은 모든 입력의 고정 SHA와 경계를 base root 생성 전에 검증한다. 큰 rootfs bundle과 Termux native 패키지는 archive에 포함되지 않는다. Linux 개발 도구 archive와 detached signature는 포함된다.
+2. outer bundle을 새 소유 staging 경로에 둔다. 현재 staging은 `$HOME/.local/share/omaroid-install-stage-20261009-01/bundle.tar`다. [installer](../termux/omarchy_install.py)는 outer hash, `SHA256SUMS`, manifest와 package closure를 모두 확인한 뒤 새 컨테이너만 설치한다. host에는 guest rootfs의 절대 symlink를 추출하지 않는다.
+3. [native + guest setup 묶음](../build/deliverables/Omaroid-Termux-native-setup-20261009-05.tar.gz)과 [archive checksum](../build/deliverables/Omaroid-Termux-native-setup-20261009-05.tar.gz.sha256)을 대조하고 본인 소유 0700 폴더·0600 일반 파일로 준비한다. base installer, native 런처 9개, private Weston14와 guest 오디오/Android 설정, 개인 셸·키 설정·앱/원격 런처 payload와 서명된 개발 도구 29개·manifest·license를 포함한다. 같은 폴더에서 `python ./omarchy_setup.py --bundle <owned bundle.tar>`로 호출한다. 별도 소스·payload 경로는 `--sources`, `--weston-payload`, `--weston-manifest`, `--guest-payload`, `--guest-manifest`, `--workflow-payload`, `--workflow-manifest`, `--tools-dir`로 지정한다. [통합 명령](../termux/omarchy_setup.py)은 모든 입력의 고정 SHA와 경계를 base root 생성 전에 검증한다. 큰 rootfs bundle과 Termux native 패키지는 archive에 포함되지 않는다. Linux 개발 도구 archive와 detached signature는 포함된다.
 4. 통합 명령의 [private Weston installer](../termux/omarchy_host_install.py)가 `weston-host/{bin,lib,share}`를 준비한다. 고정 tar의 member·path·type·mode·전체 87개 파일 SHA를 먼저 확인하고 새 private stage에만 쓰며, 전체 inventory와 실제 `weston 14.0.2` 실행을 확인한 뒤 exclusive directory rename으로 게시한다. 기존 동일한 완성본은 파일·디렉터리 inode를 유지하고 재사용한다. 변경 파일·추가 파일·symlink·불완전 journal은 보존하고 거부한다. 신규 host는 현재 세션이 없거나 정상 종료가 확인됐을 때만 준비한다. 별도 `weston-install.json`에 UID/root/host identity·source pins·phase를 기록하고 원래 base journal과 `weston-host.json`은 유지한다. 이전 기기 전용 materializer는 최초 설치의 역사적 증거로 남기며 새 설치에서 호출하지 않는다.
 5. [guest 연동 installer](../termux/omarchy_guest_install.py)가 helper 5개, AndroidSettings QML·Network/Bluetooth panel·qmldir, Hyprland와 browser의 PulseAudio 주소 등 총 11개 파일을 준비한다. 모든 대상을 먼저 검사해 정확한 원본 SHA 또는 적용된 SHA만 수락하고 사용자 수정·symlink·누락된 필수 원본은 유지하며 거부한다. 변경은 세션이 없거나 정상 종료가 확인됐을 때만 허용하고 실제 runtime-control.lock을 함께 잠근다. 원본 5개를 private backup에 저장·fsync한 뒤 파일을 게시하며 중간 오류의 backup과 INSTALL_UNKNOWN journal은 보존한다. 이미 일치하는 설치는 source inode를 유지하며 guest-install.json만 최초 등록한다. native 런처 9개의 기존 바이트·inode 보존과 실행 중 누락 파일 추가 거부도 유지한다. 개발 도구 설치는 아래 별도 단계에서 같은 명령으로 처리한다.
 
    같은 명령의 [workflow installer](../termux/omarchy_workflow_install.py)는 검증한 개인 profile 5개·rc entry 2개·Foot/Hypr/tmux 설정 3개·TUI/focus launcher 3개·remote helper/desktop entry 2개를 함께 준비한다. [workflow manifest](../build/diagnostics/termux-omarchy-workflow-payload-20261009-01/workflow-manifest.json)의 SHA·mode·원본 SHA가 모두 맞을 때만 적용하고 변경 원본 6개를 먼저 백업한다. 사용자 rc/설정이 다른 경우 전체 적용을 거부하며 기존 파일은 유지한다. adapter와 별도 `workflow-install.json`을 쓰며 같은 설치/runtime lock을 사용한다. 현재 설치본의 개인 owner.json과 원래 profile backup은 변경하지 않는다. 새 설치의 소유/백업 기록은 native managed root의 workflow journal에 있으며 기존 personal API의 owner.json을 자동 생성하거나 자동 복원하지 않는다.
 
-Android 설정 연동의 guest `/usr/local/lib/loopy-omarchy/omarchy_android_client.py`, `/usr/local/bin/omarchy-proot-settings`, shell `Ui/AndroidSettings.qml`과 qmldir 등록은 이제 위 guest installer가 함께 준비한다. [UI patch](../termux/omarchy-settings.patch)에는 Network·Bluetooth의 PRoot 분기와 **`Ui/qmldir` type 등록**이 함께 필요하다. 현재 source hash·원본 백업·정확한 설치 경계는 [설정 연동 배포](../build/diagnostics/termux-omarchy-settings-upgrade-device-20261009-01/receipt.json), [등록 보정](../build/diagnostics/termux-omarchy-settings-ui-register-device-20261009-01/receipt.json), [운영 증거 보강](../build/diagnostics/termux-omarchy-settings-operation-evidence-device-20261009-01/receipt.json)에 있다. 수정한 사용자 파일에 이 patch를 자동 강제 적용하지 않는다. [현재 검증 문서](termux-omarchy-validation.md#android-설정-연동의-범위)의 실제 호출 범위·남은 키보드 권한을 먼저 확인한다.
+Android 설정 연동의 guest `/usr/local/lib/omaroid/omarchy_android_client.py`, `/usr/local/bin/omarchy-proot-settings`, shell `Ui/AndroidSettings.qml`과 qmldir 등록은 이제 위 guest installer가 함께 준비한다. [UI patch](../termux/omarchy-settings.patch)에는 Network·Bluetooth의 PRoot 분기와 **`Ui/qmldir` type 등록**이 함께 필요하다. 현재 source hash·원본 백업·정확한 설치 경계는 [설정 연동 배포](../build/diagnostics/termux-omarchy-settings-upgrade-device-20261009-01/receipt.json), [등록 보정](../build/diagnostics/termux-omarchy-settings-ui-register-device-20261009-01/receipt.json), [운영 증거 보강](../build/diagnostics/termux-omarchy-settings-operation-evidence-device-20261009-01/receipt.json)에 있다. 수정한 사용자 파일에 이 patch를 자동 강제 적용하지 않는다. [현재 검증 문서](termux-omarchy-validation.md#android-설정-연동의-범위)의 실제 호출 범위·남은 키보드 권한을 먼저 확인한다.
 
 6. [tools installer](../termux/omarchy_tools_install.py)는 고정 [29개 package manifest](../build/diagnostics/termux-omarchy-tools-payload-20261009-01/tools-manifest.json)의 압축본·detached signature를 private guest stage에 준비한다. [guest worker](../termux/omarchy_tools_guest.py)는 기존 trusted keyring의 GPG VALIDSIG·FULLY/ULTIMATE trust와 실제 pacman package metadata를 대조한다. 새 key import나 sync DB refresh는 하지 않으며 별도 options-only config의 Required/TrustedOnly를 사용한다. 이미 같은 버전인 도구는 재설치하지 않고, 버전이 다른 기존 도구는 보존하며 거부한다. 누락된 package만 실제 pacman 설치 계획에 나타나는지 검토한 뒤 기존 모든 package 버전을 유지하며 추가한다. 변경은 정상 종료된 세션에서만 허용하고 같은 install/runtime lock을 사용한다. 시스템 pacman config·core/extra sync DB의 SHA를 전후 대조한다. `tools-install.json` 및 guest transaction 기록의 INSTALL_UNKNOWN은 보존하고 자동 재시도하지 않는다. API 의미는 [pacman](https://man.archlinux.org/man/pacman.8.en)·[keyring](https://man.archlinux.org/man/pacman-key.8.en) 공식 문서에 따른다.
 
-7. 설치 후 `python "$HOME/.local/share/loopy-omarchy/omarchy.py"`로 데스크톱을 실행한다. 런타임은 빈 X display `:20`–`:99`, 자기 UUID 상태와 짧은 `/data/data/com.termux/lr` owner marker를 사용한다. HOME/storage를 guest에 bind하지 않는다. 전용 오디오 출력만 연결하고 마이크·Android 전체 오디오 설정·OS roles·프로세스 정책은 변경하지 않는다. 입력 helper는 앞서 설명한 10개 X11 설정만 관리한다. 알 수 없는 socket이나 세션은 채택하지 않는다.
+7. 설치 후 `python "$HOME/.local/share/omaroid/omarchy.py"`로 데스크톱을 실행한다. 런타임은 빈 X display `:20`–`:99`, 자기 UUID 상태와 짧은 `/data/data/com.termux/lr` owner marker를 사용한다. HOME/storage를 guest에 bind하지 않는다. 전용 오디오 출력만 연결하고 마이크·Android 전체 오디오 설정·OS roles·프로세스 정책은 변경하지 않는다. 입력 helper는 앞서 설명한 10개 X11 설정만 관리한다. 알 수 없는 socket이나 세션은 채택하지 않는다.
 
-이 태블릿에는 [runtime 묶음 전달](../build/diagnostics/termux-omarchy-runtime-delivery-device-20261009-01/receipt.json)을 마쳤다. 기본 Termux의 `$HOME/.local/share/loopy-omarchy-native-runtime-20261009-01/`에 archive·checksum·README를 보관하고 실제 앱 UID에서 archive와 9개 내부 SHA를 대조했다. [기존 설치 적용](../build/diagnostics/termux-omarchy-runtime-adopt-device-20261009-01/receipt.json)은 원본 journal을 private 백업하고 같은 소스 SHA만 등록했으며 Linux 재시작이나 소스 재작성은 하지 않았다. 이 전달과 기존 설치 적용은 새 기기의 전체 설치 성공을 뜻하지 않는다.
+이 태블릿에는 [runtime 묶음 전달](../build/diagnostics/termux-omarchy-runtime-delivery-device-20261009-01/receipt.json)을 마쳤다. 기본 Termux의 `$HOME/.local/share/omaroid-native-runtime-20261009-01/`에 archive·checksum·README를 보관하고 실제 앱 UID에서 archive와 9개 내부 SHA를 대조했다. [기존 설치 적용](../build/diagnostics/termux-omarchy-runtime-adopt-device-20261009-01/receipt.json)은 원본 journal을 private 백업하고 같은 소스 SHA만 등록했으며 Linux 재시작이나 소스 재작성은 하지 않았다. 이 전달과 기존 설치 적용은 새 기기의 전체 설치 성공을 뜻하지 않는다.
 
 후속 [native setup 전달·실행](../build/diagnostics/termux-omarchy-native-setup-delivery-device-20261009-01/receipt.json)은 Weston payload를 포함한 archive 18개 파일을 실제 앱 UID에서 대조·준비한 뒤 **압축본에서 나온 통합 명령의 기본 경로**로 현재 설치를 재사용했다. 이 태블릿에서 실행할 명령은 다음과 같다. 모든 기존 source·host 파일과 base/legacy/host journal의 바이트가 유지됐다. 정상 Linux 세션도 유지됐으며 권한 변경·재시작은 하지 않았다.
 
 ```sh
-python "$HOME/.local/share/loopy-omarchy-native-setup-20261009-01/source/omarchy_setup.py" \
-  --bundle "$HOME/.local/share/loopy-omarchy-install-stage-20261009-01/bundle.tar"
+python "$HOME/.local/share/omaroid-native-setup-20261009-01/source/omarchy_setup.py" \
+  --bundle "$HOME/.local/share/omaroid-install-stage-20261009-01/bundle.tar"
 ```
 
 [실기기 설치 검사](../build/diagnostics/termux-omarchy-host-setup-device-20261009-01/receipt.json)는 앱 UID 38개 검사와 별도 시험 HOME의 실제 Weston 87개 새 설치·version 실행을 통과했다. 이 시험 HOME은 Linux rootfs를 새로 설치하지 않았으며 원래 container identity와 native 의존성을 사용했다. 전체 새 기기의 Omarchy·guest 통합 완료를 뜻하지 않는다.
@@ -148,8 +148,8 @@ python "$HOME/.local/share/loopy-omarchy-native-setup-20261009-01/source/omarchy
 [현재 묶음 전달·기본 경로 실행](../build/diagnostics/termux-omarchy-integrated-setup-delivery-device-20261009-02/receipt.json)은 archive 22개 파일을 검증·준비하고 아래 한 명령으로 native+guest setup을 실행했다. 기존 런처·Weston·guest 11개 파일의 바이트·inode, 4개 journal의 바이트, 동일 Linux 세션을 유지했다. 최초 [delivery01](../build/diagnostics/termux-omarchy-integrated-setup-delivery-device-20261009-01/receipt.json)은 검사 스크립트의 옛 파일 개수 18 조건 때문에 압축 해제 전 실패했으며 source 디렉터리 생성이나 설치 실행은 하지 않았다. 이 실패를 보존하고 조건을 수정한 별도 delivery02로 검증했다.
 
 ```sh
-python "$HOME/.local/share/loopy-omarchy-native-setup-20261009-02/source/omarchy_setup.py" \
-  --bundle "$HOME/.local/share/loopy-omarchy-install-stage-20261009-01/bundle.tar"
+python "$HOME/.local/share/omaroid-native-setup-20261009-02/source/omarchy_setup.py" \
+  --bundle "$HOME/.local/share/omaroid-install-stage-20261009-01/bundle.tar"
 ```
 
 당시 묶음에는 개인 도구/프로필 배포가 포함되지 않았다. 전체 새 기기 설치·물리 입력·키보드 서비스 연결·지속 성능과 144 FPS·모든 앱 로그인 수락은 남아 있다. 설치 명령의 `fullDesktopConfigured=false`는 이 범위를 완료로 표시하지 않는 경계다.
@@ -162,8 +162,8 @@ python "$HOME/.local/share/loopy-omarchy-native-setup-20261009-02/source/omarchy
 [압축본 전달·기본 CLI 실행](../build/diagnostics/termux-omarchy-workflow-setup-delivery-device-20261009-01/receipt.json)은 archive 25개를 검증하고 아래 한 명령을 실행했다. 기존 Weston 87개·native 런처 9개·guest adapter 11개·workflow 15개 파일과 설치 journal 5개 및 동일 세션을 유지했다. 권한 변경이나 Linux 재시작은 없었다.
 
 ```sh
-python "$HOME/.local/share/loopy-omarchy-native-setup-20261009-03/source/omarchy_setup.py" \
-  --bundle "$HOME/.local/share/loopy-omarchy-install-stage-20261009-01/bundle.tar"
+python "$HOME/.local/share/omaroid-native-setup-20261009-03/source/omarchy_setup.py" \
+  --bundle "$HOME/.local/share/omaroid-install-stage-20261009-01/bundle.tar"
 ```
 
 당시 묶음에는 큰 rootfs bundle과 추가 개발 도구 패키지가 포함되지 않았다. 새 기기 전체 설치, 재부팅·물리 키보드/마우스·지속 성능·앱 로그인 수락은 계속 남아 있다.
@@ -178,8 +178,8 @@ python "$HOME/.local/share/loopy-omarchy-native-setup-20261009-03/source/omarchy
 [압축본 전달·기본 CLI 실행](../build/diagnostics/termux-omarchy-tools-setup-delivery-device-20261009-01/receipt.json)은 30,333,574-byte archive의 파일 86개를 검증하고 아래 한 명령을 실제 앱 컨텍스트에서 실행했다. 기존 source/adapter/workflow 파일과 journal 6개·package/DB/config·동일 세션을 유지했다.
 
 ```sh
-python "$HOME/.local/share/loopy-omarchy-native-setup-20261009-04/source/omarchy_setup.py" \
-  --bundle "$HOME/.local/share/loopy-omarchy-install-stage-20261009-01/bundle.tar"
+python "$HOME/.local/share/omaroid-native-setup-20261009-04/source/omarchy_setup.py" \
+  --bundle "$HOME/.local/share/omaroid-install-stage-20261009-01/bundle.tar"
 ```
 
 이 04 묶음 검사 당시 새 package transaction 경로는 호스트에서 외부 pacman/GPG 경계를 대체한 시험만 수행했다. 이 현재 기기 재사용 검사와 이전 수동 package 추가를 새 installer의 실제 신규 transaction 성공으로 합치지 않는다. 당시 새 기기 전체 설치·신규 transaction·재부팅·물리 키보드/마우스·지속 성능·전체 앱/로그인 수락은 남아 있었다. 최신 신규 transaction 범위는 아래에 따로 기록한다.
@@ -192,11 +192,11 @@ python "$HOME/.local/share/loopy-omarchy-native-setup-20261009-04/source/omarchy
 
 [호스트 92개](../build/diagnostics/termux-omarchy-original-modes-green-20261009-01/receipt.json)와 [실제 앱 UID의 설치기 77개](../build/diagnostics/termux-omarchy-original-modes-device-20261009-01/receipt.json)가 통과했다. 후자의 전체 driver는 `/usr/sbin` 정상 alias를 `/usr/bin` 문자열만으로 검사해 진단 assertion에서 실패했으므로 전체 driver 성공으로 취급하지 않는다. [후속 실제 PTY](../build/diagnostics/termux-omarchy-fresh-pty-device-20261009-01/receipt.json)는 정규화한 경로와 새 zsh·Git 별칭·Neovim/tmux/Waypipe, workflow 15개와 원본 백업을 확인했고 ZLE 경고 없이 통과했다. 물리 키 입력 지연 측정은 아니다.
 
-현재 [05 archive](../build/deliverables/LoopyOmarchy-Termux-native-setup-20261009-05.tar.gz)는 30,334,195 bytes/SHA `b59230fa…`, 86개 파일이다. [실기기 배포](../build/diagnostics/termux-omarchy-original-modes-delivery-device-20261009-01/receipt.json)는 archive 전체 SHA와 86개 내부 파일, 압축본의 기본 CLI 실행·같은 Linux 세션과 파일/journal 보존을 확인했다. 기본 Termux에서 다음 명령을 사용한다.
+현재 [05 archive](../build/deliverables/Omaroid-Termux-native-setup-20261009-05.tar.gz)는 30,334,195 bytes/SHA `b59230fa…`, 86개 파일이다. [실기기 배포](../build/diagnostics/termux-omarchy-original-modes-delivery-device-20261009-01/receipt.json)는 archive 전체 SHA와 86개 내부 파일, 압축본의 기본 CLI 실행·같은 Linux 세션과 파일/journal 보존을 확인했다. 기본 Termux에서 다음 명령을 사용한다.
 
 ```sh
-python "$HOME/.local/share/loopy-omarchy-native-setup-20261009-05/source/omarchy_setup.py" \
-  --bundle "$HOME/.local/share/loopy-omarchy-install-stage-20261009-01/bundle.tar"
+python "$HOME/.local/share/omaroid-native-setup-20261009-05/source/omarchy_setup.py" \
+  --bundle "$HOME/.local/share/omaroid-install-stage-20261009-01/bundle.tar"
 ```
 
 이 새 container 시험은 기존 Termux Python·PRoot·native 라이브러리를 재사용했다. **native 의존 패키지 bootstrap와 새 container의 그래픽 시작은 검사하지 않았다.** 따라서 `freshContainerComponentsVerified=true`, `actualNewToolsTransactionVerified=true`지만 `fullFreshInstallVerified=false`·`fullDesktopConfigured=false`를 유지한다. 재부팅·물리 입력·OEM 동의·지속 성능/144 FPS·전체 앱/로그인과 OS 수준 서비스 수락은 계속 남아 있다.

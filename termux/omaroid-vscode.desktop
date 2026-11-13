@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Visual Studio Code
+Comment=Code Editing. Redefined.
+Exec=/usr/local/bin/omaroid-vscode %F
+Icon=/opt/omaroid-vscode/1.141.0/resources/app/resources/linux/code.png
+Terminal=false
+Categories=Development;IDE;TextEditor;
+StartupNotify=true
+StartupWMClass=Code

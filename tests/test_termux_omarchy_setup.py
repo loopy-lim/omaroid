@@ -69,7 +69,7 @@ class SetupTests(unittest.TestCase):
         self.input_payload, self.input_manifest = root / 'input-config-payload.tar', root / 'input-config-manifest.json'
         for target in (self.input_payload, self.input_manifest):
             shutil.copyfile(IME_CONFIG / target.name, target); target.chmod(0o600)
-        self.root = self.home / '.local/share/loopy-omarchy'
+        self.root = self.home / '.local/share/omaroid'
 
     def arguments(self):
         return ['--bundle', str(self.home / 'absent-bundle.tar'),
@@ -108,7 +108,7 @@ class SetupTests(unittest.TestCase):
                   if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)
                   and n.targets[0].id in ('HOST_FILES', 'RUNTIME_SHA', 'OUTER_SHA')}
         self.root.mkdir(parents=True, mode=0o700)
-        self.rootfs = self.prefix / 'var/lib/proot-distro/containers/loopy-omarchy/rootfs'
+        self.rootfs = self.prefix / 'var/lib/proot-distro/containers/omaroid/rootfs'
         self.rootfs.mkdir(parents=True, mode=0o700)
         identity = lambda p: [p.stat().st_dev, p.stat().st_ino, p.stat().st_uid]
         import hashlib
@@ -120,7 +120,7 @@ class SetupTests(unittest.TestCase):
         for name in FILES:
             shutil.copyfile(self.sources/name, self.root/name); (self.root/name).chmod(0o600)
         row = dict(schema=1, phase='INSTALLED', uid=os.getuid(), root=identity(self.root),
-            home=str(self.home), prefix=str(self.prefix), container='loopy-omarchy',
+            home=str(self.home), prefix=str(self.prefix), container='omaroid',
             bundle_sha256=values['OUTER_SHA'], container_identity=identity(self.rootfs.parent),
             rootfs_identity=identity(self.rootfs), managed_files=managed, runtime_files=values['RUNTIME_SHA'])
         for name, value in [('install.json', row), ('runtime-state.json', {'phase':'stopped','terminationConfirmed':True})]:

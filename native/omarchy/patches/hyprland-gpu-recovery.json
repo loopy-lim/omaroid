@@ -1,18 +1,21 @@
 {
-  "upstream_commit": "efb50993780079460b0cbed1363e2166a2de1d9f",
-  "patch_sha256": "92060045a727e670a2eba622daa6da3ca359a526718b545e492c78dedcca9a6b",
-  "files": {
-    "start/src/main.cpp": {
-      "preimage_sha256": "75dc77407571bb668cee6b9f137b8d2162adfa75081efe794d8c7fafea8a873b",
-      "patched_sha256": "28a3d81c02bfe45955de82524f7c44d414660cff8bd16e79499b0f2ca2ff1b70"
-    }
+  "added_file_inputs": {
+    "start/src/helpers/OmaroidGpuRecovery.hpp": "native/omarchy/watchdog/OmaroidGpuRecovery.hpp"
   },
   "added_files": {
-    "start/src/helpers/LoopyGpuRecovery.hpp": "e0fc81954397742791baa3b6a30517ac364b9ec2c6eed0dfe9a6744007277217"
+    "start/src/helpers/OmaroidGpuRecovery.hpp": "412edb3973852747ffa9de596a562697989d9dbe61c999ea0451731984f5acaf"
   },
   "build_inputs": [],
+  "files": {
+    "start/src/main.cpp": {
+      "patched_sha256": "28a3d81c02bfe45955de82524f7c44d414660cff8bd16e79499b0f2ca2ff1b70",
+      "preimage_sha256": "75dc77407571bb668cee6b9f137b8d2162adfa75081efe794d8c7fafea8a873b"
+    }
+  },
+  "patch_sha256": "04d8213b1e117dc15761da27fe8f04efe206a3dad94bf7922a09b9ae72d67a63",
   "scope": "Isolated watchdog candidate only: one current-session virpipe abnormal-exit recovery to software; original successful exits and initial software restarts are unchanged.",
   "upstream_archive_sha256": "5b05ce7ba5296fa46e666852bf108ab5af121bf577f8043787e2d2c252d8f109",
+  "upstream_commit": "efb50993780079460b0cbed1363e2166a2de1d9f",
   "wrapper_preimages": {
     "LICENSE": "e01df754903af0ab26babb317b5f5a62dd95f770b733c5275414dd3245d00ae7",
     "start/CMakeLists.txt": "bbea5e5e7560abcc7f30d6ce0182a8606aa2ee9bf2ac6ea7a8f81b451479f38c",
@@ -24,8 +27,5 @@
     "start/src/helpers/Nix.cpp": "89a7f36e99a23bf8b2b77a788d6c424806ca5986a30b080993b665fed092ebb8",
     "start/src/helpers/Nix.hpp": "c05059ed6a2308df82ce087384a98e4d872880eb92be918f5c3c5a0eb8427642",
     "start/src/main.cpp": "75dc77407571bb668cee6b9f137b8d2162adfa75081efe794d8c7fafea8a873b"
-  },
-  "added_file_inputs": {
-    "start/src/helpers/LoopyGpuRecovery.hpp": "native/omarchy/watchdog/LoopyGpuRecovery.hpp"
   }
 }

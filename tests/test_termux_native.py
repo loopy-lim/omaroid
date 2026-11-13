@@ -41,7 +41,7 @@ class NativeTermuxTests(unittest.TestCase):
         self.prefix = Path(self.temp.name) / 'usr'
         self.home.mkdir()
         (self.prefix / 'bin').mkdir(parents=True)
-        self.owner = self.home / '.local/share/loopy-native'
+        self.owner = self.home / '.local/share/omaroid-native'
         self.owner.mkdir(parents=True)
         self.session = self.runtime.Runtime(self.home, self.prefix)
 

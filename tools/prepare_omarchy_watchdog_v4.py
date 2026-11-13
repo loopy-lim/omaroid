@@ -16,11 +16,11 @@ from tools.prepare_omarchy import relative, verify_file
 
 COMMIT = 'efb50993780079460b0cbed1363e2166a2de1d9f'
 ARCHIVE_SHA256 = '5b05ce7ba5296fa46e666852bf108ab5af121bf577f8043787e2d2c252d8f109'
-METADATA_SHA256 = 'ed4c1009d32150597b808eb69f105955b1df79207e6547c5c3969291c2e114fd'
+METADATA_SHA256 = 'eaf04799172775f86c0e4400023ef70ea3bb513df5468a976d9a2906757e1ca0'
 PATCH = ROOT / 'native/omarchy/patches/hyprland-gpu-recovery-v4.patch'
 METADATA = PATCH.with_suffix('.json')
 MODULES = ROOT / 'native/omarchy/watchdog'
-POLICY_DEST = 'start/src/helpers/LoopyGpuRecovery.hpp'
+POLICY_DEST = 'start/src/helpers/OmaroidGpuRecovery.hpp'
 RECEIPT = 'loopy-watchdog-source-receipt.json'
 DEPENDENCIES = ('tools/build_omarchy_graphics.py', 'tools/prepare_omarchy.py')
 
@@ -40,16 +40,16 @@ def inputs():
         raise ValueError('Watchdog source identity mismatch')
     verify_file(PATCH, metadata['patch_sha256'])
     if set(metadata['added_files']) != {POLICY_DEST} or metadata['added_file_inputs'] != {
-            POLICY_DEST: 'native/omarchy/watchdog/LoopyGpuRecovery.hpp'}:
+            POLICY_DEST: 'native/omarchy/watchdog/OmaroidGpuRecovery.hpp'}:
         raise ValueError('Separate watchdog policy input required')
-    verify_file(MODULES / 'LoopyGpuRecovery.hpp', metadata['added_files'][POLICY_DEST])
+    verify_file(MODULES / 'OmaroidGpuRecovery.hpp', metadata['added_files'][POLICY_DEST])
     return metadata
 
 
 def apply_recovery_patch(source, patch, metadata):
     # The shared canonical Hyprland patch helper remains unchanged. Its addition
     # namespace is frozen; this isolated component verifies/copies its own policy.
-    policy = MODULES / 'LoopyGpuRecovery.hpp'
+    policy = MODULES / 'OmaroidGpuRecovery.hpp'
     verify_file(policy, metadata['added_files'][POLICY_DEST])
     target = Path(source) / POLICY_DEST
     if target.exists() or target.is_symlink():

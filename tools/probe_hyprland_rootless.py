@@ -17,7 +17,7 @@ from tools.probe_omarchy_shell import prepare_shell, shell_command, shell_ready
 
 BUILD = Path("/var/tmp/loopy-hyprland-case-sensitive")
 LIBRARY = Path("/var/tmp/loopy-aquamarine-configured")
-PARENT = Path("/var/tmp/loopy-omarchy-target/debug/examples/omarchy_parent")
+PARENT = Path("/var/tmp/omaroid-target/debug/examples/omarchy_parent")
 
 
 def stop(process):
@@ -121,7 +121,7 @@ def main():
                 client_env = dict(env, WAYLAND_DISPLAY=inner_socket.name)
                 input_marker = runtime / "owned-input.txt"
                 input_after_shell = runtime / "owned-input-after-shell.txt"
-                client = subprocess.Popen(["foot", "--config", str(foot_config), "--app-id", "loopy-owned-fixture", "--title", "Loopy owned probe", "/bin/sh", "-c", "printf 'LOOPY_OMARCHY_OWNED_FIXTURE\\n\\033[?1000h\\033[?1006h'; read -r reply; printf '%s' \"$reply\" > \"$1\"; printf '\\033[?1000l\\033[?1006l'; read -r waiting; printf '%s' \"$waiting\" > \"$2\"; read -r third", "loopy-fixture", str(input_marker), str(input_after_shell)], env=client_env, stdout=client_log, stderr=subprocess.STDOUT, start_new_session=True)
+                client = subprocess.Popen(["foot", "--config", str(foot_config), "--app-id", "loopy-owned-fixture", "--title", "Loopy owned probe", "/bin/sh", "-c", "printf 'OMAROID_OWNED_FIXTURE\\n\\033[?1000h\\033[?1006h'; read -r reply; printf '%s' \"$reply\" > \"$1\"; printf '\\033[?1000l\\033[?1006l'; read -r waiting; printf '%s' \"$waiting\" > \"$2\"; read -r third", "loopy-fixture", str(input_marker), str(input_after_shell)], env=client_env, stdout=client_log, stderr=subprocess.STDOUT, start_new_session=True)
                 deadline = time.monotonic() + 4
                 clients = []
                 while not clients or not clients[0].get("mapped", False):
@@ -141,7 +141,7 @@ def main():
                 while not input_marker.is_file() and time.monotonic() < deadline:
                     time.sleep(0.02)
                 actual_input = input_marker.read_text() if input_marker.is_file() else ""
-                result["synthetic_terminal_input"] = actual_input.endswith("loopy")
+                result["synthetic_terminal_input"] = actual_input.endswith("omaroid")
                 result["synthetic_terminal_left_press_release"] = bool(re.fullmatch(
                     r"\x1b\[<0;\d+;\d+M\x1b\[<0;\d+;\d+mloopy", actual_input))
                 keyboard = []
@@ -200,7 +200,7 @@ def main():
                         deadline = time.monotonic() + 2
                         while not input_after_shell.is_file() and time.monotonic() < deadline:
                             time.sleep(0.02)
-                        result["input_after_shell_popups_closed"] = input_after_shell.is_file() and input_after_shell.read_text() == "loopy"
+                        result["input_after_shell_popups_closed"] = input_after_shell.is_file() and input_after_shell.read_text() == "omaroid"
                         time.sleep(0.3)
                         stop(shell)
                 time.sleep(0.3)

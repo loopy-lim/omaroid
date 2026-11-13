@@ -16,9 +16,9 @@ import omarchy_proot as guard
 
 JOURNAL = 'video-direct.json'
 SUPPORT = {
-    'loopy-video-direct': ('usr/local/bin/loopy-video-direct', 0o755,
+    'omaroid-video-direct': ('usr/local/bin/omaroid-video-direct', 0o755,
         '640db255c3f296882ea79f5e344ff5bc8576c9f4219cc90f3fecc7b9da4e1413'),
-    'loopy-video-direct.desktop': ('home/omarchy/.local/share/applications/loopy-video-direct.desktop', 0o644,
+    'omaroid-video-direct.desktop': ('home/omarchy/.local/share/applications/omaroid-video-direct.desktop', 0o644,
         'a657796d61dd9d96fa1d4c9267c73b6d090afee633a1dcc37d9f02a632f56b26'),
 }
 NOFOLLOW = os.O_NOFOLLOW | os.O_CLOEXEC
@@ -92,9 +92,9 @@ def install(home, prefix):
     fd, locks = None, []
     try:
         home, prefix = Path(home).resolve(strict=True), Path(prefix).resolve(strict=True)
-        root = home / '.local/share/loopy-omarchy'
+        root = home / '.local/share/omaroid'
         rootfs = prefix / 'var/lib/proot-distro/containers' / base.CONTAINER / 'rootfs'
-        fd = base.walk(home, '.local/share/loopy-omarchy')
+        fd = base.walk(home, '.local/share/omaroid')
         require(fd is not None and stat.S_IMODE(os.fstat(fd).st_mode) == 0o700)
         before = installed_base(root, fd, home, prefix)
         for name in ('install.lock', 'runtime-control.lock'): locks.append(adapters.lock(fd, name))

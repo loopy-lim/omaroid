@@ -23,7 +23,7 @@ import time
 import paramiko
 
 IDENTITY = 'loopy-fixture'
-COMMAND = b'loopy-remote-witness'
+COMMAND = b'omaroid-remote-witness'
 
 
 class FixtureRequest(paramiko.ServerInterface):

@@ -6,7 +6,7 @@
 
 ## 최종 납품 APK
 
-현재 APK는 WebKitGTK 2.48.1-r1·PyGObject 3.52.3-r1로 실제 HTML·JavaScript·네트워크·저장 기능을 실행한다. 제품 화면은 [browser.py](../guest/desktop/usr/local/lib/loopy/browser.py)의 188행 GTK 창이며 주소·검색, 뒤/앞 이동, 새로고침, 탭과 단축키를 관리한다. `Ctrl+L/T/W/R`, `Ctrl+Tab`, `Alt+Left/Right`를 GTK 기본 WebView 처리보다 먼저 다룬다. 주소를 확정하면 페이지로 포커스를 옮기고 탭 변경 후 주소·제목을 갱신한다. 탭 제목은 최소 14글자 폭으로 표시해 `…`만 남던 화면을 수정했다. 쿠키·웹 데이터는 HOME/XDG의 `loopy-browser` 경로에 저장하고 기존 Firefox·MiniBrowser 프로필을 삭제하지 않는다.
+현재 APK는 WebKitGTK 2.48.1-r1·PyGObject 3.52.3-r1로 실제 HTML·JavaScript·네트워크·저장 기능을 실행한다. 제품 화면은 [browser.py](../guest/desktop/usr/local/lib/omaroid/browser.py)의 188행 GTK 창이며 주소·검색, 뒤/앞 이동, 새로고침, 탭과 단축키를 관리한다. `Ctrl+L/T/W/R`, `Ctrl+Tab`, `Alt+Left/Right`를 GTK 기본 WebView 처리보다 먼저 다룬다. 주소를 확정하면 페이지로 포커스를 옮기고 탭 변경 후 주소·제목을 갱신한다. 탭 제목은 최소 14글자 폭으로 표시해 `…`만 남던 화면을 수정했다. 쿠키·웹 데이터는 HOME/XDG의 `omaroid-browser` 경로에 저장하고 기존 Firefox·MiniBrowser 프로필을 삭제하지 않는다.
 
 호스트 시험 **140/140**, 코드 파일 **195개·최대 499행**이다. 네이티브 시험 36개는 변경하지 않은 동일 컴포넌트의 결과이며 현재 APK의 포함 해시도 대조했다. DNS 수정 직후 9605 APK의 [HTTPS 단독 시험](validation/2026-10-06-dns-placeholder-https-vm/receipt.json) **1/1**은 보존하며, [최종 81d5 APK 전체 VM 시험](validation/2026-10-06-desktop-apps-ui-delivery-vm/receipt.json)은 **19/19**다. 이전 d318 APK 전체 시험은 **18/19**였고 HTTPS만 실패했다. 이 기록은 [이전 WebKit 영수증](validation/2026-10-06-webkit-desktop-final-vm/receipt.json)에 보존한다.
 
