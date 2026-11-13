@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Termux:X11 Thread-1 3-axis counters, one 5-second window",
+  "type": "object",
+  "required": ["window_index", "window_seconds", "axes"],
+  "additionalProperties": false,
+  "properties": {
+    "window_index": { "type": "integer", "minimum": 0 },
+    "window_seconds": { "const": 5 },
+    "thread": {
+      "type": "object",
+      "description": "Thread-1 identity snapshot at window start (observation only, not a counter).",
+      "additionalProperties": false,
+      "properties": {
+        "tid": { "type": "integer" },
+        "comm": { "type": "string" }
+      }
+    },
+    "axes": {
+      "type": "object",
+      "required": ["ahb_present_management", "upload", "fence_wait"],
+      "additionalProperties": false,
+      "properties": {
+        "ahb_present_management": {
+          "type": "object",
+          "description": "Axis 1: present attempt branches (lorieTryScheduleGpuCopy, InitOutput.c:911-1013) and AHB lifetime calls. Branch keys map 1:1 to the six gpuCopyAttempts++ sites.",
+          "required": ["present_attempts", "present_branch_counts", "present_branch_us", "ahb_release_calls", "ahb_release_us", "ahb_handle_receive_calls", "ahb_handle_receive_us"],
+          "additionalProperties": false,
+          "properties": {
+            "present_attempts": {
+              "$ref": "#/$defs/counter",
+              "description": "Total attempts (= sum of the six branch counters); parity with the existing 5s gpuCopyAttempts statistic."
+            },
+            "present_branch_counts": {
+              "type": "object",
+              "required": ["no_gpu_copy_disabled_or_legacy", "no_renderer_or_connection", "not_gpu_sampleable", "rects_out_of_range", "copy_queue_full", "offloaded"],
+              "additionalProperties": false,
+              "properties": {
+                "no_gpu_copy_disabled_or_legacy": { "$ref": "#/$defs/counter", "description": "InitOutput.c:923 gpuPresentDisabled || root.legacyDrawing." },
+                "no_renderer_or_connection": { "$ref": "#/$defs/counter", "description": "InitOutput.c:929 !lorieConnectionAlive() || !lorieRendererAvailable()." },
+                "not_gpu_sampleable": { "$ref": "#/$defs/counter", "description": "InitOutput.c:935 lorieEnsureGpuSampleable(src or dst) failed." },
+                "rects_out_of_range": { "$ref": "#/$defs/counter", "description": "InitOutput.c:959 numRects <= 0 or > LORIE_GPU_COPY_MAX_RECTS." },
+                "copy_queue_full": { "$ref": "#/$defs/counter", "description": "InitOutput.c:966 writeIndex - readIndex >= LORIE_GPU_COPY_QUEUE_CAPACITY." },
+                "offloaded": { "$ref": "#/$defs/counter", "description": "InitOutput.c:1011 success path; gpuCopyOffloads parity." }
+              }
+            },
+            "present_branch_us": {
+              "type": "object",
+              "description": "CLOCK_MONOTONIC microseconds spent per branch (same six keys as present_branch_counts).",
+              "required": ["no_gpu_copy_disabled_or_legacy", "no_renderer_or_connection", "not_gpu_sampleable", "rects_out_of_range", "copy_queue_full", "offloaded"],
+              "additionalProperties": false,
+              "properties": {
+                "no_gpu_copy_disabled_or_legacy": { "$ref": "#/$defs/counter" },
+                "no_renderer_or_connection": { "$ref": "#/$defs/counter" },
+                "not_gpu_sampleable": { "$ref": "#/$defs/counter" },
+                "rects_out_of_range": { "$ref": "#/$defs/counter" },
+                "copy_queue_full": { "$ref": "#/$defs/counter" },
+                "offloaded": { "$ref": "#/$defs/counter" }
+              }
+            },
+            "ahb_release_calls": { "$ref": "#/$defs/counter" },
+            "ahb_release_us": { "$ref": "#/$defs/counter" },
+            "ahb_handle_receive_calls": { "$ref": "#/$defs/counter" },
+            "ahb_handle_receive_us": { "$ref": "#/$defs/counter" }
+          }
+        },
+        "upload": {
+          "type": "object",
+          "description": "Axis 2: LorieBuffer_attachToGL EGLImage import (buffer.c:448/456) vs LorieBuffer_bindTexture glTexSubImage2D raw FD CPU upload (buffer.c:464-470) branch counts and bytes.",
+          "required": ["eglimage_imports", "eglimage_import_us", "rawfd_texture_uploads", "rawfd_texture_upload_us", "rawfd_upload_bytes"],
+          "additionalProperties": false,
+          "properties": {
+            "eglimage_imports": { "$ref": "#/$defs/counter" },
+            "eglimage_import_us": { "$ref": "#/$defs/counter" },
+            "rawfd_texture_uploads": { "$ref": "#/$defs/counter" },
+            "rawfd_texture_upload_us": { "$ref": "#/$defs/counter" },
+            "rawfd_upload_bytes": { "$ref": "#/$defs/counter" }
+          }
+        },
+        "fence_wait": {
+          "type": "object",
+          "description": "Axis 3: fence/sync wait sites in the present path and xshmfence. Exact functions are fixed at build time after source diff (README section 2 gate).",
+          "required": ["fence_waits", "fence_wait_us"],
+          "additionalProperties": false,
+          "properties": {
+            "fence_waits": { "$ref": "#/$defs/counter" },
+            "fence_wait_us": { "$ref": "#/$defs/counter" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "counter": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Monotonic non-negative accumulation within one window. Microsecond fields use CLOCK_MONOTONIC deltas."
+    }
+  }
+}
