@@ -1,6 +1,6 @@
 """Install one pinned Omarchy bundle without executing its installer or runtime.
 
-Guest rootfs extraction belongs to PRoot-Distro 5.8; its absolute symlinks are
+Guest rootfs extraction belongs to PRoot-Distro 5.8+; its absolute symlinks are
 never extracted on the host here. An uncertain install is retained and refused.
 """
 import argparse
@@ -401,7 +401,8 @@ def install(archive, home, prefix, *, sources=None):
         version = subprocess.run([str(query), '-W', '-f=${Version}', 'proot-distro'], shell=False, env=env, stdin=subprocess.DEVNULL,
                                  capture_output=True, text=True, timeout=10, check=False)
         require(version.returncode == 0 and len(version.stdout) <= 128
-                and re.fullmatch(r'5\.8(?:\.[0-9]+)?(?:-[0-9]+)?', version.stdout.strip()), 'omarchy-proot-version')
+                and re.fullmatch(r'5\.(?:[89]|[1-9][0-9]+)(?:\.[0-9]+)?(?:-[0-9]+)?', version.stdout.strip()),
+                'omarchy-proot-version')
         if row['phase'] == 'NEW':
             row['phase'] = 'STAGING'
             save(root_fd, row)
