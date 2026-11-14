@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "recorded_at": "2026-11-13T16:18:00.588526+00:00",
+  "kit": {
+    "archive": "Omaroid-Termux-native-setup-20261009-08.tar.gz",
+    "archiveSHA256": "3065a167a117607f561c87ff0e005096d11000bc5afa4530f90551dd4e28d388"
+  },
+  "bundle": {
+    "sha256": "7e9f1cd67533bc0d3988b5cb3831aef52f1527dd90391d9f868ed9345021cdb2",
+    "pinnedMatch": true
+  },
+  "install": {
+    "exit_code": 0,
+    "phase": "INSTALLED",
+    "workflow": "skipped-personal-profile",
+    "log": "omaroid-setup-08-install.log"
+  },
+  "lifecycle": [
+    {
+      "action": "doctor",
+      "result": "stopped/no-owned-session (fresh install, expected)"
+    },
+    {
+      "action": "start#1",
+      "result": "ready; display :20 1920x1280@60kHz; xReady+hyprlandReady+audioReady(aaudio)+androidSettingsReady",
+      "note": "first start attempt failed runtime-directory-existing; stale /data/data/com.termux/lr/owner.json from prior generation removed after verifying root-stamp mismatch (old [65084,963373,10323] vs current [65084,122754,10323]) and zero owned processes"
+    },
+    {
+      "action": "stop",
+      "result": "stopped; terminationConfirmed=true"
+    },
+    {
+      "action": "start#2",
+      "result": "ready; token rotated; all readiness flags true"
+    }
+  ],
+  "visual": {
+    "screenshot_first_start": "desktop-first-start.png",
+    "screenshot_restarted": "desktop-restarted.png",
+    "observed": "Hyprland session rendering: waybar top bar with clock 11-14, terminal with omaroid welcome ASCII art"
+  },
+  "notes": [
+    "shellReady field is a hardcoded False in omarchy_runtime.py:275 status response (not a health signal)",
+    "graphics field states physical FPS/input latency not measured"
+  ],
+  "privacy": "Raw device receipts and identifiers omitted."
+}

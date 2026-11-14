@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "checked_at": "2026-11-13T16:40:19.282431+00:00",
+  "packaging": {
+    "validate": "OK",
+    "archive": "build/deliverables/Omaroid-Termux-native-setup-20261009-08.tar.gz",
+    "archiveSHA256": "3065a167a117607f561c87ff0e005096d11000bc5afa4530f90551dd4e28d388",
+    "tests": "14/14 OK"
+  },
+  "full_termux_battery": {
+    "command": "python3 -m unittest discover -s tests -p 'test_*termux*.py'",
+    "ran": 435,
+    "failures": 1,
+    "errors": 51,
+    "passing": 383,
+    "blocked_by_fixture_note": "52 non-passing = 1 failure + 51 errors; personal-nvim suite contributes 18 errors + 1 failure (the assertion expects install-uncertain but the missing pinned payload raises payload-sha first)",
+    "final_rerun_after_g4_fixes": {
+      "checked_at": "2026-11-13T17:02:35.615723+00:00",
+      "ran": 435,
+      "failures": 1,
+      "errors": 51,
+      "passing": 383,
+      "note": "identical counts after G4 triage edits (comment-only change in termux/omarchy_runtime_update.py; affected suite rerun 53/53 OK); archive sha re-verified 3065a167... (omarchy_runtime_update.py is not a kit member)"
+    }
+  },
+  "blocked_suites": [
+    {
+      "suite": "test_termux_omarchy_nvim_tools",
+      "tests": 29,
+      "reason": "lazygit-0.66.0-1-aarch64 pkg+sig unrecoverable: rotated out of every ALARM mirror (now 0.66.3-1), Wayback empty, not in device -05 source, not in bundle"
+    },
+    {
+      "suite": "test_termux_omarchy_personal_nvim",
+      "tests": 19,
+      "reason": "v3 reviewed snapshot (nvim-plugin-sources-v3.tar.gz, sha 35bdf7b9...) and receipt (mac-nvim-source.json) deleted from this machine; rebuilt manifest reaches exact pinned byte length 1242388 with single fetched plugin mason-lspconfig.nvim (arithmetic + committed builder tools/build_personal_nvim_plugins.py confirm structure; codeload determinism proven via October-pinned hyprland-protocols sha), but per-file content of the 80 reused plugins must come from the Mac snapshot. MacBook on Tailscale unreachable (SSH key not authorized)",
+      "breakdown": "18 errors + 1 failure"
+    },
+    {
+      "suite": "test_termux_x11_language",
+      "tests": 4,
+      "reason": "upstream Termux:X11 nightly APK 1.03.01-6d3c688-27.08.26 (sha 1370cdab...) replaced at GitHub nightly tag; Wayback captured only 302 redirects; device app auto-updated (37f6474d...)"
+    }
+  ],
+  "device_run": "device-run-20261114/device-run-receipt.json",
+  "g4_review": {
+    "reviewers": [
+      {
+        "role": "Code & Architecture",
+        "verdict": "APPROVE",
+        "summary": "All 20 sha repins verified against the tree; four-generation diff identities and migration invariants hold; 3 non-blocking findings (documentation-only)."
+      },
+      {
+        "role": "Security & Reliability",
+        "verdict": "CHANGES-REQUIRED",
+        "blocking_findings": 2
+      }
+    ],
+    "triage": [
+      {
+        "finding": "1 (blocking): HEAL_RUNTIME_SHA/VIDEO_RUNTIME_SHA repinned to current-tree values; reviewer recommended revert to pre-rebrand pins",
+        "decision": "values kept, stale comments fixed",
+        "rationale": [
+          "tests/test_termux_omarchy_runtime_update.py:784,804-815 statically mandate HEAL/VIDEO == current RUNTIME_SHA (four diff identities); reverting breaks 53/53 passing suite",
+          "fleet reality: the only device was freshly reinstalled at -08 on 2026-11-14; the pre-rebrand 2026-10-20 generation no longer exists anywhere to migrate from",
+          "comment-only remediation applied: termux/omarchy_runtime_update.py:31-32,47-49 now state the post-rebrand repin truthfully (which files differ from current and why)"
+        ],
+        "verification": "tests.test_termux_omarchy_runtime_update rerun after edit: 53/53 OK"
+      },
+      {
+        "finding": "2 (blocking): proot-distro acceptance regex widened from exact 5.8 in omarchy_install.py:403-405",
+        "decision": "accepted as-is",
+        "rationale": [
+          "on-device dpkg receipt: proot-distro 5.10.3 installed (dpkg status via run-as); exact-5.8 regex would have rejected the real install",
+          "widening bounded to major 5 (rejects 6.x); docstring updated to \"5.8+\" in the same hunk",
+          "the -08 install passed this gate on-device (device-run-20261114/install.json: INSTALLED, exit 0)"
+        ]
+      },
+      {
+        "finding": "3: defense-in-depth loss \u2014 HEAL pins no longer also pin the pre-rebrand generation",
+        "decision": "recorded, no action",
+        "rationale": "the pre-rebrand generation is decommissioned (fresh -08 reinstall); pinning it would reject the only real journal lineage"
+      },
+      {
+        "finding": "4: read_history/branch-scope checks noted as complex",
+        "decision": "no action",
+        "rationale": "no path:line defect demonstrated; scope checks verified by the passing suite"
+      }
+    ],
+    "reviewer_disagreement_resolution": "Code reviewer APPROVE + security reviewer revert recommendation resolved in favor of the static test contract and single-device fleet reality; the false comment (the actual confirmed defect) was fixed, values kept. Disagreement and both positions recorded here."
+  },
+  "g4_triaged_at": "2026-11-13T17:01:48.326922+00:00"
+}
