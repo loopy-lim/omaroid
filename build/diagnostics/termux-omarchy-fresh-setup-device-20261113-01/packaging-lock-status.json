@@ -1,0 +1,275 @@
+{
+  "schema": 1,
+  "checked_at": "2026-11-13T15:05:39.173071+00:00",
+  "catalog": "third_party/termux-omarchy-setup-20261009-08.lock.json",
+  "kit": "Omaroid-Termux-native-setup-20261009-08",
+  "total": 115,
+  "ok": 89,
+  "missing": [
+    {
+      "name": "input-config-manifest.json",
+      "status": "missing",
+      "source": "build/deliverables/Omarchy-Hangul-input-config-20261009-01/input-config-manifest.json",
+      "want_bytes": 843,
+      "want_sha256": "319dcdfb751420c69a0b55fca7d1dbb94d4c1e71b078957f6ab56d62f1b54fea"
+    },
+    {
+      "name": "provenance/ime-preparation.json",
+      "status": "missing",
+      "source": "build/deliverables/Omarchy-Hangul-input-packages-20261009-01/preparation-receipt.json",
+      "want_bytes": 3869,
+      "want_sha256": "369b01a76974bb60afa72b0d24fda15705ef1ce1f2ac631a0ba31ad10434c76a"
+    },
+    {
+      "name": "provenance/proot-build-receipt.json",
+      "status": "missing",
+      "source": "build/diagnostics/termux-omarchy-proot-private-runpath-build-20261009-01/build-receipt.json",
+      "want_bytes": 32348,
+      "want_sha256": "58055543e598f988f1adaffb849fdece612134d34ff582e47c2e227375352490"
+    },
+    {
+      "name": "provenance/proot-guard-update-kit02.json",
+      "status": "missing",
+      "source": "build/diagnostics/termux-omarchy-proot-guard-update-kit-20261009-02/provenance.json",
+      "want_bytes": 1925,
+      "want_sha256": "043e0527f88095ac4f5ef0f55fb755abb983c4f03cee334f340c8abebe093299"
+    },
+    {
+      "name": "provenance/tools-archives.json",
+      "status": "missing",
+      "source": "build/diagnostics/termux-omarchy-tools-archives-20261009-02/manifest.json",
+      "want_bytes": 12536,
+      "want_sha256": "dfa6460e4c3a33d7fd05c7637ee565ded2a396b0143da9b1635fbb41f8fcb770"
+    }
+  ],
+  "sha_mismatch": [
+    {
+      "name": "omarchy.py",
+      "status": "sha_mismatch",
+      "source": "termux/omarchy.py",
+      "want_bytes": 4048,
+      "want_sha256": "304996e5d33c770a4d9cf2c28c6309bc0843af9d283b99a50d93d0e88707909f",
+      "actual_bytes": 5291,
+      "actual_sha256": "ac702d2681dcdd7c297bffdb5039ec857ae7a5382baf193b953de307701183b3"
+    },
+    {
+      "name": "omarchy_android.py",
+      "status": "sha_mismatch",
+      "source": "termux/omarchy_android.py",
+      "want_bytes": 9146,
+      "want_sha256": "efb681f01380e55992838ca0178db801fc9ac06db3ec4ccb9c4216fad854584d",
+      "actual_bytes": 24635,
+      "actual_sha256": "5361d7f38cdfb0dd7045630a73543e765f316e73bf54f00f3539120bedb279cf"
+    },
+    {
+      "name": "omarchy_android_client.py",
+      "status": "sha_mismatch",
+      "source": "termux/omarchy_android_client.py",
+      "want_bytes": 5827,
+      "want_sha256": "d564423e4ed197b88737662b0d8b90f61d65d34ba2ac3d467508ab5a64a63f9b",
+      "actual_bytes": 9277,
+      "actual_sha256": "e0daa3e8cb5114403641ee6e23087b41655c6ecf9365247f21d84313a0d17cd0"
+    },
+    {
+      "name": "omarchy_audio.py",
+      "status": "sha_mismatch",
+      "source": "termux/omarchy_audio.py",
+      "want_bytes": 4509,
+      "want_sha256": "3cebf98a8ee56f4b37a8edc2ccba8a481b303589d6dc4f188797f9309e7fe105",
+      "actual_bytes": 4564,
+      "actual_sha256": "eac4f59d05d203e86c34668f1393d0053e2a8888f6f994d539fca29c43a8b48d"
+    },
+    {
+      "name": "omarchy_boot.py",
+      "status": "sha_mismatch",
+      "source": "termux/omarchy_boot.py",
+      "want_bytes": 5144,
+      "want_sha256": "2966eeaf3b02c593a2638f2a13f0e3c069c43899e6da66b5bab37991b38f0203",
+      "actual_bytes": 5368,
+      "actual_sha256": "f7b10200f58f84922d1d993ace12e24c1f31e0d03f725c29871039c7ae0e3559"
+    },
+    {
+      "name": "omarchy_commands.py",
+      "status": "sha_mismatch",
+      "source": "termux/omarchy_commands.py",
+      "want_bytes": 5448,
+      "want_sha256": "81dd805e093d061f8159b2953fd2ebde553d90e10f31fe94412610e4ddc167fd",
+      "actual_bytes": 7933,
+      "actual_sha256": "07d53151b24165bfb1a6d9d9c3f305bdbacba89e4e989ad4b9a67d8878be09c6"
+    },
+    {
+      "name": "omarchy_guest_install.py",
+      "status": "sha_mismatch",
+      "source": "termux/omarchy_guest_install.py",
+      "want_bytes": 14713,
+      "want_sha256": "2a4a86b404924e12112eb76b80dffdc2aaadc485417d6c87241f18327bd0dbb2",
+      "actual_bytes": 14701,
+      "actual_sha256": "bd1bfd1272c67d598521eded25bdc2b62ec304e47f9b306356a91cf1e7108aad"
+    },
+    {
+      "name": "omarchy_host_install.py",
+      "status": "sha_mismatch",
+      "source": "termux/omarchy_host_install.py",
+      "want_bytes": 14922,
+      "want_sha256": "b1ed9ec3be2cd805275617c3d5786ad733b2c9125cd4b49ba4e0e9286962cb2e",
+      "actual_bytes": 14910,
+      "actual_sha256": "9c1a2cc267362fa1662dcf56e9c325cec3110b69f216ab2476e48d4ecdb0de03"
+    },
+    {
+      "name": "omarchy_input.py",
+      "status": "sha_mismatch",
+      "source": "termux/omarchy_input.py",
+      "want_bytes": 7831,
+      "want_sha256": "baa102398d8b1525f5061eaccf27bad84b668d57e7875a59758eeda999df3389",
+      "actual_bytes": 8195,
+      "actual_sha256": "9f05c692f2c387809d854bc3da0036b2c4c85e661e410be996b0a58328fb5fca"
+    },
+    {
+      "name": "omarchy_input_install.py",
+      "status": "sha_mismatch",
+      "source": "termux/omarchy_input_install.py",
+      "want_bytes": 4662,
+      "want_sha256": "a6f08ffd43a3ee7aaed24d13c2ac0850bbd152a413429fa9d94547ba2e504ab4",
+      "actual_bytes": 4650,
+      "actual_sha256": "f2644925c1936e300332e69076a528d82e26bdbe1e88d07af1a6b1b76a3837cb"
+    },
+    {
+      "name": "omarchy_install.py",
+      "status": "sha_mismatch",
+      "source": "termux/omarchy_install.py",
+      "want_bytes": 22997,
+      "want_sha256": "35d7e721f607de81f9f4ffde6b26e9d8fecd0c07b332c753558e4af4f8831968",
+      "actual_bytes": 23003,
+      "actual_sha256": "d35dadbb008ea6fcfd7a33b267f36eb0493dc6816337591620d7efbd5ce0faf7"
+    },
+    {
+      "name": "omarchy_machine_id.py",
+      "status": "sha_mismatch",
+      "source": "termux/omarchy_machine_id.py",
+      "want_bytes": 11130,
+      "want_sha256": "c8457408b8d304cc14b7302295a3a5583d8e8d24a6ebd574ea50e7fe321953c6",
+      "actual_bytes": 11118,
+      "actual_sha256": "49bfc1debab7508e1ae0beb404fffc6792b73996c4ba2f4ca9070c11f5aea226"
+    },
+    {
+      "name": "omarchy_proot.py",
+      "status": "sha_mismatch",
+      "source": "termux/omarchy_proot.py",
+      "want_bytes": 3287,
+      "want_sha256": "4240de2a165af00be564f449c047a0e46614f4e9f4e1943756aa5d20f6e4d03a",
+      "actual_bytes": 5718,
+      "actual_sha256": "afc958c73a4cdf9298b270f18639dcd298a9c46ce4fbe04250706b7d151ad19d"
+    },
+    {
+      "name": "omarchy_proot_install.py",
+      "status": "sha_mismatch",
+      "source": "termux/omarchy_proot_install.py",
+      "want_bytes": 6367,
+      "want_sha256": "038cc7368f07eb056f6b1c726f6211d5800296e7fcb261eda9abaf91c4590288",
+      "actual_bytes": 6355,
+      "actual_sha256": "235806ae0b239c336ea9a6dd16879d47c8c0ac86a4ae94ca869b6e1935d2c008"
+    },
+    {
+      "name": "omarchy_resources.py",
+      "status": "sha_mismatch",
+      "source": "termux/omarchy_resources.py",
+      "want_bytes": 17104,
+      "want_sha256": "82cbc34975216e8cc08a61fb466d878deb129cb86f6ecff1303d2cc9dffc93d2",
+      "actual_bytes": 18629,
+      "actual_sha256": "e3276fcdd7af97cdc7286d7f694cac5bf9eff2d7b87dda679f661ef52499fff3"
+    },
+    {
+      "name": "omarchy_runtime.py",
+      "status": "sha_mismatch",
+      "source": "termux/omarchy_runtime.py",
+      "want_bytes": 27921,
+      "want_sha256": "9505572efb220dc4c24d7e77a49c54cdb49b1abcccb88abcb95625653ca3f855",
+      "actual_bytes": 30646,
+      "actual_sha256": "69aca5d37cf5e9a4e959ae0d01df521f3b6cb8b98f1930f129431430bffc90d6"
+    },
+    {
+      "name": "omarchy_setup.py",
+      "status": "sha_mismatch",
+      "source": "termux/omarchy_setup.py",
+      "want_bytes": 5671,
+      "want_sha256": "64e9ce6ddbc1e0858d962f9700ac822a3412d0ed48bd719d057e48931671f970",
+      "actual_bytes": 5658,
+      "actual_sha256": "7a19a3d645081e6cd3b5e3cc804d0562ac52716272c579c4b4b66e1a5f905ade"
+    },
+    {
+      "name": "omarchy_tools_install.py",
+      "status": "sha_mismatch",
+      "source": "termux/omarchy_tools_install.py",
+      "want_bytes": 9471,
+      "want_sha256": "cada397dfb0ebc3084de5e1e2a0ea7c9462d7b80a68d8ca7a22d2a4f30290a11",
+      "actual_bytes": 9459,
+      "actual_sha256": "3cb1989b8fb8ed1ac22ab5974d272aaa1be00cec8bfbb6e4b73f2e43b800df84"
+    },
+    {
+      "name": "processes.py",
+      "status": "sha_mismatch",
+      "source": "termux/processes.py",
+      "want_bytes": 14393,
+      "want_sha256": "01b6307fb529348bd72666c3cb014a16c6e09df2f90deb3a79e2f2010d31c49e",
+      "actual_bytes": 17076,
+      "actual_sha256": "cda6028651ccb08a55bacf91c68186e4e9189bf9456cfd79ca587f354d3c946e"
+    },
+    {
+      "name": "workflow-manifest.json",
+      "status": "sha_mismatch",
+      "source": "build/diagnostics/termux-omarchy-workflow-payload-20261009-02/workflow-manifest.json",
+      "want_bytes": 2672,
+      "want_sha256": "f4cc517629fe3f084a29ef519a0c2458ecde87b92ada5f229291fe0809024fd4",
+      "actual_bytes": 2672,
+      "actual_sha256": "74f20e68ac2e3a632306c1379f927cabc01ab8a7d46ba71213d1e40c1f863d08"
+    },
+    {
+      "name": "workflow-payload.tar",
+      "status": "sha_mismatch",
+      "source": "build/diagnostics/termux-omarchy-workflow-payload-20261009-02/workflow-payload.tar",
+      "want_bytes": 71680,
+      "want_sha256": "3555aa327cbb1327bb5a167b208b894c44c74bfa3065844d5f8560b603a3d486",
+      "actual_bytes": 71680,
+      "actual_sha256": "f6227b03cc7a24b946b615589bfb1ddf7ddede999da8fe42de4697c6bce0c5cf"
+    }
+  ],
+  "blockers": [
+    {
+      "id": "frozen-setup08-archive",
+      "path": "build/deliverables/Omaroid-Termux-native-setup-20261009-08.tar.gz",
+      "sha256": "e6e1c4805d3be31a4f22efb31b2e5b73a1d3ae51604ea7bb4ff208dc75335d0f",
+      "why": "test_package_termux_omarchy_setup setUpClass requires this exact archive; also contains locked advanced runtime sources"
+    },
+    {
+      "id": "input-config-manifest",
+      "path": "build/deliverables/Omarchy-Hangul-input-config-20261009-01/input-config-manifest.json",
+      "sha256": "319dcdfb751420c69a0b55fca7d1dbb94d4c1e71b078957f6ab56d62f1b54fea",
+      "bytes": 843,
+      "why": "payload reconstructed to exact pin 9f268366\u2026; compact semantic manifest is 843 bytes but SHA does not match \u2014 original bytes not on disk/git/device"
+    },
+    {
+      "id": "provenance-quartet",
+      "paths": [
+        "build/deliverables/Omarchy-Hangul-input-packages-20261009-01/preparation-receipt.json",
+        "build/diagnostics/termux-omarchy-proot-private-runpath-build-20261009-01/build-receipt.json",
+        "build/diagnostics/termux-omarchy-proot-guard-update-kit-20261009-02/provenance.json",
+        "build/diagnostics/termux-omarchy-tools-archives-20261009-02/manifest.json"
+      ],
+      "why": "required by setup08 catalog; absent from workspace"
+    },
+    {
+      "id": "termux-source-drift",
+      "count": 19,
+      "why": "current termux/*.py differ from setup08 lock pins; 15 recoverable from git:0acf0d2/setup05, 4 never present in git (commands/install/resources/runtime)"
+    },
+    {
+      "id": "workflow-02-sha",
+      "why": "on-disk workflow-payload-20261009-02 hashes to setup06 pins (74f20e68/f6227b03), not setup08 pins (f4cc5176/3555aa32)"
+    }
+  ],
+  "recovered_this_session": [
+    "build/deliverables/Omarchy-Hangul-input-config-20261009-01/input-config-payload.tar",
+    "build/deliverables/Omarchy-Hangul-input-packages-20261009-01/ime-manifest.json",
+    "build/deliverables/Omarchy-Hangul-input-packages-20261009-01/{14 pkg+sig files}"
+  ]
+}
