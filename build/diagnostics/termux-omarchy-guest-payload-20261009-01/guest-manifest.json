@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "component": "guest-audio-android-settings",
+  "files": {
+    "usr/local/lib/loopy-omarchy/processes.py": {
+      "sha256": "481f8f22b64a8b99010c3387bb1a494c5cfd67df369454637617673ade217a12",
+      "mode": 384,
+      "before": null
+    },
+    "usr/local/lib/loopy-omarchy/omarchy_audio_guest.py": {
+      "sha256": "b3f361d1d43aef6f2a53595c0fa249821c3f597ad48924aa462dd7b1c083f144",
+      "mode": 384,
+      "before": null
+    },
+    "usr/local/lib/loopy-omarchy/omarchy_android_client.py": {
+      "sha256": "d564423e4ed197b88737662b0d8b90f61d65d34ba2ac3d467508ab5a64a63f9b",
+      "mode": 384,
+      "before": null
+    },
+    "usr/local/bin/omarchy-proot-audio": {
+      "sha256": "046c5c0d23d9c28951d3e4b0f91cf5877f7bbb8cdf6c19bfac3afca1852f7e3b",
+      "mode": 448,
+      "before": null
+    },
+    "usr/local/bin/omarchy-proot-settings": {
+      "sha256": "37ce41e34f95cc03cb2f4046bc0c85e40542efd54f5e769fc3ad921f04f2fdbd",
+      "mode": 448,
+      "before": null
+    },
+    "usr/share/omarchy/shell/Ui/AndroidSettings.qml": {
+      "sha256": "ede7fbb2738acb99bc4775d25d4073945a145bf1e6529532f1c69dd256926beb",
+      "mode": 384,
+      "before": null
+    },
+    "usr/share/omarchy/shell/plugins/panels/network/Panel.qml": {
+      "sha256": "a7386a224dddc320a7793ef00d5dd89653c71a3585bbfc50e5b32f61b9a7255c",
+      "mode": 420,
+      "before": "0f68955cb5123450b7ae4e4a0de7be6f3920a9c0f57b208689aca1a2c16f9532"
+    },
+    "usr/share/omarchy/shell/plugins/panels/bluetooth/Panel.qml": {
+      "sha256": "19c34af3a127f25c6ca4b4d9eeff6ecd99bd550f3d469f08f8a986544ee40caf",
+      "mode": 420,
+      "before": "f51654a00e3bfe5d6ccfd42bbd972d9436f70a27d152baa43ccdcbd8c66e1225"
+    },
+    "usr/share/omarchy/shell/Ui/qmldir": {
+      "sha256": "f4f596ab9fa839f699ee0035a36e2171c17950a2900ffcdbb0c6c585872ef106",
+      "mode": 420,
+      "before": "d6b4ac284aea719458cfdcf66afc18c63b69c20a400317ad307d029865a96886"
+    },
+    "home/omarchy/.config/hypr/looknfeel.lua": {
+      "sha256": "60f6afb0394256404bde1941d86a310135ec0cadbf8de748fcb067532b8d85ec",
+      "mode": 420,
+      "before": "d36d5ae6fe6a3b57424a26295d7b04861fcee4dd54d0403e3be6f5fe729e3273"
+    },
+    "usr/share/omarchy/bin/omarchy-launch-browser": {
+      "sha256": "7d5d96ea43406bf15903a7a650de0113f45974c719a17abb523cab5eb00032bc",
+      "mode": 493,
+      "before": "3db9315b614ec7d58d048e702543f3126321c2b8d8dd659430ca02453e5b1a4b"
+    }
+  }
+}
