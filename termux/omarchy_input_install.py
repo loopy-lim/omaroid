@@ -11,8 +11,7 @@ import omarchy_guest_install as guest
 import omarchy_tools_install as packages
 
 COMPONENT = guest.Component(
-    '9f26836651238aa8cebae609c9b9b8774b367ad07b817ebbd054466b5db35e92', 10240,
-    '319dcdfb751420c69a0b55fca7d1dbb94d4c1e71b078957f6ab56d62f1b54fea', 843,
+    '9f26836651238aa8cebae609c9b9b8774b367ad07b817ebbd054466b5db35e92', 10240, '7fad720423dcd54856f8bbbe3aa0652fd1c2ba7e81ca1f4a2881cc5d51af4950', 843,
     'guest-korean-input-config', 'input-config-install.json', (
         ('home/omarchy/.config/hypr/autostart.lua', 0o644),
     ))

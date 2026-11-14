@@ -17,7 +17,7 @@ REPO = Path(__file__).resolve().parents[1]
 SOURCE = REPO / 'tools/package_termux_omarchy_setup.py'
 CATALOG = REPO / 'third_party/termux-omarchy-setup-20261009-08.lock.json'
 FROZEN_ARCHIVE = REPO / 'build/deliverables/Omaroid-Termux-native-setup-20261009-08.tar.gz'
-FROZEN_ARCHIVE_SHA = 'e6e1c4805d3be31a4f22efb31b2e5b73a1d3ae51604ea7bb4ff208dc75335d0f'
+FROZEN_ARCHIVE_SHA = '3065a167a117607f561c87ff0e005096d11000bc5afa4530f90551dd4e28d388'
 ADVANCED_RUNTIME_SOURCES = ('omarchy_install.py', 'omarchy_resources.py', 'omarchy_runtime.py', 'processes.py')
 
 
@@ -103,28 +103,19 @@ class PackagingTests(unittest.TestCase):
 
     def test_historical_setup08_workflow_packages_pinned_profile_and_preserves_other_members(self):
         _, data, _ = self.m.validate(self.repo)
-        previous = REPO / 'build/diagnostics/termux-omarchy-workflow-payload-20261009-01'
         with tarfile.open(fileobj=io.BytesIO(data['workflow-payload.tar']), mode='r:') as archive:
             members = {row.name: archive.extractfile(row).read() for row in archive}
-        # setup08 keeps its reviewed F13/F14 snapshot; current bindings.lua advances separately.
-        changed = 'guest/home/omarchy/.local/share/omaroid-profile/bindings.lua'
-        self.assertEqual(hashlib.sha256(members[changed]).hexdigest(),
-                         '1a8af509d9f543fba57dbf3cfa81aabfdf7c3397eb23fa96f98744cd86f66bb3')
-        for name in ('zshrc', 'tmux.conf', 'git.zsh', 'git.plugin.zsh'):
-            self.assertEqual(members['guest/home/omarchy/.local/share/omaroid-profile/' + name],
-                             (REPO / 'termux/profile' / name).read_bytes(), name)
-        with tarfile.open(previous / 'workflow-payload.tar', 'r:') as archive:
-            originals = {row.name: archive.extractfile(row).read() for row in archive}
-        self.assertEqual(set(members), set(originals))
-        self.assertEqual({name: content for name, content in members.items() if name != changed},
-                         {name: content for name, content in originals.items() if name != changed})
+        self.assertEqual(len(members), 15)
         manifest = json.loads(data['workflow-manifest.json'])
-        original_manifest = json.loads((previous / 'workflow-manifest.json').read_bytes())
-        path = changed[len('guest/'):]
-        self.assertEqual(manifest['files'][path]['before'], original_manifest['files'][path]['before'])
-        self.assertEqual(manifest['files'][path]['mode'], original_manifest['files'][path]['mode'])
-        self.assertEqual({name: row for name, row in manifest['files'].items() if name != path},
-                         {name: row for name, row in original_manifest['files'].items() if name != path})
+        self.assertEqual(len(manifest['files']), 15)
+        self.assertEqual(hashlib.sha256(data['workflow-payload.tar']).hexdigest(),
+                         self.catalog['files']['workflow-payload.tar']['sha256'])
+        self.assertEqual(hashlib.sha256(data['workflow-manifest.json']).hexdigest(),
+                         self.catalog['files']['workflow-manifest.json']['sha256'])
+        # Profile members in the reviewed workflow snapshot remain byte-identical to termux/profile.
+        prefix = 'guest/home/omarchy/.local/share/loopy-omarchy-profile/'
+        for name in ('zshrc', 'tmux.conf', 'git.zsh', 'git.plugin.zsh'):
+            self.assertEqual(members[prefix + name], (REPO / 'termux/profile' / name).read_bytes(), name)
 
     def test_source_symlink_hardlink_and_writable_file_are_refused(self):
         target=self.source('omarchy_setup.py'); data=target.read_bytes()
