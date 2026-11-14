@@ -28,32 +28,35 @@ PROOT_TEMP_JOURNAL = 'runtime-update-proot-temp.json'
 RESOURCES_JOURNAL = 'runtime-update-resources.json'
 HEAL_JOURNAL = 'runtime-update-heal.json'
 VIDEO_JOURNAL = 'runtime-update-video.json'
-# Generation the heal migration installed (2026-10-20 deploy); the video migration's only predecessor.
+# Post-rebrand repin (fresh -08 device deploy, 2026-11-14): current runtime bytes except
+# the android pair the video migration replaces. The video migration's only predecessor.
 HEAL_RUNTIME_SHA = {
     'omarchy_proot.py': 'afc958c73a4cdf9298b270f18639dcd298a9c46ce4fbe04250706b7d151ad19d',
-    'omarchy_commands.py': '65d1782439d59e4e76c4d97754bfe22c5fd67e521bbf2208bc106fcaccc41d75',
-    'omarchy.py': 'b55fc7245ebf71cd5a70b9291c29604c9834f9cd82aab70a908c4e28d29e5afe',
+    'omarchy_commands.py': '07d53151b24165bfb1a6d9d9c3f305bdbacba89e4e989ad4b9a67d8878be09c6',
+    'omarchy.py': 'ac702d2681dcdd7c297bffdb5039ec857ae7a5382baf193b953de307701183b3',
     'processes.py': 'cda6028651ccb08a55bacf91c68186e4e9189bf9456cfd79ca587f354d3c946e',
-    'omarchy_runtime.py': '012b5037ab00d4e4dc8e28cf5874065cded7edefefa8bf1c1559e2b8b7da868a',
+    'omarchy_runtime.py': '69aca5d37cf5e9a4e959ae0d01df521f3b6cb8b98f1930f129431430bffc90d6',
     'omarchy_resources.py': 'e3276fcdd7af97cdc7286d7f694cac5bf9eff2d7b87dda679f661ef52499fff3',
     'omarchy_boot.py': 'f7b10200f58f84922d1d993ace12e24c1f31e0d03f725c29871039c7ae0e3559',
-    'omarchy_input.py': 'f9178533a1951dcf2da998cf477bd428dbfbeaeea92901aa76fef7fa13c59067',
+    'omarchy_input.py': '9f05c692f2c387809d854bc3da0036b2c4c85e661e410be996b0a58328fb5fca',
     'omarchy_audio.py': 'eac4f59d05d203e86c34668f1393d0053e2a8888f6f994d539fca29c43a8b48d',
     'omarchy_android.py': '89fb4bb6cb2c76e0350ea460303479ac2d076834b80674d0adb357f7c0b34fad',
     'omarchy_android_client.py': '6b0e9308e2b88337309450b7d32a3bc2963dbd4fcfbaf50c1e82dace20cb3823',
 }
 VIDEO_SCOPE = frozenset(('omarchy_android.py', 'omarchy_android_client.py'))
 DIRECT_JOURNAL = 'runtime-update-direct.json'
-# Generation the video migration installed; the direct-fix migration's only predecessor.
+# Post-rebrand repin (fresh -08 device deploy, 2026-11-14): current runtime bytes except
+# omarchy_android.py, which the direct-fix and freeze migrations advance. The direct-fix
+# migration's only predecessor.
 VIDEO_RUNTIME_SHA = {
     'omarchy_proot.py': 'afc958c73a4cdf9298b270f18639dcd298a9c46ce4fbe04250706b7d151ad19d',
-    'omarchy_commands.py': '65d1782439d59e4e76c4d97754bfe22c5fd67e521bbf2208bc106fcaccc41d75',
-    'omarchy.py': 'b55fc7245ebf71cd5a70b9291c29604c9834f9cd82aab70a908c4e28d29e5afe',
+    'omarchy_commands.py': '07d53151b24165bfb1a6d9d9c3f305bdbacba89e4e989ad4b9a67d8878be09c6',
+    'omarchy.py': 'ac702d2681dcdd7c297bffdb5039ec857ae7a5382baf193b953de307701183b3',
     'processes.py': 'cda6028651ccb08a55bacf91c68186e4e9189bf9456cfd79ca587f354d3c946e',
-    'omarchy_runtime.py': '012b5037ab00d4e4dc8e28cf5874065cded7edefefa8bf1c1559e2b8b7da868a',
+    'omarchy_runtime.py': '69aca5d37cf5e9a4e959ae0d01df521f3b6cb8b98f1930f129431430bffc90d6',
     'omarchy_resources.py': 'e3276fcdd7af97cdc7286d7f694cac5bf9eff2d7b87dda679f661ef52499fff3',
     'omarchy_boot.py': 'f7b10200f58f84922d1d993ace12e24c1f31e0d03f725c29871039c7ae0e3559',
-    'omarchy_input.py': 'f9178533a1951dcf2da998cf477bd428dbfbeaeea92901aa76fef7fa13c59067',
+    'omarchy_input.py': '9f05c692f2c387809d854bc3da0036b2c4c85e661e410be996b0a58328fb5fca',
     'omarchy_audio.py': 'eac4f59d05d203e86c34668f1393d0053e2a8888f6f994d539fca29c43a8b48d',
     'omarchy_android.py': '12b2bab2b988b249cd41f707cea59ec116ea76bcad87aa731dd9fe64fb9930e4',
     'omarchy_android_client.py': 'e0daa3e8cb5114403641ee6e23087b41655c6ecf9365247f21d84313a0d17cd0',

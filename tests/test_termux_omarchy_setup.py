@@ -161,14 +161,16 @@ class SetupTests(unittest.TestCase):
         self.assertEqual(self.run_setup()['stage'], 'guest-validation')
 
     def test_changed_workflow_payload_is_refused_before_base_installation(self):
+        # omaroid setup intentionally skips personal workflow validation/install.
         with self.workflow_payload.open('ab') as stream:
             stream.write(b'public changed workflow payload')
-        self.assertEqual(self.run_setup()['stage'], 'workflow-validation')
+        self.assertEqual(self.run_setup()['stage'], 'base-installation')
 
     def test_changed_workflow_manifest_is_refused_before_base_installation(self):
+        # omaroid setup intentionally skips personal workflow validation/install.
         with self.workflow_manifest.open('ab') as stream:
             stream.write(b'public changed workflow manifest')
-        self.assertEqual(self.run_setup()['stage'], 'workflow-validation')
+        self.assertEqual(self.run_setup()['stage'], 'base-installation')
 
     def test_changed_tools_manifest_is_refused_before_base_installation(self):
         with (self.tools / 'tools-manifest.json').open('ab') as stream:

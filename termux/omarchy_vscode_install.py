@@ -17,9 +17,9 @@ JOURNAL = 'vscode-install.json'
 RELATIVE = 'opt/omaroid-vscode'
 SUPPORT = {
     'omaroid-vscode': ('usr/local/bin/omaroid-vscode', 0o700,
-        '41481a28f3966ab5285a511ed4e5170175e94dbbad1fb46c72ec8d29903e4cb0'),
+        '9390bb29676b052043cd45784e9b59b6d712f17076afc655b001c5dcf8726fe6'),
     'omaroid-vscode.desktop': ('usr/share/applications/omaroid-vscode.desktop', 0o600,
-        '69840e643b88db972374400c1e10293f5026f0d74595a60c40088796eab2b23e'),
+        '3e549711211b8633aa20a41dc79e41a38ba2dac531674ea06d576af25ada9179'),
 }
 require = base.require
 

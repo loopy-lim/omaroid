@@ -17,9 +17,9 @@ JOURNAL = 'browser-default.json'
 # Reviewed entry points must already exist in the guest; this component only routes to them.
 ENTRY_POINTS = {
     'omaroid-native-browser': ('usr/local/bin/omaroid-native-browser', 0o755,
-        '4c8fcfe16f836735168064d99dafa4a8acdc01092231a4d04cdc7329b0c8f189'),
+        '5023dd29b51f9fc295e1e1a13bb9c7210be5583f1be99f4e374e59efba7c0628'),
     'omaroid-native-browser.desktop': ('home/omarchy/.local/share/applications/omaroid-native-browser.desktop', 0o644,
-        '752e35e941927262558d38a055fc26b3a743d9d7076393e8109184d70f6d5501'),
+        '4c224521155635480400c73a95a444d7ba855fb0fa274cd7329282b474e32c8e'),
 }
 RELATIVE_MIMEAPPS = 'home/omarchy/.config/mimeapps.list'
 DEFAULT_KEYS = ('x-scheme-handler/http', 'x-scheme-handler/https', 'text/html')

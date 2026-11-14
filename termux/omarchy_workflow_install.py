@@ -7,8 +7,7 @@ from pathlib import Path
 import omarchy_guest_install as guest
 
 COMPONENT = guest.Component(
-    '3555aa327cbb1327bb5a167b208b894c44c74bfa3065844d5f8560b603a3d486', 71680,
-    'f4cc517629fe3f084a29ef519a0c2458ecde87b92ada5f229291fe0809024fd4', 2672,
+    'f6227b03cc7a24b946b615589bfb1ddf7ddede999da8fe42de4697c6bce0c5cf', 71680, '74f20e68ac2e3a632306c1379f927cabc01ab8a7d46ba71213d1e40c1f863d08', 2672,
     'guest-personal-workflow', 'workflow-install.json', (
         ('home/omarchy/.config/foot/foot.ini', 0o644),
         ('home/omarchy/.config/hypr/bindings.lua', 0o644),

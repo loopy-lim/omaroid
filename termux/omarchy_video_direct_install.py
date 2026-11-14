@@ -17,9 +17,9 @@ import omarchy_proot as guard
 JOURNAL = 'video-direct.json'
 SUPPORT = {
     'omaroid-video-direct': ('usr/local/bin/omaroid-video-direct', 0o755,
-        '640db255c3f296882ea79f5e344ff5bc8576c9f4219cc90f3fecc7b9da4e1413'),
+        '6d592a4af351141dcc476845608278d5b84346f7288bc040ad43becaceb61b13'),
     'omaroid-video-direct.desktop': ('home/omarchy/.local/share/applications/omaroid-video-direct.desktop', 0o644,
-        'a657796d61dd9d96fa1d4c9267c73b6d090afee633a1dcc37d9f02a632f56b26'),
+        'a3e58af231376ce82029153a25d1684d52fb27c98768eb692d102912f4a35b0e'),
 }
 NOFOLLOW = os.O_NOFOLLOW | os.O_CLOEXEC
 
