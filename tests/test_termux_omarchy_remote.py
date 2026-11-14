@@ -48,7 +48,9 @@ else: sys.exit(4)
                        "if os.environ.get('GUM_CANCEL')=='1': sys.exit(130)\n"
                        "print(os.environ['GUM_MODE'])\n")
         fzf.chmod(0o700)
-        self.env = dict(os.environ, PATH=str(self.bin) + ':/usr/bin:/bin',
+        # Hermetic PATH: the host desktop ships a real interactive gum in /usr/bin; when a
+        # test unlinks the mock it must fall through to the fzf mock, not the host binary.
+        self.env = dict(os.environ, PATH=str(self.bin),
                         RECORD=str(self.record), WAYLAND_DISPLAY='wayland-1',
                         XDG_RUNTIME_DIR=str(self.runtime), GUM_COUNT=str(self.root / 'gum-count'),
                         GUM_MODE='SSH terminal', GUM_HOST='public-host', GUM_PROGRAM='foot')
