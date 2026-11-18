@@ -48,7 +48,7 @@ HOST_FILES = {
 NOFOLLOW = os.O_NOFOLLOW | os.O_CLOEXEC
 RUNTIME_SHA = {
     'omarchy_proot.py': 'afc958c73a4cdf9298b270f18639dcd298a9c46ce4fbe04250706b7d151ad19d',
-    'omarchy_commands.py': '49de57935de3ed437755709429f04b042fb6bc7e1bcacac1e2436106bc32ddd7',
+    'omarchy_commands.py': '8b62525e5aa0b831cc5435527626284cd2e2e8b13ae7596cd9a4de8949307632',
     'omarchy.py': 'ac702d2681dcdd7c297bffdb5039ec857ae7a5382baf193b953de307701183b3',
     'processes.py': 'cb5ad9c6cafecf96c3fab666efc70accc16831f3c7da25dd3f16870f6a9f9131',
     'omarchy_runtime.py': '69aca5d37cf5e9a4e959ae0d01df521f3b6cb8b98f1930f129431430bffc90d6',
