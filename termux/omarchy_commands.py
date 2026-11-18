@@ -2,6 +2,7 @@
 import os
 import hashlib
 import json
+from pathlib import Path
 from omarchy_proot import selection
 
 CONTAINER = 'omaroid'
@@ -9,6 +10,38 @@ HYPR = '/opt/omarchy-android/hyprland'
 AQUA = '/opt/omarchy-android/aquamarine'
 MESA = '/opt/omarchy-android/mesa'
 SOCKET = 'wayland-omaroid'
+# Bound into the guest as /run/user/1000/omaroid-hyprland (runtime.short).
+HYPRLAND_WRAPPER = (
+    '#!/bin/bash\n'
+    '# Omaroid lifecycle wrapper: drained watchdog fd so Hyprland skips the\n'
+    '# "launched without start-hyprland" WARN. Omaroid supervise remains the owner.\n'
+    'set -euo pipefail\n'
+    'PIPE=$(mktemp -u "${XDG_RUNTIME_DIR:-/tmp}/omaroid-wd.XXXXXX")\n'
+    'mkfifo "$PIPE"\n'
+    '( while IFS= read -r _; do :; done <"$PIPE" ) &\n'
+    'exec 3>"$PIPE"\n'
+    'rm -f "$PIPE"\n'
+    f'exec {HYPR}/bin/Hyprland --watchdog-fd 3 "$@"\n'
+)
+
+
+def ensure_hyprland_wrapper(runtime):
+    """Publish the watchdog wrapper into the bound runtime dir; no guest /opt install."""
+    path = Path(runtime.short) / 'omaroid-hyprland'
+    data = HYPRLAND_WRAPPER.encode()
+    if path.is_symlink():
+        raise ValueError('hyprland-wrapper-owner')
+    if path.exists():
+        row = path.lstat()
+        if not path.is_file() or row.st_uid != os.getuid() or row.st_mode & 0o022:
+            raise ValueError('hyprland-wrapper-owner')
+        if path.read_bytes() == data:
+            return '/run/user/1000/omaroid-hyprland'
+    temporary = path.with_name('.omaroid-hyprland.' + os.urandom(4).hex())
+    temporary.write_bytes(data)
+    temporary.chmod(0o700)
+    os.replace(temporary, path)
+    return '/run/user/1000/omaroid-hyprland'
 
 
 def display_refresh(root):
@@ -125,9 +158,10 @@ def commands(runtime, value):
         guest.update(PROOT_EXITKILL='1', PROOT_LOADER=str(guard / 'loader'))
     for key, val in guest.items():
         proot.extend(('-e', f'{key}={val}'))
+    wrapper = ensure_hyprland_wrapper(runtime)
     proot.extend((CONTAINER, '--', 'dbus-run-session',
                   '--config-file=/home/omarchy/.config/omarchy/proot-session-bus.conf', '--',
-                  f'{HYPR}/bin/omaroid-hyprland', '--config', '/home/omarchy/.config/hypr/hyprland.lua'))
+                  wrapper, '--config', '/home/omarchy/.config/hypr/hyprland.lua'))
     return [([str(runtime.prefix / 'bin/termux-x11'), display, '-nolisten', 'tcp'], runtime.env),
             ([str(runtime.host / 'bin/weston'), '-B', 'x11', '--renderer=gl', '--shell=kiosk',
               f'--socket={SOCKET}', f'--width={width}', f'--height={height}', '--scale=1', '--idle-time=0'], native),

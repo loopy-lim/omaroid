@@ -12,7 +12,7 @@ import sys
 import types
 import uuid
 
-SOURCE_SHA = '3b33e5ef6efeb425c38c67b1b23c3d1a2a06c45de7fa23b739bbe51276000fb7'
+SOURCE_SHA = '772b47ffae39dae1f6c44b713da7110ec528d39bc63508ef9da682ad0d6b60b6'
 PREVIOUS_SOURCE_SHA = '31a869ff6f6d3a64beb94d9348f074a6ba4ec2ed3f0c803c6f03a53983e91182'
 JOURNAL = 'terminal-command-update.json'
 NOFOLLOW = os.O_NOFOLLOW | os.O_CLOEXEC
