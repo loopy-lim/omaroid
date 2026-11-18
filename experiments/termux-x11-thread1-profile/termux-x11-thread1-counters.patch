@@ -1,0 +1,647 @@
+diff --git a/lorie/src/main/cpp/lorie/InitOutput.c b/lorie/src/main/cpp/lorie/InitOutput.c
+index 26a3de5..7379f78 100644
+--- a/lorie/src/main/cpp/lorie/InitOutput.c
++++ b/lorie/src/main/cpp/lorie/InitOutput.c
+@@ -40,6 +40,7 @@
+ #include "opaque.h"
+ 
+ #include "lorie.h"
++#include "thread1_counters.h"
+ 
+ #define DRM_FORMAT_MOD_LINEAR 0
+ 
+@@ -570,6 +571,7 @@ static CARD32 lorieFramecounter(unused OsTimerPtr timer, unused CARD32 time, unu
+             (unsigned long long) gpuCopyOffloads, (unsigned long long) gpuCopyAttempts);
+     pvfb->state->renderedFrames = 0;
+     gpuCopyAttempts = gpuCopyOffloads = 0;
++    t1c_snapshot_window(); // thread1 profile: same window/reset cadence as the stats above
+     return 5000;
+ }
+ 
+@@ -910,6 +912,7 @@ bool lorieRendererAvailable(void) {
+ // GPU-sampleable, or the deferred copy queue is currently full.
+ Bool lorieTryScheduleGpuCopy(PixmapPtr pixmap, PixmapPtr dst, RegionPtr update, int16_t x_off, int16_t y_off,
+                               uint64_t *out_serial, void **out_dst_buffer) {
++    uint64_t t1c_entry = t1c_now(); // thread1 profile: attempt entry, for branch attribution
+     LorieBuffer *srcBuffer, *dstBuffer;
+     LoriePixmapPriv *priv;
+     const LorieBuffer_Desc *desc, *dstDesc;
+@@ -921,18 +924,21 @@ Bool lorieTryScheduleGpuCopy(PixmapPtr pixmap, PixmapPtr dst, RegionPtr update,
+ 
+     if (pvfb->gpuPresentDisabled || pvfb->root.legacyDrawing) {
+         gpuCopyAttempts++;
++        t1c_present_branch(T1C_BRANCH_NO_GPU_COPY_DISABLED_OR_LEGACY, t1c_entry);
+         return FALSE;
+     }
+ 
+     if (!lorieConnectionAlive() || !lorieRendererAvailable()) {
+         // No renderer to drain the queue, so fall back to CPU copy.
+         gpuCopyAttempts++;
++        t1c_present_branch(T1C_BRANCH_NO_RENDERER_OR_CONNECTION, t1c_entry);
+         return FALSE;
+     }
+ 
+     if (!(srcBuffer = lorieEnsureGpuSampleable(pixmap, LORIEBUFFER_AHARDWAREBUFFER)) ||
+         !(dstBuffer = lorieEnsureGpuSampleable(dst, LORIEBUFFER_AHARDWAREBUFFER))) {
+         gpuCopyAttempts++;
++        t1c_present_branch(T1C_BRANCH_NOT_GPU_SAMPLEABLE, t1c_entry);
+         return FALSE;
+     }
+     priv = LORIE_PIXMAP_PRIV_FROM_PIXMAP(pixmap);
+@@ -957,6 +963,7 @@ Bool lorieTryScheduleGpuCopy(PixmapPtr pixmap, PixmapPtr dst, RegionPtr update,
+ 
+     if (numRects <= 0 || numRects > LORIE_GPU_COPY_MAX_RECTS) {
+         gpuCopyAttempts++;
++        t1c_present_branch(T1C_BRANCH_RECTS_OUT_OF_RANGE, t1c_entry);
+         return FALSE;
+     }
+ 
+@@ -964,6 +971,7 @@ Bool lorieTryScheduleGpuCopy(PixmapPtr pixmap, PixmapPtr dst, RegionPtr update,
+     readIndex = pvfb->state->gpuCopyQueue.readIndex;
+     if (writeIndex - readIndex >= LORIE_GPU_COPY_QUEUE_CAPACITY) {
+         gpuCopyAttempts++;
++        t1c_present_branch(T1C_BRANCH_COPY_QUEUE_FULL, t1c_entry);
+         return FALSE;
+     }
+ 
+@@ -1010,6 +1018,7 @@ Bool lorieTryScheduleGpuCopy(PixmapPtr pixmap, PixmapPtr dst, RegionPtr update,
+     *out_serial = entry->serial;
+     gpuCopyAttempts++;
+     gpuCopyOffloads++;
++    t1c_present_branch(T1C_BRANCH_OFFLOADED, t1c_entry);
+     return TRUE;
+ }
+ 
+diff --git a/lorie/src/main/cpp/lorie/buffer.c b/lorie/src/main/cpp/lorie/buffer.c
+index c7468d4..c86ce8c 100644
+--- a/lorie/src/main/cpp/lorie/buffer.c
++++ b/lorie/src/main/cpp/lorie/buffer.c
+@@ -25,6 +25,7 @@
+ #include <android/sharedmem.h>
+ #include "list.h"
+ #include "buffer.h"
++#include "thread1_counters.h"
+ 
+ // libEGL exports this only since API 26, weak so the library still loads below that.
+ __attribute__((weak)) EGLClientBuffer eglGetNativeClientBufferANDROID(const struct AHardwareBuffer* buffer);
+@@ -178,8 +179,11 @@ static LorieBuffer* allocate(int32_t width, int32_t stride, int32_t height, int8
+                 close(b.fd);
+                 break;
+             case LORIEBUFFER_AHARDWAREBUFFER:
+-                if (__builtin_available(android 26, *))
++                if (__builtin_available(android 26, *)) {
++                    uint64_t t1c_t0 = t1c_now(); // thread1 profile: AHB release site 1/3
+                     AHardwareBuffer_release(b.desc.buffer);
++                    t1c_ahb_release(t1c_now() - t1c_t0);
++                }
+                 break;
+             default: break;
+         }
+@@ -306,8 +310,11 @@ __LIBC_HIDDEN__ void __LorieBuffer_free(LorieBuffer* buffer) {
+             close(buffer->fd);
+             break;
+         case LORIEBUFFER_AHARDWAREBUFFER:
+-            if (__builtin_available(android 26, *))
++            if (__builtin_available(android 26, *)) {
++                uint64_t t1c_t0 = t1c_now(); // thread1 profile: AHB release site 2/3
+                 AHardwareBuffer_release(buffer->desc.buffer);
++                t1c_ahb_release(t1c_now() - t1c_t0);
++            }
+             break;
+         default: break;
+     }
+@@ -376,8 +383,13 @@ __LIBC_HIDDEN__ void LorieBuffer_sendHandleToUnixSocket(LorieBuffer* _Nonnull bu
+     if (buffer->desc.type == LORIEBUFFER_FD)
+         ancil_send_fd(socketFd, buffer->fd);
+     else if (buffer->desc.type == LORIEBUFFER_AHARDWAREBUFFER) {
+-        if (__builtin_available(android 26, *))
++        if (__builtin_available(android 26, *)) {
++            // thread1 profile: AHB handle flatten over socket, the binder-adjacent path on
++            // the X server thread (schema field ahb_handle_receive_*; see patch header).
++            uint64_t t1c_t0 = t1c_now();
+             AHardwareBuffer_sendHandleToUnixSocket(buffer->desc.buffer, socketFd);
++            t1c_ahb_handle_socket_transfer(t1c_now() - t1c_t0);
++        }
+     }
+ }
+ 
+@@ -426,8 +438,11 @@ __LIBC_HIDDEN__ void LorieBuffer_recvHandleFromUnixSocket(int socketFd, LorieBuf
+         if (buffer.fd >= 0)
+             close(buffer.fd);
+         if (buffer.desc.buffer) {
+-            if (__builtin_available(android 26, *))
++            if (__builtin_available(android 26, *)) {
++                uint64_t t1c_t0 = t1c_now(); // thread1 profile: AHB release site 3/3
+                 AHardwareBuffer_release(buffer.desc.buffer);
++                t1c_ahb_release(t1c_now() - t1c_t0);
++            }
+         }
+         if (outBuffer)
+             outBuffer = NULL;
+@@ -444,6 +459,7 @@ __LIBC_HIDDEN__ void LorieBuffer_attachToGL(LorieBuffer* buffer) {
+     if (!eglGetCurrentDisplay() || !buffer)
+         return;
+ 
++    uint64_t t1c_t0 = t1c_now(); // thread1 profile: EGLImage import path entry (axis 2)
+     if (buffer->image == NULL && buffer->desc.buffer && eglGetNativeClientBufferANDROID)
+         buffer->image = eglCreateImageKHR(eglGetCurrentDisplay(), EGL_NO_CONTEXT, EGL_NATIVE_BUFFER_ANDROID, eglGetNativeClientBufferANDROID(buffer->desc.buffer), imageAttributes);
+ 
+@@ -452,8 +468,10 @@ __LIBC_HIDDEN__ void LorieBuffer_attachToGL(LorieBuffer* buffer) {
+     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+ 
+-    if (buffer->image)
++    if (buffer->image) {
+         glEGLImageTargetTexture2DOES(GL_TEXTURE_2D, buffer->image);
++        t1c_eglimage_import(t1c_now() - t1c_t0);
++    }
+     else if (buffer->desc.data && buffer->desc.width > 0 && buffer->desc.height > 0) {
+         int format = buffer->desc.format == AHARDWAREBUFFER_FORMAT_B8G8R8A8_UNORM ? GL_BGRA_EXT : GL_RGBA;
+         // The image will be updated in redraw call because of `drawRequested` flag, so we are not uploading pixels
+@@ -466,8 +484,12 @@ __LIBC_HIDDEN__ void LorieBuffer_bindTexture(LorieBuffer *buffer) {
+         return;
+ 
+     glBindTexture(GL_TEXTURE_2D, buffer->id);
+-    if (buffer->desc.type == LORIEBUFFER_FD)
++    if (buffer->desc.type == LORIEBUFFER_FD) {
++        // thread1 profile: raw-FD CPU texture upload (axis 2). RGBA8/BGRA8 are both 32-bit.
++        uint64_t t1c_t0 = t1c_now();
+         glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, buffer->desc.stride, buffer->desc.height, buffer->desc.format == AHARDWAREBUFFER_FORMAT_B8G8R8A8_UNORM ? GL_BGRA_EXT : GL_RGBA, GL_UNSIGNED_BYTE, buffer->desc.data);
++        t1c_rawfd_upload((uint64_t) buffer->desc.stride * (uint64_t) buffer->desc.height * 4ull, t1c_now() - t1c_t0);
++    }
+ }
+ 
+ __LIBC_HIDDEN__ unsigned int LorieBuffer_getGLTextureId(LorieBuffer *buffer) {
+diff --git a/lorie/src/main/cpp/lorie/renderer.cpp b/lorie/src/main/cpp/lorie/renderer.cpp
+index 06f3432..8ff70e9 100644
+--- a/lorie/src/main/cpp/lorie/renderer.cpp
++++ b/lorie/src/main/cpp/lorie/renderer.cpp
+@@ -30,6 +30,7 @@
+ #include <unistd.h>
+ #include "list.h"
+ #include "lorie.h"
++#include "thread1_counters.h"
+ 
+ // libEGL exports this only since API 26, weak so the library still loads below that.
+ __attribute__((weak)) EGLClientBuffer eglGetNativeClientBufferANDROID(const struct AHardwareBuffer* buffer);
+@@ -40,8 +41,13 @@ __attribute__((weak)) EGLClientBuffer eglGetNativeClientBufferANDROID(const stru
+ static constexpr EGLTimeKHR FENCE_TIMEOUT_NANOS = 100000000;
+ 
+ static void waitForFence(EGLDisplay egl_display, EGLSync fence, EGLint flags) {
++    // thread1 profile: the present pipeline's blocking fence wait (axis 3). All three call
++    // sites (applyPendingGpuCopies, the redraw completion fence, and the post-swap prepare
++    // fence) funnel through here, so this single site covers them.
++    uint64_t t1c_t0 = t1c_now();
+     if (eglClientWaitSyncKHR(egl_display, fence, flags, FENCE_TIMEOUT_NANOS) == EGL_TIMEOUT_EXPIRED_KHR)
+         loge("GPU fence wasn't signalled within %lldns, proceeding without it", (long long) FENCE_TIMEOUT_NANOS);
++    t1c_fence_wait(t1c_now() - t1c_t0);
+     eglDestroySyncKHR(egl_display, fence);
+ }
+ 
+diff --git a/lorie/src/main/cpp/lorie/thread1_counters.c b/lorie/src/main/cpp/lorie/thread1_counters.c
+new file mode 100644
+index 0000000..595a314
+--- /dev/null
++++ b/lorie/src/main/cpp/lorie/thread1_counters.c
+@@ -0,0 +1,307 @@
++// Thread-1 three-axis counters — implementation. See thread1_counters.h for the contract.
++//
++// Concurrency: every live accumulator is touched only with __atomic builtins (mixed
++// 32/64-bit fetch_add / exchange, matching the codebase's existing style, e.g. buffer.c
++// gpuCopyPending and InitOutput.c gpuCopyQueue.writeIndex). Increment sites run on the X
++// server thread (present branches, AHB send flatten), the renderer thread (EGL fence waits,
++// texture upload, attach), and occasionally the activity thread (buffer teardown), so no
++// locks are taken on any hot path.
++//
++// Window cadence: t1c_snapshot_window() runs inside lorieFramecounter (the same 5 s OsTimer
++// that already resets gpuCopyAttempts), so windows and the existing INFO statistic share
++// their boundaries and reset pattern (README section 2, common row).
++//
++// Dump: registered via atexit from a constructor. The X server thread terminates the whole
++// process with exit(dix_main(...)) (cmdentrypoint.cpp:221-222), so a single atexit dump
++// observes every thread's counters. Whatever the 5 s timer already snapshotted is stored as
++// complete windows; if live accumulators still hold anything at exit they are flushed as one
++// final, possibly shorter, window. It is emitted as a regular schema-conformant window (the
++// schema forbids extra fields); only its last-window position distinguishes it.
++
++#include "thread1_counters.h"
++
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <unistd.h>
++
++#define T1C_WINDOW_SECONDS 5u
++// 24 h of 5 s windows; beyond that windows are dropped and "truncated" is set in the sink.
++#define T1C_MAX_WINDOWS (24u * 3600u / 5u)
++#define T1C_COMM_LEN 16
++
++struct t1c_window {
++    uint32_t branch_calls[T1C_BRANCH_COUNT];
++    uint64_t branch_ns[T1C_BRANCH_COUNT];
++    uint32_t ahb_release_calls;
++    uint64_t ahb_release_ns;
++    uint32_t handle_xfer_calls; // schema: ahb_handle_receive_calls
++    uint64_t handle_xfer_ns;    // schema: ahb_handle_receive_us
++    uint32_t eglimage_calls;
++    uint64_t eglimage_ns;
++    uint32_t rawfd_calls;
++    uint64_t rawfd_ns;
++    uint64_t rawfd_bytes;
++    uint32_t fence_calls;
++    uint64_t fence_ns;
++    int tid;
++    char comm[T1C_COMM_LEN];
++};
++
++static struct {
++    // live accumulators, atomically updated; drained by t1c_snapshot_window()
++    uint32_t branch_calls[T1C_BRANCH_COUNT];
++    uint64_t branch_ns[T1C_BRANCH_COUNT];
++    uint32_t ahb_release_calls;
++    uint64_t ahb_release_ns;
++    uint32_t handle_xfer_calls;
++    uint64_t handle_xfer_ns;
++    uint32_t eglimage_calls;
++    uint64_t eglimage_ns;
++    uint32_t rawfd_calls;
++    uint64_t rawfd_ns;
++    uint64_t rawfd_bytes;
++    uint32_t fence_calls;
++    uint64_t fence_ns;
++
++    struct t1c_window *windows;
++    uint32_t window_count;     // number of stored windows
++    uint32_t window_index_next;// window_index of the next window to be stored
++    int truncated;
++
++    int comm_cached;
++    int comm_tid;
++    char comm[T1C_COMM_LEN];
++} t1c;
++
++static void t1c_add_u32(volatile uint32_t *p, uint32_t v) {
++    __atomic_fetch_add(p, v, __ATOMIC_RELAXED);
++}
++
++static void t1c_add_u64(volatile uint64_t *p, uint64_t v) {
++    __atomic_fetch_add(p, v, __ATOMIC_RELAXED);
++}
++
++static uint32_t t1c_take_u32(volatile uint32_t *p) {
++    return __atomic_exchange_n(p, 0u, __ATOMIC_RELAXED);
++}
++
++static uint64_t t1c_take_u64(volatile uint64_t *p) {
++    return __atomic_exchange_n(p, 0ull, __ATOMIC_RELAXED);
++}
++
++void t1c_present_branch(int branch, uint64_t entry_ts) {
++    if (branch < 0 || branch >= T1C_BRANCH_COUNT)
++        return;
++    t1c_add_u32(&t1c.branch_calls[branch], 1u);
++    t1c_add_u64(&t1c.branch_ns[branch], t1c_now() - entry_ts);
++}
++
++void t1c_ahb_release(uint64_t ns) {
++    t1c_add_u32(&t1c.ahb_release_calls, 1u);
++    t1c_add_u64(&t1c.ahb_release_ns, ns);
++}
++
++void t1c_ahb_handle_socket_transfer(uint64_t ns) {
++    t1c_add_u32(&t1c.handle_xfer_calls, 1u);
++    t1c_add_u64(&t1c.handle_xfer_ns, ns);
++}
++
++void t1c_eglimage_import(uint64_t ns) {
++    t1c_add_u32(&t1c.eglimage_calls, 1u);
++    t1c_add_u64(&t1c.eglimage_ns, ns);
++}
++
++void t1c_rawfd_upload(uint64_t bytes, uint64_t ns) {
++    t1c_add_u32(&t1c.rawfd_calls, 1u);
++    t1c_add_u64(&t1c.rawfd_ns, ns);
++    t1c_add_u64(&t1c.rawfd_bytes, bytes);
++}
++
++void t1c_fence_wait(uint64_t ns) {
++    t1c_add_u32(&t1c.fence_calls, 1u);
++    t1c_add_u64(&t1c.fence_ns, ns);
++}
++
++static void t1c_fill_window(struct t1c_window *w) {
++    int i;
++    for (i = 0; i < T1C_BRANCH_COUNT; i++) {
++        w->branch_calls[i] = t1c_take_u32(&t1c.branch_calls[i]);
++        w->branch_ns[i] = t1c_take_u64(&t1c.branch_ns[i]);
++    }
++    w->ahb_release_calls = t1c_take_u32(&t1c.ahb_release_calls);
++    w->ahb_release_ns = t1c_take_u64(&t1c.ahb_release_ns);
++    w->handle_xfer_calls = t1c_take_u32(&t1c.handle_xfer_calls);
++    w->handle_xfer_ns = t1c_take_u64(&t1c.handle_xfer_ns);
++    w->eglimage_calls = t1c_take_u32(&t1c.eglimage_calls);
++    w->eglimage_ns = t1c_take_u64(&t1c.eglimage_ns);
++    w->rawfd_calls = t1c_take_u32(&t1c.rawfd_calls);
++    w->rawfd_ns = t1c_take_u64(&t1c.rawfd_ns);
++    w->rawfd_bytes = t1c_take_u64(&t1c.rawfd_bytes);
++    w->fence_calls = t1c_take_u32(&t1c.fence_calls);
++    w->fence_ns = t1c_take_u64(&t1c.fence_ns);
++
++    // Identity snapshot of the thread that closes the window. The timer runs on the X
++    // server thread (the pthread spawned at cmdentrypoint.cpp:219, i.e. Thread-1).
++    w->tid = (int) gettid();
++    if (!t1c.comm_cached || t1c.comm_tid != w->tid) {
++        char path[64];
++        FILE *f;
++        snprintf(path, sizeof(path), "/proc/self/task/%d/comm", w->tid);
++        f = fopen(path, "r");
++        if (f) {
++            if (fgets(t1c.comm, T1C_COMM_LEN, f)) {
++                char *nl = strchr(t1c.comm, '\n');
++                if (nl)
++                    *nl = '\0';
++            }
++            fclose(f);
++        } else {
++            strncpy(t1c.comm, "unknown", T1C_COMM_LEN - 1);
++            t1c.comm[T1C_COMM_LEN - 1] = '\0';
++        }
++        t1c.comm_cached = 1;
++        t1c.comm_tid = w->tid;
++    }
++    strncpy(w->comm, t1c.comm, T1C_COMM_LEN - 1);
++    w->comm[T1C_COMM_LEN - 1] = '\0';
++}
++
++static struct t1c_window *t1c_store_window(void) {
++    struct t1c_window *w;
++    if (!t1c.windows) {
++        t1c.windows = calloc(T1C_MAX_WINDOWS, sizeof(*t1c.windows));
++        if (!t1c.windows)
++            return NULL;
++    }
++    if (t1c.window_count >= T1C_MAX_WINDOWS) {
++        t1c.truncated = 1;
++        return NULL;
++    }
++    w = &t1c.windows[t1c.window_count++];
++    memset(w, 0, sizeof(*w));
++    w->tid = -1;
++    return w;
++}
++
++static int t1c_any_pending(void) {
++    int i;
++    for (i = 0; i < T1C_BRANCH_COUNT; i++)
++        if (__atomic_load_n(&t1c.branch_calls[i], __ATOMIC_RELAXED))
++            return 1;
++    return __atomic_load_n(&t1c.ahb_release_calls, __ATOMIC_RELAXED) ||
++           __atomic_load_n(&t1c.handle_xfer_calls, __ATOMIC_RELAXED) ||
++           __atomic_load_n(&t1c.eglimage_calls, __ATOMIC_RELAXED) ||
++           __atomic_load_n(&t1c.rawfd_calls, __ATOMIC_RELAXED) ||
++           __atomic_load_n(&t1c.fence_calls, __ATOMIC_RELAXED);
++}
++
++void t1c_snapshot_window(void) {
++    struct t1c_window scratch;
++    struct t1c_window *w = t1c_store_window();
++    if (!w) {
++        // allocation failure or cap reached: still drain the accumulators into a scratch
++        // window so a long session past the cap does not keep growing live state.
++        memset(&scratch, 0, sizeof(scratch));
++        scratch.tid = -1;
++        t1c_fill_window(&scratch);
++        return;
++    }
++    t1c_fill_window(w);
++}
++
++static void t1c_print_window(FILE *f, const struct t1c_window *w, uint32_t index, int *first) {
++    static const char *const names[T1C_BRANCH_COUNT] = {
++        "no_gpu_copy_disabled_or_legacy",
++        "no_renderer_or_connection",
++        "not_gpu_sampleable",
++        "rects_out_of_range",
++        "copy_queue_full",
++        "offloaded",
++    };
++    uint64_t attempts = 0;
++    int i;
++
++    for (i = 0; i < T1C_BRANCH_COUNT; i++)
++        attempts += w->branch_calls[i];
++
++    fprintf(f, "%s\n  {\n    \"window_index\": %u,\n    \"window_seconds\": %u,\n"
++              "    \"thread\": {\"tid\": %d, \"comm\": \"%s\"},\n"
++              "    \"axes\": {\n"
++              "      \"ahb_present_management\": {\n"
++              "        \"present_attempts\": %llu,\n",
++            *first ? "" : ",", index, T1C_WINDOW_SECONDS, w->tid, w->comm,
++            (unsigned long long) attempts);
++    *first = 0;
++
++    fprintf(f, "        \"present_branch_counts\": {\n");
++    for (i = 0; i < T1C_BRANCH_COUNT; i++)
++        fprintf(f, "          \"%s\": %u%s\n", names[i], w->branch_calls[i],
++                i + 1 < T1C_BRANCH_COUNT ? "," : "");
++    fprintf(f, "        },\n        \"present_branch_us\": {\n");
++    for (i = 0; i < T1C_BRANCH_COUNT; i++)
++        fprintf(f, "          \"%s\": %llu%s\n", names[i],
++                (unsigned long long) (w->branch_ns[i] / 1000ull),
++                i + 1 < T1C_BRANCH_COUNT ? "," : "");
++    fprintf(f,
++            "        },\n"
++            "        \"ahb_release_calls\": %u,\n"
++            "        \"ahb_release_us\": %llu,\n"
++            "        \"ahb_handle_receive_calls\": %u,\n"
++            "        \"ahb_handle_receive_us\": %llu\n"
++            "      },\n"
++            "      \"upload\": {\n"
++            "        \"eglimage_imports\": %u,\n"
++            "        \"eglimage_import_us\": %llu,\n"
++            "        \"rawfd_texture_uploads\": %u,\n"
++            "        \"rawfd_texture_upload_us\": %llu,\n"
++            "        \"rawfd_upload_bytes\": %llu\n"
++            "      },\n"
++            "      \"fence_wait\": {\n"
++            "        \"fence_waits\": %u,\n"
++            "        \"fence_wait_us\": %llu\n"
++            "      }\n"
++            "    }\n  }",
++            w->ahb_release_calls, (unsigned long long) (w->ahb_release_ns / 1000ull),
++            w->handle_xfer_calls, (unsigned long long) (w->handle_xfer_ns / 1000ull),
++            w->eglimage_calls, (unsigned long long) (w->eglimage_ns / 1000ull),
++            w->rawfd_calls, (unsigned long long) (w->rawfd_ns / 1000ull),
++            (unsigned long long) w->rawfd_bytes,
++            w->fence_calls, (unsigned long long) (w->fence_ns / 1000ull));
++}
++
++static void t1c_dump(void) {
++    const char *path = getenv("LORIE_THREAD1_COUNTERS");
++    FILE *f;
++    uint32_t i;
++    int first = 1;
++
++    if (!path || !*path)
++        path = "/data/data/com.termux.x11/files/thread1_counters.json";
++
++    // Session end: flush whatever the accumulators still hold as one final (short) window so
++    // a session that never reached a 5 s boundary still yields its partial window; if the
++    // session ended exactly on a boundary there is nothing pending and no empty window is
++    // appended.
++    if (t1c_any_pending())
++        t1c_snapshot_window();
++
++    f = fopen(path, "w");
++    if (!f) {
++        dprintf(2, "thread1 counters: cannot open %s for dump\n", path);
++        return;
++    }
++
++    fprintf(f, "{\"instrument\": \"termux-x11-thread1-profile\", "
++               "\"pin\": \"fa3a8b430e2896a19f44c99a9cb056254615ae06\", "
++               "\"truncated\": %s, \"windows\": [",
++            t1c.truncated ? "true" : "false");
++    for (i = 0; i < t1c.window_count; i++)
++        t1c_print_window(f, &t1c.windows[i], i, &first);
++    fprintf(f, "]}\n");
++    fclose(f);
++}
++
++__attribute__((constructor)) static void t1c_init(void) {
++    atexit(t1c_dump);
++}
+diff --git a/lorie/src/main/cpp/lorie/thread1_counters.h b/lorie/src/main/cpp/lorie/thread1_counters.h
+new file mode 100644
+index 0000000..f459819
+--- /dev/null
++++ b/lorie/src/main/cpp/lorie/thread1_counters.h
+@@ -0,0 +1,88 @@
++// Thread-1 three-axis instrumentation counters — experiments/termux-x11-thread1-profile.
++//
++// Output contract: counters.schema.json (one window object per 5 s; no fields beyond the
++// schema's three axes). Insertion sites are the README section 2 table, re-verified against
++// pin fa3a8b430e2896a19f44c99a9cb056254615ae06:
++//
++//   axis 1  present branches   InitOutput.c lorieTryScheduleGpuCopy, six gpuCopyAttempts++ sites
++//                             (923, 929, 935, 959, 966, 1011); AHB release buffer.c 182/310/430;
++//                             AHB handle socket transfer buffer.c 378-381 (schema field is named
++//                             ahb_handle_receive_*; the pinned site is the send-side flatten
++//                             AHardwareBuffer_sendHandleToUnixSocket, which is the side that runs
++//                             on the X server thread — see patch header for the naming note).
++//   axis 2  uploads            buffer.c LorieBuffer_attachToGL EGLImage path (447-456) vs
++//                             LorieBuffer_bindTexture glTexSubImage2D raw-FD path (469-470).
++//   axis 3  fence waits        renderer.cpp waitForFence -> eglClientWaitSyncKHR (43) and
++//                             xshmfence.c xshmfence_await dispatcher (30-32), aggregated.
++//
++// Measurement-distortion rules (README section 4): counters are in-memory atomics only; the
++// file sink is a single dump at session end (atexit; the X server thread ends the whole
++// process via exit(dix_main(...)), cmdentrypoint.cpp:221-222, so one dump covers all threads).
++// The existing 5 s INFO log line is left untouched; per-window detail goes to the dump only.
++//
++// present branch attribution semantics: each attempt attributes (decision_time - entry_time)
++// to exactly the one branch that ended it, so per-branch us values partition the total time
++// spent in lorieTryScheduleGpuCopy and present_attempts == sum of the six branch counters
++// (parity with the existing gpuCopyAttempts statistic).
++
++#ifndef LORIE_THREAD1_COUNTERS_H
++#define LORIE_THREAD1_COUNTERS_H
++
++#include <stdint.h>
++#include <time.h>
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++
++enum {
++    T1C_BRANCH_NO_GPU_COPY_DISABLED_OR_LEGACY = 0, // InitOutput.c:923
++    T1C_BRANCH_NO_RENDERER_OR_CONNECTION,          // InitOutput.c:929
++    T1C_BRANCH_NOT_GPU_SAMPLEABLE,                 // InitOutput.c:935
++    T1C_BRANCH_RECTS_OUT_OF_RANGE,                 // InitOutput.c:959
++    T1C_BRANCH_COPY_QUEUE_FULL,                    // InitOutput.c:966
++    T1C_BRANCH_OFFLOADED,                          // InitOutput.c:1011
++    T1C_BRANCH_COUNT
++};
++
++// CLOCK_MONOTONIC nanoseconds. vDSO on aarch64; ~tens of ns per call, one call per attempt.
++static inline uint64_t t1c_now(void) {
++    struct timespec ts;
++    clock_gettime(CLOCK_MONOTONIC, &ts);
++    return (uint64_t) ts.tv_sec * 1000000000ull + (uint64_t) ts.tv_nsec;
++}
++
++// Axis 1: end one present attempt. `since_entry_ns` must be t1c_now() captured at
++// lorieTryScheduleGpuCopy entry minus-attribution: pass the entry timestamp.
++void t1c_present_branch(int branch, uint64_t entry_ts);
++
++// Axis 1: AHardwareBuffer_release duration (buffer.c:182/310/430 — refcount-only, an
++// approximation of AHB lifetime churn; kernel ioctl density is measured separately by
++// `strace -c -p <tid>` per README section 2 note).
++void t1c_ahb_release(uint64_t ns);
++
++// Axis 1: AHB handle flatten over socket (buffer.c:378-381), the binder-adjacent path on
++// the X server thread. Feeds the schema's ahb_handle_receive_calls/ahb_handle_receive_us.
++void t1c_ahb_handle_socket_transfer(uint64_t ns);
++
++// Axis 2: LorieBuffer_attachToGL EGLImage import path duration (buffer.c:447-456).
++void t1c_eglimage_import(uint64_t ns);
++
++// Axis 2: LorieBuffer_bindTexture glTexSubImage2D raw-FD CPU upload (buffer.c:469-470).
++// `bytes` is stride * height * 4 (RGBA8/BGRA8 are both 32-bit).
++void t1c_rawfd_upload(uint64_t bytes, uint64_t ns);
++
++// Axis 3: blocking fence/sync wait duration (renderer.cpp:43 eglClientWaitSyncKHR via
++// waitForFence; xshmfence.c xshmfence_await). Both sites feed the same aggregate.
++void t1c_fence_wait(uint64_t ns);
++
++// Drain all counters into one window record and reset them. Called from the existing 5 s
++// framecounter timer (InitOutput.c lorieFramecounter) so windows share the exact cadence
++// and reset pattern of the gpuCopyAttempts statistic.
++void t1c_snapshot_window(void);
++
++#ifdef __cplusplus
++}
++#endif
++
++#endif // LORIE_THREAD1_COUNTERS_H
+diff --git a/lorie/src/main/cpp/lorie/xshmfence.c b/lorie/src/main/cpp/lorie/xshmfence.c
+index e0be654..b94072c 100644
+--- a/lorie/src/main/cpp/lorie/xshmfence.c
++++ b/lorie/src/main/cpp/lorie/xshmfence.c
+@@ -1,6 +1,7 @@
+ #include <stdint.h>
+ #include <sys/stat.h>
+ #include <stdlib.h>
++#include "thread1_counters.h"
+ 
+ struct xshmfence {
+     uint8_t is_futex;
+@@ -28,7 +29,14 @@ int xshmfence_trigger(struct xshmfence *f) {
+ }
+ 
+ int xshmfence_await(struct xshmfence *f) {
+-    return f->is_futex ? xshmfence_futex_await(f->real) : xshmfence_pthread_await(f->real);
++    // thread1 profile: xshmfence blocking wait (axis 3). At pin fa3a8b4 the xserver
++    // submodule (65d790bd) has no caller for this — misyncshm.c only uses trigger/reset/
++    // query/map and present is callback-driven — so this counter is expected to stay zero;
++    // it is kept as the runtime check of that claim (README section 2, axis 3' gate).
++    uint64_t t1c_t0 = t1c_now();
++    int r = f->is_futex ? xshmfence_futex_await(f->real) : xshmfence_pthread_await(f->real);
++    t1c_fence_wait(t1c_now() - t1c_t0);
++    return r;
+ }
+ 
+ int xshmfence_query(struct xshmfence *f) {
+diff --git a/lorie/src/main/cpp/recipes/xserver.cmake b/lorie/src/main/cpp/recipes/xserver.cmake
+index 6faa562..bcbe8fd 100644
+--- a/lorie/src/main/cpp/recipes/xserver.cmake
++++ b/lorie/src/main/cpp/recipes/xserver.cmake
+@@ -287,6 +287,7 @@ add_library(Xlorie SHARED
+         "lorie/InputXKB.c"
+         "lorie/renderer.cpp"
+         "lorie/buffer.c"
++        "lorie/thread1_counters.c"
+         "lorie/activity.cpp"
+         "lorie/cmdentrypoint.cpp"
+         "lorie/workqueue.cpp")

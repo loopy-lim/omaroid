@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "run_id": "bootloader-weston-version-20261114-01",
+  "date": "2026-11-14",
+  "purpose": "GitHub 이슈 #7(부트로더 잠금 측정)·#3 1단계(기기 Weston 버전 확정)의 [실측] 근거. docs/research/2026-11-13-graphics-acceleration-recheck.md §1.5·§3-4·§4-3·§5-2·§5-8 승격.",
+  "device": {
+    "model": "TB522FU",
+    "product": "TB522FU_PRC",
+    "transport": "redacted-adb-endpoint",
+    "method": "adb shell (읽기 전용 — 설치·권한 변경·root 없음)"
+  },
+  "measurements": {
+    "bootloader": {
+      "commands": [
+        "getprop ro.boot.flash.locked",
+        "getprop ro.boot.verifiedbootstate",
+        "getprop ro.boot.vbmeta.device_state"
+      ],
+      "values": {
+        "ro.boot.flash.locked": "1",
+        "ro.boot.verifiedbootstate": "green",
+        "ro.boot.vbmeta.device_state": "locked"
+      },
+      "verdict": "잠김 확정 → CONFIG_MODULE_SIG_PROTECT 게이트와 함께 커널 실험 축(vkms 랩 포함) 영구 BLOCKED. 잔여 최적화 노력은 전량 사용자 공간축."
+    },
+    "weston_version": {
+      "desktop_payload": {
+        "command": "H=$HOME/.local/share/omaroid/weston-host; P=/data/data/com.termux/files/usr; LD_LIBRARY_PATH=$H/lib/weston:$H/lib:$P/lib $H/bin/weston --version",
+        "stdout": "weston 14.0.2",
+        "returncode": 0,
+        "corroboration": "termux/omarchy_host_install.py 설치 게이트가 'weston 14.0.2' 출력을 요구(설치 시 통과). 페이로드 원천: lfdevs/anland-termux weston_14.0.2-3_aarch64.deb(build/cache/weston_14.0.2-3_aarch64.deb)."
+      },
+      "termux_prefix": {
+        "command": "/data/data/com.termux/files/usr/bin/weston --version",
+        "stdout": "weston 16.0.2",
+        "returncode": 0,
+        "note": "Termux 패키지 prefix의 별개 weston. 재조사 §1.4-b headless importer 실험(apt weston 16.0.2)용이며 데스크톱 세션이 사용하지 않음."
+      },
+      "verdict": "데스크톱 Weston = 14.0.2 확정(R3:215 기준, R8:45의 15.0.1은 오류). occlusion 패치 기준 버전은 14.0.2 x11 backend."
+    }
+  },
+  "issues": {
+    "resolved": [7],
+    "progressed": [3]
+  }
+}

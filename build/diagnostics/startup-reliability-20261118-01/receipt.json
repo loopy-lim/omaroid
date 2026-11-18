@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "collected_at_kst": "2026-11-18T20:50:00+09:00",
+  "serial": "Y900-REDACTED",
+  "track": "A-startup-reliability",
+  "deployed": {
+    "processes.py": "cb5ad9c6cafecf96c3fab666efc70accc16831f3c7da25dd3f16870f6a9f9131",
+    "omarchy_boot.py": "754b33f660546726c72c34490dc0f62c35ef9079c7af8ea5ef2d27c749742193",
+    "omarchy_terminal.py": "e940ec096df932734906de0448f3d11363edda9c551d7fcf1eadc56b5f13372e"
+  },
+  "device_status_after_deploy": "ready",
+  "changes": [
+    "identity(): Android EACCES on vanished /proc/PID treated as exit",
+    "boot quarantine_unrecorded() before regular_witness/cleanup",
+    "terminal command pins omaroid path + updated RUNTIME_SHA"
+  ],
+  "tests_pass": [
+    "tests.test_omarchy_boot",
+    "tests.test_termux_proc_exit_race",
+    "tests.test_termux_omarchy_terminal"
+  ]
+}

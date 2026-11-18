@@ -1,0 +1,11 @@
+== start termux-x11 bridge ==
+== start weston ==
+weston_pid=
+could not load cursor 'dnd-copy'
+could not load cursor 'dnd-copy'
+could not load cursor 'dnd-none'
+could not load cursor 'dnd-none'
+== start damage client ==
+damage_pid=
+../clients/simple-damage.c:791: struct display *create_display(int): assertion "display->display" failed
+READY

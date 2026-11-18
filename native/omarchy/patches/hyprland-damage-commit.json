@@ -1,0 +1,13 @@
+{
+  "upstream_commit": "efb50993780079460b0cbed1363e2166a2de1d9f",
+  "patch_sha256": "82ddcbd3950b8e16cd2e6110782dadb6577bbb099f01512ee035845c470f9a21",
+  "files": {
+    "src/output/Monitor.cpp": {
+      "preimage_sha256": "c90e62f60df38012ddaa42370ef88224961c5f0d515fbeb6ea97f332f4e294f9",
+      "patched_sha256": "8e5d2fa2ab3450e7faad1b2f3f68d5715e301e0c85a78ada331f47c145c279ce"
+    }
+  },
+  "added_files": {},
+  "build_inputs": [],
+  "scope": "Propagate the rendered frame's damage ring region into the Aquamarine output state on buffer commits so the nested Wayland backend can forward real regions to the parent compositor. State-only commits (no buffer attached) are unchanged."
+}

@@ -74,7 +74,10 @@ def identity(pid, proc=Path('/proc'), strict=False):
                 'starttime': parsed['starttime'],
                 'command': [x.decode(errors='replace') for x in command if x]}
     except (OSError, ValueError, IndexError, StopIteration) as error:
-        if strict and (not isinstance(error, (FileNotFoundError, ProcessLookupError)) or directory.exists()):
+        # Android reports EACCES for vanished /proc/PID instead of ENOENT; absence is exit.
+        if not directory.exists():
+            return None
+        if strict:
             raise ValueError('native process identity cannot be verified') from error
         return None
 

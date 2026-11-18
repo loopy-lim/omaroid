@@ -23,12 +23,13 @@
 
 원설계(2026-10-12 조사 §근본적인 zero-copy 후보)를 계승한다. 핵심 전제 [계약]: `AImageReader_newWithUsage(AHARDWAREBUFFER_FORMAT_PRIVATE, AHARDWAREBUFFER_USAGE_GPU_SAMPLED_IMAGE)` → MediaCodec 출력 ANativeWindow → `AImage_getHardwareBuffer()`는 CPU-readable NV12를 거치지 않는다. PRIVATE 포맷은 CPU 접근용이 아니며 EGLImage(`EGL_NATIVE_BUFFER_ANDROID`)/Vulkan(`VK_ANDROID_external_memory_android_hardware_buffer`)로 GPU 샘플링된다.
 
-구조적 이점(현재와 비교): 네이티브 브라우저·비디오 모드가 이미 **bionic(native Termux)에서 Chromium을 직접 실행**하므로(1홉, `omarchy_android.py`), MediaCodec·AImageReader·AHB를 추가 프로세스 경계 없이 같은 세계에서 호출할 수 있다. 2026-10-12 당시의 "glibc guest가 bionic API를 링크할 수 없다"는 제약이 1홉 전환으로 무의미해졌다.
+구조적 이점(현재와 비교): 네이티브 브라우저·비디오 모드가 이미 **bionic(native Termux)에서 Chromium을 직접 실행**하므로(1홉, `omarchy_android.py`), MediaCodec·AImageReader·AHB를 추가 프로세스 경계 없이 같은 세계에서 호출할 수 있다. 2026-10-12 당시의 "glibc guest가 bionic API를 링크할 수 없다"는 제약이 1홉 전환으로 무의미해졌다. **[실측 정정 2026-11-14]** 링크는 되지만 **같은 세계 ≠ 데이터 경로 성립**: Termux 네이티브 프로세스에서 MediaCodec 입력 BufferPool 전송은 부패하고(Stage 0 S3), AHB의 EGL import는 시스템(Adreno) EGL 컨텍스트에서만 동작한다(Termux Mesa 불가). 따라서 디코드+소비가 성립하는 세계는 "Termux 네이티브"가 아니라 **app-process(Termux:X11 앱 내)**다.
 
-### Stage 0 — 계약 프로브 (기기, 읽기 전용) 
-- 기기 네이티브 Termux에서: `vulkaninfo`의 `VK_KHR_video_decode_queue`·`VK_KHR_video_codec_h264_decode` 확명(Adreno 830/Turnip — **[실측 공백]**, 존재 여부 미확인. Venus video decode 경로가 살아있으면 대안 후보로 병행 평가).
-- AImageReader(PRIVATE, GPU_SAMPLED_IMAGE) 생성 → MediaCodec `setOutputSurface` → 1프레임 디코드 → `AImage_getHardwareBuffer` → `eglCreateImageKHR(EGL_NATIVE_BUFFER_ANDROID)` → FBO 샘플링 성공 여부.
-- 수용: 프로브 전 항목 통과. 기각: AHB GPU import 불가(드라이버·usage 조합)면 이 설계 전체 폐기, Venus 경로만 남음.
+### Stage 0 — 계약 프로브 (기기, 읽기 전용) — **[실측 완료 2026-11-14]**
+- 기기 네이티브 Termux에서: `vulkaninfo`의 `VK_KHR_video_decode_queue`·`VK_KHR_video_codec_h264_decode` 확명 → **[실측] Turnip(freedreno a830v1) 0건. `VK_ANDROID_external_memory_android_hardware_buffer`도 부족. Vulkan 디코드·Vulkan AHB import 경로 소멸. 잔존 후보는 Venus(vtest)뿐(미측정).**
+- AImageReader(PRIVATE, GPU_SAMPLED_IMAGE) 생성 → **[실측] PASS**(Termux 네이티브에서 안정 재현) → MediaCodec `setOutputSurface` → 1프레임 디코드 → **[실측] FAIL: 디코더 능력이 아니라 Termux 네이티브 프로세스→미디어 서비스 간 BufferPool/BlockPool 교차-프로세스 전송 부패(`registerSender error 4` → `received corrupted work items`, surface·byte-buffer 양쪽 동일). app-process 외에는 MediaCodec 데이터 경로가 성립하지 않음** → `AImage_getHardwareBuffer` 측정 불가 → `eglCreateImageKHR(EGL_NATIVE_BUFFER_ANDROID)` → FBO 샘플링은 **합성 AHB baseline(RGBA_8888+CPU 패턴 기록)으로 분리 측정: [실측] 시스템(Adreno) EGL에서 전 단계 PASS — 기록 패턴 (255,32,32)이 `GL_TEXTURE_EXTERNAL_OES` 샘플→readPixels에서 정확 재현. Termux Mesa EGL에서는 `EGL_ANDROID_image_native_buffer` 부재로 FAIL(0x300C).**
+- 수용: 프로브 전 항목 통과 → **미충족(S3/S4 환경 차단)**. 기각: AHB GPU import 불가(드라이버·usage 조합)면 이 설계 전체 폐기, Venus 경로만 남음 → **기각 조건 반증됨(시스템 EGL에서 import 실증)**.
+- **판정: 폐기 아님. Stage 1은 두 제약 하에 진행 — (1) MediaCodec 구동은 app-process(Termux:X11 앱 내)에서, (2) AHB 소비 GL 컨텍스트는 시스템(Adreno) EGL(Termux Mesa 불가).** 영수증: `build/diagnostics/hw-video-decode-stage0-20261114-01/receipt.json`, 프로브: `experiments/hw-video-decode-stage0/`.
 
 ### Stage 1 — 네이티브 데모 (Chromium 밖)
 - 네이티브 Termux에서 MediaCodec 1080p60 H.264 디코드 → AHB → GPU 합성 → Termux:X11(`:20`) 전체화면 출력. Chromium 무관.
@@ -61,8 +62,8 @@
 
 ## 4. 다음 행동
 
-1. Stage 0 프로브(기기 연결 시 30분 이내): vulkaninfo video 확장 + AImageReader→EGLImage 1프레임.
-2. 통과 시 Stage 1 데모 실험 디렉터리(`experiments/` 관례: README에 본 문서 게이트 인용).
-3. Turnip VK video 확장 또는 Venus(vtest) 경로가 확인되면 병행 평가 후보로 등재 — 이 문서에 [실측] 갱신.
+1. ~~Stage 0 프로브~~ **완료(2026-11-14)** — 판정: 폐기 아님, 제약 2건 확정(MediaCodec=app-process, AHB 소비=시스템 EGL). `experiments/hw-video-decode-stage0/`·영수증 참조.
+2. Stage 1 데모 실험 디렉터리(`experiments/` 관례: README에 본 문서 게이트 인용) — **app-process 안에서** 디코드(Termux:X11 앱 또는 별도 얇은 호스트 앱) → AHB → 시스템 EGL 샘플링 구조로 설계 변경 필요. Stage 0의 Termux 네이티브 프로브 체인은 사전 지식(링커·gralloc·EGL 계약)으로 재사용.
+3. ~~Turnip VK video 확장 확인~~ **[실측] 부재 확정**. Venus(vtest) 경로만 잔존 후보 — 측정 기회 있을 때 별도 등재.
 
 롤백: 전 단계 실험 경로 한정, 기본 설정·설치 불변(레포 관례).

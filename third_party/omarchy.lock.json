@@ -147,6 +147,26 @@
       "patch_sha256": "e69dad92ba07586856961a8f5b51423dab7a2dc273a2d68b0847bb4c0a142f8e",
       "scope": "Loopy video-direct freeze: with the host lease present the nested Wayland output consumes pending state without attaching, idling the parent re-composite and present while a fullscreen client covers the desktop. Gate is the lease only: the device session runs the dmabuf nested path (no AQ_SHM_ONLY), so shm-only gating would never engage. Not a Hyprland renderer, Android or GPU acceptance.",
       "upstream_commit": "f31c47a1b9d300847d8fc3108ad959448103dfc1"
+    },
+    {
+      "added_files": {},
+      "build_inputs": [],
+      "files": {
+        "include/aquamarine/backend/Wayland.hpp": {
+          "patched_sha256": "8a5782c56090fb400df46695410eb93e0ff05d61f61117714fafdb2ac8d7556d",
+          "preimage_sha256": "737372103f10de27a08cc1fcbf66e0e7d0360af1ab34874a4c929d6bd8d8f8d9"
+        },
+        "src/backend/Wayland.cpp": {
+          "patched_sha256": "4324462f814f3f9fd46b9c29b25713b1f2821737377f10e8fc311106265dbb41",
+          "preimage_sha256": "500bb85053c0e653264e0de70aafdb4f49f450f53a3a54d1f0e79a6190b25e4a"
+        }
+      },
+      "metadata_file": "native/omarchy/patches/aquamarine-damage-track.json",
+      "metadata_sha256": "aece06fa79940d3f619897c7cbfb4c3864453ecf2e97d6f83dcc3dd7aad2d0a8",
+      "patch": "native/omarchy/patches/aquamarine-damage-track.patch",
+      "patch_sha256": "525ea145a827de0939f5199886272312ba7055a9d52967afb54568183d988fcd",
+      "scope": "Loopy real-region damage: track per-buffer accumulated damage since the parent compositor last saw each rotating swapchain buffer, and send that union (this frame's committed state damage plus the buffer's backlog) via wl_surface.damage_buffer rects instead of a full-frame rectangle. Falls back to full-frame when the consumer commits no damage region. Not a Hyprland renderer, Android or GPU acceptance.",
+      "upstream_commit": "f31c47a1b9d300847d8fc3108ad959448103dfc1"
     }
   ],
   "graphics_sources": [
@@ -253,7 +273,7 @@
         }
       },
       "metadata_file": "native/omarchy/patches/hyprland-shm-renderer.json",
-      "metadata_sha256": "db379c5dea7f9a0f3c2b37040b81e5d1d6ad529dbae1c40d365cfc1cd7e3b79a",
+      "metadata_sha256": "ef079fdb30be0789536989f2ea59ec698b0daf8d64e58f315cc8f25d4dcab8f1",
       "patch": "native/omarchy/patches/hyprland-shm-renderer.patch",
       "patch_sha256": "ab3e644b8e353f0c87982ee9e7db83cc6de68ca001098d1281cff5fe9860d1ab",
       "scope": "Guarded surfaceless EGL and explicit source FBO row order for top-down Hyprland SHM output. Current compositor rebuild and Android orientation/focus acceptance pending.",
@@ -329,6 +349,22 @@
       "patch": "native/omarchy/patches/hyprland-cursor-resolve.patch",
       "patch_sha256": "54a639f59176e5979c8e216d276f5df16518215e72af933c185f3eec079021b2",
       "scope": "Resolve the independently rendered hardware cursor into its SHM buffer before parent surface publication; failure falls back instead of publishing transparent stale pixels.",
+      "upstream_commit": "efb50993780079460b0cbed1363e2166a2de1d9f"
+    },
+    {
+      "added_files": {},
+      "build_inputs": [],
+      "files": {
+        "src/output/Monitor.cpp": {
+          "patched_sha256": "8e5d2fa2ab3450e7faad1b2f3f68d5715e301e0c85a78ada331f47c145c279ce",
+          "preimage_sha256": "c90e62f60df38012ddaa42370ef88224961c5f0d515fbeb6ea97f332f4e294f9"
+        }
+      },
+      "metadata_file": "native/omarchy/patches/hyprland-damage-commit.json",
+      "metadata_sha256": "2f9d0bcc3316801963d9a181917fc34b38ac9982e9afae1f37901cb750e766e6",
+      "patch": "native/omarchy/patches/hyprland-damage-commit.patch",
+      "patch_sha256": "82ddcbd3950b8e16cd2e6110782dadb6577bbb099f01512ee035845c470f9a21",
+      "scope": "Propagate the rendered frame's damage ring region into the Aquamarine output state on buffer commits so the nested Wayland backend can forward real regions to the parent compositor. State-only commits (no buffer attached) are unchanged.",
       "upstream_commit": "efb50993780079460b0cbed1363e2166a2de1d9f"
     }
   ],
