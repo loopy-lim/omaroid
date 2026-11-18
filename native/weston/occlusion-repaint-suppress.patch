@@ -1,0 +1,115 @@
+diff --git a/include/libweston/libweston.h b/include/libweston/libweston.h
+index 4d3930d..1fba664 100644
+--- a/include/libweston/libweston.h
++++ b/include/libweston/libweston.h
+@@ -643,6 +643,15 @@ struct weston_output {
+ 
+ 	enum weston_output_power_state power_state;
+ 
++	/* Set by a backend when the output is fully covered by something the
++	 * compositor cannot see through (e.g. the X11 backend on a window
++	 * manager that reports XCB_VISIBILITY_FULLY_OBSCURED). While set, the
++	 * repaint machinery stays idle: damage keeps accumulating on the paint
++	 * nodes and the backend is expected to call weston_output_damage() and
++	 * weston_output_schedule_repaint() when the output becomes visible
++	 * again. */
++	bool repaint_suppressed;
++
+ 	struct weston_log_pacer repaint_delay_pacer;
+ 	struct weston_log_pacer pixman_overdraw_pacer;
+ 
+diff --git a/libweston/backend-x11/x11.c b/libweston/backend-x11/x11.c
+index 8c87d9e..d4ffe38 100644
+--- a/libweston/backend-x11/x11.c
++++ b/libweston/backend-x11/x11.c
+@@ -147,6 +147,7 @@ struct x11_output {
+ 	int32_t                 scale;
+ 	bool			resize_pending;
+ 	bool			window_resized;
++	bool			obscured;
+ };
+ 
+ struct window_delete_data {
+@@ -420,8 +421,16 @@ x11_input_destroy(struct x11_backend *b)
+ static int
+ x11_output_start_repaint_loop(struct weston_output *output)
+ {
++	struct x11_output *output_priv = to_x11_output(output);
+ 	struct timespec ts;
+ 
++	/* Fully obscured on the host screen: presenting is wasted work. Keep the
++	 * repaint machinery idle (damage stays queued on the paint nodes); the
++	 * XCB_VISIBILITY_NOTIFY handler reschedules a full repaint when the
++	 * window becomes visible again. */
++	if (output_priv->obscured)
++		return 1;
++
+ 	weston_compositor_read_presentation_clock(output->compositor, &ts);
+ 	weston_output_finish_frame(output, &ts, WP_PRESENTATION_FEEDBACK_INVALID);
+ 
+@@ -968,7 +977,8 @@ x11_output_enable(struct weston_output *base)
+ 	xcb_atom_t atom_list[1];
+ 	uint32_t values[2] = {
+ 		XCB_EVENT_MASK_EXPOSURE |
+-		XCB_EVENT_MASK_STRUCTURE_NOTIFY,
++		XCB_EVENT_MASK_STRUCTURE_NOTIFY |
++		XCB_EVENT_MASK_VISIBILITY_CHANGE,
+ 		0
+ 	};
+ 
+@@ -1644,6 +1654,31 @@ x11_backend_handle_event(int fd, uint32_t mask, void *data)
+ 			weston_output_schedule_repaint(&output->base);
+ 			break;
+ 
++		case XCB_VISIBILITY_NOTIFY: {
++			xcb_visibility_notify_event_t *visibility =
++				(xcb_visibility_notify_event_t *) event;
++			bool obscured;
++
++			output = x11_backend_find_output(b, visibility->window);
++			if (!output)
++				break;
++
++			obscured = visibility->state == XCB_VISIBILITY_FULLY_OBSCURED;
++			if (obscured == output->obscured)
++				break;
++
++			output->obscured = output->base.repaint_suppressed = obscured;
++			weston_log("x11-backend: output '%s' %s by host window stacking\n",
++				   output->base.name, obscured ? "fully obscured" : "visible");
++
++			if (!obscured) {
++				/* damage kept accumulating while suppressed: repaint all */
++				weston_output_damage(&output->base);
++				weston_output_schedule_repaint(&output->base);
++			}
++			break;
++		}
++
+ 		case XCB_ENTER_NOTIFY:
+ 			x11_backend_deliver_enter_event(b, event);
+ 			break;
+diff --git a/libweston/compositor.c b/libweston/compositor.c
+index 84c25b6..75e84fa 100644
+--- a/libweston/compositor.c
++++ b/libweston/compositor.c
+@@ -3887,6 +3887,9 @@ weston_output_check_repaint(struct weston_output *output, struct timespec *now)
+ 	if (output->power_state == WESTON_OUTPUT_POWER_FORCED_OFF)
+ 		goto out;
+ 
++	if (output->repaint_suppressed)
++		goto out;
++
+ 	if (output->repaint_only_on_capture &&
+ 	    !weston_output_has_renderer_capture_tasks(output))
+ 		goto out;
+@@ -4379,6 +4382,9 @@ weston_output_schedule_repaint(struct weston_output *output)
+ 	if (output->power_state == WESTON_OUTPUT_POWER_FORCED_OFF)
+ 		return;
+ 
++	if (output->repaint_suppressed)
++		return;
++
+ 	if (!output->repaint_needed)
+ 		TL_POINT(compositor, "core_repaint_req", TLP_OUTPUT(output), TLP_END);
+ 

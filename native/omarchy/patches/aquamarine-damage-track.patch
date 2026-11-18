@@ -1,0 +1,63 @@
+diff --git a/include/aquamarine/backend/Wayland.hpp b/include/aquamarine/backend/Wayland.hpp
+index 7171b8a..cf7e306 100644
+--- a/include/aquamarine/backend/Wayland.hpp
++++ b/include/aquamarine/backend/Wayland.hpp
+@@ -37,6 +37,13 @@ namespace Aquamarine {
+         Hyprutils::Memory::CSharedPointer<IBuffer>       pendingBuffer;
+         Hyprutils::Memory::CWeakPointer<CWaylandBackend> backend;
+ 
++        // Damage accumulated since the parent compositor last saw this buffer. A
++        // rotating swapchain makes per-frame damage alone wrong: buffer N is stale by
++        // every frame rendered into the other slots since N's previous attach, so each
++        // committed region must union into the buffers the parent will see next.
++        Hyprutils::Math::CRegion damageSinceLastSend;
++        bool                     sentOnce = false;
++
+         friend class CWaylandOutput;
+     };
+ 
+diff --git a/src/backend/Wayland.cpp b/src/backend/Wayland.cpp
+index c024c14..fc68af7 100644
+--- a/src/backend/Wayland.cpp
++++ b/src/backend/Wayland.cpp
+@@ -821,7 +821,39 @@ bool Aquamarine::CWaylandOutput::commit() {
+     }
+ 
+     waylandState.surface->sendAttach(wlBuffer->waylandState.buffer.get(), 0, 0);
+-    waylandState.surface->sendDamageBuffer(0, 0, INT32_MAX, INT32_MAX);
++
++    // Real-region damage: this frame's state damage (when the consumer tracks any)
++    // plus everything this buffer accumulated since the parent last saw it. Without a
++    // committed damage region keep the historical full-frame rectangle — consumers
++    // that never call addDamage must not regress to under-reporting.
++    Hyprutils::Math::CRegion damage;
++    if (STATE.committed & COutputState::AQ_OUTPUT_STATE_DAMAGE)
++        damage.set(STATE.damage);
++    else
++        damage.add(Hyprutils::Math::CBox{0, 0, STATE.buffer->size.x, STATE.buffer->size.y});
++
++    for (auto const& [k, v] : backendState.buffers)
++        if (v.get() != wlBuffer.get())
++            v->damageSinceLastSend.add(damage);
++
++    if (wlBuffer->sentOnce)
++        damage.add(wlBuffer->damageSinceLastSend);
++    else // the parent has never seen this buffer: everything is new
++        damage = Hyprutils::Math::CRegion(Hyprutils::Math::CBox{0, 0, STATE.buffer->size.x, STATE.buffer->size.y});
++    wlBuffer->damageSinceLastSend.clear();
++    wlBuffer->sentOnce = true;
++
++    damage.intersect(0, 0, STATE.buffer->size.x, STATE.buffer->size.y);
++    const auto rects = damage.getRects();
++    if (rects.size() > 16) {
++        // a rotating-union region can fragment; cap the rectangle count like the
++        // damage ring does and send the extents instead of dozens of rects
++        const auto extents = damage.getExtents();
++        waylandState.surface->sendDamageBuffer(static_cast<int32_t>(extents.x), static_cast<int32_t>(extents.y), static_cast<int32_t>(extents.w),
++                                               static_cast<int32_t>(extents.h));
++    } else
++        for (auto const& r : rects)
++            waylandState.surface->sendDamageBuffer(r.x1, r.y1, r.x2 - r.x1, r.y2 - r.y1);
+ 
+     // Register the next wl_surface.frame callback as part of this commit's pending state,
+     // but only if one isn't already pending. A consumer that commits twice in quick

@@ -1,0 +1,19 @@
+diff --git a/src/output/Monitor.cpp b/src/output/Monitor.cpp
+index 9b79b26..94d6ffc 100644
+--- a/src/output/Monitor.cpp
++++ b/src/output/Monitor.cpp
+@@ -2663,6 +2663,14 @@ bool CMonitorState::commit() {
+ 
+     ensureBufferPresent();
+ 
++    // Propagate the rendered frame's damage into the backend output state so nested
++    // backends (Wayland) can forward real regions to the parent instead of a
++    // full-frame damage_buffer. beginRender() archives the frame damage into the ring
++    // via rotate() before rendering, so at commit time it sits one entry back:
++    // getBufferDamage(2) = current (post-rotate additions) + the frame just rendered.
++    if (m_owner->m_output->state->state().committed & Aquamarine::COutputState::AQ_OUTPUT_STATE_BUFFER)
++        m_owner->m_output->state->addDamage(m_owner->m_damage.getBufferDamage(2));
++
+     bool ret = m_owner->m_output->commit();
+     return ret;
+ }

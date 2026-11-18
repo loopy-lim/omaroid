@@ -1,0 +1,7 @@
+weston pid 5740, utime+stime ticks (USER_HZ=100), 10s windows, 2026-11-15 KST
+(BASELINE_VISIBLE) pid=5740 state=S ticks=(106 -> 122)            = 16 ticks/10s = 1.6%
+(OCCLUDED)         pid=5740 state=S ticks=(140 -> 148)            =  8 ticks/10s = 0.8%
+(RESTORED_VISIBLE) pid=5740 state=S ticks=(340 -> 354)            = 14 ticks/10s = 1.4%
+(OCCLUDED_IDLE_FLOOR, damage client killed) ticks=(404 -> 404)    =  0 ticks/10s = 0.0%
+damage client pid 5956 during OCCLUDED: ticks=(76 -> 78) over 5s  =  0.4%
+com.termux.x11 (Lorie X server host, pid 1808) while occluded: state=S (not frozen)
