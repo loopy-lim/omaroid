@@ -3,6 +3,10 @@ name: Deploy Pages
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'site/**'
+      - '.github/workflows/deploy-pages.yml'
   push:
     branches:
       - main
