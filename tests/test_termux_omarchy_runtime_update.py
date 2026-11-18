@@ -21,6 +21,7 @@ HEAL_NAMES = ('omarchy.py', 'omarchy_audio.py', 'omarchy_commands.py',
 VIDEO_NAMES = ('omarchy_android.py', 'omarchy_android_client.py')
 DIRECT_NAMES = ('omarchy_android.py',)
 FREEZE_NAMES = ('omarchy_android.py',)
+TABLET_NAMES = ('omarchy_commands.py', 'omarchy_boot.py', 'processes.py')
 
 
 def sha(data):
@@ -751,6 +752,8 @@ class RuntimeUpdateTests(unittest.TestCase):
         for name in FREEZE_NAMES:
             self.new[name] = b'VALUE = 9\n# video freeze ' + name.encode() + b'\n'
             self.pins[name] = sha(self.new[name]); self.write(self.sources / name, self.new[name])
+        # Freeze journal records the tip it installs; keep the constant aligned for history.
+        self.m.FREEZE_RUNTIME_SHA = dict(self.pins)
 
     def test_freeze_ninth_journal_changes_exactly_the_scoped_files(self):
         self.freeze_fixture()
@@ -768,6 +771,36 @@ class RuntimeUpdateTests(unittest.TestCase):
         after = self.inventory()
         for name, before in self.freeze_before.items():
             if name not in (*FREEZE_NAMES, 'install.json'):
+                self.assertEqual(after[name], before, name)
+        self.assertEqual(json.loads((self.root / 'install.json').read_bytes())['runtime_files'], self.pins)
+        self.update(); self.assertEqual(self.inventory(), after)
+
+    def tablet_fixture(self):
+        self.freeze_fixture()
+        self.update()
+        self.tablet_before = self.inventory()
+        self.m.FREEZE_RUNTIME_SHA = dict(self.pins)
+        for name in TABLET_NAMES:
+            self.new[name] = b'VALUE = 10\n# tablet ' + name.encode() + b'\n'
+            self.pins[name] = sha(self.new[name]); self.write(self.sources / name, self.new[name])
+
+    def test_tablet_tenth_journal_changes_exactly_the_scoped_files(self):
+        self.tablet_fixture()
+        histories = ('runtime-update.json', 'runtime-update-tmpdir.json',
+                     'runtime-update-inventory.json', 'runtime-update-proot-temp.json',
+                     'runtime-update-resources.json', 'runtime-update-heal.json',
+                     'runtime-update-video.json', 'runtime-update-direct.json',
+                     'runtime-update-freeze.json')
+        try: result = self.update()
+        except ValueError as error: self.fail('Exact freeze runtime needs its additive tablet migration: ' + str(error))
+        self.assertEqual(result['phase'], 'INSTALLED')
+        self.assertEqual(set(result['applied']), set(TABLET_NAMES))
+        self.assertEqual(result['previous_runtime_files'], self.m.FREEZE_RUNTIME_SHA)
+        self.assertEqual(result['previousJournals'], {n: sha(self.tablet_before[n][3]) for n in histories})
+        self.assertEqual(json.loads((self.root / 'runtime-update-tablet.json').read_bytes()), result)
+        after = self.inventory()
+        for name, before in self.tablet_before.items():
+            if name not in (*TABLET_NAMES, 'install.json'):
                 self.assertEqual(after[name], before, name)
         self.assertEqual(json.loads((self.root / 'install.json').read_bytes())['runtime_files'], self.pins)
         self.update(); self.assertEqual(self.inventory(), after)
@@ -801,18 +834,17 @@ class RuntimeUpdateTests(unittest.TestCase):
         install_spec = importlib.util.spec_from_file_location(
             'fresh_omarchy_install', SOURCE.with_name('omarchy_install.py'))
         fresh_base = importlib.util.module_from_spec(install_spec); install_spec.loader.exec_module(fresh_base)
-        self.assertEqual({name for name in fresh_base.RUNTIME_SHA
-                          if fresh_base.RUNTIME_SHA[name] != fresh.DEVICE_RUNTIME_SHA[name]},
-                         set(fresh.HEAL_SCOPE) | set(fresh.VIDEO_SCOPE))
         self.assertEqual({name for name in fresh.HEAL_RUNTIME_SHA
                           if fresh.HEAL_RUNTIME_SHA[name] != fresh.DEVICE_RUNTIME_SHA[name]},
                          set(fresh.HEAL_SCOPE))
-        self.assertEqual({name for name in fresh_base.RUNTIME_SHA
-                          if fresh_base.RUNTIME_SHA[name] != fresh.HEAL_RUNTIME_SHA[name]},
+        self.assertEqual({name for name in fresh.VIDEO_RUNTIME_SHA
+                          if fresh.VIDEO_RUNTIME_SHA[name] != fresh.HEAL_RUNTIME_SHA[name]},
                          set(fresh.VIDEO_SCOPE))
+        # Tablet tip must differ from the freeze generation only in TABLET_SCOPE.
         self.assertEqual({name for name in fresh_base.RUNTIME_SHA
-                          if fresh_base.RUNTIME_SHA[name] != fresh.VIDEO_RUNTIME_SHA[name]},
-                         set(fresh.DIRECT_SCOPE))
+                          if fresh_base.RUNTIME_SHA[name] != fresh.FREEZE_RUNTIME_SHA[name]},
+                         set(fresh.TABLET_SCOPE))
+        self.assertEqual(set(fresh.TABLET_SCOPE), set(TABLET_NAMES))
 
     def test_heal_sixth_journal_changes_exactly_the_scoped_files_and_preserves_resources_history(self):
         self.heal_fixture()
