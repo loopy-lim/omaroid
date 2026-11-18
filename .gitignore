@@ -22,3 +22,8 @@ docs/validation/*/
 .env.*
 *.keystore
 *.jks
+
+# Promo site (Vite)
+site/node_modules/
+site/dist/
+site/.wrangler/
