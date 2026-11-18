@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "serial": "HA2H8QSD",
+  "pid": 9420,
+  "user_hz": 100,
+  "window_seconds": 10,
+  "condition": "desktop-ready-with-foot-visible",
+  "threads": [
+    {
+      "tid": 9436,
+      "comm": "Thread-1",
+      "delta_ticks": 368,
+      "user_ticks": 164,
+      "sys_ticks": 204
+    },
+    {
+      "tid": 9420,
+      "comm": "main",
+      "delta_ticks": 12,
+      "user_ticks": 4,
+      "sys_ticks": 8
+    },
+    {
+      "tid": 9425,
+      "comm": "Jit thread pool",
+      "delta_ticks": 0,
+      "user_ticks": 0,
+      "sys_ticks": 0
+    },
+    {
+      "tid": 9426,
+      "comm": "Signal Catcher",
+      "delta_ticks": 0,
+      "user_ticks": 0,
+      "sys_ticks": 0
+    },
+    {
+      "tid": 9427,
+      "comm": "perfetto_hprof_",
+      "delta_ticks": 0,
+      "user_ticks": 0,
+      "sys_ticks": 0
+    },
+    {
+      "tid": 9428,
+      "comm": "HeapTaskDaemon",
+      "delta_ticks": 0,
+      "user_ticks": 0,
+      "sys_ticks": 0
+    },
+    {
+      "tid": 9429,
+      "comm": "ReferenceQueueD",
+      "delta_ticks": 0,
+      "user_ticks": 0,
+      "sys_ticks": 0
+    },
+    {
+      "tid": 9430,
+      "comm": "FinalizerDaemon",
+      "delta_ticks": 0,
+      "user_ticks": 0,
+      "sys_ticks": 0
+    },
+    {
+      "tid": 9431,
+      "comm": "FinalizerWatchd",
+      "delta_ticks": 0,
+      "user_ticks": 0,
+      "sys_ticks": 0
+    },
+    {
+      "tid": 9432,
+      "comm": "binder:9420_1",
+      "delta_ticks": 0,
+      "user_ticks": 0,
+      "sys_ticks": 0
+    }
+  ],
+  "thread1": {
+    "tid": 9436,
+    "comm": "Thread-1",
+    "delta_ticks": 368,
+    "user_ticks": 164,
+    "sys_ticks": 204,
+    "cpu_percent_of_core": 36.8,
+    "sys_share_percent": 55.43
+  },
+  "notes": [
+    "Baseline before instrumented Termux:X11 APK; counters patch not loaded.",
+    "Desktop ready + foot visible; not video/scroll stress.",
+    "USER_HZ assumed 100 (Android bionic)."
+  ]
+}

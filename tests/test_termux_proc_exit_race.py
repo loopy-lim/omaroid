@@ -52,6 +52,21 @@ class ProcessExitRaceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'identity.*verified'):
                 self.module.identity(100001, self.proc, strict=True)
 
+    def test_android_permission_error_for_vanished_pid_is_an_exit(self):
+        """Android returns EACCES for missing /proc/PID instead of ENOENT."""
+        shutil.rmtree(self.pid)
+        original = Path.read_text
+        def denied(path, *args, **kwargs):
+            if str(path).endswith('/status'):
+                raise PermissionError(13, 'Permission denied')
+            return original(path, *args, **kwargs)
+        with patch.object(Path, 'read_text', denied):
+            try:
+                value = self.module.identity(100001, self.proc, strict=True)
+            except ValueError as error:
+                self.fail(f'Vanished Android PID must count as exit: {error}')
+        self.assertIsNone(value)
+
     def test_esrch_during_snapshot_enumeration_skips_only_a_disappeared_pid(self):
         original = Path.read_text
         def exited(path, *args, **kwargs):

@@ -1,0 +1,17 @@
+{
+  "upstream_commit": "f31c47a1b9d300847d8fc3108ad959448103dfc1",
+  "patch_sha256": "525ea145a827de0939f5199886272312ba7055a9d52967afb54568183d988fcd",
+  "files": {
+    "src/backend/Wayland.cpp": {
+      "preimage_sha256": "500bb85053c0e653264e0de70aafdb4f49f450f53a3a54d1f0e79a6190b25e4a",
+      "patched_sha256": "4324462f814f3f9fd46b9c29b25713b1f2821737377f10e8fc311106265dbb41"
+    },
+    "include/aquamarine/backend/Wayland.hpp": {
+      "preimage_sha256": "737372103f10de27a08cc1fcbf66e0e7d0360af1ab34874a4c929d6bd8d8f8d9",
+      "patched_sha256": "8a5782c56090fb400df46695410eb93e0ff05d61f61117714fafdb2ac8d7556d"
+    }
+  },
+  "added_files": {},
+  "build_inputs": [],
+  "scope": "Loopy real-region damage: track per-buffer accumulated damage since the parent compositor last saw each rotating swapchain buffer, and send that union (this frame's committed state damage plus the buffer's backlog) via wl_surface.damage_buffer rects instead of a full-frame rectangle. Falls back to full-frame when the consumer commits no damage region. Not a Hyprland renderer, Android or GPU acceptance."
+}

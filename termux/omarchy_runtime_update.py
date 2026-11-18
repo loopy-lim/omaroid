@@ -78,6 +78,23 @@ DIRECT_RUNTIME_SHA = {
     'omarchy_android_client.py': 'e0daa3e8cb5114403641ee6e23087b41655c6ecf9365247f21d84313a0d17cd0',
 }
 FREEZE_SCOPE = frozenset(('omarchy_android.py',))
+TABLET_JOURNAL = 'runtime-update-tablet.json'
+# Generation the freeze migration installed (main tip before tablet SHM/boot/proc).
+# The tablet migration's only predecessor.
+FREEZE_RUNTIME_SHA = {
+    'omarchy_proot.py': 'afc958c73a4cdf9298b270f18639dcd298a9c46ce4fbe04250706b7d151ad19d',
+    'omarchy_commands.py': '07d53151b24165bfb1a6d9d9c3f305bdbacba89e4e989ad4b9a67d8878be09c6',
+    'omarchy.py': 'ac702d2681dcdd7c297bffdb5039ec857ae7a5382baf193b953de307701183b3',
+    'processes.py': 'cda6028651ccb08a55bacf91c68186e4e9189bf9456cfd79ca587f354d3c946e',
+    'omarchy_runtime.py': '69aca5d37cf5e9a4e959ae0d01df521f3b6cb8b98f1930f129431430bffc90d6',
+    'omarchy_resources.py': 'e3276fcdd7af97cdc7286d7f694cac5bf9eff2d7b87dda679f661ef52499fff3',
+    'omarchy_boot.py': 'f7b10200f58f84922d1d993ace12e24c1f31e0d03f725c29871039c7ae0e3559',
+    'omarchy_input.py': '9f05c692f2c387809d854bc3da0036b2c4c85e661e410be996b0a58328fb5fca',
+    'omarchy_audio.py': 'eac4f59d05d203e86c34668f1393d0053e2a8888f6f994d539fca29c43a8b48d',
+    'omarchy_android.py': '5361d7f38cdfb0dd7045630a73543e765f316e73bf54f00f3539120bedb279cf',
+    'omarchy_android_client.py': 'e0daa3e8cb5114403641ee6e23087b41655c6ecf9365247f21d84313a0d17cd0',
+}
+TABLET_SCOPE = frozenset(('omarchy_commands.py', 'omarchy_boot.py', 'processes.py'))
 # Generation the reviewed resources update installed (its deliverable install map).
 RESOURCES_RUNTIME_SHA = {
     'omarchy_proot.py': '4240de2a165af00be564f449c047a0e46614f4e9f4e1943756aa5d20f6e4d03a',
@@ -236,26 +253,26 @@ def completed_record(value, installed, pins):
 
 def read_history(fd, installed, guarded_pins, tmpdir_pins, inventory_pins):
     originals = {name: read(fd, name, 16384)
-                 for name in (JOURNAL, TMPDIR_JOURNAL, INVENTORY_JOURNAL, PROOT_TEMP_JOURNAL, RESOURCES_JOURNAL, HEAL_JOURNAL, VIDEO_JOURNAL, DIRECT_JOURNAL, FREEZE_JOURNAL)}
-    first, second, third, fourth, fifth, sixth, seventh, eighth, ninth = [json.loads(data) if before is not None else None
-                                   for before, data in originals.values()]
+                 for name in (JOURNAL, TMPDIR_JOURNAL, INVENTORY_JOURNAL, PROOT_TEMP_JOURNAL, RESOURCES_JOURNAL, HEAL_JOURNAL, VIDEO_JOURNAL, DIRECT_JOURNAL, FREEZE_JOURNAL, TABLET_JOURNAL)}
+    first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth = [
+        json.loads(data) if before is not None else None for before, data in originals.values()]
     if originals[JOURNAL][0] is not None:
         require(any(completed_record(first, installed, pins)
-                for pins in (guarded_pins, tmpdir_pins, inventory_pins, PREVIOUS_RUNTIME_SHA, RESOURCES_RUNTIME_SHA, base.RUNTIME_SHA)), 'runtime-update-uncertain')
+                for pins in (guarded_pins, tmpdir_pins, inventory_pins, PREVIOUS_RUNTIME_SHA, RESOURCES_RUNTIME_SHA, FREEZE_RUNTIME_SHA, base.RUNTIME_SHA)), 'runtime-update-uncertain')
     if originals[TMPDIR_JOURNAL][0] is not None:
-        require(any(completed_record(second, installed, pins) for pins in (tmpdir_pins, inventory_pins, PREVIOUS_RUNTIME_SHA, RESOURCES_RUNTIME_SHA, base.RUNTIME_SHA))
+        require(any(completed_record(second, installed, pins) for pins in (tmpdir_pins, inventory_pins, PREVIOUS_RUNTIME_SHA, RESOURCES_RUNTIME_SHA, FREEZE_RUNTIME_SHA, base.RUNTIME_SHA))
                 and completed_record(first, installed, guarded_pins)
                 and second.get('previous_runtime_files') == guarded_pins
                 and second.get('previousJournal') == {'path': JOURNAL, 'sha256': originals[JOURNAL][0]['sha256']},
                 'runtime-update-uncertain')
     if originals[INVENTORY_JOURNAL][0] is not None:
-        require(any(completed_record(third, installed, pins) for pins in (inventory_pins, PREVIOUS_RUNTIME_SHA, RESOURCES_RUNTIME_SHA, base.RUNTIME_SHA))
+        require(any(completed_record(third, installed, pins) for pins in (inventory_pins, PREVIOUS_RUNTIME_SHA, RESOURCES_RUNTIME_SHA, FREEZE_RUNTIME_SHA, base.RUNTIME_SHA))
                 and completed_record(second, installed, tmpdir_pins)
                 and third.get('previous_runtime_files') == tmpdir_pins
                 and third.get('previousJournals') == {n: originals[n][0]['sha256'] for n in (JOURNAL, TMPDIR_JOURNAL)},
                 'runtime-update-uncertain')
     if originals[PROOT_TEMP_JOURNAL][0] is not None:
-        require(any(completed_record(fourth, installed, pins) for pins in (PREVIOUS_RUNTIME_SHA, RESOURCES_RUNTIME_SHA, base.RUNTIME_SHA))
+        require(any(completed_record(fourth, installed, pins) for pins in (PREVIOUS_RUNTIME_SHA, RESOURCES_RUNTIME_SHA, FREEZE_RUNTIME_SHA, base.RUNTIME_SHA))
                 and completed_record(third, installed, inventory_pins)
                 and fourth.get('previous_runtime_files') == inventory_pins
                 and fourth.get('previousJournals') == {n: originals[n][0]['sha256']
@@ -267,7 +284,7 @@ def read_history(fd, installed, guarded_pins, tmpdir_pins, inventory_pins):
                 and (previous is None or completed_record(previous, installed, PREVIOUS_RUNTIME_SHA))
                 and fifth.get('previousJournals') == {name: value[0]['sha256']
                     for name, value in originals.items()
-                    if name not in (RESOURCES_JOURNAL, HEAL_JOURNAL, VIDEO_JOURNAL, DIRECT_JOURNAL, FREEZE_JOURNAL) and value[0] is not None},
+                    if name not in (RESOURCES_JOURNAL, HEAL_JOURNAL, VIDEO_JOURNAL, DIRECT_JOURNAL, FREEZE_JOURNAL, TABLET_JOURNAL) and value[0] is not None},
                 'runtime-update-uncertain')
     if originals[HEAL_JOURNAL][0] is not None:
         require(completed_record(sixth, installed, HEAL_RUNTIME_SHA)
@@ -275,7 +292,7 @@ def read_history(fd, installed, guarded_pins, tmpdir_pins, inventory_pins):
                 and (fifth is None or completed_record(fifth, installed, RESOURCES_RUNTIME_SHA))
                 and sixth.get('previousJournals') == {name: value[0]['sha256']
                     for name, value in originals.items()
-                    if name not in (HEAL_JOURNAL, VIDEO_JOURNAL, DIRECT_JOURNAL, FREEZE_JOURNAL) and value[0] is not None},
+                    if name not in (HEAL_JOURNAL, VIDEO_JOURNAL, DIRECT_JOURNAL, FREEZE_JOURNAL, TABLET_JOURNAL) and value[0] is not None},
                 'runtime-update-uncertain')
     if originals[VIDEO_JOURNAL][0] is not None:
         require(completed_record(seventh, installed, VIDEO_RUNTIME_SHA)
@@ -283,7 +300,7 @@ def read_history(fd, installed, guarded_pins, tmpdir_pins, inventory_pins):
                 and completed_record(sixth, installed, HEAL_RUNTIME_SHA)
                 and seventh.get('previousJournals') == {name: value[0]['sha256']
                     for name, value in originals.items()
-                    if name not in (VIDEO_JOURNAL, DIRECT_JOURNAL, FREEZE_JOURNAL) and value[0] is not None},
+                    if name not in (VIDEO_JOURNAL, DIRECT_JOURNAL, FREEZE_JOURNAL, TABLET_JOURNAL) and value[0] is not None},
                 'runtime-update-uncertain')
     if originals[DIRECT_JOURNAL][0] is not None:
         require(completed_record(eighth, installed, DIRECT_RUNTIME_SHA)
@@ -291,16 +308,24 @@ def read_history(fd, installed, guarded_pins, tmpdir_pins, inventory_pins):
                 and completed_record(seventh, installed, VIDEO_RUNTIME_SHA)
                 and eighth.get('previousJournals') == {name: value[0]['sha256']
                     for name, value in originals.items()
-                    if name not in (DIRECT_JOURNAL, FREEZE_JOURNAL) and value[0] is not None},
+                    if name not in (DIRECT_JOURNAL, FREEZE_JOURNAL, TABLET_JOURNAL) and value[0] is not None},
                 'runtime-update-uncertain')
     if originals[FREEZE_JOURNAL][0] is not None:
-        require(completed_record(ninth, installed, base.RUNTIME_SHA)
+        require(completed_record(ninth, installed, FREEZE_RUNTIME_SHA)
                 and ninth.get('previous_runtime_files') == DIRECT_RUNTIME_SHA
                 and completed_record(eighth, installed, DIRECT_RUNTIME_SHA)
                 and ninth.get('previousJournals') == {name: value[0]['sha256']
-                    for name, value in originals.items() if name != FREEZE_JOURNAL and value[0] is not None},
+                    for name, value in originals.items()
+                    if name not in (FREEZE_JOURNAL, TABLET_JOURNAL) and value[0] is not None},
                 'runtime-update-uncertain')
-    return first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, originals
+    if originals[TABLET_JOURNAL][0] is not None:
+        require(completed_record(tenth, installed, base.RUNTIME_SHA)
+                and tenth.get('previous_runtime_files') == FREEZE_RUNTIME_SHA
+                and completed_record(ninth, installed, FREEZE_RUNTIME_SHA)
+                and tenth.get('previousJournals') == {name: value[0]['sha256']
+                    for name, value in originals.items() if name != TABLET_JOURNAL and value[0] is not None},
+                'runtime-update-uncertain')
+    return first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, originals
 
 
 def history_unchanged(fd, history):
@@ -337,17 +362,23 @@ def update(sources, home, prefix):
                 and installed.get('bundle_sha256') == base.OUTER_SHA, 'runtime-update-install-identity')
         state = stopped(fd, installed['root'])
         context(fd, root, prefix, installed, state)
-        first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, journal_originals = read_history(
+        first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, journal_originals = read_history(
             fd, installed, guarded_pins, tmpdir_pins, inventory_pins)
         current = targets(fd)
         if installed.get('runtime_files') == base.RUNTIME_SHA and matches(current, base.RUNTIME_SHA):
-            latest = ninth or eighth or seventh or sixth or fifth or fourth or third or second or first
+            latest = tenth or ninth or eighth or seventh or sixth or fifth or fourth or third or second or first
             require(latest is None or latest['runtime_files'] == base.RUNTIME_SHA,
                     'runtime-update-incomplete-history')
             return latest or dict(schema=1, phase='INSTALLED', uid=os.getuid(), root=installed['root'],
                                             runtime_files=dict(base.RUNTIME_SHA), backupDirectory=None)
-        require(ninth is None, 'runtime-update-installed-changed')
-        if installed.get('runtime_files') == DIRECT_RUNTIME_SHA and matches(current, DIRECT_RUNTIME_SHA):
+        require(tenth is None, 'runtime-update-installed-changed')
+        if installed.get('runtime_files') == FREEZE_RUNTIME_SHA and matches(current, FREEZE_RUNTIME_SHA):
+            require({name for name in base.RUNTIME_SHA if base.RUNTIME_SHA[name] != FREEZE_RUNTIME_SHA.get(name)}
+                    == TABLET_SCOPE, 'runtime-update-tablet-scope')
+            require(ninth is None or completed_record(ninth, installed, FREEZE_RUNTIME_SHA), 'runtime-update-original-mismatch')
+            journal, previous_pins = TABLET_JOURNAL, FREEZE_RUNTIME_SHA
+        elif installed.get('runtime_files') == DIRECT_RUNTIME_SHA and matches(current, DIRECT_RUNTIME_SHA):
+            # Tip must still equal the freeze generation (tests); tablet advances tip further.
             require({name for name in base.RUNTIME_SHA if base.RUNTIME_SHA[name] != DIRECT_RUNTIME_SHA.get(name)}
                     == FREEZE_SCOPE, 'runtime-update-freeze-scope')
             require(eighth is None or completed_record(eighth, installed, DIRECT_RUNTIME_SHA), 'runtime-update-original-mismatch')
@@ -405,7 +436,7 @@ def update(sources, home, prefix):
                    originals={name: value[0] for name, value in originals.items()}, applied=[])
         if journal == TMPDIR_JOURNAL:
             row['previousJournal'] = {'path': JOURNAL, 'sha256': journal_originals[JOURNAL][0]['sha256']}
-        elif journal in (INVENTORY_JOURNAL, PROOT_TEMP_JOURNAL, RESOURCES_JOURNAL, HEAL_JOURNAL, VIDEO_JOURNAL, DIRECT_JOURNAL, FREEZE_JOURNAL):
+        elif journal in (INVENTORY_JOURNAL, PROOT_TEMP_JOURNAL, RESOURCES_JOURNAL, HEAL_JOURNAL, VIDEO_JOURNAL, DIRECT_JOURNAL, FREEZE_JOURNAL, TABLET_JOURNAL):
             row['previousJournals'] = {name: value['sha256'] for name, value in history.items() if value is not None}
         context(fd, root, prefix, installed, state)
         history_unchanged(fd, history)

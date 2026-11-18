@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "run_id": "hw-video-decode-stage0-20261114-01",
+  "date": "2026-11-14",
+  "purpose": "GitHub 이슈 #5(Stage 0 계약 프로브)의 [실측] 근거. docs/research/2026-11-13-hw-video-decode-zero-copy.md §2 Stage 0·§4 갱신. 하드웨어 비디오 디코드 zero-copy 설계의 생사 판정.",
+  "device": {
+    "model": "TB522FU",
+    "product": "TB522FU_PRC",
+    "transport": "redacted-adb-endpoint",
+    "process_world": "Termux 네이티브(untrusted_app, run-as com.termux) — 읽기 전용 시스템 조회 + 앱 데이터 디렉터리 내 빌드·실행. 시스템 변경 없음."
+  },
+  "probe": {
+    "location": "experiments/hw-video-decode-stage0/",
+    "binary": "probe_ahb_chain.c — dlopen/dlsym 완전 동적 바인딩(빌드 시 Android 헤더 불필요)",
+    "fixture": "QCIF 176x144 red 1프레임 H.264 Annex B(SPS+PPS+IDR), gen_fixture.py 생성",
+    "env": {
+      "LD_LIBRARY_PATH": "/data/data/com.termux/files/usr/lib",
+      "LD_PRELOAD": "app-data shim(libstage0shim.so — libhwui createHeifDecoder 스텁) + /system/lib64 절대경로: liblzma, libEGL, libbinder_ndk, libnativewindow, libGLESv1_CM, libmediandk",
+      "knobs": "STAGE0_EGL=system|mesa(기본 mesa), STAGE0_SURFACE=0(byte-buffer 진단), STAGE0_CODEC=이름, STAGE0_SONAME=1"
+    }
+  },
+  "measurements": {
+    "S1_vulkaninfo": {
+      "driver": "Turnip 26.3.0-devel(freedreno a830v1)",
+      "result": "VK_KHR_video_decode_queue 부재, VK_KHR_video_codec_h264_decode 부재, VK_ANDROID_external_memory_android_hardware_buffer 부재",
+      "verdict": "Vulkan 디코드 경로·Vulkan AHB import 경로 전부 사망. 잔존 후보는 Venus(vtest)뿐(미측정)."
+    },
+    "S2_AImageReader": {
+      "result": "AImageReader_newWithUsage(fmt=AHARDWAREBUFFER_FORMAT_PRIVATE=0x22, usage=GPU_SAMPLED_IMAGE) 생성 PASS — Termux 네이티브 프로세스에서 5회 이상 안정 재현",
+      "verdict": "PASS"
+    },
+    "S3_MediaCodec_decode": {
+      "configure": "c2.qti.avc.decoder 생성·configure·start·setOutputSurface 성공(QCIF 176x144 이상. 64x64는 -10000 EINVAL 'failed to configure c2 params' = 벤더 최소 해상도). consumerUsage=0x900.",
+      "decode": "입력(CSD0+IDR) 큐잉 후 프레임 0 — surface 모드·byte-buffer 모드 동일. logcat: BufferPool AIDL 'registerSender -- returned error: 4', 'Invalid block data in C2ConstLinearBlock', Codec2-Component-Aidl 'received corrupted work items'. c2.android.avc.decoder(SW)도 동일.",
+      "teardown_note": "부패 상태의 codec stop/delete는 binder에서 블록 — 프로브는 의도적 누수 후 진행.",
+      "soname_note": "soname dlopen(libandroid.so 등)은 Termux prefix 스텁 lib가 DT_RUNPATH로 가로챔 — 스텝 우회 비자명. 단 libbinder/libutils/libmedia는 시스템측이 적재됨(configure 성공으로 binder 자체는 동작 확인).",
+      "verdict": "FAIL — 원인은 디코더 능력이 아니라 Termux 네이티브 프로세스→미디어 서비스 간 BufferPool/BlockPool 교차-프로세스 전송 부패. app-process(자이고트 계열)가 아니면 MediaCodec 데이터 경로가 성립하지 않음."
+    },
+    "S4_decoder_AHB": {
+      "verdict": "측정 불가(S3 의존)"
+    },
+    "S5_AHB_to_EGLImage_synthetic": {
+      "setup": "AHardwareBuffer_allocate(RGBA_8888, GPU_SAMPLED_IMAGE|CPU_WRITE_RARELY) 64x64 성공 + AHardwareBuffer_lock으로 (255,32,32,255) 패턴 기록(stride=64)",
+      "system_egl": "vendor=Android META-EGL. EGL_ANDROID_image_native_buffer·EGL_ANDROID_get_native_client_buffer present=1. eglGetNativeClientBufferANDROID(ahb)→eglCreateImageKHR(EGL_NATIVE_BUFFER_ANDROID) PASS. (주: AHardwareBuffer*를 EGLClientBuffer에 직접 넘기면 0x300C — 변환 함수 필수.)",
+      "termux_mesa_egl": "vendor=Mesa Project 1.5. EGL_ANDROID_image_native_buffer 부재 → eglCreateImageKHR 0x300C(EGL_BAD_PARAMETER). Mesa 업스트림은 AHB import를 구현하지 않음.",
+      "verdict": "시스템(Android/Adreno) EGL에서 PASS, Termux Mesa에서 FAIL — AHB GPU import 능력은 존재하되 소비 GL 컨텍스트가 시스템 EGL이어야 함."
+    },
+    "S6_external_texture_sample": {
+      "result": "시스템 EGL: glEGLImageTargetTexture2DOES(GL_TEXTURE_EXTERNAL_OES)→FBO→readPixels 중심 8x8 평균 RGB=(255,32,32) — 기록 패턴과 정확 일치",
+      "verdict": "PASS — AHB→EGLImage→GPU 샘플링 zero-copy 경로 데이터 무결성까지 실증."
+    },
+    "gralloc_rejected_layout_note": "AHardwareBuffer_Desc의 format은 uint32(오프셋 12)·usage는 uint64(오프셋 16) — NDK 헤더 원문 확인. uint64 format으로 잘못 기술하면 gralloc이 format 0/usage 1을 받아 UNKNOWN_ERROR."
+  },
+  "verdict": {
+    "accept": "미충족 — S3/S4가 Termux 네이티브 환경 제약으로 측정 불가·실패",
+    "reject": "미충족 — 'AHB GPU import 불가'는 반증됨(시스템 EGL에서 S5+S6 완전 동작)",
+    "conclusion": "설계 폐기 아님. Stage 1은 두 제약 하에 가능: (1) MediaCodec 구동은 app-process(Termux:X11 앱 내)에서 — Termux 네이티브 프로세스의 입력 BufferPool 전송은 부패, (2) AHB 소비 GL 컨텍스트는 시스템(Adreno) EGL — Termux Mesa는 AHB import 불가. Turnip VK video 부재로 Vulkan 경로 소멸, Venus만 잔존 후보(미측정)."
+  },
+  "issues": {
+    "resolved": [5],
+    "progressed": []
+  }
+}

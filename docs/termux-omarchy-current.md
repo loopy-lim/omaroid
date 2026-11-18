@@ -44,8 +44,10 @@ omaroid
 
 | reason | 의미 | 복구 |
 | --- | --- | --- |
-| `previous-cleanup-unconfirmed` / `supervisor-lost-cleanup-unconfirmed` | 같은 부팅 안에서 감시자 프로세스가 Android에 정리돼 종료 확인이 남지 않은 상태. 태블릿을 며칠 두면 Android가 백그라운드 Termux 프로세스를 정리하므로 다음 시작 때 이 코드가 나온다. omarchy_boot의 설계상 같은 부팅 복구는 거부하며, 다른 커널 부팅만이 이전 프로세스 부재를 증명한다 | **태블릿을 재부팅**한 뒤 `omaroid`. 다른 부팅 증명 위의 복구 경로(장부 대조·소켓·잠금 정리)가 실행된다 |
-| `boot-regular-unrecorded` 외 `boot-` 코드 | 재부팅 복구 중 런타임 장부와 다른 파일·프로세스를 발견해 정리를 거부한 상태 | 재시작으로도 같으면 상태를 지우지 말고 `omaroid status` 출력과 함께 기록한다 |
+| `previous-cleanup-unconfirmed` / `supervisor-lost-cleanup-unconfirmed` | 같은 부팅 안에서 감시자 프로세스가 Android에 정리돼 종료 확인이 남지 않은 상태. 태블릿을 며칠 두면 Android가 백그라운드 Termux 프로세스를 정리하므로 다음 시작 때 이 코드가 나온다. omarchy_boot의 설계상 같은 부팅 복구는 거부하며, 다른 커널 부팅만이 이전 프로세스 부재를 증명한다 | **태블릿을 재부팅**한 뒤 Termux를 앞에 두고 `omaroid`. 다른 부팅 증명 위의 복구 경로(장부 대조·미기록 `lr` 격리·소켓·잠금 정리)가 실행된다 |
+| `boot-regular-unrecorded` / `boot-regular-changed` 외 잔여 `boot-` 코드 | 재부팅 복구 중 **장부에 있던 파일이 다른 inode로 교체**됐거나 프로세스 증인이 불명확한 상태. 2026-11-18부터 장부에 **없는** quickshell/Chromium 잔여는 삭제하지 않고 `.local/share/omaroid/.boot-quarantine-*`로 옮긴 뒤 정리를 계속한다 | `bootQuarantine`이 status/state에 있으면 격리는 정상. `boot-regular-changed`만 반복되면 상태를 지우지 말고 `omaroid status`와 함께 기록한다 |
+
+**재부팅 후 시작 (2026-11-18):** Android가 Termux를 정리한 뒤에는 `omaroid status`의 `recovery`가 `reboot-and-start`다. (1) 태블릿 재부팅 (2) **Termux 앱을 앞에** 연다 (3) `omaroid` 또는 `omaroid start`. Termux:X11만 먼저 열면 활동 시작이 거절될 수 있다. 같은 부팅 안에서의 강제 복구는 하지 않는다.
 | `launcher-activity-unavailable` | Termux:X11 활동 시작이 1회 재시도 후에도 거부됨 | Termux를 앞에 둔 상태에서 재실행. 반복되면 Termux:X11 앱 상태를 확인한다 |
 | `launcher-input-unavailable` / `launcher-input-unconfirmed` | Termux:X11 설정 조회가 냉시작 재시도 후에도 준비되지 않음 | 몇 초 뒤 재실행 |
 | `terminal-` 접두사 | 설치 신원·런타임 해시 불일치. 설치된 파일을 임의로 바꾸면 나온다 | 임의 수정 없이 설치·업데이트 절차를 다시 실행한다 |

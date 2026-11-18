@@ -73,11 +73,11 @@ Mesa main을 freedesktop GitLab raw/API로 직접 확인(직전 세션의 404와
 | followup remaining | 상태 | 근거 |
 | --- | --- | --- |
 | DTB/DTBO·펌웨어 신원 매칭 | **BLOCKED(소스 미공개)** | `arch/arm64/boot/dts/vendor`가 `../../../../../sm8750-devicetrees`를 가리키는 심볼릭 링크인데 해당 디렉터리가 드롭에 없음. qcom/ 디렉터리는 업스트림 레퍼런스 보드뿐(sm8750/TB522FU 없음). 보드 dts(`qcom,kgsl-3d0`+`qcom,chipid` 노드)를 이 공개만으로 인용 불가 [재검증] |
-| 재현 가능한 모듈 빌드·적재 | **BLOCKED(서명 게이트)** | `CONFIG_MODULE_SIG_PROTECT=y`로 자체 `msm_kgsl.ko`/`msm_drm.ko` 교체 적재 불가 + `adb root 불가`(production 빌드) [실측 재인용]. 부트로더 잠금 상태는 미측정(§5-8) — 잠금 전제 시에만 적재 불가 성립 |
+| 재현 가능한 모듈 빌드·적재 | **BLOCKED(서명 게이트)** — **영구 확정(2026-11-14)** | `CONFIG_MODULE_SIG_PROTECT=y`로 자체 `msm_kgsl.ko`/`msm_drm.ko` 교체 적재 불가 + `adb root 불가`(production 빌드) [실측 재인용]. 부트로더 잠금 **측정 확정: 잠김**(`ro.boot.flash.locked=1`·`ro.boot.verifiedbootstate=green`·`ro.boot.vbmeta.device_state=locked` [실측], receipt `build/diagnostics/bootloader-weston-version-20261114-01/`, GitHub 이슈 #7) → 적재 불가 성립 |
 | 네이티브 Linux 디스플레이/입력/전원 검증 | **BLOCKED(위 두 항에 의존)** | dts 없이 부팅 이미지 구성 불가 |
 | 물리 디바이스·복구 계획 | 선행 항목과 동일 | — |
 
-파급: **부트로더 잠금 전제 하에** 커널 수준 실험 축(vkms 랩 포함)은 이 기기에서 닫혀 있다(잠금 확인은 §5-8, 현재 미측정). 열린 축은 사용자 공간뿐 — Thread-1 분해([Thread-1 문서](2026-10-20-termux-x11-thread1.md) §3 실험 A), Weston occlusion, damage 스코프, 1홉 확장.
+파급: **부트로더 잠금 전제 하에** 커널 수준 실험 축(vkms 랩 포함)은 이 기기에서 닫혀 있다(잠금 확인 완료 — §5-8, 2026-11-14 [실측]). 열린 축은 사용자 공간뿐 — Thread-1 분해([Thread-1 문서](2026-10-20-termux-x11-thread1.md) §3 실험 A), Weston occlusion, damage 스코프, 1홉 확장.
 
 ## 2. 코드 트리 정합성 (experiments/·native/)
 
@@ -105,7 +105,7 @@ Mesa main을 freedesktop GitLab raw/API로 직접 확인(직전 세션의 404와
 | 1 | "KGSL에 DRM 노드 없음" | tearing §구조적 결론(R5:40) | kgsl 한정 참 / 기기 결론 오류, §2차(R5:46)가 정정 | **본 문서 §1.3으로 확정**. R5 원문에 정정 주석 추가(**완료 2026-11-13**) |
 | 2 | "Turnip VK_KHR_xcb_surface 미지원" | R5:15 | 오독(vulkaninfo 확장 요약 혼동), 동일 문서 내 정정 완료 | 잔존 위험 없음 |
 | 3 | "SHM 출력" 명명 | next §1 계약 표(R2:52 등) | **유물 확정**(R8:36 — 라이브 env에 `AQ_SHM_ONLY` 없음, Weston fd 24 전부 dmabuf [실측]) | R2 표 아래 정정 주석 추가(**완료 2026-11-13**); freeze lease patch scope가 이미 정합 서술 |
-| 4 | Weston 15.0.1 vs 14.0.2 | R3:215 vs R8:45 | 기기 Weston 버전 미확정 상태로 병존 | 기기 `weston --version` 확인 [실측 공백] 후 단일 기준 확정 |
+| 4 | Weston 15.0.1 vs 14.0.2 | R3:215 vs R8:45 | **해소(2026-11-14)**: 데스크톱 페이로드 weston = **14.0.2** [실측](receipt `build/diagnostics/bootloader-weston-version-20261114-01/`, GitHub 이슈 #3) — R3:215 기준 확정, R8:45의 15.0.1은 오류. Termux prefix의 16.0.2는 §1.4-b headless 실험용 별개 바이너리 | 기준 14.0.2 확정 완료 — occlusion 패치는 14.0.2 x11 backend 기준 |
 | 5 | "2홉" vs "4홉" | R2:225 vs R5:21-22 | 셈 단위 상이(R2 = 컴포지터 수: Hyprland·Weston 2. R5 = 표시 경계 수: Chromium→Xwayland→Hyprland→Weston→termux-x11 4). 둘 다 각자 단위에선 참 | R2·R4 원문에 단위('컴포지터 홉' / '표시 경계 홉') 및 단서 주석 추가(**완료 2026-11-13**). 이후 문서도 단위 명시 |
 | 6 | 구 APK 라인 문서 | R9–R12/S/W(10-05~06) | Alpine+VirGL 제품라인 서술이 현재 Omarchy 스택에 부적용 | 각 문서 헤더에 제품라인 명시(일부 존재) — 신규 독자용 |
 | 7 | present offload 0/294 vs 297/297 | R1:99 vs R2:55 | 시간순 해결(AHB WSI 설치 사이) | R1에 "이후 해소" 각주 권장 |
@@ -125,19 +125,19 @@ AHB present offload(N/N 세션 다수), Hyprland export fence handoff(ok 카운�
 ### 신규 확정 (이번 재조사)
 1. kgsl **dmabuf importer-only**(export ioctl 부재) — 실측 export 경로는 heap 할당→import로 설명되며 [재검증](§1.4-a·§1.4-b).
 2. renderD128은 msm_drm(디스플레이) 소유 — 게스트 DRM 노드 요구는 구조적으로 충족 불가(§1.3).
-3. **커널 실험 축 BLOCKED(부트로더 잠금 전제)**: 모듈 서명 게이트 + dts 미공개(§1.5). 잠금 상태는 미측정(§5-8)이며 잠금이어야 이 결론이 선다. 잔여 최적화 노력은 전량 사용자 공간 축으로 좁힌다.
+3. **커널 실험 축 BLOCKED(부트로더 잠금)**: 모듈 서명 게이트 + dts 미공개(§1.5). **잠금 측정 확정(2026-11-14): `flash.locked=1`·`verifiedbootstate=green`·`vbmeta=locked` [실측](receipt `build/diagnostics/bootloader-weston-version-20261114-01/`, GitHub 이슈 #7)** → 커널 축 영구 BLOCKED 확정. 잔여 최적화 노력은 전량 사용자 공간 축으로 좁힌다.
 4. Adreno 830 gen8_3_0 커널 지원·펌웨어 명명 확정(§1.2) — 기기 관측 "830v1"과 정합.
 
 ## 5. 남은 갭 (우선순위)
 
 1. **Thread-1 3항 분해**(R4 실험 A; 스캐폴드 `experiments/termux-x11-thread1-profile/`가 2026-11-13 미추적 상태로 작성됨 — 계측 빌드·실측은 아직) — 계속 최우선. video/scroll 부하 조건 포함.
-2. 기기 Weston 버전 확정 + occlusion 패치 착수(R8 후속; §3-4 해소).
+2. 기기 Weston 버전 확정 + occlusion 패치 착수(R8 후속; §3-4 해소). — **버전 확정 완료(2026-11-14)**: 데스크톱 페이로드 = weston 14.0.2 [실측](receipt `build/diagnostics/bootloader-weston-version-20261114-01/`, GitHub 이슈 #3). occlusion 패치·재빌드·재측정 잔여.
 3. §1.4 [추론] 승격: `FD_KGSL_ENABLE_DMABUF` 구현 확인(Mesa 소스) + 라이브 `/dev/dma_heap` fd 확인. — **완료(§1.4-a·§1.4-b, 2026-11-13)**: 환경변수 부재·Turnip 무조건 구현(①) + 기기 Turnip `openat(/dev/dma_heap/system)`·`DMA_HEAP_IOCTL_ALLOC`·`/dmabuf:` export 실측(②). Weston headless는 heap 미오픈(importer). GitHub 이슈 #6.
 4. 진단 영수증 보관 정책(§2-1) — `build/diagnostics/` 선별 커밋. — **수립 완료(2026-11-13)**: [보관 정책](../validation/receipt-policy.md)(하이브리드 — JSON 선별 커밋 + 해시 위임, 감사 결과 포함). 소급 커밋은 기기 세션 필요.
 5. 문서 정정 주석 4건(R5:40, R2 SHM 표, C:55, 홉 단위). — **완료(2026-11-13)**: GitHub 이슈 #9 4곳 원문 보존 + 정정·해소 주석 반영.
 6. 댕글링 의존성 2건(§2-2, §2-3) + 미고정 패치 3종 lock 등재(§2-5) 정리. — **완료(2026-11-13)**: `refresh_parent/` 제거 + `probe_parent_refresh.py` 방어 수정, `NOTICE.md` 3절 상태 주석, `third_party/candidate-patches.lock.json` 및 `tests/test_candidate_patches_lock.py` 추가(GitHub 이슈 #10).
 7. 네이티브 브라우저 전환 후 Thread-1 재측정 + 사용자 클릭 경유 확인(R4 §4 잔여).
-8. 부트로더 잠금 상태 확인(`getprop ro.boot.flash.locked`·`ro.boot.verifiedbootstate`, root 불필요) — §1.5/§4-3의 전제를 측정으로 승격.
+8. 부트로더 잠금 상태 확인(`getprop ro.boot.flash.locked`·`ro.boot.verifiedbootstate`, root 불필요) — §1.5/§4-3의 전제를 측정으로 승격. — **완료(2026-11-14)**: `flash.locked=1`·`verifiedbootstate=green`·`vbmeta.device_state=locked` → 잠김. 커널 축 영구 BLOCKED 확정, 잔여 노력 전량 사용자 공간축. receipt `build/diagnostics/bootloader-weston-version-20261114-01/`, GitHub 이슈 #7 종료.
 
 ## 6. 출처
 

@@ -1,0 +1,232 @@
+diff --git a/clients/desktop-shell.c b/clients/desktop-shell.c
+index e06613f..f39102b 100644
+--- a/clients/desktop-shell.c
++++ b/clients/desktop-shell.c
+@@ -1194,7 +1194,12 @@ background_create(struct desktop *desktop, struct output *output)
+ 	weston_config_section_get_string(s, "background-type",
+ 					 &type, "tile");
+ 	if (type == NULL) {
++#ifdef __ANDROID__
++		/* bionic does not provide glibc's program_invocation_short_name */
++		fprintf(stderr, "%s: out of memory\n", getprogname());
++#else
+ 		fprintf(stderr, "%s: out of memory\n", program_invocation_short_name);
++#endif
+ 		exit(EXIT_FAILURE);
+ 	}
+ 
+diff --git a/clients/meson.build b/clients/meson.build
+index 44a84b9..05001ee 100644
+--- a/clients/meson.build
++++ b/clients/meson.build
+@@ -77,7 +77,9 @@ simple_clients = [
+ 			dep_libshared,
+ 			dep_pixman,
+ 			dep_libdrm,
+-			dependency('libudev', version: '>= 136'),
++			dependency('libudev', version: '>= 136',
++				required: simple_build_all or simple_clients_enabled.contains('dmabuf-feedback'),
++				disabler: true),
+ 			# gbm_bo_get_fd_for_plane() from 21.1.0
+ 			dependency('gbm', version: '>= 21.1.1',
+ 				required: simple_build_all or simple_clients_enabled.contains('dmabuf-feedback'),
+diff --git a/clients/touch-calibrator.c b/clients/touch-calibrator.c
+index 49dd920..7c2d288 100644
+--- a/clients/touch-calibrator.c
++++ b/clients/touch-calibrator.c
+@@ -871,7 +871,12 @@ pr_err(const char *fmt, ...)
+ 	va_list argp;
+ 
+ 	va_start(argp, fmt);
++#ifdef __ANDROID__
++	/* bionic does not provide glibc's program_invocation_short_name */
++	fprintf(stderr, "%s error: ", getprogname());
++#else
+ 	fprintf(stderr, "%s error: ", program_invocation_short_name);
++#endif
+ 	vfprintf(stderr, fmt, argp);
+ 	va_end(argp);
+ }
+@@ -882,8 +887,12 @@ help(void)
+ 	fprintf(stderr, "Compute a touchscreen calibration matrix for "
+ 		"a Wayland compositor by\n"
+ 		"having the user touch points on the screen.\n\n");
++#ifdef __ANDROID__
++	fprintf(stderr, "Usage: %s [options...] name\n\n", getprogname());
++#else
+ 	fprintf(stderr, "Usage: %s [options...] name\n\n",
+ 		program_invocation_short_name);
++#endif
+ 	fprintf(stderr,
+ 		"Where 'name' can be a touch device sys path or a head name.\n"
+ 		"If 'name' is not given, all devices available for "
+diff --git a/frontend/main.c b/frontend/main.c
+index d135e77..6262960 100644
+--- a/frontend/main.c
++++ b/frontend/main.c
+@@ -41,8 +41,10 @@
+ #include <sys/stat.h>
+ #include <sys/wait.h>
+ #include <sys/socket.h>
++#ifdef HAVE_LIBINPUT
+ #include <libinput.h>
+ #include <libevdev/libevdev.h>
++#endif
+ #include <linux/input.h>
+ #include <sys/time.h>
+ #include <linux/limits.h>
+@@ -2127,6 +2129,7 @@ simple_heads_changed(struct wl_listener *listener, void *arg)
+ 	}
+ }
+ 
++#ifdef HAVE_LIBINPUT
+ static void
+ configure_input_device_accel(struct weston_config_section *s,
+ 		struct libinput_device *device)
+@@ -2328,6 +2331,7 @@ configure_input_device(struct weston_compositor *compositor,
+ 
+ 	configure_input_device_scroll(s, device);
+ }
++#endif /* HAVE_LIBINPUT */
+ 
+ static int
+ drm_backend_output_configure(struct weston_output *output,
+@@ -3422,7 +3426,9 @@ load_drm_backend(struct weston_compositor *c, int *argc, char **argv,
+ 
+ 	config.base.struct_version = WESTON_DRM_BACKEND_CONFIG_VERSION;
+ 	config.base.struct_size = sizeof(struct weston_drm_backend_config);
++#ifdef HAVE_LIBINPUT
+ 	config.configure_device = configure_input_device;
++#endif
+ 
+ 	warn_possible_tty();
+ 
+diff --git a/libweston/input.c b/libweston/input.c
+index 0aee74d..179adf9 100644
+--- a/libweston/input.c
++++ b/libweston/input.c
+@@ -34,7 +34,9 @@
+ #include <sys/mman.h>
+ #include <assert.h>
+ #include <unistd.h>
++#ifndef __ANDROID__ /* bionic has no values.h; nothing from it is used here */
+ #include <values.h>
++#endif
+ #include <fcntl.h>
+ #include <limits.h>
+ #include <errno.h>
+diff --git a/libweston/meson.build b/libweston/meson.build
+index d1f126f..9bd30a8 100644
+--- a/libweston/meson.build
++++ b/libweston/meson.build
+@@ -182,25 +182,27 @@ if get_option('backend-drm')
+ 	dep_session_helper = declare_dependency(link_with: lib_session_helper)
+ endif
+ 
+-lib_libinput_backend = static_library(
+-	'libinput-backend',
+-	[
+-		'libinput-device.c',
+-		'libinput-seat.c',
+-		tablet_unstable_v2_server_protocol_h
+-	],
+-	dependencies: [
+-		dep_libweston_private,
+-		dep_libinput,
+-		dependency('libudev', version: '>= 136')
+-	],
+-	include_directories: common_inc,
+-	install: false
+-)
+-dep_libinput_backend = declare_dependency(
+-	link_with: lib_libinput_backend,
+-	include_directories: include_directories('.')
+-)
++if dep_libinput.found()
++	lib_libinput_backend = static_library(
++		'libinput-backend',
++		[
++			'libinput-device.c',
++			'libinput-seat.c',
++			tablet_unstable_v2_server_protocol_h
++		],
++		dependencies: [
++			dep_libweston_private,
++			dep_libinput,
++			dependency('libudev', version: '>= 136')
++		],
++		include_directories: common_inc,
++		install: false
++	)
++	dep_libinput_backend = declare_dependency(
++		link_with: lib_libinput_backend,
++		include_directories: include_directories('.')
++	)
++endif
+ 
+ dep_vertex_clipping = declare_dependency(
+ 	sources: 'vertex-clipping.c',
+diff --git a/meson.build b/meson.build
+index fd14030..7465ad8 100644
+--- a/meson.build
++++ b/meson.build
+@@ -77,7 +77,7 @@ endif
+ 
+ optional_libc_funcs = [
+ 	'mkostemp', 'strchrnul', 'initgroups', 'posix_fallocate',
+-	'memfd_create', 'unreachable',
++	'unreachable',
+ ]
+ foreach func : optional_libc_funcs
+ 	if cc.has_function(func)
+@@ -85,6 +85,15 @@ foreach func : optional_libc_funcs
+ 	endif
+ endforeach
+ 
++# cc.has_function() links against a self-declared prototype, so on bionic it
++# succeeds for symbols the installed headers do not actually declare (termux
++# compiles against older API headers). Require the real declaration from
++# sys/mman.h; otherwise os_create_anonymous_file() falls back to XDG_RUNTIME_DIR.
++if cc.has_function('memfd_create',
++		prefix: '#include <sys/mman.h>', args: '-D_GNU_SOURCE')
++	config_h.set('HAVE_MEMFD_CREATE', 1)
++endif
++
+ optional_system_headers = [
+ 	'linux/sync_file.h'
+ ]
+@@ -147,8 +156,14 @@ endif
+ dep_wayland_server = dependency('wayland-server', version: '>= 1.22.0')
+ dep_wayland_client = dependency('wayland-client', version: '>= 1.22.0')
+ dep_pixman = dependency('pixman-1', version: '>= 0.25.2')
+-dep_libinput = dependency('libinput', version: '>= 1.2.0')
+-dep_libevdev = dependency('libevdev')
++dep_libinput = dependency('libinput', version: '>= 1.2.0', required: false)
++dep_libevdev = dependency('libevdev', required: false)
++if dep_libinput.found() and dep_libevdev.found()
++	config_h.set('HAVE_LIBINPUT', '1')
++endif
++if get_option('backend-drm') and not dep_libinput.found()
++	error('The drm backend requires libinput, which was not found.')
++endif
+ dep_libm = cc.find_library('m')
+ dep_libdl = cc.find_library('dl')
+ dep_libdrm = dependency('libdrm', version: '>= 2.4.108')
+diff --git a/shared/xalloc.h b/shared/xalloc.h
+index a2747f9..d1d4d87 100644
+--- a/shared/xalloc.h
++++ b/shared/xalloc.h
+@@ -45,8 +45,13 @@ abort_oom_if_null(void *p)
+ 	if (p)
+ 		return p;
+ 
++#ifdef __ANDROID__
++	/* bionic does not provide glibc's program_invocation_short_name */
++	written = write(STDERR_FILENO, getprogname(), strlen(getprogname()));
++#else
+ 	written = write(STDERR_FILENO, program_invocation_short_name,
+ 		        strlen(program_invocation_short_name));
++#endif
+ 	written = write(STDERR_FILENO, oommsg, strlen(oommsg));
+ 
+ 	abort();
