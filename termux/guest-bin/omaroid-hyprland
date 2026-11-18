@@ -1,0 +1,10 @@
+#!/bin/bash
+# Omaroid lifecycle wrapper: drained watchdog fd so Hyprland skips the
+# "launched without start-hyprland" WARN. Omaroid supervise remains the owner.
+set -euo pipefail
+PIPE=$(mktemp -u "${XDG_RUNTIME_DIR:-/tmp}/omaroid-wd.XXXXXX")
+mkfifo "$PIPE"
+( while IFS= read -r _; do :; done <"$PIPE" ) &
+exec 3>"$PIPE"
+rm -f "$PIPE"
+exec /opt/omarchy-android/hyprland/bin/Hyprland --watchdog-fd 3 "$@"

@@ -1,0 +1,42 @@
+Date: 2026-11-15 KST
+[02:07:25.820] weston 14.0.2
+               https://wayland.freedesktop.org
+               Bug reports to: https://gitlab.freedesktop.org/wayland/weston/issues/
+               Build: 14.0.2
+[02:07:25.820] Command line: /data/data/com.termux/files/usr/bin/weston --backend=x11-backend.so --renderer=pixman --idle-time=0
+[02:07:25.820] OS: Linux, 6.6.50-android15-8-g8adecb593e9b-ab12525588, #1 SMP PREEMPT Fri Oct 18 23:59:20 UTC 2024, x86_64
+[02:07:25.820] Flight recorder: enabled
+[02:07:25.820] Using config file '/data/data/com.termux/files/home/.config/weston.ini'
+[02:07:25.820] Output repaint window is 7 ms maximum.
+[02:07:25.820] Loading module '/data/data/com.termux/files/usr/lib/libweston-14/x11-backend.so'
+[02:07:25.821] Using Pixman renderer
+[02:07:25.823] Registered plugin API 'weston_windowed_output_api_x11_v2' of size 16
+[02:07:25.823] Color manager: no-op
+                 protocol support: no
+[02:07:25.823] Output 'screen0' attempts EOTF mode SDR and colorimetry mode default.
+[02:07:25.823] Output 'screen0' using color profile: stock sRGB color profile
+[02:07:25.823] Found visual, bits per value: 8, red_mask: 00ff0000, green_mask: 0000ff00, blue_mask: 000000ff
+[02:07:25.823] Visual depth is 24
+[02:07:25.823] Found format for depth 24, bpp: 32
+[02:07:25.823] Will use x8r8g8b8 format for SHM surfaces
+[02:07:25.824] x11 output 1024x600, window id 2097157
+[02:07:25.824] Output 'screen0' enabled with head(s) screen0
+[02:07:25.824] Compositor capabilities:
+               arbitrary surface rotation: yes
+               screen capture uses y-flip: no
+               cursor planes: no
+               arbitrary resolutions: no
+               view mask clipping: yes
+               explicit sync: no
+               color operations: no
+               presentation clock: CLOCK_MONOTONIC_RAW, id 4
+               presentation clock resolution: 0.000000001 s
+[02:07:25.824] Loading module '/data/data/com.termux/files/usr/lib/weston/desktop-shell.so'
+[02:07:25.824] launching '/data/data/com.termux/files/usr/libexec/weston-keyboard'
+[02:07:25.824] launching '/data/data/com.termux/files/usr/libexec/weston-desktop-shell'
+could not load cursor 'dnd-move'
+could not load cursor 'dnd-move'
+could not load cursor 'dnd-copy'
+could not load cursor 'dnd-copy'
+could not load cursor 'dnd-none'
+could not load cursor 'dnd-none'

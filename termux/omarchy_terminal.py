@@ -14,12 +14,12 @@ PROC_STATUS = Path('/proc/self/status')
 BUNDLE_SHA = '7e9f1cd67533bc0d3988b5cb3831aef52f1527dd90391d9d868ed9345021cdb2'
 RUNTIME_SHA = {
     'omarchy_proot.py': 'afc958c73a4cdf9298b270f18639dcd298a9c46ce4fbe04250706b7d151ad19d',
-    'omarchy_commands.py': '07d53151b24165bfb1a6d9d9c3f305bdbacba89e4e989ad4b9a67d8878be09c6',
+    'omarchy_commands.py': '49de57935de3ed437755709429f04b042fb6bc7e1bcacac1e2436106bc32ddd7',
     'omarchy.py': 'ac702d2681dcdd7c297bffdb5039ec857ae7a5382baf193b953de307701183b3',
-    'processes.py': 'cda6028651ccb08a55bacf91c68186e4e9189bf9456cfd79ca587f354d3c946e',
+    'processes.py': 'cb5ad9c6cafecf96c3fab666efc70accc16831f3c7da25dd3f16870f6a9f9131',
     'omarchy_runtime.py': '69aca5d37cf5e9a4e959ae0d01df521f3b6cb8b98f1930f129431430bffc90d6',
     'omarchy_resources.py': 'e3276fcdd7af97cdc7286d7f694cac5bf9eff2d7b87dda679f661ef52499fff3',
-    'omarchy_boot.py': 'f7b10200f58f84922d1d993ace12e24c1f31e0d03f725c29871039c7ae0e3559',
+    'omarchy_boot.py': '754b33f660546726c72c34490dc0f62c35ef9079c7af8ea5ef2d27c749742193',
     'omarchy_input.py': '9f05c692f2c387809d854bc3da0036b2c4c85e661e410be996b0a58328fb5fca',
     'omarchy_audio.py': 'eac4f59d05d203e86c34668f1393d0053e2a8888f6f994d539fca29c43a8b48d',
     'omarchy_android.py': '5361d7f38cdfb0dd7045630a73543e765f316e73bf54f00f3539120bedb279cf',

@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "slug": "thread1-instrumented-apk-20261118-01",
+  "device": "Y900-REDACTED",
+  "apk_sha256": "e848d961dff01407dd1d99a46c8b9fb9f1e476f4618c607d50f3e3b4d07cc453",
+  "pin": "fa3a8b430e2896a19f44c99a9cb056254615ae06",
+  "flavor": "sharedUidDebug",
+  "versionName": "1.03.01-fa3a8b4-18.11.26",
+  "note": "X server pthread is named Thread-2 on this install (was Thread-1 on stock); same present path.",
+  "thread_sample_idle_foot_10s": {
+    "comm": "Thread-2",
+    "cpu_pct_of_core": 16.43,
+    "utime_ticks": 66,
+    "stime_ticks": 82,
+    "total_ticks": 148,
+    "baseline_stock_Thread-1_pct": 36.8,
+    "caveat": "Also running damage Hyprland+aq with AQ_SHM_ONLY=1; not instrumented-APK-only A/B"
+  }
+}

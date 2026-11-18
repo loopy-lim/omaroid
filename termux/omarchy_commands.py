@@ -100,7 +100,7 @@ def commands(runtime, value):
              # Loopy 2026-10-20: mailbox present removes vsync-aligned acquire stalls in
              # ANGLE/Vulkan clients (YouTube 1080p60 presented 28->52.5fps, measured on Y900).
              'MESA_VK_WSI_PRESENT_MODE': 'mailbox',
-             'AQ_NO_KMS_REQUIREMENT': '1', 'AQ_ANDROID_DMABUF_HEAP': '0',
+             'AQ_NO_KMS_REQUIREMENT': '1', 'AQ_SHM_ONLY': '1', 'AQ_ANDROID_DMABUF_HEAP': '0',
              'AQ_ANDROID_DMABUF_GLFINISH': '0', 'AQ_ANDROID_DMABUF_VULKAN': '0',
              'AQ_WAYLAND_REFRESH_MHZ': refresh, 'HYPRLAND_ANDROID_DMABUF': '1',
              'HYPRLAND_SHM_GLFINISH': '0', 'HYPRLAND_SHM_DAMAGE': '1', 'HYPRLAND_SHM_PROFILE': '0',
@@ -126,7 +126,7 @@ def commands(runtime, value):
         proot.extend(('-e', f'{key}={val}'))
     proot.extend((CONTAINER, '--', 'dbus-run-session',
                   '--config-file=/home/omarchy/.config/omarchy/proot-session-bus.conf', '--',
-                  f'{HYPR}/bin/Hyprland', '--config', '/home/omarchy/.config/hypr/hyprland.lua'))
+                  f'{HYPR}/bin/omaroid-hyprland', '--config', '/home/omarchy/.config/hypr/hyprland.lua'))
     return [([str(runtime.prefix / 'bin/termux-x11'), display, '-nolisten', 'tcp'], runtime.env),
             ([str(runtime.host / 'bin/weston'), '-B', 'x11', '--renderer=gl', '--shell=kiosk',
               f'--socket={SOCKET}', f'--width={width}', f'--height={height}', '--scale=1', '--idle-time=0'], native),

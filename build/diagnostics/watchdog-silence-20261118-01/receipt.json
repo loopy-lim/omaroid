@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "slug": "watchdog-silence-20261118-01",
+  "device": "Y900-REDACTED",
+  "status": "verified",
+  "fixes": [
+    "misc:disable_watchdog_warning=true in guest looknfeel (UI notification)",
+    "omaroid-hyprland wrapper passes --watchdog-fd 3 with drained pipe (log WARN)",
+    "omarchy_commands.py launches {HYPR}/bin/omaroid-hyprland instead of Hyprland"
+  ],
+  "evidence": {
+    "hyprctl_getoption": {"option": "misc:disable_watchdog_warning", "bool": true, "set": true},
+    "cmdline": "/opt/omarchy-android/hyprland/bin/Hyprland --watchdog-fd 3 --config /home/omarchy/.config/hypr/hyprland.lua",
+    "session": "00000000-0000-4000-8000-000000000000",
+    "log_without_start_hyprland_warn": false
+  }
+}

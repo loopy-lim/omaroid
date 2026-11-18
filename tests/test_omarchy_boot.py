@@ -212,14 +212,14 @@ class OmarchyBootTests(unittest.TestCase):
                     boot.prepare_start(runtime, boot_path)
                 self.assertEqual(runtime.path.read_bytes(), before)
 
-    def test_unknown_regular_or_socket_preserved_before_any_known_removal(self):
+    def test_unknown_regular_or_socket_quarantined_then_recorded_cleanup(self):
         boot = self.boot_module()
         for kind in ('regular', 'socket'):
             with self.subTest(kind=kind), self.fixture() as (_, module, runtime, value, boot_path):
                 known = runtime.short / 'known'
                 known.write_bytes(b'known')
                 module.capture(runtime.short, runtime.prefix, value, [])
-                before = self.save(runtime, value)
+                self.save(runtime, value)
                 foreign = runtime.short / 'foreign'
                 with socket.socket(socket.AF_UNIX) as endpoint:
                     if kind == 'socket':
@@ -228,11 +228,18 @@ class OmarchyBootTests(unittest.TestCase):
                         foreign.write_bytes(b'foreign')
                     guards = self.dead(boot, module)
                     with guards[0], guards[1]:
-                        with self.assertRaises(ValueError):
-                            boot.prepare_start(runtime, boot_path)
-                    self.assertTrue(os.path.lexists(foreign))
-                    self.assertEqual(known.read_bytes(), b'known')
-                    self.assertEqual(runtime.path.read_bytes(), before)
+                        self.assertEqual(boot.prepare_start(runtime, boot_path), CURRENT_BOOT)
+                self.assertFalse(os.path.lexists(foreign))
+                self.assertFalse(known.exists())
+                self.assertEqual({p.name for p in runtime.short.iterdir()}, {'owner.json'})
+                result = runtime.state()
+                self.assertTrue(result['terminationConfirmed'])
+                quarantine = result.get('bootQuarantine')
+                self.assertIsInstance(quarantine, dict)
+                held = runtime.root / quarantine['directory'] / 'foreign'
+                self.assertTrue(os.path.lexists(held))
+                if kind == 'regular':
+                    self.assertEqual(held.read_bytes(), b'foreign')
 
     def test_recorded_regular_replacement_is_preserved(self):
         boot = self.boot_module()

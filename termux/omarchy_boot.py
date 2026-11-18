@@ -3,9 +3,12 @@
 This is not a process reaper. Same-boot supervisor loss remains refused; a
 different authenticated kernel boot proves old kernel processes cannot survive.
 No signal, service configuration, guest command, or container removal is used.
+Unrecorded leftovers from guest apps are moved to an owned quarantine directory
+before cleanup — recorded-but-replaced inodes still refuse (user-data preserve).
 """
 import os
 from pathlib import Path
+import shutil
 import stat
 import uuid
 
@@ -17,6 +20,69 @@ BOOT_ID = Path('/proc/sys/kernel/random/boot_id')
 
 class BootFailure(ResourceFailure):
     pass
+
+
+def owned_relatives(value):
+    """Relative paths and their ancestors that the previous session recorded."""
+    owned = {'.', 'owner.json'}
+    for key in ('directories', 'regularResources', 'fifoResources'):
+        ledger = value.get(key) or {}
+        if not isinstance(ledger, dict):
+            raise BootFailure('boot-regular-ledger')
+        for relative in ledger:
+            if not isinstance(relative, str) or relative in ('', '.', 'owner.json'):
+                if relative in ('.', 'owner.json'):
+                    continue
+                raise BootFailure('boot-regular-ledger')
+            owned.add(relative)
+            parent = Path(relative).parent
+            while str(parent) not in ('.', ''):
+                owned.add(str(parent))
+                parent = parent.parent
+    resources = value.get('resources') or {}
+    if not isinstance(resources, dict):
+        raise BootFailure('boot-regular-ledger')
+    for name in resources:
+        if isinstance(name, str) and name.startswith('runtime:'):
+            relative = name[len('runtime:'):]
+            owned.add(relative)
+            parent = Path(relative).parent
+            while str(parent) not in ('.', ''):
+                owned.add(str(parent))
+                parent = parent.parent
+    return owned
+
+
+def quarantine_unrecorded(runtime, value):
+    """Move entries absent from every ledger into root/.boot-quarantine-*; never delete."""
+    short = Path(runtime.short)
+    owned = owned_relatives(value)
+    found = inventory(short, value['runtime'])
+    movers = [relative for relative in found
+              if relative not in owned and relative != 'owner.json']
+    if not movers:
+        return None
+    # Shallowest first: moving an unrecorded top-level tree takes its children with it.
+    movers.sort(key=lambda relative: (relative.count('/'), relative))
+    quarantine = Path(runtime.root) / ('.boot-quarantine-' + uuid.uuid4().hex)
+    quarantine.mkdir(mode=0o700)
+    moved = []
+    for relative in movers:
+        source = short / relative
+        if not os.path.lexists(source):
+            continue
+        if any(relative == prefix or relative.startswith(prefix + '/') for prefix in moved):
+            continue
+        destination = quarantine / relative
+        destination.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+        if os.path.lexists(destination):
+            raise BootFailure('boot-quarantine-collision')
+        shutil.move(str(source), str(destination))
+        moved.append(relative)
+    if not moved:
+        quarantine.rmdir()
+        return None
+    return {'directory': quarantine.name, 'moved': moved}
 
 
 def canonical(value):
@@ -104,6 +170,9 @@ def prepare_start(runtime, boot_path=BOOT_ID):
             return current  # Existing start/stop code retains same-boot lost-anchor refusal.
     runtime.installed()
     process_collision(previous)
+    quarantine = quarantine_unrecorded(runtime, previous)
+    if runtime.state() != previous or current_boot_id(boot_path) != current:
+        raise BootFailure('boot-witness-changed')
     regular_witness(runtime, previous)
     if runtime.state() != previous or current_boot_id(boot_path) != current:
         raise BootFailure('boot-witness-changed')
@@ -115,8 +184,11 @@ def prepare_start(runtime, boot_path=BOOT_ID):
         raise BootFailure('boot-witness-changed')
     # Match supervise cleanup: empty processes with leftover peer stamps make
     # Runtime.state() refuse android/audio identity and block every later start.
-    runtime.publish(dict(previous, phase='stopped', terminationConfirmed=True,
-                         processes=[], hyprland=None, audioProcess=None, androidProcess=None,
-                         bootId=current,
-                         terminationEvidence='legacy-clean-stop' if legacy else 'previous-boot'))
+    published = dict(previous, phase='stopped', terminationConfirmed=True,
+                     processes=[], hyprland=None, audioProcess=None, androidProcess=None,
+                     bootId=current,
+                     terminationEvidence='legacy-clean-stop' if legacy else 'previous-boot')
+    if quarantine is not None:
+        published['bootQuarantine'] = quarantine
+    runtime.publish(published)
     return current

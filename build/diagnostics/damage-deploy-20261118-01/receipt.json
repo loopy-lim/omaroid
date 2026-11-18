@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "slug": "damage-deploy-20261118-01",
+  "device": "Y900-REDACTED",
+  "status": "deployed-running",
+  "notes": [
+    "Aquamarine rebuilt with 8 graphics_patches including aquamarine-damage-track; Hyprland with 6 hyprland_patches including hyprland-damage-commit.",
+    "Production omaroid guest required AQ_SHM_ONLY=1 because patched aq refuses zwp_linux_dmabuf_v1 < v4 (Weston parent advertises lower); stock aq 0.14 bound lower versions. This switches nested output to SHM for this measurement.",
+    "Installed: /opt/omarchy-android/hyprland/bin/Hyprland + hyprctl; /opt/omarchy-android/aquamarine/lib/libaquamarine.so.0.15.1 (SONAME .14); libhyprgraphics.so.5 copied into omaroid.",
+    "Backup under ~/ws-aq-logs/backup-20261118-damage/"
+  ],
+  "artifacts": {
+    "Hyprland_sha256": "644333e61f4236cbab78f816e8180595a1b4e36d70582aba041531eedb9008fd",
+    "libaquamarine_sha256": "782171906e29a4db843ef4f4dcb4c6f706c2acfd0f65640f116a4909a594e471",
+    "upstream_hyprland": "efb50993780079460b0cbed1363e2166a2de1d9f",
+    "patches_aquamarine": 8,
+    "patches_hyprland": 6
+  },
+  "thread1_idle_10s": {
+    "cpu_pct_of_core": 16.86,
+    "sys_share_pct": 56.6,
+    "total_ticks": 152,
+    "baseline_stock_pct": 36.8,
+    "caveat": "Not damage-only A/B: also AQ_SHM_ONLY=1 vs prior dmabuf nested path"
+  },
+  "thread1_idle_foot_10s": {
+    "cpu_pct_of_core": 17.08,
+    "sys_share_pct": 53.2,
+    "total_ticks": 154,
+    "baseline_stock_pct": 36.8,
+    "caveat": "Not damage-only A/B: also AQ_SHM_ONLY=1 vs prior dmabuf nested path"
+  }
+}
