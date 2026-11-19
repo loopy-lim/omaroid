@@ -13,5 +13,5 @@
   },
   "added_files": {},
   "build_inputs": [],
-  "scope": "Loopy video-direct freeze: with the host lease present the nested Wayland output consumes pending state without attaching, idling the parent re-composite and present while a fullscreen client covers the desktop. Gate is the lease only: the device session runs the dmabuf nested path (no AQ_SHM_ONLY), so shm-only gating would never engage. Not a Hyprland renderer, Android or GPU acceptance."
+  "scope": "Loopy video-direct freeze: with the host lease present the nested Wayland output consumes pending state without attaching, idling the parent re-composite and present while a fullscreen client covers the desktop. Gate is the lease only (not AQ_SHM_ONLY). Tablet sessions may still set AQ_SHM_ONLY=1 until parent zwp_linux_dmabuf_v1 >= v4 (issue #13); freeze must keep working on that SHM nested path. Not a Hyprland renderer, Android or GPU acceptance."
 }
