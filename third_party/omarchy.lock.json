@@ -142,7 +142,7 @@
         }
       },
       "metadata_file": "native/omarchy/patches/aquamarine-video-freeze.json",
-      "metadata_sha256": "b0a3bff056dc82b77bbbda992620d14b07f215ea98392b2f6c9c820e32e26371",
+      "metadata_sha256": "cd1481feb4894cd80c25c3c098843fe4995469499aa9a119f66e98c25fe0618e",
       "patch": "native/omarchy/patches/aquamarine-video-freeze.patch",
       "patch_sha256": "e69dad92ba07586856961a8f5b51423dab7a2dc273a2d68b0847bb4c0a142f8e",
       "scope": "Loopy video-direct freeze: with the host lease present the nested Wayland output consumes pending state without attaching, idling the parent re-composite and present while a fullscreen client covers the desktop. Gate is the lease only (not AQ_SHM_ONLY). Tablet sessions may still set AQ_SHM_ONLY=1 until parent zwp_linux_dmabuf_v1 >= v4 (issue #13); freeze must keep working on that SHM nested path. Not a Hyprland renderer, Android or GPU acceptance.",

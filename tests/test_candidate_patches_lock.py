@@ -97,10 +97,12 @@ class CandidatePatchesLockTests(unittest.TestCase):
                              entry['patch'] + ' patch_sha256 drifted')
             self.assertEqual(metadata.get('patch_sha256'), entry['patch_sha256'],
                              entry['patch'] + ' metadata patch_sha256 disagrees')
-            for key in ('files', 'added_files'):
-                if key in entry:
-                    expected = metadata.get(key, {})
-                    self.assertEqual(entry[key], expected,
+            for key in ('files', 'added_files', 'scope'):
+                if key in entry and key in metadata:
+                    self.assertEqual(entry[key], metadata[key],
+                                     entry['patch'] + ' ' + key + ' disagrees with metadata JSON')
+                elif key in ('files', 'added_files') and key in entry:
+                    self.assertEqual(entry[key], metadata.get(key, {}),
                                      entry['patch'] + ' ' + key + ' disagrees with metadata JSON')
 
     def test_candidate_patches_stay_out_of_the_deployed_graphics_chains(self):
