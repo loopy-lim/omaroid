@@ -86,6 +86,25 @@ class CandidatePatchesLockTests(unittest.TestCase):
         on_disk_jsons = {path.stem for path in PATCH_DIR.glob('*.json')}
         self.assertEqual({Path(name).stem for name in chains}, on_disk_jsons, 'orphan metadata json under patches/')
 
+    def test_omarchy_lock_inline_identity_matches_metadata_json(self):
+        """Deployed lock entries may duplicate metadata fields; keep them identical."""
+        omarchy = self.load('omarchy.lock.json')
+        for entry in omarchy['graphics_patches'] + omarchy['hyprland_patches']:
+            metadata = json.loads((ROOT / entry['metadata_file']).read_text())
+            self.assertEqual(sha256(ROOT / entry['metadata_file']), entry['metadata_sha256'],
+                             entry['patch'] + ' metadata_sha256 drifted')
+            self.assertEqual(sha256(ROOT / entry['patch']), entry['patch_sha256'],
+                             entry['patch'] + ' patch_sha256 drifted')
+            self.assertEqual(metadata.get('patch_sha256'), entry['patch_sha256'],
+                             entry['patch'] + ' metadata patch_sha256 disagrees')
+            for key in ('files', 'added_files', 'scope'):
+                if key in entry and key in metadata:
+                    self.assertEqual(entry[key], metadata[key],
+                                     entry['patch'] + ' ' + key + ' disagrees with metadata JSON')
+                elif key in ('files', 'added_files') and key in entry:
+                    self.assertEqual(entry[key], metadata.get(key, {}),
+                                     entry['patch'] + ' ' + key + ' disagrees with metadata JSON')
+
     def test_candidate_patches_stay_out_of_the_deployed_graphics_chains(self):
         omarchy = self.load('omarchy.lock.json')
         deployed = {Path(entry['patch']).name for entry in omarchy['graphics_patches'] + omarchy['hyprland_patches']}
