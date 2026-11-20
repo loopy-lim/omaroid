@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "slug": "termux-x11-thread1-decomp-20261120-01",
+  "device": "HA2H8QSD",
+  "collected_at_kst": "2026-11-20T21:30:00+09:00",
+  "track": "thread1-3axis-decomposition",
+  "apk": {
+    "instrumented_v4_sha256": "10dbc3da3d96c24b",
+    "pin": "fa3a8b430e2896a19f44c99a9cb056254615ae06",
+    "rollback_versionName": "1.03.01-6d3c688-27.08.26",
+    "rollback_sha256": "37f6474db094c5875ba4ca4db44a8a890f91c829e2b3ad1c0dc8fee71029c525"
+  },
+  "measurement": {
+    "condition": "desktop-ready-with-foot-visible-screen-awake",
+    "duration_s": 90,
+    "thread_cpu_pct_of_core": 24.4,
+    "sys_share_pct": 75,
+    "windows_analyzed": 18,
+    "verdict_per_readme_s5": "3-axis frame REJECTED: coverage ~0% of Thread-2 CPU"
+  },
+  "findings": [
+    "3항(①AHB present 관리 ②업로드 ③fence 대기) 모두 ≈0 — Thread-2 비용은 계측 경로 밖",
+    "present 시도 49/s 전부 not_gpu_sampleable 분기에서 즉시 탈출(6ms/90s) — GPU 오프로드 경로 자체가 비활성",
+    "rendered frames 0/5s 인데 present 시도 49/s — 게스트(Hyprland)가 화면에 안 쓰는 프레임을 지속 커밋, X서버 스레드가 그 dispatch 처리",
+    "strace 30s: ioctl이 syscall 시간의 82%(4.05s, 100/s, 평균 1.35ms=커널 블로킹) — KGSL/Adreno fence·sync류 대기가 지배 의심(계측 3경로 외)",
+    "화면 꺼짐 조건(1차 측정): CPU 7.1%, sys 9% — renderer 분리 시 비용 급감, 즉 비용은 renderer 연결 경로에 결부"
+  ],
+  "instrument_fixes_20261120": [
+    "cmdentrypoint.cpp exit()/abort() 오버라이드가 _exit()로 atexit 우회 → t1c_dump_now() 명시 호출 추가",
+    "lorie xserver.patch가 안드로이드에서 OsSignal()을 SIG_DFL 반환으로 무효화 — SIGTERM 우아한 종료 경로 부재 확인, X서버 자식은 항상 하드킬로만 종료",
+    "덤프를 5초 창마다 원자 갱신(tmp+rename)으로 전환 + logcat 싱크(tag LorieT1C) 병행 — 임의 launch 컨텍스트에서 회수 가능",
+    "run-as 체인으로 띄운 세션의 X서버 자식은 SELinux runas_app(c67,c257,c512,c768) — 기본 files/ 경로 쓰기 불가, env LORIE_THREAD1_COUNTERS로 usr/tmp 우회",
+    "run-as 체인 자식은 PackageManager kill 대상 아님 — install -r 후에도 잔존, 반드시 runtime stop으로 세션 교체 필요"
+  ],
+  "artifacts": {
+    "thread1_counters.json": "ce16717516db1296453680a84eafe8ee7681473a72b72d2e8c83207c0dd48bd2",
+    "thread1-sample-foot.jsonl": "3f7a857cfdfd1d1c0eceb3e9fc33d1b8c183a8b90ece55ab8003405b9ef72023",
+    "strace-thread2-30s.txt": "bdc3fc060c64aa4b9e3a84a8740f58077b15f06fb05c5c3b49bdee3debb6c66f"
+  },
+  "next": "ioctl 드라이버 식별(strace -e ioctl -yy 또는 perfetto) — KGSL fence 대기의 발신자(hyprland damage 빌드의 무의미한 49fps 커밋 폐기가 선행 후보)"
+}

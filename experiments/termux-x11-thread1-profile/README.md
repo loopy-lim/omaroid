@@ -3,7 +3,8 @@
 목적: 현재 최대 상시 CPU 소비처인 Termux:X11(LorieNative) `Thread-1`의 비용을
 [A. 계측 실험](../../docs/research/2026-10-20-termux-x11-thread1.md) §2A/§3에 따라
 3항(AHB present 관리 / X11 wire·texture 업로드 / fence·sync 대기)으로 분해한다.
-이 디렉터리는 실험 설계·스캐폴드다. **계측 빌드가 아니며 실측 수치를 담지 않는다.**
+이 디렉터리는 실험 설계·스캐폴드다 — 실측 수치는 §8(기준선)·§10(분해 측정, **§5 기각 판정**)
+에만 [실측] 출처와 함께 담는다.
 
 증거 표기: **[계약]** = 핀된 소스가 요구하는 동작. **[실측]** = 기기 관측(출처 문서).
 **[미구현]** = 이 스캐폴드가 아직 하지 않는 일.
@@ -64,8 +65,23 @@ ioctl 밀도의 실측은 계측 빌드에서 `strace -c -p <tid>`를 병행한�
 
 ## 4. 측정 왜곡 방지
 
-- 파일 싱크는 메모리 누적 → **세션 종료 시 1회 덤프**(thread1 §2A 위험 항목 계승).
-- 로그 출력은 기존 5초 INFO 로그 한 줄 유지, 창별 상세는 덤프 파일만.
+- 싱크 설계는 2026-11-20 실측 준비 중 두 결함을 발견해 v4로 갈아탔다(아래 정정 이력).
+  **v4: 5초 창마다 원자 재작성 + logcat 병행.** `t1c_snapshot_window()`(기존 5초 framecounter
+  타이머 안)이 창을 확정할 때마다 `<path>.tmp` 쓰기 → rename으로 싱크 파일을 갱신하고,
+  같은 내용을 logcat tag `LorieT1C`(INFO, ≤3800바이트 청크, 개행 축소)로도 뿌린다.
+  - 근거(핀 소스 + 기기 확인): lorie의 xserver 패치가 안드로이드에서 `OsSignal()`을
+    `SIG_DFL` 반환으로 무효화한다(`patches/xserver.patch` os/utils.c hunk). 즉 SIGTERM은
+    기본 처리로 하드킬되고 `exit()`/atexit 경로가 아예 발화하지 않는다 — **세션 종료 시 덤프는
+    이 빌드 체인에서 불가능**하므로 창 단위 싱크가 유일한 회수 경로다.
+  - 왜곡 평가: 파일·logcat 쓰기는 X서버 스레드에서 5초에 1회, 수십 KB. 세션 종료 1회 덤프
+    설계보다 왜곡이 커지지만, 종료 덤프가 0바이트인 설계의 대안이며 §8 기준선(비계측 36.8%)과의
+    CPU% 비교로 상한을 잡는다(§10에서 24.4% — 기준선보다 낮아 오버헤드 과잉 아님).
+  - v1→v3 정정 이력: (v2) `cmdentrypoint.cpp`가 `exit()`/`abort()`를 `_exit()`으로 오버라이드해
+    atexit 우회 → 오버라이드 양쪽에 `t1c_dump_now()` 명시 호출 추가(패치 8파일째).
+    (v3) 종료 덤프 발화 자체가 위 OsSignal 결함으로 불가능 + run-as 체인 자식은 SELinux
+    `runas_app` 맥락이라 기본 `files/` 경로 쓰기 불가 → env `LORIE_THREAD1_COUNTERS`로
+    쓰기 가능 경로(예: `files/usr/tmp/`) 지정 + 창 단위 원자 갱신 + logcat 병행(v4).
+- 로그 출력은 기존 5초 INFO 로그 한 줄 유지, 창별 상세는 싱크 파일·LorieT1C만.
 - 계측 빌드의 오버헤드 자체를 측정한다: stock APK와 계측 APK의 Thread-1 CPU%를
   동일 idle 조건에서 먼저 비교한다(차이가 크면 카운터를 줄인다).
 
@@ -108,10 +124,11 @@ NDK 주의: 이 저장소 그래픽 체인의 NDK 27.1.12297006는 Mesa/Turnip �
    patch -p1 -F 0 < <레포>/experiments/termux-x11-thread1-profile/termux-x11-thread1-counters.patch
    ```
    적용 전 검증: `verify_patch.sh <소스 루트>` — pristine 복사본에서 dry-run/적용/역적용을
-   모두 대조한다(작성 시점 7파일 +448/−7 전 과정 깨끗함).
-   패치 구성: `lorie/thread1_counters.{h,c}` 신규(카운터·창 저장·atexit 덤프),
-   `InitOutput.c`(분기 6 + 5초 창 스냅숏), `buffer.c`(③ 3곳·②′·② 2경로),
-   `renderer.cpp`(③′ eglClientWaitSyncKHR), `xshmfence.c`(③′ await), `recipes/xserver.cmake`(소스 1행).
+   모두 대조한다(2026-11-20 v4 재검증 8파일 전 과정 깨끗함).
+   패치 구성: `lorie/thread1_counters.{h,c}` 신규(카운터·창 저장·v4 싱크 = 창마다 원자 재작성
+   + logcat `LorieT1C`), `InitOutput.c`(분기 6 + 5초 창 스냅숏), `buffer.c`(③ 3곳·②′·② 2경로),
+   `renderer.cpp`(③′ eglClientWaitSyncKHR), `xshmfence.c`(③′ await), `recipes/xserver.cmake`(소스 1행),
+   `cmdentrypoint.cpp`(exit/abort 오버라이드에서 `t1c_dump_now()` 명시 호출 — §4 정정 이력 참조).
 3. **APK 빌드**(업스트림 CI와 동일 체인, `.github/workflows/debug_build.yml`):
    ```
    JAVA_HOME=<JDK17 홈> ./gradlew :lorie-app:assembleDebug
@@ -140,12 +157,19 @@ NDK 주의: 이 저장소 그래픽 체인의 NDK 27.1.12297006는 Mesa/Turnip �
       (b) `adb uninstall com.termux.x11` 후 신규 설치 — sharedUid flavor면
       Termux 공유 uid 영향을 먼저 확인할 것.
    5. 롤백: 백업한 APK 재설치(§5 비파괴 교체 관례).
-5. **카운터 회수** — 세션 종료 시 1회 덤프(§4). 기본 경로
-   `/data/data/com.termux.x11/files/thread1_counters.json`(env `LORIE_THREAD1_COUNTERS`로
-   재지정 가능). 계측 APK는 debug 빌드라 debuggable이므로:
+5. **카운터 회수** — v4 싱크는 세션이 살아 있는 동안 5초마다 갱신되므로 **언제든 회수 가능**
+   (세션 종료 불필요, §4). 경로는 env `LORIE_THREAD1_COUNTERS`로 지정한다.
+   run-as 런타임 체인(`omarchy_runtime.py start`)으로 세션을 띄우면 X서버 자식이 SELinux
+   `runas_app` 맥락이라 기본 `files/` 루트 쓰기가 거부된다 — start 시
+   `env LORIE_THREAD1_COUNTERS=/data/data/com.termux/files/usr/tmp/thread1_counters.json`
+   등 쓰기 가능 경로를 지정할 것. 회수:
    ```
-   adb exec-out run-as com.termux.x11 cat files/thread1_counters.json
+   adb exec-out run-as com.termux.x11 cat files/usr/tmp/thread1_counters.json
+   adb logcat -s LorieT1C        # 병행 싱크(파일 실패 시에도 확보되는 경로)
    ```
+   배포 순서 주의(2026-11-20 실측 중 확인): run-as 체인으로 띄운 X서버 자식은
+   PackageManager kill 대상이 아니라 `install -r` 후에도 잔존한다 — 반드시
+   runtime stop(§6.4의 2단계) → install → start 순서로 세션을 교체할 것.
 6. **receipt**: `build/diagnostics/<slug>/receipt.json` —
    `{schema:1, …[{relative, source, sha256, mode}]}` 형식
    (실례 `build/diagnostics/termux-omarchy-input-readonly-device-20261009-03/receipt.json`).
@@ -178,3 +202,32 @@ NDK 주의: 이 저장소 그래픽 체인의 NDK 27.1.12297006는 Mesa/Turnip �
 `dumpsys package` 기준 `com.termux.x11`의 `sharedUser=com.termux/10323` — Termux와 동일 UID.
 Android가 X11 포그라운드에서 Termux CPU를 깎는 일반 standalone 경로는 이미 회피된 상태다.
 §8 기준선은 이 전제 위에서 측정했다.
+
+## 10. 2026-11-20 분해 측정 — **§5 기각 판정** [실측]
+
+대상: HA2H8QSD, v4 계측 APK(sha `10dbc3da…`, 핀 `fa3a8b4` + 본 디렉터리 패치),
+조건 desktop-ready-with-foot-visible·화면 유지(`svc power stayon true` — 화면이 꺼지면
+renderer 분리로 CPU가 7.1%까지 급감하는 것을 1차 측정에서 확인해 유지 조건을 전제로 했다).
+아티팩트·receipt: `build/diagnostics/termux-x11-thread1-decomp-20261120-01/`.
+
+| 항목 | 값 | 출처 |
+| --- | --- | --- |
+| X서버 스레드(Thread-2) CPU | **24.4%** of one core / 90s, sys 75% | [실측] `thread1-sample-foot.jsonl` |
+| ① present 관리 | present 시도 49/s, 전부 `not_gpu_sampleable` 분기, 분기 체류 6ms/90s | [실측] `thread1_counters.json` 18창 |
+| ② 업로드 | EGLImage import 0, raw-FD 업로드 0 — 업로드 경로 자체 미가동 | 동일 |
+| ③ fence 대기 | eglClientWaitSyncKHR·xshmfence_await 합계 ≈0 (스캐폴드 §2′ 예측대로 사경로) | 동일 |
+| 3항 커버리지 | **≈0%** → §5 기각(50% 미달) — 분해 프레임 폐기, 대안 재검토 | 판정 |
+| strace 30s | **ioctl이 syscall 시간 82%**(4.05s, 3002회, 평균 1.35ms=블로킹) — 나머지 epoll_pwait 9% | [실측] `strace-thread2-30s.txt` |
+
+해석: 계측 3경로는 전부 사경로였고, 실제 비용은 (a) rendered frames 0인데도 초당 49회
+들어오는 present 커밋의 X-dispatch 처리와 (b) 평균 1.35ms짜리 블로킹 ioctl(KGSL/Adreno
+fence·sync류 의심)에 있다. 즉 **게스트(Hyprland)가 화면에 쓰지도 않는 프레임을 커밋하고,
+X서버가 그걸 받아 커널 동기화를 수행하는 구조**가 상시 비용의 본체다.
+
+다음 실험 후보(§5 기각에 따른 대안):
+1. 블로킹 ioctl의 fd·드라이버 식별 — `strace -e trace=ioctl -yy -p <tid>` 짧은 구간 캡처
+   (커널 시간의 발신지를 KGSL fence로 확정).
+2. 발신자 측 폐기 — damage 패치된 Hyprland가 idle에 49 present/s를 보내는 원인
+   (부분 프레임·empty damage 커밋)을 게스트 쪽에서 끊는 것이 비용 절감의 직접 경로.
+3. 필요 시 system-wide(Perfetto) 재측정 — 본 계측의 카운터는 재사용 가능하나(패치 유지),
+   커널 경로 분해에는 strace/perfetto가 맞다.
