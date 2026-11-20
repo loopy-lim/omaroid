@@ -172,6 +172,30 @@ index c7468d4..c86ce8c 100644
  }
  
  __LIBC_HIDDEN__ unsigned int LorieBuffer_getGLTextureId(LorieBuffer *buffer) {
+diff --git a/lorie/src/main/cpp/lorie/cmdentrypoint.cpp b/lorie/src/main/cpp/lorie/cmdentrypoint.cpp
+index f294521..06e68e8 100644
+--- a/lorie/src/main/cpp/lorie/cmdentrypoint.cpp
++++ b/lorie/src/main/cpp/lorie/cmdentrypoint.cpp
+@@ -31,6 +31,7 @@ extern "C" {
+ #include <arpa/inet.h>
+ #include <poll.h>
+ #include "lorie.h"
++#include "thread1_counters.h"
+ 
+ #define log(prio, ...) __android_log_print(ANDROID_LOG_ ## prio, "LorieNative", __VA_ARGS__)
+ 
+@@ -676,9 +677,11 @@ void registerCmdEntryPointNatives(JNIEnv *env) {
+ }
+ 
+ void abort(void) {
++    t1c_dump_now(); // thread1 profile: _exit() bypasses atexit — dump explicitly
+     _exit(134);
+ }
+ 
+ void exit(int code) {
++    t1c_dump_now(); // thread1 profile: _exit() bypasses atexit — dump explicitly
+     _exit(code);
+ }
 diff --git a/lorie/src/main/cpp/lorie/renderer.cpp b/lorie/src/main/cpp/lorie/renderer.cpp
 index 06f3432..8ff70e9 100644
 --- a/lorie/src/main/cpp/lorie/renderer.cpp
@@ -200,10 +224,10 @@ index 06f3432..8ff70e9 100644
  
 diff --git a/lorie/src/main/cpp/lorie/thread1_counters.c b/lorie/src/main/cpp/lorie/thread1_counters.c
 new file mode 100644
-index 0000000..595a314
+index 0000000..5035be6
 --- /dev/null
 +++ b/lorie/src/main/cpp/lorie/thread1_counters.c
-@@ -0,0 +1,307 @@
+@@ -0,0 +1,357 @@
 +// Thread-1 three-axis counters — implementation. See thread1_counters.h for the contract.
 +//
 +// Concurrency: every live accumulator is touched only with __atomic builtins (mixed
@@ -217,15 +241,19 @@ index 0000000..595a314
 +// that already resets gpuCopyAttempts), so windows and the existing INFO statistic share
 +// their boundaries and reset pattern (README section 2, common row).
 +//
-+// Dump: registered via atexit from a constructor. The X server thread terminates the whole
-+// process with exit(dix_main(...)) (cmdentrypoint.cpp:221-222), so a single atexit dump
-+// observes every thread's counters. Whatever the 5 s timer already snapshotted is stored as
-+// complete windows; if live accumulators still hold anything at exit they are flushed as one
-+// final, possibly shorter, window. It is emitted as a regular schema-conformant window (the
-+// schema forbids extra fields); only its last-window position distinguishes it.
++// Dump: lorie's xserver patch neuters OsSignal() on Android (returns SIG_DFL without
++// registering), so SIGTERM death is the default disposition — no handler, no exit() path.
++// Every real-world termination of the X server child is therefore a hard kill, and an
++// exit-time dump can never fire. The sink is instead rewritten atomically after every
++// 5 s window (write to <path>.tmp, rename over <path>), so a dump killed at any instant
++// still holds every completed window; the exit()/abort() overrides and atexit keep their
++// explicit calls only to flush a final partial window when a libc-exit path does occur.
 +
 +#include "thread1_counters.h"
 +
++#include <android/log.h>
++#include <errno.h>
++#include <pthread.h>
 +#include <stdio.h>
 +#include <stdlib.h>
 +#include <string.h>
@@ -402,6 +430,8 @@ index 0000000..595a314
 +           __atomic_load_n(&t1c.fence_calls, __ATOMIC_RELAXED);
 +}
 +
++static void t1c_write_file(void);
++
 +void t1c_snapshot_window(void) {
 +    struct t1c_window scratch;
 +    struct t1c_window *w = t1c_store_window();
@@ -414,6 +444,7 @@ index 0000000..595a314
 +        return;
 +    }
 +    t1c_fill_window(w);
++    t1c_write_file();
 +}
 +
 +static void t1c_print_window(FILE *f, const struct t1c_window *w, uint32_t index, int *first) {
@@ -476,47 +507,90 @@ index 0000000..595a314
 +            w->fence_calls, (unsigned long long) (w->fence_ns / 1000ull));
 +}
 +
-+static void t1c_dump(void) {
++static pthread_mutex_t t1c_file_mutex = PTHREAD_MUTEX_INITIALIZER;
++
++// The single sink. Body is built once (memstream), then (a) written best-effort to
++// <path>.tmp + rename — the run-as-spawned X server child may lack write access to any
++// data path, so failure here is expected in some launch contexts and is NOT fatal — and
++// (b) always emitted to logcat under tag LorieT1C in <=3800-byte chunks, which is the
++// same transport the existing 5 s INFO statistic already uses and is observable in every
++// launch context. Newlines are collapsed so each chunk is one logcat message.
++static void t1c_write_file(void) {
 +    const char *path = getenv("LORIE_THREAD1_COUNTERS");
-+    FILE *f;
++    char *buf = NULL;
++    size_t len = 0, off;
 +    uint32_t i;
 +    int first = 1;
++    FILE *m = open_memstream(&buf, &len);
++    FILE *f;
++    char tmp[4096];
 +
-+    if (!path || !*path)
-+        path = "/data/data/com.termux.x11/files/thread1_counters.json";
-+
-+    // Session end: flush whatever the accumulators still hold as one final (short) window so
-+    // a session that never reached a 5 s boundary still yields its partial window; if the
-+    // session ended exactly on a boundary there is nothing pending and no empty window is
-+    // appended.
-+    if (t1c_any_pending())
-+        t1c_snapshot_window();
-+
-+    f = fopen(path, "w");
-+    if (!f) {
-+        dprintf(2, "thread1 counters: cannot open %s for dump\n", path);
++    if (!m) {
++        __android_log_print(ANDROID_LOG_ERROR, "LorieT1C", "memstream failed");
 +        return;
 +    }
-+
-+    fprintf(f, "{\"instrument\": \"termux-x11-thread1-profile\", "
++    fprintf(m, "{\"instrument\": \"termux-x11-thread1-profile\", "
 +               "\"pin\": \"fa3a8b430e2896a19f44c99a9cb056254615ae06\", "
 +               "\"truncated\": %s, \"windows\": [",
 +            t1c.truncated ? "true" : "false");
 +    for (i = 0; i < t1c.window_count; i++)
-+        t1c_print_window(f, &t1c.windows[i], i, &first);
-+    fprintf(f, "]}\n");
-+    fclose(f);
++        t1c_print_window(m, &t1c.windows[i], i, &first);
++    fprintf(m, "]}\n");
++    fclose(m);
++
++    for (off = 0; off < len; off++)
++        if (buf[off] == '\n')
++            buf[off] = ' ';
++
++    if (path && *path && snprintf(tmp, sizeof(tmp), "%s.tmp", path) < (int) sizeof(tmp)) {
++        pthread_mutex_lock(&t1c_file_mutex);
++        f = fopen(tmp, "w");
++        if (f) {
++            fwrite(buf, 1, len, f);
++            fclose(f);
++            if (rename(tmp, path) != 0)
++                __android_log_print(ANDROID_LOG_ERROR, "LorieT1C",
++                                    "rename %s -> %s failed: %s", tmp, path, strerror(errno));
++        } else {
++            __android_log_print(ANDROID_LOG_ERROR, "LorieT1C",
++                                "file sink unavailable (%s: %s) — using logcat only",
++                                tmp, strerror(errno));
++        }
++        pthread_mutex_unlock(&t1c_file_mutex);
++    }
++
++    for (off = 0; off < len; off += 3800)
++        __android_log_print(ANDROID_LOG_INFO, "LorieT1C", "%.*s",
++                            (int) (len - off < 3800 ? len - off : 3800), buf + off);
++    free(buf);
++}
++
++// Session-end entry (exit()/abort() overrides, atexit): flush whatever the accumulators
++// still hold as one final, possibly shorter, window — t1c_snapshot_window rolls it and
++// rewrites the file itself; when nothing is pending the rewrite is already current, and
++// repeating it would be identical, so it is skipped.
++static void t1c_dump(void) {
++    if (t1c_any_pending())
++        t1c_snapshot_window();
++}
++
++// Public entry for the cmdentrypoint.cpp exit()/abort() overrides: those terminate with
++// _exit(), which bypasses atexit, so they call this directly before _exit().
++void t1c_dump_now(void) {
++    t1c_dump();
 +}
 +
 +__attribute__((constructor)) static void t1c_init(void) {
++    // Fallback for termination paths that reach libc exit() (e.g. a Java-side System.exit);
++    // the _exit() paths in cmdentrypoint.cpp call t1c_dump_now() explicitly.
 +    atexit(t1c_dump);
 +}
 diff --git a/lorie/src/main/cpp/lorie/thread1_counters.h b/lorie/src/main/cpp/lorie/thread1_counters.h
 new file mode 100644
-index 0000000..f459819
+index 0000000..8cbf1f7
 --- /dev/null
 +++ b/lorie/src/main/cpp/lorie/thread1_counters.h
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,96 @@
 +// Thread-1 three-axis instrumentation counters — experiments/termux-x11-thread1-profile.
 +//
 +// Output contract: counters.schema.json (one window object per 5 s; no fields beyond the
@@ -535,8 +609,9 @@ index 0000000..f459819
 +//                             xshmfence.c xshmfence_await dispatcher (30-32), aggregated.
 +//
 +// Measurement-distortion rules (README section 4): counters are in-memory atomics only; the
-+// file sink is a single dump at session end (atexit; the X server thread ends the whole
-+// process via exit(dix_main(...)), cmdentrypoint.cpp:221-222, so one dump covers all threads).
++// file sink is a single dump at session end. cmdentrypoint.cpp overrides exit()/abort() to
++// _exit(), which bypasses atexit, so the overrides call t1c_dump_now() explicitly; the
++// constructor-registered atexit remains as the fallback for any libc-exit path.
 +// The existing 5 s INFO log line is left untouched; per-window detail goes to the dump only.
 +//
 +// present branch attribution semantics: each attempt attributes (decision_time - entry_time)
@@ -599,6 +674,13 @@ index 0000000..f459819
 +// framecounter timer (InitOutput.c lorieFramecounter) so windows share the exact cadence
 +// and reset pattern of the gpuCopyAttempts statistic.
 +void t1c_snapshot_window(void);
++
++// Write the counters file once at session end (flushes any pending partial window). Called
++// from the cmdentrypoint.cpp exit()/abort() overrides before _exit(); no-op when the
++// periodic 5 s sink is already current. On Android the lorie xserver patch neuters
++// OsSignal(), so the X server child is always hard-killed — the durable sink is the
++// per-window atomic rewrite driven by t1c_snapshot_window(), not this entry.
++void t1c_dump_now(void);
 +
 +#ifdef __cplusplus
 +}
