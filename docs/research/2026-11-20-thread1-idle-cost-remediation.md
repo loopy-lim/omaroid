@@ -1,0 +1,118 @@
+# Termux:X11 X서버 스레드 상시 비용 — 메커니즘 확정과 해법 후보 전수
+
+조사일: 2026-11-20. 전신: [thread1 3항 계측 실험](../../experiments/termux-x11-thread1-profile/README.md)
+(§5 기각 판정), [thread1 계측 문서](2026-10-20-termux-x11-thread1.md). 이 문서는 기각 이후
+재측정(syscall·체인 식별)으로 **해석을 정정**하고, 비용을 없애는 모든 접근을 정리한다.
+
+증거 표기: **[실측]** = 기기 관측(아래 receipts), **[계약]** = 핀 소스가 요구하는 동작,
+**[추정]** = 근거 있는 가설(실험 전 미확정).
+
+## 1. 해석 정정 (2026-11-20 저녁 재측정)
+
+§10 측정 직후의 잠정 해석 "블로킹 ioctl(KGSL fence)이 지배"는 **철회**한다. 같은 날 저녁,
+stock 세션에서 바쁜 스레드(이 날 런치에서는 Thread-1)에 strace를 직접 붙인 결과:
+
+| 관측 | 값 | 출처 |
+| --- | --- | --- |
+| ioctl (12s, tid 단독 attach) | **0회** | [실측] `termux-x11-thread1-syscall-20261120-02/strace-ioctl-12s.txt` |
+| syscall 시간 배분 (10s) | epoll_pwait 95%(대기), writev/recvmsg 각 ~212/s | [실측] 동 `strace-summary-10s.txt` |
+| 안정 상태 CPU | 28%/core, **user 86%** (24u+4s ticks/10s) | [실측] 동 receipt |
+| 활동 relaunch 직후 | 74%/core 버스트 후 진정(애니메이션 국면 추정) | [실측] 동 receipt |
+
+즉 바쁜 스레드는 ioctl을 거의 쓰지 않고, syscall 시간의 대부분은 epoll 대기다.
+**CPU는 syscall 사이의 유저스페이스에서 탄다**: 초당 ~200건의 X 요청 수신·디스패치와
+present의 **소프트웨어 fallback 복사**다. 계측 세션에서 본 ioctl 82% 프로파일은 다른
+스레드(binder 등) 또는 다른 국면 혼입으로 판단된다 — `-p` 인자가 tgid였을 때 전 스레드가
+집계되는 strace 특성이 원인 후보. 3항 기각 판정 자체(커버리지 ≈0)는 영향 없이 유효하다.
+
+교훈(계측 계약에 반영): **strace -c는 tid를 정확히 찍고, 해석은 같은 조건·같은 스레드에서
+재현된 프로파일로만 내린다.**
+
+## 2. 확정된 체인과 비용 발생 지점
+
+[실측] (chain.json, pid는 이 날 세션):
+
+```
+Hyprland /opt/omarchy-android/hyprland/bin/Hyprland (damage 빌드, proot)
+  env: AQ_SHM_ONLY=1, AQ_WAYLAND_REFRESH_MHZ=60000, AQ_NO_KMS_REQUIREMENT=1, …
+  ↓ Wayland(SHM) — 소프트웨어 라우트(LIBGL_ALWAYS_SOFTWARE=1 계열)
+Weston weston-host (x11-backend + gl-renderer + kiosk-shell, DISPLAY=:20)
+  GL: Termux Mesa(libEGL_mesa, libvulkan_freedreno 매핑)
+  ↓ X11 (X Present — idle에 ~49 commit/s [실측, 계측 세션])
+lorie X 서버 (app_process 자식, run-as 체인, SELinux runas_app)
+  Thread-1: 요청 디스패치 + present 처리 ← **비용의 본체(유저스페이스)**
+  /dev/kgsl-3d0 개방됨(fd 72) — GPU 노드 접근 불가 아님
+  ↓ lorie renderer (앱 프로세스, EGL)
+Android Surface
+```
+
+핵심 인과 [실측+계약]:
+1. 게스트 체인이 **SHM 전용**(`AQ_SHM_ONLY=1`)이므로 Weston의 X 윈도우 픽스맵은
+   SHM 기반이고, lorie의 GPU 오프로드 판정 `lorieEnsureGpuSampleable`이 항상 실패한다 —
+   계측 세션 18창 전부 `not_gpu_sampleable` [실측]. 오프로드 실패 원인은 SELinux가
+   아니라 **버퍼 포맷**이다(kgsl fd는 열려 있음 [실측]).
+2. present는 결국 X서버 스레드의 CPU 경로(present_execute 소프트웨어 복사)로 떨어지고,
+   idle에도 초당 ~49회 반복된다 [실측].
+3. 화면이 꺼지면(renderer 분리) 7.1%로 급감 [실측] — 비용이 present 처리 경로에 결부됨의
+   대조 증거.
+
+미해결(다음 실험 대상): 49/s의 **발신 주체**. Hyprland 프레임클록
+(`AQ_WAYLAND_REFRESH_MHZ=60000`)이 idle에도 커밋을 반복하는 것인지, Weston kiosk-shell이
+프레임 콜백마다 자체 repaint하는 것인지 아직 분리 안 됨.
+
+## 3. 해법 후보 전수
+
+우선순위 관계: 원칙은 **발생 억제(A) > 처리 경량화(B) > 구조 대안(C)** 이고, 모든 단계에
+검증 도구(D)가 붙는다. "기대"는 idle 상시 비용(현재 ~28%/core) 기준 감소 폭 [추정].
+
+### A. present 발생 억제 (발신자 측)
+
+| # | 접근 | 동작 | 기대 | 비용·리스크 | 검증 |
+| --- | --- | --- | --- | --- | --- |
+| A1 | idle 커밋 발신자 규명 | `WAYLAND_DEBUG=1`으로 Hyprland→Weston 커밋 계수, `weston-logscope`로 X11-backend present 레이트 — 49/s가 프레임클록 유래인지 repaint 유래인지 분리 | 선행 진단(직접 절감 없음) | 세션 재시작 필요(런타임 stop/start로 롤백 가능) | 커밋/s·present/s 비교표 |
+| A2 | `AQ_WAYLAND_REFRESH_MHZ` 강등 | 60000 → 30000 등. 프레임클록이 원인이면 present 비율이 추종 | 절반 [추정] | 인터랙션 지연; 발신자가 Weston이면 무효 | 계측 APK 재설치 후 present 창 카운터 비교 |
+| A3 | damage 빌드 확장 | hyprland-damage-commit/aquamarine-damage-track이 idle 커밋을 완전히 끊도록 보강(빈 damage 커밋 스킵) | 사실상 0에 수렴 [추정] | 패치·재빌드(기기 빌드 체인 존재) | idle present/s ≈ 0 확인 |
+| A4 | Weston kiosk-shell repaint 정책 | idle에서 damage 없는 repaint 스킵(Weston 설정 또는 weston-host 패치) | A3과 동일 축 | weston-host 재빌드 | weston-logscope |
+| A5 | 상단 바 시계 등 상시 damage 점검 | Quickshell 시계(1Hz)가 프레임클록을 계속 깨우는지 확인(스크린샷상 시계 존재 [실측]) | 소폭 | 낮음 | 바 제거 A/B |
+
+근거: damage 배포가 idle 36.8%→16.9%로 절반 절감한 이력 [실측,
+`damage-deploy-20261118-01`] — 같은 축의 추가 절감 여지.
+
+### B. present 처리 비용 절감 (lorie 측)
+
+| # | 접근 | 동작 | 기대 | 비용·리스크 | 검증 |
+| --- | --- | --- | --- | --- | --- |
+| B1 | GPU 오프로드 경로 활성화 | Weston gl-renderer가 AHB 기반 버퍼로 present하게 만들어 `not_gpu_sampleable` 탈출 — [termux-x11-ahb-wsi 실험](../../experiments/termux-x11-ahb-wsi/README.md)이 정확히 이 축. 원인이 SHM 포맷임은 오늘 확정 [실측] | 복사가 GPU·renderer 스레드로 이동, X서버 스레드 해소 | 높음(WSI 체인 완성 필요); 게스트 소프트웨어 라우트와의 정합 | 오프로드 분기 카운터(계측 APK 재사용) |
+| B2 | 무변화 present 조기 폐기 | lorie present 수신 시 damage가 비어 있으면 소프트웨어 경로 진입 전 드롭(상한 몇 ms 디바운스) | 발신률 그대로면 유지 비용만 절감(중간) | lorie 패치·재빌드(계측 패치 체인 재사용) | 분기 카운터 신설 |
+| B3 | present 코얼레싱 | X서버가 present를 vsync 단위로 병합(최종 1장만 처리) | 49/s→~디스플레이 Hz 상한 | 지연 증가 가능 | 동일 |
+| B4 | 복사 자체 경량화 | damage rect 단위 복사 확인(전체 프레임 복사 여부), NEON/캐시 힌트 | 소폭~중간 | 파인 튜닝 | 복사 µs 계측 |
+
+### C. 구조 대안
+
+| # | 접근 | 요지 | 판단 |
+| --- | --- | --- | --- |
+| C1 | Weston 제거(Hyprland↔lorie 직결) | Hyprland는 Wayland, lorie는 X 서버 — 중간 변환계층 필연. aquamarine에 X11 백엔드 없음 [계약, 2026-10-06 조사] | 단기 불가, 기록만 |
+| C2 | 화면 꺼짐/백그라운드 시 present 경로 분리 | 화면 off 시 7.1%로 급감 [실측] — 상시 소등 환경에서는 이미 효과 있음 | 동작 확인됨, 별도 작업 불요 |
+
+### D. 검증 도구 (모든 접근의 공통 인프라)
+
+- D1. 계측 APK(v4 패치) — present 분기·업로드·fence 카운터 재사용 가능
+  (`experiments/termux-x11-thread1-profile/`, 패치 검증 PASS 상태).
+- D2. Perfetto system-wide trace — 커널·GPU 포함 확정이 필요할 때.
+- D3. syscall 검증 계약 — §1 교훈 반영: tid 지정 attach, 조건·스레드 명시.
+
+## 4. 권장 순서
+
+1. **A1** (반나절, 비파괴): 발신자 규명 — 이후 모든 선택이 갈린다.
+2. **A2/A5** (즉시, env·설정 토글): 발신자가 프레임클록/바면 당장 절감.
+3. **A3 또는 A4** (패치 1회): idle present → 0을 목표로. damage 축 절감 이력 있음.
+4. **B2** (lorie 패치, 계측 체인 재사용): 발신 억제의 안전망.
+5. **B1** (ahb-wsi 재개, 장기): 구조적 해법 — 게스트 GPU 라우트와 함께 볼 때만 의미.
+
+## 5. receipts
+
+- `build/diagnostics/termux-x11-thread1-syscall-20261120-02/` — 이 문서의 [실측] 전부
+  (receipt.json, chain.json, strace 2종).
+- `build/diagnostics/termux-x11-thread1-decomp-20261120-01/` — 3항 기각 측정 원본.
+- `build/diagnostics/damage-deploy-20261118-01/receipt.json` — damage 배포 절감 이력.
+- `build/diagnostics/thread1-baseline-20261118-01/` — 비계측 기준선 36.8%.

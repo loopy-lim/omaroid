@@ -217,17 +217,20 @@ renderer 분리로 CPU가 7.1%까지 급감하는 것을 1차 측정에서 확�
 | ② 업로드 | EGLImage import 0, raw-FD 업로드 0 — 업로드 경로 자체 미가동 | 동일 |
 | ③ fence 대기 | eglClientWaitSyncKHR·xshmfence_await 합계 ≈0 (스캐폴드 §2′ 예측대로 사경로) | 동일 |
 | 3항 커버리지 | **≈0%** → §5 기각(50% 미달) — 분해 프레임 폐기, 대안 재검토 | 판정 |
-| strace 30s | **ioctl이 syscall 시간 82%**(4.05s, 3002회, 평균 1.35ms=블로킹) — 나머지 epoll_pwait 9% | [실측] `strace-thread2-30s.txt` |
+| strace 30s | ioctl이 syscall 시간 82%(4.05s, 3002회, 평균 1.35ms) — **같은 날 저녁 재측정으로 해석 철회** | [실측] `strace-thread2-30s.txt` |
 
-해석: 계측 3경로는 전부 사경로였고, 실제 비용은 (a) rendered frames 0인데도 초당 49회
-들어오는 present 커밋의 X-dispatch 처리와 (b) 평균 1.35ms짜리 블로킹 ioctl(KGSL/Adreno
-fence·sync류 의심)에 있다. 즉 **게스트(Hyprland)가 화면에 쓰지도 않는 프레임을 커밋하고,
-X서버가 그걸 받아 커널 동기화를 수행하는 구조**가 상시 비용의 본체다.
+해석(2026-11-20 저녁 정정 — [재측정](../../docs/research/2026-11-20-thread1-idle-cost-remediation.md)):
+계측 3경로는 전부 사경로였고, 실제 비용은 (a) rendered frames 0인데도 초당 49회 들어오는
+present 커밋의 X-dispatch 처리와 **소프트웨어 fallback 복사(유저스페이스)**에 있다.
+같은 날 저녁 stock 세션에서 바쁜 스레드(tid 지정)를 직접 strace한 결과 ioctl은 **0회**,
+syscall 시간 95%는 epoll 대기, 안정 상태 28%/core·user 86% — 위 ioctl 82% 표는 다른
+스레드/국면 혼입으로 판단(교훈: strace -c는 tid를 정확히 찍을 것). 게스트 체인이
+`AQ_SHM_ONLY=1`(SHM 전용)이라 GPU 오프로드가 구조적으로 engages하지 못하는 것이
+CPU 경로 직결의 원인이다.
 
-다음 실험 후보(§5 기각에 따른 대안):
-1. 블로킹 ioctl의 fd·드라이버 식별 — `strace -e trace=ioctl -yy -p <tid>` 짧은 구간 캡처
-   (커널 시간의 발신지를 KGSL fence로 확정).
-2. 발신자 측 폐기 — damage 패치된 Hyprland가 idle에 49 present/s를 보내는 원인
-   (부분 프레임·empty damage 커밋)을 게스트 쪽에서 끊는 것이 비용 절감의 직접 경로.
-3. 필요 시 system-wide(Perfetto) 재측정 — 본 계측의 카운터는 재사용 가능하나(패치 유지),
-   커널 경로 분해에는 strace/perfetto가 맞다.
+다음 실험 후보(§5 기각에 따른 대안 — [해법 후보 전수](../../docs/research/2026-11-20-thread1-idle-cost-remediation.md)로 이관·확장):
+1. idle 커밋 발신자 규명 — `WAYLAND_DEBUG=1`(Hyprland→Weston)·weston-logscope(X11-backend
+   present 레이트)로 49/s가 프레임클록(`AQ_WAYLAND_REFRESH_MHZ=60000`) 유래인지
+   Weston 자체 repaint 유래인지 분리.
+2. 발신자 측 폐기 — damage 빌드 보강/refresh 강등으로 idle present를 0으로.
+3. GPU 오프로드 경로 활성화(ahb-wsi 축) — 원인이 SELinux가 아니라 SHM 포맷임은 확정.
