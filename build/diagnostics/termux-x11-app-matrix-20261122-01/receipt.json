@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "termux-x11-app-matrix-20261122-01",
+  "date": "2026-11-22",
+  "purpose": "사용자 '하드웨어 비디오 디코딩·브라우저, 특히 omarchy 내부에서 쉽게' + 'omarchy 지원 앱은 최대 지원' + '다른 앱들도 미리 테스트' — 게스트 앱 전수 매트릭스, 장애 3종 원인 규명·수리, 통합 기본값 확정. 병행 요청 'zen으로도 테스트' 반영.",
+  "device": "Lenovo Y900(시리얼 HA2H8QSD). B1 GPU 복원 체인(Aug-31 Hyprland 바이너리) 그대로.",
+  "sessions": [
+    {
+      "name": "hw-decode + mpv 계약",
+      "setup": "V4L2 노드 접근성 실측, ffmpeg SW 디코드 헤드룸(h264/hevc 1080p·4K), mpv vo=gpu Turnip 렌더+fd/CPU",
+      "produced": "app-matrix.json video_strategy"
+    },
+    {
+      "name": "chromium 사망 확정",
+      "setup": "백엔드·--disable-gpu 전부 FD ownership violation SIGTRAP",
+      "produced": "app-matrix.json matrix[chromium]"
+    },
+    {
+      "name": "firefox 설치(오프라인 레시피) + 기동/렌더/비디오",
+      "setup": "호스트 패키지 다운로드 경로 확립(스테일 DB·미러 404·TLS 우회), nss/nspr 승격, 순수 기동, WebRender 판정(MOZ_LOG+fd), h264 1080p30 재생 CPU",
+      "produced": "app-matrix.json matrix[firefox], install_route"
+    },
+    {
+      "name": "zen 1.24.3b(aarch64)",
+      "setup": "공식 tar.xz 확보(호스트 push vs 게스트 curl 경쟁), /opt/zen 설치, 기동·마이그레이션·애니메이션 CPU 실측, zen.desktop 등록",
+      "produced": "app-matrix.json matrix[zen]"
+    },
+    {
+      "name": "glycin/bwrap 수리 + evince",
+      "setup": "GTK SIGABRT 원인(gdk-pixbuf 2.44 glycin → bwrap → proot user namespace 불가) 규명, 심 v2 설치, PDF 렌더 실증",
+      "produced": "app-matrix.json matrix[evince], repairs[0]"
+    },
+    {
+      "name": "imv/nautilus/Xwayland",
+      "setup": "fd 기반 GPU 경로 확인, Xwayland 인증 노출 검사(lr·hypr·HOME·Xwayland env/fd 전수)",
+      "produced": "app-matrix.json matrix[imv/nautilus/xeyes]"
+    }
+  ],
+  "decisions": [
+    "브라우저 표준 = firefox(기본 브라우저화). 게스트 내 GPU 합성(EGLConfig)은 안드로이드 mesa 빌드에서 차단 — SW-WebRender 폴백이 정상 경로이며 렌더 품질·비디오 실용성(1080p30 38-39%/core) 확보됨. chromium은 proot fd 검증과 구조 충돌로 부활 불가.",
+    "비디오 = SW 디코드+GPU 렌더(mpv) / SW 디코드+SW 합성(브라우저) 이원 계약 유지. hw 디코드 재시도 금지(플랫폼 SELinux).",
+    "GTK 앱 전역 bwrap 심 v2(/usr/local/bin/bwrap)를 glycin 사망 클래스의 표준 수리로 채택.",
+    "zen은 /opt/zen + zen.desktop으로 유지(패키지 아님). 레포 게스트 오버레이 편입(심·mpv 계약·zen.desktop 영속화)과 브리지 chromium 인텐트 설계 전환은 후속 과제로 기록."
+  ],
+  "tooling_notes": [
+    "게스트 패키지 설치는 1회 체인 mkdir+cp+pacman -U(hook이 캐시 삭제).",
+    "코드성 게스트 파일 기입은 base64 수송(adb 따옴표 박리).",
+    "게스트→호스트 파일 인출은 adb exec-out run-as cat(/data/local/tmp 쓰기 거부).",
+    "100MB급 전송은 호스트 push와 게스트 curl 병렬 경쟁."
+  ],
+  "files": [
+    "receipt.json",
+    "app-matrix.json"
+  ],
+  "redaction": "세션 토큰·인스턴스 서명·Tailscale 주소 제외(정책). 기기 시리얼 허용.",
+  "artifacts_local_only": "원시 로그·스크린샷 로컬 보관, app-matrix.json 내 sha256 위임(정책 rule 6)."
+}

@@ -419,3 +419,31 @@ receipt `build/diagnostics/termux-x11-refresh120-touch-20261121-01/`. 요약: �
   전체 출력 + grep이 정확.
 - **장창 timestats**: clear 후 방치 창(~5.5min)도 유효 — 스웜 정상상태 장기 평균은
   오히려 15s 창보다 안정(115.5fps, P2P 8ms 91.8%).
+
+## 19. 2026-11-22 게스트 앱 매트릭스 — 측정 계약 추가 [실측]
+
+- **게스트 앱 실행/검증 프로토콜**: 호스트 백그라운드 기동(`(adb shell … > log &)` +
+  sleep) → ps 생존 + top CPU + fd 검사(kgsl-3d0/dmabuf = GPU 경로) → grim 화면(정적
+  판정은 sha, 애니메이션 판정은 3초 간격 2장 sha 비교) → `run-as com.termux kill -9`.
+- **게스트→호스트 파일 인출**: /data/local/tmp 쓰기는 거부(771 shell:shell) —
+  `adb exec-out "run-as com.termux cat $RFS/tmp/<f>"`로. RFS=containers/omaroid/rootfs.
+- **게스트 패키지 설치(오프라인 레시피)**: 호스트 `curl -L`(https TLS 실패 시 http;
+  mirror 302) → sync DB %SHA256SUM% 대조 → adb push → Android 측 RFS 캐시로 cp →
+  **한 호출에 체인** `mkdir -p /var/cache/pacman/pkg; cp …; pacman -U --noconfirm`
+  (post-transaction hook이 캐시 디렉터리 자체를 삭제 — 분리 시 ENOENT).
+- **ALARM 의존 함정**: Depends가 'nss'처럼 버전 불명시 — 심볼 누락(NSS_3.131)이
+  실행 시에만 적발. 신규 패키지 설치 후 1회 실행 검증 필수.
+- **코드성 파일 게스트 기입**: adb 따옴표 박리로 user.js가 깨짐('unknown keyword') —
+  base64 수송(`echo $B64 | base64 -d > 파일`).
+- **firefox/zen(Gecko) 판정**: WebRender 백엔드는 about:support 스크롤 불가 →
+  fd(kgsl=0이면 SW)+MOZ_LOG('Failed to create EGLConfig for WebRender')로. UA의
+  'X11; Linux x86_64'는 고정 토큰이라 판정에 부적합. 순수 기동(환경변수 0)도 PASS —
+  런처 통합에 env 불필요. 프로파일은 ALARM XDG 경로(~/.config/mozilla/firefox).
+- **glycin/bwrap 사망 클래스**(GTK SIGABRT): gdk-pixbuf 2.44 → glycin 로더 → bwrap
+  → proot user namespace 불가. 증상 = gtkiconhelper.c fatal assertion. 수리 =
+  /usr/local/bin/bwrap 심 v2(옵션 arity 표 파싱, --dbus-fd는 로더 뒤에 온 인자까지
+  그대로 전달). 원본 로그에 전체 bwrap 커맨드라인이 찍힘(evince-test3.log).
+- **Xwayland 인증**: Hyprland `-shm :0 rootless` 구동하나 xauth 쿠키 미노출(XAUTHORITY
+  env·파일 전무) — 외부 셸 X11 클라이언트 불가. GTK/Qt는 Wayland 네이티브로 판정.
+- **대용량 전송**: adb push는 Tailscale 경로에서 0.2MB/s까지 하락 — 100MB급은 게스트
+  직접 curl(~180KB/s)과 병렬 경쟁 후 빠른 쪽.

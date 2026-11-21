@@ -287,8 +287,39 @@ grim 정상. 도구 함정: plain shell(shell 계정)의 kill은 타 앱 프로�
 무효** — run-as com.termux kill 필요; adb shell의 foot 실행은 포크가 stdout 파이프를
 상속해 행 — 기기 측 &로 회피.
 
-## 10. receipts
+## 10. 게스트 앱 호환성 매트릭스 [실측, 2026-11-22]
 
+GPU 라우트 복원 후 "지원 앱은 최대 지원 + omarchy 내부에서 쉽게" 관점의 전수
+사전 테스트. 상세·증거 sha는 `termux-x11-app-matrix-20261122-01/app-matrix.json`.
+
+- **비디오**: hw 디코드는 플랫폼 SELinux(/dev/video32/33)로 구조 차단 —
+  SW 디코드 헤드룩(h264 1080p30 10×·hevc 9×·4K30 3.9×) 안에서 mpv=Turnip GPU
+  렌더(vo=gpu, 1080p30 CPU 37%), 브라우저=SW 합성 38-39%로 실용선 확보.
+- **브라우저**: chromium은 proot fd 소유권 검증과 구조 충돌로 사망(부활 불가).
+  **firefox 160 = 표준 브라우저 확정** — 설치는 호스트 다운로드+pacman -U
+  레시피(스테일 DB·미러 404 회피), nss 3.134/nspr 4.41 승격 필요(패키지
+  Depends에 버전이 없어 실행 시 적발). 순수 기동(어떤 env 없이) PASS, 기본
+  브라우저화. WebRender 하드웨어는 'Failed to create EGLConfig'(kgsl·zink 공통,
+  안드로이드 mesa EGL 빌드 소인)으로 SW-WebRender 폴백 — 렌더 품질 완전.
+  **zen 1.24.3b(aarch64 공식 tar)도 기동·마이그레이션 PASS**(동일 Gecko 제약,
+  웰컴 애니메이션은 SW 합성이라 CPU ~94%/core 유발).
+- **GTK 앱 전역 장애 1건 수리**: gdk-pixbuf 2.44는 이미지 로딩을 glycin 로더 →
+  bwrap 샌드박스로 위임하는데 proot는 user namespace 불가 → 로더 사망 → GTK
+  fatal assertion(evince SIGABRT 포함, SVG 아이콘 쓰는 앱 공통). `/usr/local/bin/
+  bwrap` 심 v2(옵션 인자수 파싱·--setenv 반영·첫 비옵션 인자 exec)로 게스트
+  전역 수리. evince PDF 렌더·imv(kgsl×3+dmabuf)·nautilus(kgsl+dmabuf×8) PASS.
+- **X11**: Xwayland는 Hyprland 소유로 구동(`-shm :0 -rootless`)하나 xauth
+  쿠키가 미노출 — 외부 셸 X11 클라이언트는 인증 거부. GTK/Qt는 Wayland
+  네이티브로 전부 동작해 실용 제약 없음.
+- **통합 갭**: bwrap 심·mpv 계약·zen.desktop은 기기 단 아티팩트(재프로비저닝
+  시 소실) — 게스트 오버레이 편입 과제. 브리지 browser_inside_route는 여전히
+  chromium.desktop→안드로이드 Chrome 인텐트 위임 설계.
+
+## 11. receipts
+
+- `build/diagnostics/termux-x11-app-matrix-20261122-01/` — 게스트 앱 전수 매트릭스
+  (비디오·firefox/zen·glycin-bwrap 수리·Xwayland) (receipt.json, app-matrix.json;
+  원본 로그·PNG sha 위임).
 - `build/diagnostics/termux-x11-gpu-restore-20261121-01/` — B1 GPU 라우트 복원
   (차단 3단 규명·Aug-31 바이너리 복구·스트레스) (receipt.json, restore.json,
   stress.json, gpu-stress.json, gpu-stress-max.json; 원본 로그 sha 위임).
