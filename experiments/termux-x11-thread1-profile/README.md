@@ -364,3 +364,24 @@ receipt `build/diagnostics/termux-x11-refresh120-touch-20261121-01/`. 요약: �
 - **모드 판별(와이어)**: 모드 2는 탭 직전 wl_pointer.motion이 손가락 게스트
   좌표(안드로이드/2)와 일치 + 대상 서피스 enter(바=omarchy-bar surface).
 - **run-as 내부 top은 프로세스명 미표시** — CPU 샘플은 plain adb shell top.
+
+## 17. 2026-11-21 B1 GPU 라우트 복원 — 측정 계약 추가 [실측]
+
+- **GPU 시대 바이너리 보관장소(기기)**: `ws-aq-logs/backup-20261118-damage/`
+  (Aug-31 Hyprland/hyprctl + libaquamarine 0.14.0). 현행 damage-era 쌍은
+  `ws-aq-logs/backup-20261121-gpu-restore/`. 이식 대상 = 게스트
+  `/opt/omarchy-android/hyprland/bin/{Hyprland,hyprctl}`(rootfs는 proot-distro
+  `containers/<name>/rootfs`). 되돌리기도 동일 복사.
+- **dmabuf 경로 판별(3중)**: ① 와이어 `wl_registry.global(…, "zwp_linux_dmabuf_v1",
+  3)` + bind 3 + `zwp_linux_buffer_params.create_params` ② weston `/proc/<pid>/fd`
+  dmabuf>0·memfd=0(현재 12/0) ③ Hyprland dmabuf fd 6(export 시그니처).
+- **AQ_SHM_ONLY=1은 aq 0.14에서 불활성**(리더 없음) — 런타임 env 수정 없이 바이너리만
+  교체해도 GPU 라우트가 선다. 반대로 damage-era aq 0.15.1은 v4 게이트
+  (parent-versions 패치)로 v3 부모에서 dmabuf 거부.
+- **와이어 로그 창(GPU 라우트)**: ~19s(≈107 커밋/s, 1MiB). 운동은 세션 시작 직후
+  배치. 탭 반응 측정은 '수신 button 해제 → 최초 **발신** commit(`-> wl_surface`)'.
+- **idle 잔여 비용**: 발신 damage_buffer INT32_MAX 매 커밋(aq 0.14 age 스텁) —
+  lorie ~48%/core 전면 리컴포지트. A3 패치는 GPU 경로에 없음(융합 과제).
+- **run-as HOME 함정**: run-as com.termux 문맥 HOME이 app 루트로 갈림 — 경로는
+  files/home 절대경로 기술. adb 원격 명령의 내부 따옴표는 결합 시 벗겨짐(전체를
+  겹따옴표로).

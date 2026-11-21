@@ -226,8 +226,49 @@ button 도착(18-22ms)했으나 wl_pointer.motion은 스와이프 구간에만 �
 전환 후 플러드 스트레스: averageFPS 51.97·drop 0·P2P 16/24-25 패턴 동일 —
 렌더 파이프라인 무회귀(입력 전략은 렌더와 직교). 캐던스 지터(§7)는 B1 과제로 남음.
 
-## 9. receipts
+## 9. B1 GPU 라우트 복원 — 차단 3단 규명과 Aug-31 바이너리 복구 [실측, 2026-11-21]
 
+사용자 결정("그 비용으로 GPU로 해결")으로 B1을 실행했다. 결론부터: **캐던스 지터의
+본체(§7)였던 ~50fps 16/25ms 얼라이싱이 완전 소멸하고 120Hz 정격 8ms 균일·탭 반응
+~3×를 회복**했다. 코드 신규 작성 0 — GPU 시대 바이너리 복원만으로.
+
+**차단 원인은 3단이었다.** ① 11-18 damage 배포와 함께 들어간 자체 패치
+`aquamarine-parent-versions`가 `zwp_linux_dmabuf_v1` v4 미만 바인딩을 거부
+(0.15.1의 initDmabuf는 feedback v4 전용 — 업스트림에서 v3 경로가 빠졌다).
+② Weston 부모는 v3만 광고(와이어 실증: `global(14, "zwp_linux_dmabuf_v1", 3)`).
+③ 11-18 재빌드가 `HYPRLAND_GL_DMABUF_EXPORT` 패치를 코퍼스에서 상실했다 —
+strings 대조로 현 damage-era 빌드에는 `HYPRLAND_EGL_NO_MODIFIERS`만 남고 Aug-31
+빌드에 GL_DMABUF_EXPORT/SHM_DAMAGE/SHM_GLFINISH/SHM_PROFILE/EGL_SURFACELESS가
+전부 있음을 확인. `AQ_SHM_ONLY=1`(이슈 #13)은 이 우회의 정책 낙인이었다.
+
+**복구 경로**: Aug-31 바이너리쌍(Hyprland c1f642c1… / hyprctl b3a44b05…)이
+`ws-aq-logs/backup-20261118-damage/`에 생존했고, `libaquamarine.so.0.14.0`은
+게스트에 원존재(11-18 배포가 0.15.1을 추가만 함, `.so.13` 심볼릭 유효). 두 바이너리만
+이식했다 — v4 게이트는 패치된 aq의 인공물이라 aq 0.14는 v3으로 그대로 협상한다.
+Aug 빌드는 `--watchdog-fd`(start-hyprland 계약)·Lua(바/런처) 모두 보유. 이식 sha가
+게스트 SHA256SUMS 기재값과 일치(11-18 배포가 manifest를 안 고쳤으므로 복원이
+무결성 일치를 회복). damage-era 쌍은 `ws-aq-logs/backup-20261121-gpu-restore/`에
+보존 — 재이식이 즉시 되돌린다.
+
+**스트레스 실측**(touchmode2 §8과 동일 절차): 플러드 averageFPS **123.33**·drop 0·
+P2P **8ms=949/962(98.6%)** — SHM 51.97fps/16-24-25 혼재와 대조. 프로듀서 병목
+(렌더+readback 19-22ms)이 제거되며 Hyprland 플러드 CPU **66.6→22-26%**. 탭→반응
+**8.5-15.7ms**(SHM 28-31ms). grim 픽셀 전환 반영·결정론 PASS, 세션 5회 재시작
+무크래시(10월의 데스크톱 크래시 모드 미발현).
+
+**잔여 비용(정직 기록)**: idle에서 발신 damage_buffer가 매 커밋 INT32_MAX 풀스크린
+(aq 0.14의 age 스텁 — A3 패치가 GPU 경로엔 없음)이라 weston+lorie가 ~107fps 전면
+리컴포지트 — lorie idle ~48%/core는 SHM 시대와 동일. 또한 weston→lorie는 여전히
+X11 SHM 복사(AHB 턴ip 드라이버 바이너리 실종, graphics-ahb 미설치). 후속 레버:
+① export 패치 코퍼스 복원 + parent-versions 게이트 완화(v3 경로 이식)로 두 시대
+장점 융합 ② AHB 리빌드(B1b). 레포 기본값(AQ_SHM_ONLY=1)은 불변 — 재빌드 시
+SHM으로 회귀하는 기기-레포 불일치는 영수증이 계약화.
+
+## 10. receipts
+
+- `build/diagnostics/termux-x11-gpu-restore-20261121-01/` — B1 GPU 라우트 복원
+  (차단 3단 규명·Aug-31 바이너리 복구·스트레스) (receipt.json, restore.json,
+  stress.json; 원본 로그 sha 위임).
 - `build/diagnostics/termux-x11-touchmode2-20261121-01/` — 터치 모드 전환
   원인·검증·스트레스 (receipt.json, touchmode.json, stress.json; 원본 sha 위임).
 - `build/diagnostics/termux-x11-scale175-presentation-20261121-01/` — 스케일 1.75
