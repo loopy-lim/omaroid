@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "id": "termux-x11-app-matrix-20261122-01",
+  "date": "2026-11-22",
+  "device": "Lenovo Y900(Y900-REDACTED). 게스트 omaroid(proot) Hyprland Aug-31 GPU 빌드 체인, 세션 1920x1280 @120Hz 스케일 1.6667, touchMode=2.",
+  "purpose": "사용자 '다른 앱들도 미리 테스트 해두면 안되는거야?' — 게스트 전체 앱 호환성 매트릭스 사전 실측(비디오·브라우저·문서·이미지·파일·X11), 장애 원인 규명과 수리, 'omarchy 내부에서 쉽게' 통합.",
+  "matrix": [
+    {
+      "app": "mpv",
+      "verdict": "PASS(GPU 렌더)",
+      "detail": "vo=gpu auto waylandvk — Turnip Vulkan(Adreno 830v1) 렌더, kgsl fd+dmabuf 6개, h264 1080p30 CPU 37%/core. hwdec=no(/dev/video32/33 SELinux+DAC 구조 차단). 게스트 /etc/mpv(또는 환경)에 vo=gpu·hwdec=no 계약 반영."
+    },
+    {
+      "app": "imv-wayland",
+      "verdict": "PASS(GPU)",
+      "detail": "kgsl fd ×3 + dmabuf ×1, CPU 0.0%, grim 화면 확인."
+    },
+    {
+      "app": "nautilus",
+      "verdict": "PASS(GPU)",
+      "detail": "kgsl fd ×1 + dmabuf ×8, 동작 안정."
+    },
+    {
+      "app": "evince",
+      "verdict": "PASS(bwrap 심 수리 후)",
+      "detail": "초기 SIGABRT: gdk-pixbuf 2.44 glycin 아키텍처 — SVG/이미지 로딩이 glycin 로더(/usr/lib/glycin-loaders/2+)를 bwrap 샌드박스로 실행하는데 proot는 user namespace 불가 → 로더 exit 1 → GTK fatal assertion(gtkiconhelper.c:495, image-missing.svg조차 로드 실패). 수리: /usr/local/bin/bwrap 심 v2(옵션 인자수 표로 파싱, --setenv만 반영, 첫 비옵션 인자 exec). 수리 후 잔여 프로세스+glycin-svg/image-rs 로더 생존, GTK 에러 0, PDF '1 of 1' 정상 렌더. kgsl/dmabuf fd 0 = Cairo 이미지 렌더(문서 뷰어 정상, 합성은 체인 GPU)."
+    },
+    {
+      "app": "foot / btop / fcitx5",
+      "verdict": "PASS",
+      "detail": "터미널·TUI는 기존 세션에서 상시 사용 중."
+    },
+    {
+      "app": "chromium",
+      "verdict": "DEAD(proot 구조)",
+      "detail": "'Crashing due to FD ownership violation' SIGTRAP(GPU 프로세스) — 모든 백엔드·--disable-gpu 무관. proot fd 소유권 검증과 충돌, 게스트 내 회복 경로 없음."
+    },
+    {
+      "app": "firefox 160.0.1-1",
+      "verdict": "PASS(SW-WebRender)",
+      "detail": "설치: 캐시 sync DB 부실(firefox-154 404·미러 일부 DNS 사망) → 호스트 직접 패키지 다운로드+adb push+게스트 pacman -U 경로 확립. 의존: mailcap(mime-types 대체), gdk-pixbuf2 2.44.8+glycin 2.2.6(gly_pixel_density_new 심볼), nss 3.131 심볼 요구 → nss 3.128→3.134 + nspr 4.41 승격(패키지 Depends에 버전 명시 없어 pacman이 검증 안 함 — 실행 시 XPCOMGlueLoad 실패로 적발). 순수 기동(어떤 MOZ_* env 없이) PASS — 프로파일 ~/.config/mozilla/firefox/*.default-release(ALARM은 XDG 경로). WebRender 하드웨어: 'Failed to create EGLConfig for WebRender' → 'Failed GL context creation for hardware WebRender' — kgsl·zink(MESA_LOADER_DRIVER_OVERRIDE=zink) 어느 쪽도 동일 실패 = 안드로이드 mesa EGL 빌드의 설정 노출 문제(드라이버 아님). 폴백 SW-WebRender(wl_shm AR24 1920x1280) 렌더 품질 완전. 비디오 h264 1080p30 SW 디코드+SW 합성: 재생 끝까지 완주, 활성 재생 CPU 38-39%/core(mpv GPU렌더+SW디코드 37%와 동일 — 디코드 지배, 합성 경로 차이 미미). dmabuf 포맷 협상 v3는 성공(linux-dmabuf).",
+      "default": "xdg-settings·xdg-mime로 기본 브라우저 지정 완료(firefox.desktop)."
+    },
+    {
+      "app": "zen 1.24.3b(aarch64 공식 tar.xz)",
+      "verdict": "PASS(SW-WebRender, Gecko 동일 제약)",
+      "detail": "zen.linux-aarch64.tar.xz 104,227,420B(GitHub releases, 태그 1.24.3b 2026-11-18) — adb push 0.2MB/s 8분 vs 게스트 직접 curl ~180KB/s → 호스트 push 채택. /opt/zen 설치. 기동 PASS(크래시 0, contentproc 정상), firefox 프로파일 마이그레이션+세션 복원 자동 수행, 웰컴 페이지·비디오 탭 렌더 확인. GPU fd 0(firefox와 동일 SW-WR). 웰컴 애니메이션 페이지에서 CPU ~94%/core 지속(3초 간격 grim sha 상이 = 연속 damage; SW 합성에서 애니메이션이 CPU 유발 — firefox 정적 페이지 idle 저하와 대조). /usr/share/applications/zen.desktop 설치(아이콘 경로 실재 검증)."
+    },
+    {
+      "app": "X11 앱(xeyes, Xwayland 경유)",
+      "verdict": "LIMITED(인증 미노출)",
+      "detail": "Xwayland는 Hyprland 소유로 구동 중(`Xwayland -shm :0 -rootless -listenfd`). 외부 셸 클라이언트는 'Authorization required'로 거부 — Hyprland·Xwayland 어느 env에도 XAUTHORITY가 없고 xauth 파일이 런타임 디렉터리·HOME 어디에도 부재(쿠키 비노출). GTK/Qt 앱은 Wayland 네이티브로 전부 동작하므로 실용 제약 없음."
+    }
+  ],
+  "video_strategy": {
+    "hw_decode": "구조 차단(/dev/video32/33 — SELinux+DAC, proot 무관 플랫폼 수준). 재검토 불필요.",
+    "sw_headroom": "h264 1080p30 10×실시간, hevc 1080p 9×, h264 4K30 3.9×(ffmpeg 기준).",
+    "browser_video": "firefox h264 1080p30 완주 38-39%/core — 브라우저 비디오도 SW 경로로 실용 범위."
+  },
+  "repairs": [
+    "bwrap 심 v2 /usr/local/bin/bwrap — glycin 로더 사망 클래스 전체(evince 외 SVG 아이콘 쓰는 GTK 앱 공통) 게스트 전역 수리. PATH 우선(/usr/sbin/bwrap 실체 잔존).",
+    "nss 3.134-1 + nspr 4.41-1 승격 — firefox 160 libxul NSS_3.131 요구 충족.",
+    "firefox 기본 브라우저화 + zen.desktop 등록."
+  ],
+  "install_route": "결정적 오프라인 설치 레시피: 호스트 curl -L(mirror 302, http 폴백 — https TLS 일시 실패 시) → sha256(sync DB %SHA256SUM% 대조) → adb push → 안드로이드 측 게스트 루트fs로 cp → 1회 체인 `mkdir -p /var/cache/pacman/pkg; cp …; pacman -U --noconfirm`(post-transaction hook이 캐시 디렉터리를 지움 — 분리 호출 시 ENOENT).",
+  "integration_gaps": [
+    "bwrap 심·mpv 계약·zen.desktop은 현재 기기 단 아티팩트 — 재프로비저닝 시 소실. 레포 게스트 오버레이(omarchy-bridge 자산 경로) 편입은 후속 과제.",
+    "브리지 browser_inside_route는 여전히 chromium.desktop→안드로이드 Chrome 인텐트 위임 설계 — 게스트 내 firefox로의 라우팅 전환은 앱 코드 변경(별도 검토)."
+  ],
+  "evidence_sha256_local_only": {
+    "evince-test2.log": "731d2c403aa214a0f9ad98e3343237d46c743b9a5eeee58ce5eb3a10e17bbbfe",
+    "evince-test3.log(bwrap 전체 커맨드라인 증거)": "561116353b9c3a617859e01f2bc929dfcd4cac0823ce92f288b76305dc55cb3f",
+    "evince-test4.log(수리 후, 빈 로그=성공)": "1c647a497302937c8ece15550fabdb12f700bdf1294e57c6430efa2d292c7bd1",
+    "bwrap-shim.sh(심 v2 원본)": "7e86cff8b065aa8025e4257872da92da5361e33b0207c8debf75294e5d976b5a",
+    "b1-evince2-shot.png(PDF 렌더)": "e2227f5c96fb1f44fbe00e3405699bcca9650456789ffc67f79ffd88767df964",
+    "firefox-test.log(nss 3.128 XPCOMGlueLoad 실패)": "36be59d69079cf956d66cfa7df53d46338247df08d0bfc20ead0610645cfe42b",
+    "firefox-test2.log(첫 기동 성공)": "269a09ee72c88261994b071e949480bd90a6b24e5a78bed5cec05a7050db5bb8",
+    "firefox-test3.log(SHMBufSurface 렌더 증거)": "18ae91a5b3bf69b96e499f6c1fd1bcf364c8efcf7c31318e821083297e194b07",
+    "firefox-test4.log(EGLConfig 실패, force prefs)": "002acacae4a4bcac0ee0ba5e0565dd370bd5601456e4035d0c090d4899707c51",
+    "firefox-test5.log(zink 시도, 동일 실패)": "3d611cfbe66888266efc9fb08e91a5c31470bb151c19051c32ecd04fdc21a951",
+    "firefox-video.log": "73c733575ed378485c2882c5a11cbd3df4718301f17d7e511b79cb74a4366d6d",
+    "firefox-video2.log": "51bccf680718a6dc74a4b218283f6fbe9278b0d3e8cf0cd2d0112d5ffb702a92",
+    "firefox-video3.log(활성 재생 CPU 38-39%)": "354a6734582bcf0fa7d99861a4a743cd1d5f43fb1c796e99ca4b9db8a95f7a8b",
+    "firefox-plain.log(env 없는 순수 기동)": "64d8e0f110ec2277c75d13a5a311a72e329dcb8556b16696a09af232f1d48052",
+    "firefox-install4.log(5패키지 pacman -U)": "ed9b7ac5c8b3d4e08ac9212eaf16207449a4485bcc359e590a92afd3922ac372",
+    "nss-install.log(nss/nspr 승격)": "62b3734ee33137071ab69980200222477e1167e9e5bc48cecf8153a86423c894",
+    "zen-test.log": "7401b996b8855cf37954286a265b53b7f19ea2cfefea1861e661e55dfb8fe983",
+    "zen-dl.log": "46aee04e58b2663ffc447660022eca39e1e553f40e3511032e67a21848be6835",
+    "zen1.png(웰컴+마이그레이션 세션)": "f72dba77a218cc39aaab36094876eeb1d7ef18b1761f3e6b82f8da29f1b06791",
+    "zen-a.png / zen-b.png(3초 damage 대조)": "09d60132e8deefe794d282a611dca32585233f71de32f7278a9ac875a4cef1fb / 1aea6f9a0e3f150547d50efaf11f68bfb99ff748acd3476744e7710a46a6e1ca",
+    "ff1-shot.png(about:support 렌더)": "4ff3bbdc2def45a1e8841beb4f020daf07f53a0b0c21d19a45dcd36b0c951e6c",
+    "ff-vid.png(비디오 0:10/0:10 완주)": "6db00ed1ce0d7d3f2d8860f30527431925de0a95b4400afd6f1e7155abb38771",
+    "xeyes-test.log(X11 인증 거부)": "41290f701a981d679f33516f932b93e04b0915c2e18a1eed96a32b3e54ff018d"
+  },
+  "tooling_traps_new": [
+    "adb shell 전송 파일의 내부 겹따옴표는 결합 시 벗겨짐 — user.js 등 소스 코드 기입은 base64 수송으로(함정 ⑯의 파일 버전, 'prefs parse error: unknown keyword'로 적발됨).",
+    "ALARM 패키지 Depends는 버전 명시 없이 'nss'처럼 평면 기입 — 실행 시 심볼 누락으로만 적발되는 종속(nss 3.131)이 존재. 신규 설치 후 1회 실행 검증 필수.",
+    "pacman -U 후 post-transaction hook 'Cleaning up package cache' 2회가 /var/cache/pacman/pkg 자체를 삭제 — 다음 설치는 mkdir+cp+pacman을 한 adb 호출로 체인.",
+    "mirror.archlinuxarm.org https가 TLS 검증 실패로 죽는 시간대가 있음 — http 경로 + sha256 대조로 회피.",
+    "run-as com.termux의 /data/local/tmp 기록은 거부(771 shell:shell) — 게스트→호스트 파일은 adb exec-out 'run-as com.termux cat <path>'로 인출.",
+    "adb push 대역폭은 Tailscale 경로에서 0.2MB/s까지 하락 — 100MB급은 게스트 직접 curl과 병렬 경쟁 후 빠른 쪽 채택.",
+    "firefox 첫 세션 그림: about:support UA는 Wayland에서도 'X11; Linux x86_64'(호환 토큰 고정) — 백엔드 판정에 부적합, fd·MOZ_LOG로 판정할 것.",
+    "X11 애니메이션 유무 판정: 같은 정면 3초 간격 grim 2장 sha 비교(상이=연속 damage)."
+  ],
+  "redaction": "세션 토큰·인스턴스 서명·Tailscale 주소 제외(정책). 기기 시리얼 허용.",
+  "artifacts_local_only": "원시 로그·스크린샷 로컬 보관, 본 json 내 sha256 위임(정책 rule 6)."
+}
