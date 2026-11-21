@@ -282,3 +282,8 @@ resolve 스킵(빈 영역 ⟺ 버퍼 이미 최신 — 실제 age가 보장하�
 측정 주의(영수증 caveats): 측정 중반 태블릿이 PIN 잠금화면으로 도즈 — 깨어 있던
 클린 샘플은 agefix1 하나이고, 이후 샘플은 도즈 상태(루프 생존을 동시 와이어 캡처로
 별도 실증). 도즈는 Hyprland→Weston 루프를 멈추지 않는다(44-60 커밋/s 확인).
+
+다음 단계: B2(lorie 안전망)는 A3 실측으로 전제 소멸 — X 앱 0.0 %/core, 잔여 비용은
+전부 X 와이어 상류(weston/Hyprland)라 lorie 패치의 사정권 밖. 관측된 잔여 축은
+① weston 무손상 커밋 처리 4-9 %/core(업스트림 no-op 커밋 감소/B1 frame-scheduler 재작업)
+② B1 ahb-wsi(장기). [해법 문서](../../docs/research/2026-11-20-thread1-idle-cost-remediation.md) §4 참조.
