@@ -132,8 +132,28 @@ age ≤ 0을 전면 damage로 해석 → 매 프레임 전면 렌더 + 전면 `g
 5. **B1** (ahb-wsi 재개, 장기): 구조적 해법 — 게스트 GPU 라우트와 함께 볼 때만 의미.
    vfr=true 재검토도 이 축(SHM frame-scheduler 재작업)에 속한다.
 
-## 5. receipts
+## 5. A3 사후 검증 — 지연·스트레스·픽셀 정합성 [실측, 2026-11-21]
 
+`termux-x11-a3-latency-stress-20261121-01` — A3 적용 빌드가 절감만이 아니라
+반응성·한계 부하·정합성을 훼손하지 않는지 확인.
+
+| 검증 | 결과 |
+| --- | --- |
+| 디스패치→첫 반응 프레임 | hyprctl 반환 후 **15-27 ms**(작업공간 전환·창 닫기 — 60Hz 기준 1-1.5프레임). 실행류(foot spawn)는 172-183 ms로 프로세스 기동이 지배 |
+| 풀 스크롤 스트레스(foot yes-flood) | Hyprland **46.6-47.0 %/core**, weston 4.4-4.5, lorie 3.9-4.1 — **stock의 idle(54.1 %/core)보다 낮다**: 가만히 있을 때가 실사용 1창 전체 스크롤보다 무겁던 역전 해소 |
+| 스트레스 중 페이싱 | 커밋 36/s, 갭 중앙값 28 ms·**최대 32 ms — 스톨 0**. damage 100% 창 영역(풀스크린 damage 0)으로 스트레스에서도 damage 추적 유지 |
+| 픽셀 정합성 | grim 캡처 idle / 플러드 중 / 종료 후 **전부 PASS** — age 기반 readback 스킵이 화면 정합을 훼손하지 않음(시계 라이브 갱신, 잔여 고스트 0) |
+
+측정 계약: 지연은 WAYLAND_DEBUG 와이어(첫 damage_buffer) 대 UTC ms 정렬,
+디스패치는 이 빌드의 Lua 래핑(hl.dsp.*) 구문으로 — 표준 hyprctl 문법은 조용히
+실패해 와이어 반응 부재로만 검출된다. 터치→렌더 전체 경로는 기기 PIN 잠금으로
+미측정(헤드리스 디스패치 경로만). 계측 세션 절대치는 디버그 직렬화 오버헤드
+포함(상한 성격).
+
+## 6. receipts
+
+- `build/diagnostics/termux-x11-a3-latency-stress-20261121-01/` — A3 사후 검증
+  (receipt.json, latency.json, stress.json; 원본 로그·PNG sha 위임).
 - `build/diagnostics/termux-x11-a3-agefix-20261121-01/` — A3 수리 측정
   (receipt.json, cpu-before-after.json, wire-vfrfalse.json, wire-vfrtrue.json,
   build-deploy.json; 원본 로그 sha 위임).

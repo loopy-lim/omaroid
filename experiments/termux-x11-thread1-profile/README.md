@@ -287,3 +287,26 @@ resolve 스킵(빈 영역 ⟺ 버퍼 이미 최신 — 실제 age가 보장하�
 전부 X 와이어 상류(weston/Hyprland)라 lorie 패치의 사정권 밖. 관측된 잔여 축은
 ① weston 무손상 커밋 처리 4-9 %/core(업스트림 no-op 커밋 감소/B1 frame-scheduler 재작업)
 ② B1 ahb-wsi(장기). [해법 문서](../../docs/research/2026-11-20-thread1-idle-cost-remediation.md) §4 참조.
+
+## 13. 2026-11-21 A3 사후 검증 — 지연·스트레스·픽셀 [실측]
+
+아티팩트·receipt: `build/diagnostics/termux-x11-a3-latency-stress-20261121-01/`.
+결과 요약은 [해법 문서](../../docs/research/2026-11-20-thread1-idle-cost-remediation.md) §5:
+디스패치 반환→첫 반응 15-27 ms(전환·닫기) / 실행류 spawn 지배 172-183 ms,
+풀 플러드 Hyprland 46.6-47.0 %/core(stock idle 54.1보다 낮음), 커밋 갭 최대 32 ms로
+스톨 0, 픽셀 정합성 idle·중·후 전부 PASS.
+
+측정 도구 계약(이 날 습득, 재사용 시 필수):
+
+- **hyprctl dispatch는 Lua 래핑**: 이 Hyprland-Lua 빌드은 인자를 `hl.dispatch(<args>)`로
+  감싼다 — 표준 문법(`dispatch exec foot`)은 파싱/디스패처 오류로 **조용히 실패**.
+  올바른 형태는 `android/assets/omarchy-bridge/hyprland_actions.py`의 `hl.dsp.*`
+  (`hl.dsp.focus({workspace='2'})`, `hl.dsp.exec_cmd('foot')`, `hl.dsp.window.close()`).
+  실패 검출은 stderr 확인 또는 와이어 반응 부재로만 가능 — `2>&1` 침묵 금지.
+- **grim 소켓**: Hyprland 자체 디스플레이는 `/data/data/com.termux/lr/`의
+  `wayland-N`(세션마다 변동, 동적 발견). `wayland-omaroid`는 Weston 소켓으로
+  wlr-screencopy 부재 → "compositor doesn't support the screen capture protocol".
+- **시계 정렬**: WAYLAND_DEBUG 로그 타임스탬프는 UTC. 기기(KST=UTC+9)에서 프로브를
+  찍을 때 `date -u +%H:%M:%S.%N`로 맞춰야 ms 상관이 성립.
+- WAYLAND_DEBUG 세션의 절대 CPU는 직렬화 오버헠드 포함 — 비교는 같은 세션 내
+  상대치 또는 클린 세션 CPU 샘플로.

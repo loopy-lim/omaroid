@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "termux-x11-a3-latency-stress-20261121-01/stress",
+  "date": "2026-11-21",
+  "purpose": "A3 적용 빌드의 풀 스크롤 스트레스(foot yes-flood) 하 비용·페이싱·픽셀 정합성",
+  "workload": "foot -e yes <110자 반복> — 무제한 출력 플러드. 최대 연속 재그리기 부하의 하한선(텍스트 단일 창).",
+  "wire": {
+    "session": "latency.json과 동일 WAYLAND_DEBUG 세션(스토그 스트레스 9.8s 창)",
+    "commits_per_s": 36.1,
+    "damage_rects_per_s": "65-74 (프레임당 ~1.9개 사각형)",
+    "commit_gap_ms": {"median": 28, "max": 32, "verdict": "풀 플러드에서도 스톨/버스트 없음 — 최대 갭이 중앙값+4ms"},
+    "damage_geometry": "100% 창 영역(우세: 1882x1200@19,61). 풀스크린(1920x1280) damage 0 — 스트레스 중에도 damage가 실제 변경 영역에 한정",
+    "idle_contrast": "같은 세션 idle 초(프로브 사이) damage 0/s, 커밋 루프 생존(360라인/s) — A3 receipts 정합"
+  },
+  "cpu": {
+    "session": "클린 세션(비계측), foot yes-flood 창 1176x750@12,38, 10s 샘플 2회",
+    "samples": [
+      {"tag": "s1", "hyprland_pct_per_core": 46.6, "weston": 4.5, "quickshell": 0.4, "com_termux_lorie": 3.9},
+      {"tag": "s2", "hyprland_pct_per_core": 47.0, "weston": 4.4, "quickshell": 0.4, "com_termux_lorie": 4.1}
+    ],
+    "reference": {
+      "stock_idle_hyprland": 54.1,
+      "patched_idle_hyprland": 4.1,
+      "source": "termux-x11-a1-commit-count-20261121-01 / termux-x11-a3-agefix-20261121-01"
+    },
+    "takeaway": "패치 빌드의 풀 스크롤 스트레스 피크(46.6-47.0 %/core)가 stock의 '가만히 있을 때'(54.1 %/core)보다 낮다 — idle 상시 비용이 실사용 1창 부하를 상회하던 역전이 해소."
+  },
+  "pixel_correctness": {
+    "method": "grim(wlr-screencopy, Hyprland 소켓 wayland-N 동적 발견) 캡처 → 960x640 리사이즈 → 외부 비전 모델 판독 + md5 상호 대조(3장 전부 상이 = 신선 캡처 확인)",
+    "idle": {"utc": "10:22", "file": "t1-idle.png", "md5_prefix": "acf7ea88", "verdict": "PASS — 배경·상단바(작업공간 1-5·시계·트레이) 전면 정상, 오염 없음"},
+    "mid_stress": {"utc": "10:35:59", "file": "t1-stress.png", "md5_prefix": "9c76c773", "verdict": "PASS — 플러드 중 A 문자 행·커서 선명 렌더, 찢어짐/가비지/스테일 없음, 상단바 온전"},
+    "post_stress": {"utc": "10:36:03", "file": "t1-post.png", "md5_prefix": "4d87f85a", "verdict": "PASS — 종료 후 잔여 창/고스트 0, 시계 10:36 진행(라이브 갱신), 오염 없음"}
+  },
+  "raw": {
+    "cpu_run1": {"file": "t1-stress-run.txt", "sha256": "f300523ed45fce35ad0a85f174a48d2ee6b135ef2ae6a717f2c1118ba9327fb3", "note": "클린 세션 1 — CPU 샘플 2회. grim은 소켓 착오로 실패(wayland-omaroid는 Weston 소켓, wlr-screencopy 부재)"},
+    "cpu_pixel_run2": {"file": "t1-stress-run2.txt", "sha256": "1fdfc674cd96a4540ecd21c4f3179b6d4890380af3927f2dd84244d50d2e36cb", "note": "클린 세션 2 — grim 중/후 캡처 성공(wayland-N)"},
+    "pngs": [
+      {"file": "t1-idle.png", "sha256": "acf7ea88c51740ef95857d7d40b723a937380b492050c2c3a2d3a04d31f62dc5"},
+      {"file": "t1-stress.png", "sha256": "9c76c77319b6f5a3260cdfe595336f178d4309f5f6dab963735a4a38b6aaef2f"},
+      {"file": "t1-post.png", "sha256": "4d87f85a6f321a11d3be8258cec123de0e5bf2cdf2e081958e6a928e79da7a58"}
+    ],
+    "storage": "전부 로컬 보관(정책: 비JSON 원본 미커밋, sha 위임)"
+  }
+}
