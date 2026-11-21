@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "termux-x11-gpu-restore-20261121-01/gpu-stress",
+  "date": "2026-11-21",
+  "purpose": "GPU 복원 후 3D 부하 스트레스 — GLES/Vulkan 클라이언트로 kgsl/Turnip 렌더 + dmabuf export 체인을 직접 압박(2D foot 플러드와 대별)",
+  "method": "게스트 임베디드 벤치마크(es2gears_wayland GLES / vkgears Vulkan). 실행은 gpu-guest-run.sh — 게스트 GPU env(kgsl 오버라이드·VK_ICD·LIBGL_DRIVERS_PATH·FD_KGSL_ENABLE_DMABUF)를 omarchy_commands 게스트 계약대로 미러링. 측정 = SF timestats 15-20s 창 + plain top + GPU skin 온도(thermal_zone32-36, gpuss-0..4). idle 온도 기준 47.1-49.4°C.",
+  "results": {
+    "es2gears_gles_fullscreen_1152x768": {
+      "sf_averageFPS": 105.18,
+      "p2p_ms": {"8": 1460, "16": 332, "24": 1, "25": 2},
+      "droppedFrames": 0,
+      "cpu_percent": {"es2gears": 3.7, "Hyprland": 22.2, "termux-x11": 48.1, "weston": 11.1},
+      "temps_c": "46.3-48.2",
+      "note": "GLES 클라이언트 CPU 3.7% — 렌더 전량 GPU. 16ms 분획 18%는 클라이언트 자체 페이싱(vsync FIFO), 24/25ms 얼라이싱 없음."
+    },
+    "vkgears_vulkan": {
+      "client_own_fps": "97.6-101.7(5s 롤링)",
+      "sf_averageFPS": 105.32,
+      "blast_totalFrames_15s": 1542,
+      "p2p_ms": {"8": 1257, "16": 282, "24": 2, "25": 1},
+      "droppedFrames": 0,
+      "cpu_percent": {"vkgears": 7.4, "Hyprland": 18.5, "termux-x11": 40.7, "weston": 7.4},
+      "temps_c": "47.8-50.2",
+      "note": "Turnip Vulkan ICD 정상 구동(첫 시도의 VK_ERROR_INCOMPATIBLE_DRIVER는 env 미러링 누락이었음)."
+    },
+    "dual_soak_20s": {
+      "clients": "es2gears_wayland(풀스크린 GLES) + vkgears(Vulkan) 동시",
+      "p2p_ms": {"8": 1701, "16": 373, "24": 1},
+      "droppedFrames": 0,
+      "cpu_percent": {"es2gears": 7.4, "vkgears": 7.4, "Hyprland": 22.2, "termux-x11": 40.7, "weston": 7.4},
+      "temps_c": "48.6-50.5(피크 +1.1 vs idle)",
+      "stability": "Hyprland/weston pid 불변, 세션 토큰 53 그대로(크래시 0), weston dmabuf 12 fd 유지, 소크 후 grim 렌더 정상.",
+      "note": "동시 이중 GPU 컨텍스트에서도 캐던스 프로파일 단일(8ms 82% + 16ms 18%) — 체인이 지터를 추가하지 않음."
+    }
+  },
+  "verdict": "GPU 라우트는 3D 부하에서도 정격 유지 — 풀스크린 GLES·Vulkan·이중 동시 모두 drop 0·온도 사실상 무상승(≤50.5°C)·10월 크래시 모드 미발현. 16ms 분획은 클라이언트 ~100fps 페이싱의 반영이지 체인 병목 아님(foot 플러드에서는 8ms 98.6%). 잔여 축은 여전히 weston→lorie SHM 복사와 idle 풀스크린 damage.",
+  "tooling": [
+    "GPU 클라이언트 실행은 게스트 GPU env 미러링 필수 — 미러링 없는 plain 러너는 zink 폴백 → VK_ERROR_INCOMPATIBLE_DRIVER.",
+    "GPU 온도 = /sys/class/thermal/thermal_zone32-36(gpuss-0..4, milli°C, world-readable). kgsl busy%/devfreq 노드는 shell에서 비노출."
+  ],
+  "raw_local_sha256": {
+    "b1-timestats-es2gears.txt": "5a6f3beffe3b96968ca1c22568c8ca586370b42d28ccffa832fdbf121eb10986",
+    "b1-es2gears-cpu.txt": "a0f394372b927cc02048c2962a01917dcb80ac694cb4740e12f1fd099c7063c0",
+    "b1-es2gears-temps.txt": "a75f1dc6bfbf5c43986fcc8493d183c851ae24e86845e09e4b6565cfe23763e4",
+    "b1-timestats-vkgears.txt": "3274ffe072f831956acd5d32ce396cc9ebe3f769c455ce370be18c6a64affe8a",
+    "b1-vkgears-cpu.txt": "617396c32e68c333a51d2537315704d8fdfa81e7dba4314b20276735d030bbe1",
+    "b1-vkgears-temps.txt": "0be145c0f6eff26f97ab6b105b9358a0b995e7480137907f3d90dda4f1671c76",
+    "b1-timestats-dual.txt": "05d65c9ea427524d366c3daf337657c4dc7c2ff97e9bec0bf682c40c1d358770",
+    "b1-dual-cpu.txt": "b2cf812447e74354244d71ef9e09441ef883511b3323fefcc83f8ac9da7d9788",
+    "b1-dual-temps.txt": "c4a62269f57dbb6626a0122869675a14c075d588de4eddedd90dcb63e94e56ce",
+    "b1-es2gears-out.txt": "03541f10072e51e6bd6caf8d870552438de7cdeb8826e3ac05f2bbee0a780b19",
+    "b1-vkgears-out.txt": "c9ea2ff0fa91348c80e37d8c2867d7c674aa0f2954f2de8325fdcde8a3648103"
+  }
+}

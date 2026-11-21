@@ -385,3 +385,17 @@ receipt `build/diagnostics/termux-x11-refresh120-touch-20261121-01/`. 요약: �
 - **run-as HOME 함정**: run-as com.termux 문맥 HOME이 app 루트로 갈림 — 경로는
   files/home 절대경로 기술. adb 원격 명령의 내부 따옴표는 결합 시 벗겨짐(전체를
   겹따옴표로).
+
+## 18. 2026-11-21 GPU 3D 스트레스 — 측정 계약 추가 [실측]
+
+- **게스트 GPU 클라이언트 실행**: 게스트 GPU env 미러링 필수(MESA_LOADER_DRIVER_OVERRIDE=kgsl,
+  VK_ICD_FILENAMES=$MESA/freedreno_icd.json, LIBGL_DRIVERS_PATH=$MESA/root/usr/lib/dri,
+  LD_LIBRARY_PATH=$MESA/root/usr/lib:$AQUA/lib, FD_KGSL_ENABLE_DMABUF=1 — MESA=/opt/omarchy-android/mesa,
+  AQUA=/opt/omarchy-android/aquamarine). 미러링 없으면 zink 폴백 → VK_ERROR_INCOMPATIBLE_DRIVER.
+  준비물: /data/local/tmp/gpu-guest-run.sh(위 env 포함 러너).
+- **내장 벤치마크**: es2gears_wayland(GLES, -w -h 논리 크기)·vkgears(Vulkan, 자체 fps
+  stdout 롤링). 측정 창은 timestats와 동일.
+- **GPU 온도**: /sys/class/thermal/thermal_zone32-36 = gpuss-0..4, milli°C, shell 읽기
+  가능. kgsl busy%/devfreq는 비노출 — 온도+fps+CPU로 갈음.
+- **캐던스 판독 주의**: GPU 클라이언트 FIFO ~100fps면 P2P에 16ms 분획(~18%)이 정상
+  혼입 — 체인 병목 판별은 24/25ms 유무와 foot 플러드(순수 프로듀서) 대조로.

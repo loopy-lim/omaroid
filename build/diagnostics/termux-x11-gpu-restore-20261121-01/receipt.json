@@ -10,9 +10,26 @@
     "recovery": "Aug-31 바이너리 복원만으로 GPU 경로 재개(신규 코드 0). aq 0.14는 v3 협상·v3 format_table 경로 내장(0.15.1은 feedback v4 전용 — 업스트림 회귀)."
   },
   "sessions": [
-    {"name": "gpu-swap-verify", "setup": "omaroid stop → 바이너리 이식 → start → fd/와이어 검증", "produced": "restore.json"},
-    {"name": "stress", "setup": "foot yes 플러드 + idle 각 8초 timestats + top, grim 픽셀, 워크스페이스 전환", "produced": "stress.json"},
-    {"name": "wire-debug ×2", "setup": "WAYLAND_DEBUG 세션(유휴→플러드→탭 / 탭 단독) — dmabuf 바인딩·버퍼·탭 반응 캡처", "produced": "restore.json wire_proof, stress.json tap_to_reaction_ms"}
+    {
+      "name": "gpu-swap-verify",
+      "setup": "omaroid stop → 바이너리 이식 → start → fd/와이어 검증",
+      "produced": "restore.json"
+    },
+    {
+      "name": "stress",
+      "setup": "foot yes 플러드 + idle 각 8초 timestats + top, grim 픽셀, 워크스페이스 전환",
+      "produced": "stress.json"
+    },
+    {
+      "name": "wire-debug ×2",
+      "setup": "WAYLAND_DEBUG 세션(유휴→플러드→탭 / 탭 단독) — dmabuf 바인딩·버퍼·탭 반응 캡처",
+      "produced": "restore.json wire_proof, stress.json tap_to_reaction_ms"
+    },
+    {
+      "name": "gpu-3d-stress",
+      "setup": "es2gears(GLES 풀스크린)·vkgears(Vulkan)·이중 동시 소크 + 온도",
+      "produced": "gpu-stress.json"
+    }
   ],
   "decisions": [
     "GPU 시대 바이너리 유지(캐던스·반응 목표 달성). 되돌리기: ws-aq-logs/backup-20261121-gpu-restore/의 damage-era 쌍 재이식.",
@@ -26,7 +43,12 @@
     "와이어 로그 1MiB 상한 창은 GPU 라우트에서 ~19s(≈107 커밋/s) — 운동(탭 등)은 세션 시작 후 즉시 배치할 것.",
     "바 탭 워크스페이스2 버튼은 절대 지정(2회 탭 = ws2 유지, grim 픽셀 동일로 실증)."
   ],
-  "files": ["receipt.json", "restore.json", "stress.json"],
+  "files": [
+    "receipt.json",
+    "restore.json",
+    "stress.json",
+    "gpu-stress.json"
+  ],
   "redaction": "세션 토큰·인스턴스 서명·Tailscale 주소 제외(정책). 기기 시리얼 허용.",
   "artifacts_local_only": "와이어 로그·timestats·CPU·탭 출력 로컬 보관, 각 json 내 sha256 위임(정책 rule 6)."
 }

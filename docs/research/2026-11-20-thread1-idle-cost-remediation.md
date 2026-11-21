@@ -264,11 +264,20 @@ X11 SHM 복사(AHB 턴ip 드라이버 바이너리 실종, graphics-ahb 미설�
 장점 융합 ② AHB 리빌드(B1b). 레포 기본값(AQ_SHM_ONLY=1)은 불변 — 재빌드 시
 SHM으로 회귀하는 기기-레포 불일치는 영수증이 계약화.
 
+**GPU 3D 스트레스**(같은 날, `gpu-stress.json`): foot 플러드가 2D 텍스트였다면
+3D로 직접 압박 — 게스트 내장 es2gears_wayland(GLES 풀스크린 1152×768)·vkgears
+(Turnip Vulkan, 자체 97.6-101.7fps)·둘 동시(20s 소크). 전 구간 **drop 0, P2P 8ms
+82% + 16ms 18%(24/25ms≈0), GPU 클라이언트 CPU 3.7-7.4%, 온도 피크 50.5°C(+1.1)**,
+pid·토큰·dmabuf fd 불변, 소크 후 grim 정상 — 10월 크래시 모드 미발현. 16ms 분획은
+클라이언트 ~100fps FIFO 페이싱의 반영(foot 플러드 순수 프로듀서에서는 8ms 98.6%).
+GPU 클라이언트 실행 계약: 게스트 GPU env(kgsl 오버라이드·VK_ICD·LIBGL_DRIVERS_PATH)
+미러링 필요 — 누락 시 zink 폴백 VK_ERROR_INCOMPATIBLE_DRIVER.
+
 ## 10. receipts
 
 - `build/diagnostics/termux-x11-gpu-restore-20261121-01/` — B1 GPU 라우트 복원
   (차단 3단 규명·Aug-31 바이너리 복구·스트레스) (receipt.json, restore.json,
-  stress.json; 원본 로그 sha 위임).
+  stress.json, gpu-stress.json; 원본 로그 sha 위임).
 - `build/diagnostics/termux-x11-touchmode2-20261121-01/` — 터치 모드 전환
   원인·검증·스트레스 (receipt.json, touchmode.json, stress.json; 원본 sha 위임).
 - `build/diagnostics/termux-x11-scale175-presentation-20261121-01/` — 스케일 1.75
