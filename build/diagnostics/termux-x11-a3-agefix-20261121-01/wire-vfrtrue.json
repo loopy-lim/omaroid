@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "capture": "hyprland-wayland-debug-vfrtrue.log",
+  "sha256": "fae3e4c519b83ee2508571aab8ab83dc1c793931b2d87f0b999164af3329e01d",
+  "condition": "vfr=true (only config delta vs vfrfalse capture), display dozed+locked",
+  "verdict": "rejected — passive-update freeze",
+  "evidence": {
+    "last_event": "wl_callback#15.done at 10:08:00.052 (19:08:00 KST)",
+    "after_last_event": "complete wire silence (no commit/damage/frame request) until session teardown minutes later",
+    "mechanism": "vfr=true schedules only on damage; client commits are throttled by surface frame callbacks that only Hyprland's render answers — once the loop stops, the wake signal itself is gated on the loop running (livelock). quickshell keeps 0.8%/core on timers but its frames never reach the output.",
+    "startup_damage_geometry": "progressive bar strips (1764x46..1920x50) during quickshell bar fade-in, then 62 full-screen startup frames"
+  },
+  "decision": "ship vfr=false; vfr=true revisit belongs to B1 (frame-scheduler rework for SHM, newSchedulingEnabled)"
+}

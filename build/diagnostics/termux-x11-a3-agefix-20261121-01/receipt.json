@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "slug": "termux-x11-a3-agefix-20261121-01",
+  "device": "Y900-REDACTED",
+  "collected_at_kst": "2026-11-21T18:40:00+09:00 ~ 19:10:00+09:00",
+  "objective": "A3(해법 문서 §4 최우선 레버): idle 풀스크린 damage 발원지인 SHM swapchain age=0 스텁과 무손상 readback을 고쳐 idle 상시 비용을 제거한다",
+  "changes": {
+    "aquamarine": "CSwapchain::next() SHM 분기 — frameSeq/slotFrameSeq로 슬롯별 실제 age 산출(미교출 슬롯 0, 큰 간격은 64 상한으로 유지해 전면 폴백)",
+    "hyprland": "CHyprGLRenderer::endRender — 렌더 영역이 비었으면 glReadPixels+BGRA resolve 스킵(빈 영역⟺버퍼가 이미 최신 장면이라는 불변식은 실제 age가 보장)"
+  },
+  "results": {
+    "cpu_display_awake_clean": {
+      "hyprland": "54.1 → 4.1 %/core (-92%)",
+      "x_app": "4.8 → 0.0",
+      "weston": "6.8 → 8.8",
+      "quickshell": "0.3 → 0.8"
+    },
+    "wire_steady_vfrfalse": {
+      "commit": "44/s (루프 생존, 교착 없음)",
+      "damage": "1.66/s, 전부 1920x42 상단바(시계)",
+      "full_screen": "0 (A1: 29.76/s 전부 1920x1280)"
+    },
+    "wire_vfrtrue": "기각 — 마지막 callback done 후 완전 정적(수동 갱신 동결)"
+  },
+  "artifacts": {
+    "cpu-before-after.json": "측정 조건별 CPU 표",
+    "wire-vfrfalse.json": "정상 상태 와이어 분석",
+    "wire-vfrtrue.json": "vfr=true 기각 근거",
+    "build-deploy.json": "패치 파일 sha 쌍·기기 빌드·배포·백업",
+    "hyprland-wayland-debug-vfrfalse.log": "와이어 원본 (로컬 보관, sha 위임)",
+    "hyprland-wayland-debug-vfrtrue.log": "vfr=true 와이어 원본 (로컬 보관, sha 위임)"
+  },
+  "caveats": [
+    "측정 중반(18:48~) 태블릿 잠금화면 도즈 — 깨어 있던 유일한 클린 샘플은 agefix1(18:47:53), 이후 샘플은 도즈 상태(루프 생존을 와이어로 별도 실증)",
+    "PIN 잠금으로 언락 불가해 화면 기반 갱신 검증 대신 와이어 로그로 vfr 판정",
+    "WAYLAND_DEBUG 캡처는 세션 시작 후 ~46s에 Hyprland 로그 리다이렉트로 종료됨(A1과 동일한 제한)",
+    "weston은 무손상 커밋 44-60/s 처리로 4-9%/core 유지 — 잔여 레버(B2/업스트림 no-op 커밋 감소)"
+  ],
+  "revert": "backup-20261121-agefix (pre-agefix 바이너리+lib+header+SHA256SUMS); vfr=false는 기존값 유지"
+}

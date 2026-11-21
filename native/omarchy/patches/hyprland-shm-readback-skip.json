@@ -1,0 +1,12 @@
+{
+  "build_inputs": [],
+  "files": {
+    "src/render/GLRenderer.cpp": {
+      "patched_sha256": "db05c3b11f2b24b7e97c417d9ed2ac5369975edef2538d317c02815b2b372107",
+      "preimage_sha256": "85d2cb449486117fede446b49f550b04f2f76b320d7a7cc605abba6e4e5afa1a"
+    }
+  },
+  "patch_sha256": "91d80b52a6ebfd10134d83abc25c495c50572ca03560a33a30e8f34ec0d36894",
+  "scope": "endRender skips the SHM glReadPixels/BGRA resolve when the render pass reports no damage, gated on the swapchain's real buffer age so an empty region provably means the buffer already holds the scene the parent compositor last saw. Removes the idle full-frame readback; pairs with aquamarine-shm-buffer-age. Idle-cost fix measured on Y900-REDACTED; upstreaming candidate.",
+  "upstream_commit": "efb50993780079460b0cbed1363e2166a2de1d9f"
+}

@@ -65,6 +65,13 @@ Android Surface
 무효**다(내부 렌더 절감 이력과 제출 축은 별개). 발신자가 확정됐으므로 A4(Weston repaint)는
 안전망으로 강등, **A3이 발신 억제의 직접 레버**다.
 
+전면 damage의 근본 원인은 **2026-11-21 A3 소스 분리로 확정**: aquamarine
+`CSwapchain::next()` SHM 분기가 항상 `*age = 0`을 반환하는 스텁이었다("full repaint
+until tracked damage history exists" 주석). Hyprland `CDamageRing::getBufferDamage()는
+age ≤ 0을 전면 damage로 해석 → 매 프레임 전면 렌더 + 전면 `glReadPixels`/BGRA readback
+(OmaroidShmReadback, damage 스킵 없음) → 매 커밋 `damage_buffer(0,0,1920,1280)`.
+즉 idle 상시 비용의 사슬 전체가 이 스텁 하나에서 파생됐다.
+
 ## 3. 해법 후보 전수
 
 우선순위 관계: 원칙은 **발생 억제(A) > 처리 경량화(B) > 구조 대안(C)** 이고, 모든 단계에
@@ -76,7 +83,7 @@ Android Surface
 | --- | --- | --- | --- | --- | --- |
 | A1 | idle 커밋 발신자 규명 | **완료(2026-11-21)** [실측, `termux-x11-a1-commit-count-20261121-01`]: 발신자 = Hyprland. idle 초당 ~29.8 커밋(하한)·커밋=attach=damage=frame 1:1, `wl_callback.done`≈커밋(콜백 구동 루프), **damage_buffer 100% 풀스크린(0,0,1920,1280)**, 무입력, SHM 버퍼 3개 1회 생성 후 회전. `HYPRLAND_SHM_DAMAGE=1` 활성에도 전면 damage → damage 추적이 제출 단에서 무효. 도구: `experiments/termux-x11-thread1-profile/device-a1-commit-count.py`(prepare/restore, 원복 검증 완료) | 진단 완료 — A3·A5의 근거 | 세션 재시작 필요(`omaroid stop/start`로 롤백) | per-second.json 비교표 |
 | A2 | `AQ_WAYLAND_REFRESH_MHZ` 강등 | **2026-11-21 정정**: refresh는 `display-refresh.json` 설정(`termux/omarchy_commands.py:47-59`)에서 오고 검증자가 60000/90000/120000/144000만 허용 — 현재가 이미 최솟값 60000이라 **설정만으로는 강등 불가**, 런타임 패치(검증자+`AQ_WAYLAND_REFRESH_MHZ`/`WESTON_X11_REFRESH_MHZ`)가 필요하다. A1에서 발신자가 Hyprland로 확정되면 A3와 묶어서 패치 | 프레임클록이 원인일 때 절감 [추정] | 런타임 코드 변경; 인터랙션 지연; 발신자가 Weston이면 무효 | 계측 APK 재설치 후 present 창 카운터 비교 |
-| A3 | damage 빌드 확장 | hyprland-damage-commit/aquamarine-damage-track이 idle 커밋을 완전히 끊도록 보강(빈 damage 커밋 스킵). A1 결과로 **최우선 레버**로 승격: 와이어상 매 프레임 전면 damage의 발생원(애니메이션 미수렴 / 소프트웨어 커서 전면 재렌더 / damage 누적 리셋으로 full fallback)을 Hyprland 소스에서 분리한 뒤 제출 단에서 빈 damage 스킵 | 사실상 0에 수렴 [추정] | 패치·재빌드(기기 빌드 체인 존재) | idle present/s ≈ 0 확인 |
+| A3 | damage 빌드 확장 | **완료(2026-11-21)** [실측, `termux-x11-a3-agefix-20261121-01`]: 발생원 = aquamarine SHM swapchain `next()`의 `*age = 0` 스텁 → Hyprland damage-ring이 매 프레임 전면 복원. 패치 2종으로 수리 — ① `aquamarine-shm-buffer-age`: `frameSeq`/`slotFrameSeq`로 슬롯별 실제 age 산출(미교출 슬롯 0 유지, 간격 64 상한), ② `hyprland-shm-readback-skip`: 렌더 영역이 빈 프레임의 `glReadPixels`/BGRA resolve 스킵(빈 영역 ⟺ 버퍼가 이미 최신 장면, 실제 age가 보장하는 불변식). 결과(클린 각성 샘플): **Hyprland 54.1 → 4.1 %/core (−92%), X 앱 4.8 → 0.0**; 와이어 정상 상태 damage 1.66/s·전부 1920×42 상단바(시계), **풀스크린 damage 0**(A1: 29.76/s 전부 풀스크린), 커밋 루프 생존(교착 없음). vfr=true 병행 실험은 **기각** — 마지막 콜백 후 와이어 완전 정적(클라이언트 커밋이 Hyprland 렌더 응답에 게이트된 자기유지 정지), vfr=false 유지. 잔여: 무손상 커밋 44-60/s로 weston 4-9%/core | 달성 — idle 발신 억제의 본체 해소 | 패치 체인 말단 2종 추가(graphics 9 / hyprland 7), guarded 검증 완료 | wire-vfrfalse.json, cpu-before-after.json |
 | A4 | Weston kiosk-shell repaint 정책 | idle에서 damage 없는 repaint 스킵(Weston 설정 또는 weston-host 패치). A1으로 발신자가 Hyprland로 확정됐으므로 **안전망으로 강등**(Weston은 프레임 콜백 재공급 역할) | A3과 동일 축 | weston-host 재빌드 | weston-logscope |
 | A5 | 상단 바 시계 등 상시 damage 점검 | Quickshell 시계(1Hz)가 프레임클록을 계속 깨우는지 확인(스크린샷상 시계 존재 [실측]) | 소폭 | 낮음 | 바 제거 A/B |
 
@@ -110,16 +117,21 @@ Android Surface
 
 1. ~~A1~~ **완료(2026-11-21)**: 발신자 = Hyprland, idle 매 프레임 풀스크린 damage 확정
    (§2). 이후 선택은 A3으로 수렴했다.
-2. **A3** (다음 실험, 패치 1회): 전면 damage 발생원 분리 + 빈 damage 커밋 스킵으로
-   idle present → 0을 목표로. damage 축 절감 이력 있음. A5(바 시계 A/B)는 발생원
-   분리의 1분 진단으로 A3에 흡수. A2(강등)는 프레임 콜백 루프가 재공급되는 한
-   근본 억제가 아니므로 A3 이후 재검토.
-3. **B2** (lorie 패치, 계측 체인 재사용): 발신 억제의 안전망.
+2. ~~A3~~ **완료(2026-11-21)**: 발생원(age=0 스텁) 수리 + 빈 damage readback 스킵.
+   idle Hyprland 54.1 → 4.1 %/core(클린 샘플), 풀스크린 damage 29.76/s → 0.
+   vfr=true은 수동 갱신 동결로 기각(§3-A3). 잔여 idle 축은 weston의 무손상
+   커밋 처리(4-9 %/core)와 X 앱 0.0% — 다음 레버는 B2 또는 업스트림
+   no-op 커밋 감소.
+3. **B2** (lorie 패치, 계측 체인 재사용): 발신 억제의 안전망 — 다음 실험.
 4. **A4** (weston-host): A3으로 발신이 끊기면 불필요 — 보류.
 5. **B1** (ahb-wsi 재개, 장기): 구조적 해법 — 게스트 GPU 라우트와 함께 볼 때만 의미.
+   vfr=true 재검토도 이 축(SHM frame-scheduler 재작업)에 속한다.
 
 ## 5. receipts
 
+- `build/diagnostics/termux-x11-a3-agefix-20261121-01/` — A3 수리 측정
+  (receipt.json, cpu-before-after.json, wire-vfrfalse.json, wire-vfrtrue.json,
+  build-deploy.json; 원본 로그 sha 위임).
 - `build/diagnostics/termux-x11-a1-commit-count-20261121-01/` — A1 발신자 규명 측정
   (receipt.json, per-second.json; 원본 로그 sha 위임).
 - `build/diagnostics/termux-x11-thread1-syscall-20261120-02/` — 이 문서의 [실측] 전부
