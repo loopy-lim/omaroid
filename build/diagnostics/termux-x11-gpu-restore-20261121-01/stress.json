@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "termux-x11-gpu-restore-20261121-01/stress",
+  "date": "2026-11-21",
+  "purpose": "GPU 라우트 복원 직후 스트레스 — 플러드·idle·탭 반응·픽셀·안정성. 측정 조건은 touchmode2 스트레스와 동일(SF timestats 8초 창 + plain shell top, 1920x1280 @120Hz 스케일 1.6667).",
+  "results": {
+    "flood_timestats": {
+      "averageFPS": 123.33,
+      "totalFrames_window": 962,
+      "droppedFrames": 0,
+      "present2present_ms": {"8": 949, "16": 13},
+      "latch2present_ms": {"9": 58, "10": 904},
+      "desired2present_ms": {"18": 240, "19": 678},
+      "vs_shm_mode2": "51.97fps / P2P 16=255·24=50·25=100·33=1(얼라이싱) → 123.33fps / P2P 8ms 98.6% 균일. 16/25ms 2:3 얼라이싱 완전 소멸, drop 0 유지."
+    },
+    "flood_cpu_percent_per_core": {
+      "foot": "77.7-81.4",
+      "Hyprland": "22.2-25.9",
+      "termux-x11(lorie)": "37.0",
+      "weston": "7.4-11.1",
+      "proot 래퍼": "3.7-29.6",
+      "vs_shm_mode2": "Hyprland 66.6 → 22-26(-63%, readback+SHM 쓰기 소멸). lorie 14.8 → 37.0(52→123fps 프레젠트 처리 증가)."
+    },
+    "idle": {
+      "timestats": "856-859프레임/8s ≈ 107fps, P2P 8ms=740·16ms=116, drop 0",
+      "wire_commits_per_s": "104-109",
+      "cpu_percent": {"Hyprland": "11.1", "termux-x11(lorie)": "48.1", "weston": "7.4"},
+      "note": "idle lorie ~48%/core는 SHM 시대(t5 48/20/16/8/8)와 동일 — 발신 damage_buffer가 매 커밋 INT32_MAX 풀스크린(aq 0.14 age 스텁, A3 패치 부재)이라 weston+lorie가 ~107fps 전면 리컴포지트. GPU 라우트의 잔여 비용."
+    },
+    "tap_to_reaction_ms": {
+      "workspace2_button": 8.6,
+      "clock_bar_widget": 8.5,
+      "home_launcher": 15.7,
+      "desk_control_cursor_jump": 96.1,
+      "vs_shm_mode2": "상호작용 3종 28-31ms → 8.5-15.7ms(~3×). 데스크 대조탭은 여전히 예외(직전 스와이프 종료 10ms 인접)."
+    },
+    "grim_pixels": {
+      "ws1_vs_ws2": "sha 상이(a5e8…/4601…) — 전환 반영",
+      "ws2_twice": "픽셀 완전 일치 — 절대 ws 버튼 2회 탭 모두 ws2 + 렌더 결정론",
+      "verdict": "PASS"
+    },
+    "stability": {
+      "soak": "세션 5회 재시작(스왑·디버그 2회·복원 2회) 동안 크래시 0, 잔여 토큰 없음. 복원 후 Hyprland/weston 지속 구동, weston dmabuf 12 fd 유지.",
+      "october_crash_mode": "재현 없음(데스크톱 크래시 모드 미발현)."
+    }
+  },
+  "verdict": "B1 목표 달성 — 모션 캐던스 8ms 균일(120Hz 패널 정격), 프로듀서 병목(19-22ms readback) 제거, 탭 반응 ~3×. 잔여 축: ① weston→lorie X11 SHM 복사(graphics-ahb AHB 턴ip 리빌드 필요, 바이너리 실종) ② idle 풀스크린 damage(aq 0.14 age 스텁 — damage-era 패치의 GPU 경로 이식 또는 parent-versions 게이트 완화+export 패치 코퍼스 복원 과제).",
+  "raw_local_sha256": {
+    "b1-timestats-flood.txt": "54c2c462af325078f6cc6137a243162052b65c989516e09a1f1221e90bae2cad",
+    "b1-timestats-idle.txt": "1f2a4509f318c9c701ade97301981ef935e0a8db153abd62b6f5c27fa5f54e22",
+    "b1-flood-cpu1.txt": "e47f62acaf8f0121fc4d83a929cf3ccb5a3d48f89e9cf9aee1238e13bde1181b",
+    "b1-flood-cpu2.txt": "0a26d3136b8276b80a937e28063b0adec174803f1a90b23864046bcde2aad6d3",
+    "b1-idle-cpu1.txt": "da2f32c1b941c2960029f91cede0fccd8a22e408d312768396e83aebc13b778c",
+    "b1-tap-out2.txt": "6b9482c23337e33cce61684ae212f06586e1c163a36f8e3f587c24ae6174e46a",
+    "b1-exercise-timeline.txt": "9845dafb6dd78b84e716dd2669492d6e5b18bf5aa4621f50066a85755cb40cdf"
+  }
+}
