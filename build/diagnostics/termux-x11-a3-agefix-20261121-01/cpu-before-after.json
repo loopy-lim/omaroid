@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "method": "10s /proc/<pid>/stat utime+stime delta via run-as sampler (HZ=100), one sample per condition",
+  "hz": 100,
+  "baseline": {
+    "condition": "2026-11-21 A1 build (damage tracking + age=0 stub), display awake, idle desktop",
+    "hyprland_pct_per_core": 54.1,
+    "weston_pct_per_core": 6.8,
+    "x_app_pct_per_core": 4.8,
+    "quickshell_pct_per_core": 0.3
+  },
+  "agefix_display_awake": {
+    "condition": "A3 build (real buffer age + readback skip), vfr=false, 18:47:53 KST, display awake (doze began 18:48:25) — CLEAN sample",
+    "hyprland_pct_per_core": 4.1,
+    "weston_pct_per_core": 8.8,
+    "x_app_pct_per_core": 0.0,
+    "quickshell_pct_per_core": 0.8,
+    "delta_hyprland": "-92.4%"
+  },
+  "agefix_display_dozed": {
+    "condition": "same build, 18:56/19:00 samples taken while display dozed+locked — commit loop confirmed alive by concurrent wire capture; use as secondary reference only",
+    "hyprland_pct_per_core": [
+      1.4,
+      2.8
+    ],
+    "weston_pct_per_core": [
+      4.1,
+      9.0
+    ],
+    "x_app_pct_per_core": [
+      0.1,
+      0.0
+    ],
+    "quickshell_pct_per_core": [
+      0.6,
+      0.6
+    ]
+  },
+  "notes": [
+    "x_app = com.termux main process (lorie X server thread) pid 8502",
+    "weston fluctuation 4.1-9.0% tracks no-op frame loop rate, not damage size",
+    "display doze does not stall the Hyprland->Weston loop (wire capture ran 44-60 commits/s while dozed)"
+  ]
+}

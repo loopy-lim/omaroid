@@ -254,3 +254,31 @@ CPU 경로 직결의 원인이다.
 Weston의 프레임 콜백 재공급으로 루프가 자기유지된다. 정적 화면의 정상 상태는 ~0 커밋이므로
 **해법의 직접 레버는 A3(damage 빌드의 빈-damage 커밋 스킵 + 전면 damage 발생원 분리)**다.
 이후 전개는 [해법 문서](../../docs/research/2026-11-20-thread1-idle-cost-remediation.md) §2·§4 참조.
+
+## 12. 2026-11-21 A3 — SHM buffer age 수리 + 빈 damage readback 스킵 [실측]
+
+아티팩트·receipt: `build/diagnostics/termux-x11-a3-agefix-20261121-01/`.
+패치(체인 말단 추가, guarded prepare end-to-end 검증 — graphics_patches 9 / hyprland_patches 7):
+`native/omarchy/patches/aquamarine-shm-buffer-age.{patch,json}`,
+`native/omarchy/patches/hyprland-shm-readback-skip.{patch,json}`.
+
+| 항목 | A1 기준선 | A3 적용 후(클린 각성 샘플 18:47 KST) |
+| --- | --- | --- |
+| Hyprland | 54.1 %/core | **4.1 %/core (−92%)** |
+| X 앱(lorie, pid 8502) | 4.8 %/core | **0.0 %/core** |
+| weston | 6.8 %/core | 8.8 %/core (무손상 커밋 처리 지속) |
+| 와이어 damage | 29.76/s, 100% 풀스크린 | **1.66/s, 전부 1920×42 상단바(시계), 풀스크린 0** |
+| 커밋 루프 | 자기유지 | **생존**(44/s — 교착 없음, 콜백 정상 응답) |
+
+근본 원인: aquamarine `CSwapchain::next()` SHM 분기의 `*age = 0` 스텁이 Hyprland
+`CDamageRing::getBufferDamage()`의 전면 폴백을 매 프레임 발동시켰다. 수리는 슬롯별
+실제 age 산출(`frameSeq`/`slotFrameSeq`) + 렌더 영역이 빈 프레임의 `glReadPixels`/BGRA
+resolve 스킵(빈 영역 ⟺ 버퍼 이미 최신 — 실제 age가 보장하는 불변식).
+
+병행 실험 **vfr=true 기각**: 마지막 `wl_callback.done` 이후 와이어 완전 정적 —
+클라이언트 커밋이 Hyprland 렌더 응답에 게이트된 자기유지 정지(livelock). 시계 같은
+수동 갱신이 얼어붙으므로 vfr=false 유지. 재검토는 B1 축(SHM frame-scheduler)이다.
+
+측정 주의(영수증 caveats): 측정 중반 태블릿이 PIN 잠금화면으로 도즈 — 깨어 있던
+클린 샘플은 agefix1 하나이고, 이후 샘플은 도즈 상태(루프 생존을 동시 와이어 캡처로
+별도 실증). 도즈는 Hyprland→Weston 루프를 멈추지 않는다(44-60 커밋/s 확인).

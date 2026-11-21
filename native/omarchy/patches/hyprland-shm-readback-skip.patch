@@ -1,0 +1,16 @@
+--- a/src/render/GLRenderer.cpp
++++ b/src/render/GLRenderer.cpp
+@@ -106,7 +106,12 @@
+     if (m_renderMode == RENDER_MODE_FULL_FAKE)
+         return;
+ 
+-    if (m_renderMode != RENDER_MODE_TO_BUFFER_READ_ONLY && m_currentRenderbuffer &&
++    // An undamaged frame drew nothing into this SHM renderbuffer: its bytes already
++    // match the scene state the parent compositor last saw for this exact buffer, so
++    // the full-frame glReadPixels + BGRA swizzle inside resolve() is pure idle cost.
++    // The swapchain's real buffer age guarantees an empty render region only when the
++    // buffer missed no damage, so skipping here cannot publish stale content.
++    if (m_renderMode != RENDER_MODE_TO_BUFFER_READ_ONLY && m_currentRenderbuffer && !g_pHyprRenderer->m_renderData.damage.empty() &&
+         !static_cast<CGLRenderbuffer*>(m_currentRenderbuffer.get())->resolve()) {
+         Log::logger->log(Log::ERR, "SHM framebuffer readback failed; rejecting output buffer");
+         if (m_renderMode == RENDER_MODE_NORMAL)
