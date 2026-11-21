@@ -273,11 +273,25 @@ pid·토큰·dmabuf fd 불변, 소크 후 grim 정상 — 10월 크래시 모드
 GPU 클라이언트 실행 계약: 게스트 GPU env(kgsl 오버라이드·VK_ICD·LIBGL_DRIVERS_PATH)
 미러링 필요 — 누락 시 zink 폴백 VK_ERROR_INCOMPATIBLE_DRIVER.
 
+**최대강도 복합**(같은 날, `gpu-stress-max.json`): MSAA4는 기기 상한(-samples 8
+거부). vkgears MSAA4 mailbox ×3 + es2gears = **GPU 4컨텍스트 동시 포화** 150s+ 소크
+→ 체인 **115.5fps·P2P 8ms 91.8%·drop 0**(~334s 장창 38,493프레임), 온도
+49.8-52.1°C. 그 위에 foot yes CPU 플러드를 얹은 **CPU+GPU 최대 복합**에서도
+**106-111fps(3연속 창)·drop 0**, Hyprland 22.2%(순수 foot 플러드와 동일), 온도
+64.1-69.9°C(+17). 클라이언트 자체 fps는 13.7-172.8로 격발진하지만 부하 증가에
+평균이 오히려 상승(단독 44.0 < 스웜 61.6 < 복합 70.6) — **써멀·경합 아닌 mailbox
+페이싱 분산이 본체이고 체인에 미전파**. 열 설계는 CPU가 지배(GPU 단독 +1.6°C vs
+CPU 복합 +17°C), 전원 킬 후 ~40s 만에 53.2°C로 급냉각. 회복·안정성: 킬 후
+89.5fps 수렴(GPU 클럭 램프다운 단면), pid·세션 시그니처·weston dmabuf 12 fd 불변,
+grim 정상. 도구 함정: plain shell(shell 계정)의 kill은 타 앱 프로세스에 **은밀
+무효** — run-as com.termux kill 필요; adb shell의 foot 실행은 포크가 stdout 파이프를
+상속해 행 — 기기 측 &로 회피.
+
 ## 10. receipts
 
 - `build/diagnostics/termux-x11-gpu-restore-20261121-01/` — B1 GPU 라우트 복원
   (차단 3단 규명·Aug-31 바이너리 복구·스트레스) (receipt.json, restore.json,
-  stress.json, gpu-stress.json; 원본 로그 sha 위임).
+  stress.json, gpu-stress.json, gpu-stress-max.json; 원본 로그 sha 위임).
 - `build/diagnostics/termux-x11-touchmode2-20261121-01/` — 터치 모드 전환
   원인·검증·스트레스 (receipt.json, touchmode.json, stress.json; 원본 sha 위임).
 - `build/diagnostics/termux-x11-scale175-presentation-20261121-01/` — 스케일 1.75

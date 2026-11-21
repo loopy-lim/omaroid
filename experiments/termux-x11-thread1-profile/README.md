@@ -399,3 +399,23 @@ receipt `build/diagnostics/termux-x11-refresh120-touch-20261121-01/`. 요약: �
   가능. kgsl busy%/devfreq는 비노출 — 온도+fps+CPU로 갈음.
 - **캐던스 판독 주의**: GPU 클라이언트 FIFO ~100fps면 P2P에 16ms 분획(~18%)이 정상
   혼입 — 체인 병목 판별은 24/25ms 유무와 foot 플러드(순수 프로듀서) 대조로.
+
+### 최대강도 복합 스트레스 계약 (2026-11-21, gpu-stress-max.json)
+
+- **MSAA 상한**: vkgears `-samples 8` 거부("Sample count not supported") — 기기 4가
+  상한. 강도 축은 `-samples 4 -present-mailbox -fullscreen`(단독으로도 GPU-bound).
+- **스웜 구성**: vkgears MSAA4 mailbox ×3 + es2gears_wayland 1152x768 = GPU 4컨텍스트.
+  클라이언트 fps 로그는 호스트 라이브 파이프로 수집(adb shell 백그라운드) — es2gears는
+  파이프 연결 시 stdout 블록 버퍼링으로 fps 미플러시(tty 필요), vkgears는 라이브.
+- **클라이언트 발진 판별**: 클라이언트 자체 fps 발진(13.7-172.8)은 단독<스웜<복합
+  순으로 평균이 상승하면 경합·써멀 아님(mailbox 페이싱 분산) — 체인 전파 여부는
+  SF timestats로 별도 판정.
+- **프로세스 정리**: plain adb shell(shell 계정)의 kill/kill -9는 타 앱(u0_a323)
+  프로세스에 **소리 없이 무효**(권한) — `run-as com.termux kill -9 <pid>`로. 성공은
+  ps 재확인으로 검증할 것.
+- **foot 원격 실행**: adb shell 직렬 실행 시 foot 포크 자식이 stdout 파이프를 상속해
+  adb가 영구 대기 — 기기 측 `&` 백그라운드 또는 세션 분리로 실행할 것.
+- **top**: `top -n 1 -b -s 6` 정렬 불안정(0% 행이 상단 혼입) — plain `top -n 1 -b`
+  전체 출력 + grep이 정확.
+- **장창 timestats**: clear 후 방치 창(~5.5min)도 유효 — 스웜 정상상태 장기 평균은
+  오히려 15s 창보다 안정(115.5fps, P2P 8ms 91.8%).

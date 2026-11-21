@@ -29,6 +29,11 @@
       "name": "gpu-3d-stress",
       "setup": "es2gears(GLES 풀스크린)·vkgears(Vulkan)·이중 동시 소크 + 온도",
       "produced": "gpu-stress.json"
+    },
+    {
+      "name": "gpu-3d-stress-max",
+      "setup": "vkgears MSAA4 mailbox ×3 + es2gears 스웜 150s+ 소크 → foot yes CPU 플러드 복합 → 단계 제거·회복·안정성",
+      "produced": "gpu-stress-max.json"
     }
   ],
   "decisions": [
@@ -47,7 +52,8 @@
     "receipt.json",
     "restore.json",
     "stress.json",
-    "gpu-stress.json"
+    "gpu-stress.json",
+    "gpu-stress-max.json"
   ],
   "redaction": "세션 토큰·인스턴스 서명·Tailscale 주소 제외(정책). 기기 시리얼 허용.",
   "artifacts_local_only": "와이어 로그·timestats·CPU·탭 출력 로컬 보관, 각 json 내 sha256 위임(정책 rule 6)."
