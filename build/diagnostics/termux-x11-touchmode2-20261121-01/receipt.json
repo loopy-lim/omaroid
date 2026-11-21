@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "termux-x11-touchmode2-20261121-01",
+  "date": "2026-11-21",
+  "purpose": "사용자 '터치 성능이 전혀 제대로 나오지 않는다' — 원인 규명(Termux:X11 touchMode=1 트랙패드 모드)과 모드 2(절대 좌표 시뮬레이티드 터치) 전환 + 전환 후 실측(탭 반응·스트레스)",
+  "device": "Lenovo Y900(시리얼 Y900-REDACTED). 세션 1920x1280 @120Hz, 스케일 1.6667(요청 1.75).",
+  "build": "A3 패치 빌드 그대로",
+  "root_cause": "Termux:X11 앱 프리퍼런스 touchMode=1(TRACKPAD). 소스 확인(TouchInputHandler.java): 트랙패드 모드의 GestureListener.onTap은 커서를 손가락 위치로 옮기지 않고(mTrackpad 분기 제외 조건) 현 커서 위치에 클릭, 드래그는 상대 이동(scaleTouchpad). 즉 손가락 탭은 커서가 마지막에 있던 자리를 클릭 — 터치가 '안 되는' 체감의 본체.",
+  "sessions": [
+    {"name": "touch2-debug", "setup": "touchMode 1→2 후 WAYLAND_DEBUG 세션, 탭 4종+스와이프 브래킷", "produced": "touchmode.json"},
+    {"name": "touch2-stress", "setup": "클린 세션 foot yes 플러드 + timestats 8초 + CPU", "produced": "stress.json"}
+  ],
+  "decisions": [
+    "touchMode=2(SIMULATED_TOUCH) 유지 — 절대 좌표 탭/드래그, 1손가락=좌클릭·2=우클릭·3=중클릭·롱프레스=드래그. 되돌림: 프리퍼런스 값 1로 복원 후 앱 재시작.",
+    "touchMode는 Termux:X11 앱 프리퍼런스(기기 단 상태)라 omaroid 런타임의 관리 대상 아님 — 문서로만 계약화.",
+    "캐던스 지터(§7 본체) 해법은 B1(GPU 오프로드)로 별진행 — 터치 모드 전환과 직교."
+  ],
+  "tooling_notes": [
+    "프리퍼런스 수정 절차: am force-stop com.termux.x11 → run-as com.termux.x11 sed로 shared_prefs XML → omaroid start(액티비티 재실행과 함께 로드). 앱 실행 중 수정은 메모리 캐시에 묻힌다.",
+    "run-as com.termux.x11 접근 가능(디버그 가능 빌드). 파일은 shared_prefs/com.termux.x11_preferences.xml.",
+    "run-as 내부 top은 프로세스 이름이 안 보임 — CPU는 plain adb shell top로."
+  ],
+  "files": ["receipt.json", "touchmode.json", "stress.json"],
+  "redaction": "세션 토큰·인스턴스 서명·Tailscale 주소 제외(정책). 기기 시리얼 허용.",
+  "artifacts_local_only": "와이어 로그·탭 출력·timestats·CPU 샘플 로컬 보관, 각 json 내 sha256 위임(정책 rule 6)."
+}

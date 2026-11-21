@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "termux-x11-touchmode2-20261121-01/stress",
+  "date": "2026-11-21",
+  "purpose": "touchMode=2 전환 후 설치·실행 스트레스 — 렌더 파이프라인 무회귀 확인",
+  "method": "클린 세션에서 foot yes 플러드 → dumpsys SurfaceFlinger --timestats 8초 창 + plain shell top CPU(모드 1 측정과 동일 절차)",
+  "results": {
+    "flood_timestats": {
+      "averageFPS": 51.97,
+      "droppedFrames": 0,
+      "present2present_ms": {"16": 255, "24": 50, "25": 100, "33": 1},
+      "vs_mode1_flood": "averageFPS 49.53→51.97(노이즈 범위), P2P 16/24-25 혼재 패턴 동일 유지 — 캐던스 지터 구조 불변(입력 전략은 렌더 경로와 직교)."
+    },
+    "flood_cpu_percent_per_core": {
+      "foot": "74-78",
+      "Hyprland": "66.6",
+      "termux-x11(lorie)": "14.8",
+      "weston": "3.7-7.4",
+      "proot 래퍼 2종": "3.7-11.1"
+    },
+    "verdict": "터치 모드 전환 성능 무회귀. 병목 구조(~50fps 파이프라인 상한, 16/25ms 얼라이싱)는 그대로 — B1(GPU 오프로드) 과제로 남음."
+  },
+  "raw_local_sha256": {
+    "t5-timestats-flood.txt": "7c6d858aaa9d516624df29fdffc7ba106e4b625624bef19729c32e884d983baf",
+    "t5-flood-cpu2.txt": "25529da7cc7ca1a240db3dc1b9b1cff87d0339b943e044a82864a3aee79b784b",
+    "t5-idle-cpu1.txt": "50f6d00f5dc5da7be6bf92bd61ed1b5a36e4cb4137555f91df6e5a80231f4dd2"
+  }
+}

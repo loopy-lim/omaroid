@@ -208,8 +208,28 @@ button 도착(18-22ms)했으나 wl_pointer.motion은 스와이프 구간에만 �
 모션으로 변환(첫 모션 974,640 vs 부팅 커서 960,640) — 터치로 좌표를 찍는 동작은
 구조적으로 성립하지 않음.
 
-## 8. receipts
+## 8. 터치 입력 모드 전환 — trackpad→simulated touch [실측, 2026-11-21]
 
+사용자 보고 '터치 성능이 전혀 제대로 나오지 않는다'의 본체: **Termux:X11 앱
+프리퍼런스 touchMode=1(TRACKPAD)**. 소스(TouchInputHandler.java)상 트랙패드
+모드의 탭은 커서를 손가락 위치로 옮기지 않고 **현 커서 위치를 클릭**하며 드래그는
+상대 이동 — 손가락 탭이 어디를 찍어도 커서가 마지막에 있던 자리가 눌리는 구조.
+§6·§7의 '탭 무반응' 관측도 같은 뿌리(모션 없는 탭+stale 커서).
+
+**모드 2(SIMULATED_TOUCH) 전환**(force-stop→prefs XML→재시작)으로 절대 좌표
+탭·드래그 성립. 와이어 검증: 탭마다 모션이 정확히 손가락 게스트 좌표(480,350 /
+150,10 / 840,10 / 45,10), 라우팅도 ws2→omarchy-bar(첫 관측)·홈→런처 surface
+매핑·데스크→배경으로 정상 분기. **탭→시각 반응 28-31ms**(워크스페이스 전환 29 /
+런처 풀스크린 31 / 시계 위젯 28) — 터치→광자 ~40ms로 체감 즉응. 제스처 매핑:
+1손가락=좌클릭, 2=우클릭, 3=중클릭, 롱프레스=드래그, 2손가락 스크롤.
+
+전환 후 플러드 스트레스: averageFPS 51.97·drop 0·P2P 16/24-25 패턴 동일 —
+렌더 파이프라인 무회귀(입력 전략은 렌더와 직교). 캐던스 지터(§7)는 B1 과제로 남음.
+
+## 9. receipts
+
+- `build/diagnostics/termux-x11-touchmode2-20261121-01/` — 터치 모드 전환
+  원인·검증·스트레스 (receipt.json, touchmode.json, stress.json; 원본 sha 위임).
 - `build/diagnostics/termux-x11-scale175-presentation-20261121-01/` — 스케일 1.75
   적용 + 프레젠테이션 꼬리/캐던스 + 탭 무반응 해명 (receipt.json, scale.json,
   presentation.json, deadzone.json; 원본 sha 위임).
