@@ -69,8 +69,8 @@ Android Surface
 
 | # | 접근 | 동작 | 기대 | 비용·리스크 | 검증 |
 | --- | --- | --- | --- | --- | --- |
-| A1 | idle 커밋 발신자 규명 | `WAYLAND_DEBUG=1`으로 Hyprland→Weston 커밋 계수, `weston-logscope`로 X11-backend present 레이트 — 49/s가 프레임클록 유래인지 repaint 유래인지 분리 | 선행 진단(직접 절감 없음) | 세션 재시작 필요(런타임 stop/start로 롤백 가능) | 커밋/s·present/s 비교표 |
-| A2 | `AQ_WAYLAND_REFRESH_MHZ` 강등 | 60000 → 30000 등. 프레임클록이 원인이면 present 비율이 추종 | 절반 [추정] | 인터랙션 지연; 발신자가 Weston이면 무효 | 계측 APK 재설치 후 present 창 카운터 비교 |
+| A1 | idle 커밋 발신자 규명 | `WAYLAND_DEBUG=1`(Hyprland→Weston 커밋 계수, hyprland.log) + `WESTON_DEBUG=timeline`(repaint 레이트, weston.log) — 49/s가 프레임클록 유래인지 repaint 유래인지 분리. **준비됨**: `experiments/termux-x11-thread1-profile/device-a1-commit-count.py` (prepare/restore — export-fence 자리 패치 관례: install.json sha·omaroid 래퍼 pin 갱신 포함). 런타임이 세션 로그를 `sessions/<token>/{hyprland,weston}.log`로 파이핑하므로 회수는 해당 파일 | 선행 진단(직접 절감 없음) | 세션 재시작 필요(`omaroid stop/start`로 롤백); WAYLAND_DEBUG 폭주로 커밋 루프가 느려질 수 있으니 **관측 레이트는 하한**으로 읽는다(20초 창 권장) | 커밋/s·repaint/s 비교표 |
+| A2 | `AQ_WAYLAND_REFRESH_MHZ` 강등 | **2026-11-21 정정**: refresh는 `display-refresh.json` 설정(`termux/omarchy_commands.py:47-59`)에서 오고 검증자가 60000/90000/120000/144000만 허용 — 현재가 이미 최솟값 60000이라 **설정만으로는 강등 불가**, 런타임 패치(검증자+`AQ_WAYLAND_REFRESH_MHZ`/`WESTON_X11_REFRESH_MHZ`)가 필요하다. A1에서 발신자가 Hyprland로 확정되면 A3와 묶어서 패치 | 프레임클록이 원인일 때 절감 [추정] | 런타임 코드 변경; 인터랙션 지연; 발신자가 Weston이면 무효 | 계측 APK 재설치 후 present 창 카운터 비교 |
 | A3 | damage 빌드 확장 | hyprland-damage-commit/aquamarine-damage-track이 idle 커밋을 완전히 끊도록 보강(빈 damage 커밋 스킵) | 사실상 0에 수렴 [추정] | 패치·재빌드(기기 빌드 체인 존재) | idle present/s ≈ 0 확인 |
 | A4 | Weston kiosk-shell repaint 정책 | idle에서 damage 없는 repaint 스킵(Weston 설정 또는 weston-host 패치) | A3과 동일 축 | weston-host 재빌드 | weston-logscope |
 | A5 | 상단 바 시계 등 상시 damage 점검 | Quickshell 시계(1Hz)가 프레임클록을 계속 깨우는지 확인(스크린샷상 시계 존재 [실측]) | 소폭 | 낮음 | 바 제거 A/B |
@@ -103,8 +103,9 @@ Android Surface
 
 ## 4. 권장 순서
 
-1. **A1** (반나절, 비파괴): 발신자 규명 — 이후 모든 선택이 갈린다.
-2. **A2/A5** (즉시, env·설정 토글): 발신자가 프레임클록/바면 당장 절감.
+1. **A1** (반나절, 비파괴, 스크립트 준비됨): 발신자 규명 — 이후 모든 선택이 갈린다.
+2. **A5** (즉시, 설정 토글): 바 시계 등 상시 damage 점검. A2는 2026-11-21 정정대로
+   런타임 패치가 필요하므로 A3와 묶는다(§3 A2 행 참조).
 3. **A3 또는 A4** (패치 1회): idle present → 0을 목표로. damage 축 절감 이력 있음.
 4. **B2** (lorie 패치, 계측 체인 재사용): 발신 억제의 안전망.
 5. **B1** (ahb-wsi 재개, 장기): 구조적 해법 — 게스트 GPU 라우트와 함께 볼 때만 의미.
