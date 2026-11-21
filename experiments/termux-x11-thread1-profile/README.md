@@ -333,3 +333,23 @@ receipt `build/diagnostics/termux-x11-refresh120-touch-20261121-01/`. 요약: �
   가능 — A2의 불가 판정은 하향(60000 미만)에만 해당.
 - **좌표계**: 안드로이드 입력 좌표는 게스트 좌표의 2배(패널 3840×2560 ↔ 세션 1920×1280).
   adb input 좌표를 게스트 대상에 맞출 때 2배할 것.
+
+## 15. 2026-11-21 스케일 1.75 + 프레젠테이션 꼬리 — 측정 계약 추가 [실측]
+
+- **프레젠테이션 측정은 timestats로**: `dumpsys SurfaceFlinger --timestats -enable`
+  → `-clear` → 측정 창 → `-maxlayers N -dump` → `-disable`. 레거시 `--latency
+  <layer>`는 BLAST 레이어에서 행이 전부 0(첫 줄 리프레시 주기만 유효). 레이어는
+  `--list`에서 `SurfaceView[com.termux.x11/…](BLAST)`를 찾을 것(윈도우 레이어 아님).
+- **gfxinfo 무용**: 렌더러는 네이티브(lorie)라 HWUI 프레임이 없음. 패키지명으로도
+  ("No process found" — 프로세스 comm은 `termux-x11`), pid 지정으로도 빈 출력.
+- **input tap은 모션 없음**: `input tap`은 wl_pointer.motion을 만들지 않고
+  button만 주입 → 컴포지터는 마지막 포인터 위치의 서피스로 라우팅. "특정 좌표
+  클릭 반응" 검증에는 tap을 쓰지 말 것(모션 동반 swipe만 좌표를 옮긴다).
+- **디버그 로그 토큰 식별**: restore는 클린 재시작을 만들므로 최신 토큰이 아니라
+  **크기 1MiB 근처인 직전 토큰**이 WAYLAND_DEBUG 세션이다.
+- **OMARCHY_SCALE repin**: omarchy_commands.py 라인 교체 → install.json
+  runtime_files sha 갱신 → `$PREFIX/bin/omaroid` 래퍼 내 구 sha→신 sha 치환.
+  Hyprland는 정수 논리 크기로 스냅(1.75→1.6667) — 요청값≠유효값을 항상
+  `hyprctl monitors`로 확인할 것.
+- **zsh 함정**: 셸 변수에 `-s <serial>`을 담아 전개하면 단어 분할이 안 돼
+  `adb: -s requires an argument` — 인라인 직접 기술.

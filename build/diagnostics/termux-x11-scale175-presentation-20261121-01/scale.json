@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "termux-x11-scale175-presentation-20261121-01/scale",
+  "date": "2026-11-21",
+  "purpose": "OMARCHY_SCALE 1.5→1.75 적용(사용자: '조금 키우면 좋을 것 같은데') — 유효 스케일·기하·픽셀 정합성 검증",
+  "method": {
+    "apply": "기기 런타임 repin: omaroid stop → omarchy_commands.py OMARCHY_SCALE 라인 교체(chmod 600) → install.json runtime_files sha 갱신 → $PREFIX/bin/omaroid 래퍼 내 sha 교체 → omaroid start",
+    "source": "레포 termux/omarchy_commands.py 동일 값으로 반영(기기 런타임은 래퍼 기능 도입 전 세대 배포라 본문 diff 존재하나, 해당 라인은 양쪽 정합)"
+  },
+  "results": {
+    "requested": 1.75,
+    "effective": 1.6666666,
+    "snap_reason": "Hyprland 정수 논리 크기 확보 스냅 — 1920/1.6667=1152, 1280/1.6667=768 (1.75는 1097.1/731.4 비정수)",
+    "monitor_state": "mode 1920x1280@120.00000 유지, reserved 0 26 0 0(상단바 exclusive 26 논리 px = 게스트 ~43px)",
+    "bar_configure": "omarchy-bar zwlr_layer_surface configure(1, 1152, 26) — 전폭·26논리px",
+    "ui_size_delta": "1.5→1.6667 = UI 요소 약 +11% (논리 작업영역 1280x853 → 1152x768)",
+    "pixel_check": {
+      "capture": "grim(Hyprland 소켓) 1920x1280 PNG",
+      "vision_check": "바 높이 42-44px(예상 ~43 정합), 시계·워크스페이스·트레이 텍스트 선명 — 소수 스케일(5/3) 블러·이중윤곽·레이아웃 파손 없음. fractional-scale + viewport 경로에서 깔끔 렌더."
+    }
+  },
+  "revert": "값 '1.75'→'1.5' 복원 + 동일 repin 절차",
+  "raw_local_sha256": {
+    "t3-scale-apply.txt": "fd757713517e0908df95ac180a9f8563177652c41e259d3b74d479509ff01892",
+    "t3-scale.png": "260c04bbd030f8debe996cc00bb94b953687cb557476adb1e0bd4008e71496c4"
+  }
+}
