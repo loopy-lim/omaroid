@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "termux-x11-refresh120-touch-20261121-01/refresh-ab",
+  "date": "2026-11-21",
+  "purpose": "게스트 가상 프레임클록 60000→120000 A/B — 반응 지연·idle 비용·플러드 처리량",
+  "background": "패널은 120Hz로 동작(SurfaceFlinger 활성 모드 120.00001, 최대 144 지원, 사용자 선호 120)인데 게스트 체인(Hyprland→Weston→lorie)의 가상 클럭은 display-refresh.json 기본값 60000이었다. A2의 '강등 불가'는 하향 이야기 — 상향(90000/120000/144000)은 검증자 허용값이라 설정만으로 가능.",
+  "method": "~/.local/share/omaroid/display-refresh.json 생성(refreshMhz 120000, mode 600 — 소유자·권한 검증 통과) 후 omaroid stop/start. start JSON requestedRefreshMhz=120000·기하 1920x1280 불변 확인. 전 환경(WESTON_X11_REFRESH_MHZ·AQ_WAYLAND_REFRESH_MHZ·OMARCHY_REFRESH_MHZ)에 전파됨.",
+  "results": {
+    "wire_idle": {"commit_per_s": "정확히 120 (60000에서 ~60)", "damage_per_s": 0, "note": "무손상 커밋 루프가 클럭에 비례해 2배. damage 억제(A3)는 120Hz에서도 유지"},
+    "idle_cpu_pct_per_core": {
+      "60000": {"hyprland": 4.1, "weston": "4.4-8.8", "lorie_com_termux": 0.0, "source": "termux-x11-a3-agefix-20261121-01 각성 샘플"},
+      "120000": {"hyprland": "3.7-3.9", "weston": "9.7-9.9", "lorie_com_termux": "11.3-11.9", "samples": 3, "condition": "화면 ON 각성, 잠금 해제 — 기준선과 동일 조건"}
+    },
+    "dispatch_latency_return_to_first_damage_ms": {
+      "60000": [92, 15, 27, "실행류 172-183"],
+      "120000": [17, 25, 26, "실행류 193-211"],
+      "verdict": "변화 없음 — 15-27ms 클러스터 유지. 반응 지연의 바닥은 프레임 슬롯(16.7→8.3ms)이 아니라 렌더+SHM readback 파이프라인(~19-22ms/프레임)"
+    },
+    "flood": {
+      "60000": {"commit_per_s": 36.1, "commit_gap_ms": "median 28 / max 32", "hyprland_cpu": "46.6-47.0"},
+      "120000": {"commit_per_s": 51.9, "commit_gap_ms": "median 19 / max 23", "hyprland_cpu": 63.9, "damage_geometry": "100% 창 영역(1882x1200@19,61 우세)"}
+    }
+  },
+  "interpretation": "120Hz는 반응 지연을 줄이지 않지만 처리량 상한을 36→52 커밋/s(+44%)로 올린다 — 유효 프레임은 파이프라인 포화(~52fps @1920x1280)에서 수렴하므로 애니메이션·스크롤 부드러움이 개선되는 효과. idle 대가는 weston+lorie 합산 ~+16 %/core.",
+  "decision": "120000 유지(사용자 우선순위 = 체감 반응·부드러움; idle 총비용 ~25 %/core는 stock 66 %/core 대비 미미). 되돌림은 display-refresh.json을 60000으로 바꾸거나 파일 삭제(기본 60000) 후 세션 재시작.",
+  "raw_local_sha256": {
+    "t2-idle120-hyprland.log": "9cf3db5a051034c6ba5e5d97eecdb67e1710226bee9af2696bd7324ab7e613c5",
+    "t2-latency120-hyprland.log": "b049d16971bb3a0c211cf41704ad8fd5511ddaa1792247e2b506c49a4a7fa50b",
+    "t2-probe2-out.txt": "229756a994b68270952de3206a6b5fc2c808c9794504d9e029c91d0dddc4e7cc",
+    "t2-idle-cpu1.txt": "9c842d3362a510e44a2ec93588e38cccba03d926724b0cf80a31d6f874bbb097",
+    "t2-idle-cpu2.txt": "fc6450ec9f92d5359e81ffad5256e0564bd5ba48a63cbf97e5a5bda303c8d088",
+    "t2-idle-cpu3.txt": "1e10edaad5be4aef97684cb494733e630fe331e547cd39af3cae1115a6827990",
+    "t2-stress-cpu2.txt": "72f5523b61258b79780fada49d2c350845dfaee6bbae2fe4f6af9943427660a9",
+    "t2-analysis.json": "74e33a8ce14c755015e0ad364a71ebfcc3a22d1e28e1d4e105f0f87bdf8f871e",
+    "t2-restart-120.txt": "4e2aa491ebc7d15312db84186a67da4ae6f66c5bb0ea48d8bbd6687fa6d64581"
+  }
+}

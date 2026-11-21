@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "termux-x11-refresh120-touch-20261121-01/touch",
+  "date": "2026-11-21",
+  "purpose": "터치(입력 주입)→게스트 반영 프레임 지연 측정 — 잠금 해제+Termux:X11 포그라운드 상태에서 최초 실측",
+  "method": {
+    "injection": "adb input tap/swipe(디바이스 쪽 date -u 브래킷) → Android InputManager → Termux:X11(lorie) → X11 → Weston → wl_pointer(Hyprland)",
+    "wire": "WAYLAND_DEBUG 세션에서 wl_pointer 이벤트 도착과 damage_buffer 반영을 ms 상관. 커서 이동은 trail damage(예: 944,630에서 625x90 확장 → 우측에서 축소)로 귀속 가능",
+    "coordinate_note": "안드로이드 좌표는 게스트보다 2배(패널 3840x2560 ↔ 세션 1920x1280)"
+  },
+  "results": {
+    "inject_to_wire_ms": {
+      "command_return_to_pointer": "5-7",
+      "command_issue_to_pointer": "20-35 (input 커맨드 spawn 지배)",
+      "verdict": "Android→lorie→X→Weston→Hyprland 입력 수송은 매우 빠름 — 터치 하드웨어 IC 지연 제외한 전 구간"
+    },
+    "pointer_to_frame_ms": {
+      "motion_to_reflected_damage": "15-22 (스와이프 연속 모션 6배치 샘플: 14.9/16.3/18.9/19.2/19.4/21.6)",
+      "mechanism": "모션 배치 도착 → 다음 렌더 슬롯에 커서 trail damage 반영",
+      "total_guest_side": "터치→렌더된 프레임 ≈ 20-30 ms (주입 오버헤드 제외 시)"
+    },
+    "unresponsive_targets": {
+      "probes": "tap-bar-clock(x1680,y21 안드로이드=게스트 840,10), tap-workspace2(게스트 60,10)",
+      "result": "버튼 이벤트 도착했으나 반영 damage 없음 — 상단바 클릭 처리가 반응하지 않거나 대상 위젯이 해당 좌표가 아님(미해결, 후속 과제)"
+    }
+  },
+  "conclusion": "게스트 구간 터치→프레임 20-30ms — 지각상 즉응 영역. 프레임 반영 주기는 렌더+readback 파이프라인(~19ms)이 지배하며 프레임클록·해상도와 무관하지 않다(해상도 상향 시 프레임 간격 증가).",
+  "raw_local_sha256": {
+    "t2-tap-hyprland.log": "5f4dd34a0447386be007fc1bed9aeb3918864d9cdc699a3250e70be4b0240624",
+    "t2-tap-out.txt": "dc27a40f65c05460b0ef230e21c52d46620384a93c9f9a227af2b97ea60a6c90"
+  }
+}

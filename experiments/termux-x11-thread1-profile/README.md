@@ -310,3 +310,26 @@ resolve 스킵(빈 영역 ⟺ 버퍼 이미 최신 — 실제 age가 보장하�
   찍을 때 `date -u +%H:%M:%S.%N`로 맞춰야 ms 상관이 성립.
 - WAYLAND_DEBUG 세션의 절대 CPU는 직렬화 오버헠드 포함 — 비교는 같은 세션 내
   상대치 또는 클린 세션 CPU 샘플로.
+
+## 14. 2026-11-21 프레임클록 120Hz A/B + 터치 경로 — 측정 계약 추가 [실측]
+
+결과·해석은 [해법 문서](../../docs/research/2026-11-20-thread1-idle-cost-remediation.md) §6,
+receipt `build/diagnostics/termux-x11-refresh120-touch-20261121-01/`. 요약: 반응 지연은
+클럭이 아니라 렌더+readback 파이프라인(~19-22ms)이 바닥이라 120Hz로 줄지 않고,
+처리량만 36→52 커밋/s 상승. idle 무손상 루프는 클럭 비례(120/s), damage 억제 유지.
+
+이 날 습득한 계측 계약(재사용 시 필수):
+
+- **수신 이벤트에 화살표 없음**: 이 빌드의 WAYLAND_DEBUG 출력은 요청(`-> `)만 화살표를
+  갖고, 수신 이벤트(wl_pointer.motion 등)는 무화살표다. `<- ` 패턴으로 grep하면 입력
+  이벤트를 전부 놓친다 — 방향을 로그 라인 문맥으로 판별할 것.
+- **세션 로그 1 MiB 상한**: `sessions/<token>/hyprland.log`가 1 MiB에서 캡처 종료.
+  캡처 창은 클럭에 반비례(60000 ~50s, 120000 ~20s) — 세션 준비 직후 프로브를 즉시.
+- **디바이스 경로(run-as com.termux 기준)**: prefix `files/usr/…`, 소켓 디렉터리
+  `lr/`(data 루트에 위치), 게스트 rootfs `files/usr/var/lib/proot-distro/containers/…`.
+  proot-distro 실행·lr 접근은 전부 run-as 필요(plain shell은 permission denied).
+- **display-refresh.json**: 소유 검증(st_uid 일치, mode & 0o022 == 0). run-as 생성 시
+  umask가 000일 수 있어 chmod 600 후 재시작. 상향(90000/120000/144000)은 설정만으로
+  가능 — A2의 불가 판정은 하향(60000 미만)에만 해당.
+- **좌표계**: 안드로이드 입력 좌표는 게스트 좌표의 2배(패널 3840×2560 ↔ 세션 1920×1280).
+  adb input 좌표를 게스트 대상에 맞출 때 2배할 것.
