@@ -353,3 +353,14 @@ receipt `build/diagnostics/termux-x11-refresh120-touch-20261121-01/`. 요약: �
   `hyprctl monitors`로 확인할 것.
 - **zsh 함정**: 셸 변수에 `-s <serial>`을 담아 전개하면 단어 분할이 안 돼
   `adb: -s requires an argument` — 인라인 직접 기술.
+
+## 16. 2026-11-21 터치 모드 전환 — 측정 계약 추가 [실측]
+
+- **Termux:X11 touchMode 프리퍼런스**: `shared_prefs/com.termux.x11_preferences.xml`
+  (run-as com.termux.x11 — 디버그 가능 빌드). 값 TRACKPAD=1 / SIMULATED_TOUCH=2 /
+  TOUCH=3. **수정은 am force-stop 후 sed, 이후 세션 재시작**(실행 중 수정은 메모리
+  캐시에 묻힘). 모드 1은 탭이 stale 커서 위치를 클릭(손가락 좌표 무시) — 터치
+  좌표 검증 프로브는 반드시 모드 2에서.
+- **모드 판별(와이어)**: 모드 2는 탭 직전 wl_pointer.motion이 손가락 게스트
+  좌표(안드로이드/2)와 일치 + 대상 서피스 enter(바=omarchy-bar surface).
+- **run-as 내부 top은 프로세스명 미표시** — CPU 샘플은 plain adb shell top.
