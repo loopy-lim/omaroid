@@ -178,8 +178,41 @@ display-refresh.json 60000 또는 파일 삭제 후 재시작).
 **시사점**: 해상도 상향은 파이프라인 상한과 직접 상충(픽셀당 비용). UI 축소 요구는
 해상도가 아니라 `OMARCHY_SCALE`(현재 1.5 하드코딩) 조정이 렌더 비용 불변 경로다.
 
-## 7. receipts
+## 7. 스케일 1.75 적용 + 프레젠테이션 꼬리 실측 [실측, 2026-11-21]
 
+**스케일**: 사용자 체감('조금 키우면 좋을 것 같은데')으로 `OMARCHY_SCALE` 1.5→1.75
+적용(기기 런타임 repin + 레포 소스 반영). Hyprland는 1.75를 **1.6666666(5/3)로 스냅**
+(정수 논리 1152x768 확보) — UI 약 +11%, mode 1920x1280@120·reserved 불변. 소수
+스케일 렌더 정합성은 grim+비전 검증으로 이상 없음(바 43px, 텍스트 선명, 파손 0).
+
+**프레젠테이션 꼬리(lorie post→패널 광자) 최초 실측** — `dumpsys SurfaceFlinger
+--timestats`(레거시 --latency는 BLAST 레이어에서 전부 0, gfxinfo는 네이티브 렌더러라
+빈 출력). 플러드(foot yes) 15초: 레이어 averageFPS **49.53**, drop 0, lateAcquire 0,
+post2acquire **0ms**(즉시 인계), latch/acquire→present **~10ms**(다음 vsync). 즉
+안드로이드 꼬리는 깨끗하고 post→광자 ≈ 10ms — 터치→광자 총 ≈ 30-40ms.
+
+**'느려 보임'의 본체 확정**: 모션 중 P2P 간격이 16ms 396 / 24-25ms 335로 **교대**
+(P2P delta ±8-9ms 양봉) — 프로듀서(~19-22ms/프레임, 렌더+SHM readback)가 120Hz
+vsync 그리드(8.33ms)와 2:3 얼라이싱. 평균 ~50fps인 데다 간격까지 불균일해 120Hz OLED
+에서 뚝뚝 끊김으로 체감. **지연이 아니라 캐던스**가 문제이므로 B1(파이프라인 프레임
+상한 완화)이 유일한 실질 레버. idle 대조: 정지 화면에서 damage 0 노오프 커밋이
+체인을 그대로 통과해 패널이 **125fps 전부 8ms 균일**로 재생 — B1은 idle 전력(SF·패널
+120fps 무의미 트래픽, lorie 11-12%/core)에도 직결.
+
+**상단바 탭 무반응 해명(§6 미해결 해소)**: WAYLAND_DEBUG 상세 — 탭 4종 전부
+button 도착(18-22ms)했으나 wl_pointer.motion은 스와이프 구간에만 존재. `input tap`은
+좌표 갱신 없이 DOWN/UP만 주입 → 포인터는 마지막 위치(omarchy-background 풀스크린
+레이어)에 머물고 button도 그쪽으로 전달, omarchy-bar는 enter 자체를 못 받음.
+**컴포지터 버그가 아니라 주입 도구 특성**. 실물 터치(절대 좌표 모션 동반)는 정상
+라우팅 추정(원격 미검증). 부수: lorie는 터치 드래그를 현재 커서 위치 기준 상대
+모션으로 변환(첫 모션 974,640 vs 부팅 커서 960,640) — 터치로 좌표를 찍는 동작은
+구조적으로 성립하지 않음.
+
+## 8. receipts
+
+- `build/diagnostics/termux-x11-scale175-presentation-20261121-01/` — 스케일 1.75
+  적용 + 프레젠테이션 꼬리/캐던스 + 탭 무반응 해명 (receipt.json, scale.json,
+  presentation.json, deadzone.json; 원본 sha 위임).
 - `build/diagnostics/termux-x11-refresh120-touch-20261121-01/` — 프레임클록 120Hz A/B
   + 터치 경로 측정 (receipt.json, refresh-ab.json, touch.json; 원본 sha 위임).
 - `build/diagnostics/termux-x11-a3-latency-stress-20261121-01/` — A3 사후 검증
