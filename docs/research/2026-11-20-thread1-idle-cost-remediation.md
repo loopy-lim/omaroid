@@ -1,6 +1,6 @@
 # Termux:X11 X서버 스레드 상시 비용 — 메커니즘 확정과 해법 후보 전수
 
-조사일: 2026-11-20. 전신: [thread1 3항 계측 실험](../../experiments/termux-x11-thread1-profile/README.md)
+조사일: 2026-11-20, 갱신 2026-11-21(A1 완료). 전신: [thread1 3항 계측 실험](../../experiments/termux-x11-thread1-profile/README.md)
 (§5 기각 판정), [thread1 계측 문서](2026-10-20-termux-x11-thread1.md). 이 문서는 기각 이후
 재측정(syscall·체인 식별)으로 **해석을 정정**하고, 비용을 없애는 모든 접근을 정리한다.
 
@@ -56,9 +56,14 @@ Android Surface
 3. 화면이 꺼지면(renderer 분리) 7.1%로 급감 [실측] — 비용이 present 처리 경로에 결부됨의
    대조 증거.
 
-미해결(다음 실험 대상): 49/s의 **발신 주체**. Hyprland 프레임클록
-(`AQ_WAYLAND_REFRESH_MHZ=60000`)이 idle에도 커밋을 반복하는 것인지, Weston kiosk-shell이
-프레임 콜백마다 자체 repaint하는 것인지 아직 분리 안 됨.
+미해결이던 발신 주체는 **2026-11-21 A1으로 확정: Hyprland**다 [실측,
+`termux-x11-a1-commit-count-20261121-01`]. WAYLAND_DEBUG 66.1s 관측: idle에서
+초당 ~29.8 커밋(계측 하한, 비계측 ~49/s), 커밋·attach·damage·frame 요청이 매초 1:1.
+결정적으로 **damage_buffer 1966/1966 전부 (0,0,1920,1280) 풀스크린** — idle에 매 프레임
+전면 damage가 제출되며, `wl_callback.done` ≈ 커밋 수(프레임 콜백 → 렌더 → 커밋 → 재요청의
+자기유지 루프). `HYPRLAND_SHM_DAMAGE=1` 활성 상태였으므로 **damage 추적이 제출 단에서
+무효**다(내부 렌더 절감 이력과 제출 축은 별개). 발신자가 확정됐으므로 A4(Weston repaint)는
+안전망으로 강등, **A3이 발신 억제의 직접 레버**다.
 
 ## 3. 해법 후보 전수
 
@@ -69,10 +74,10 @@ Android Surface
 
 | # | 접근 | 동작 | 기대 | 비용·리스크 | 검증 |
 | --- | --- | --- | --- | --- | --- |
-| A1 | idle 커밋 발신자 규명 | `WAYLAND_DEBUG=1`(Hyprland→Weston 커밋 계수, hyprland.log) + `WESTON_DEBUG=timeline`(repaint 레이트, weston.log) — 49/s가 프레임클록 유래인지 repaint 유래인지 분리. **준비됨**: `experiments/termux-x11-thread1-profile/device-a1-commit-count.py` (prepare/restore — export-fence 자리 패치 관례: install.json sha·omaroid 래퍼 pin 갱신 포함). 런타임이 세션 로그를 `sessions/<token>/{hyprland,weston}.log`로 파이핑하므로 회수는 해당 파일 | 선행 진단(직접 절감 없음) | 세션 재시작 필요(`omaroid stop/start`로 롤백); WAYLAND_DEBUG 폭주로 커밋 루프가 느려질 수 있으니 **관측 레이트는 하한**으로 읽는다(20초 창 권장) | 커밋/s·repaint/s 비교표 |
+| A1 | idle 커밋 발신자 규명 | **완료(2026-11-21)** [실측, `termux-x11-a1-commit-count-20261121-01`]: 발신자 = Hyprland. idle 초당 ~29.8 커밋(하한)·커밋=attach=damage=frame 1:1, `wl_callback.done`≈커밋(콜백 구동 루프), **damage_buffer 100% 풀스크린(0,0,1920,1280)**, 무입력, SHM 버퍼 3개 1회 생성 후 회전. `HYPRLAND_SHM_DAMAGE=1` 활성에도 전면 damage → damage 추적이 제출 단에서 무효. 도구: `experiments/termux-x11-thread1-profile/device-a1-commit-count.py`(prepare/restore, 원복 검증 완료) | 진단 완료 — A3·A5의 근거 | 세션 재시작 필요(`omaroid stop/start`로 롤백) | per-second.json 비교표 |
 | A2 | `AQ_WAYLAND_REFRESH_MHZ` 강등 | **2026-11-21 정정**: refresh는 `display-refresh.json` 설정(`termux/omarchy_commands.py:47-59`)에서 오고 검증자가 60000/90000/120000/144000만 허용 — 현재가 이미 최솟값 60000이라 **설정만으로는 강등 불가**, 런타임 패치(검증자+`AQ_WAYLAND_REFRESH_MHZ`/`WESTON_X11_REFRESH_MHZ`)가 필요하다. A1에서 발신자가 Hyprland로 확정되면 A3와 묶어서 패치 | 프레임클록이 원인일 때 절감 [추정] | 런타임 코드 변경; 인터랙션 지연; 발신자가 Weston이면 무효 | 계측 APK 재설치 후 present 창 카운터 비교 |
-| A3 | damage 빌드 확장 | hyprland-damage-commit/aquamarine-damage-track이 idle 커밋을 완전히 끊도록 보강(빈 damage 커밋 스킵) | 사실상 0에 수렴 [추정] | 패치·재빌드(기기 빌드 체인 존재) | idle present/s ≈ 0 확인 |
-| A4 | Weston kiosk-shell repaint 정책 | idle에서 damage 없는 repaint 스킵(Weston 설정 또는 weston-host 패치) | A3과 동일 축 | weston-host 재빌드 | weston-logscope |
+| A3 | damage 빌드 확장 | hyprland-damage-commit/aquamarine-damage-track이 idle 커밋을 완전히 끊도록 보강(빈 damage 커밋 스킵). A1 결과로 **최우선 레버**로 승격: 와이어상 매 프레임 전면 damage의 발생원(애니메이션 미수렴 / 소프트웨어 커서 전면 재렌더 / damage 누적 리셋으로 full fallback)을 Hyprland 소스에서 분리한 뒤 제출 단에서 빈 damage 스킵 | 사실상 0에 수렴 [추정] | 패치·재빌드(기기 빌드 체인 존재) | idle present/s ≈ 0 확인 |
+| A4 | Weston kiosk-shell repaint 정책 | idle에서 damage 없는 repaint 스킵(Weston 설정 또는 weston-host 패치). A1으로 발신자가 Hyprland로 확정됐으므로 **안전망으로 강등**(Weston은 프레임 콜백 재공급 역할) | A3과 동일 축 | weston-host 재빌드 | weston-logscope |
 | A5 | 상단 바 시계 등 상시 damage 점검 | Quickshell 시계(1Hz)가 프레임클록을 계속 깨우는지 확인(스크린샷상 시계 존재 [실측]) | 소폭 | 낮음 | 바 제거 A/B |
 
 근거: damage 배포가 idle 36.8%→16.9%로 절반 절감한 이력 [실측,
@@ -103,15 +108,20 @@ Android Surface
 
 ## 4. 권장 순서
 
-1. **A1** (반나절, 비파괴, 스크립트 준비됨): 발신자 규명 — 이후 모든 선택이 갈린다.
-2. **A5** (즉시, 설정 토글): 바 시계 등 상시 damage 점검. A2는 2026-11-21 정정대로
-   런타임 패치가 필요하므로 A3와 묶는다(§3 A2 행 참조).
-3. **A3 또는 A4** (패치 1회): idle present → 0을 목표로. damage 축 절감 이력 있음.
-4. **B2** (lorie 패치, 계측 체인 재사용): 발신 억제의 안전망.
+1. ~~A1~~ **완료(2026-11-21)**: 발신자 = Hyprland, idle 매 프레임 풀스크린 damage 확정
+   (§2). 이후 선택은 A3으로 수렴했다.
+2. **A3** (다음 실험, 패치 1회): 전면 damage 발생원 분리 + 빈 damage 커밋 스킵으로
+   idle present → 0을 목표로. damage 축 절감 이력 있음. A5(바 시계 A/B)는 발생원
+   분리의 1분 진단으로 A3에 흡수. A2(강등)는 프레임 콜백 루프가 재공급되는 한
+   근본 억제가 아니므로 A3 이후 재검토.
+3. **B2** (lorie 패치, 계측 체인 재사용): 발신 억제의 안전망.
+4. **A4** (weston-host): A3으로 발신이 끊기면 불필요 — 보류.
 5. **B1** (ahb-wsi 재개, 장기): 구조적 해법 — 게스트 GPU 라우트와 함께 볼 때만 의미.
 
 ## 5. receipts
 
+- `build/diagnostics/termux-x11-a1-commit-count-20261121-01/` — A1 발신자 규명 측정
+  (receipt.json, per-second.json; 원본 로그 sha 위임).
 - `build/diagnostics/termux-x11-thread1-syscall-20261120-02/` — 이 문서의 [실측] 전부
   (receipt.json, chain.json, strace 2종).
 - `build/diagnostics/termux-x11-thread1-decomp-20261120-01/` — 3항 기각 측정 원본.

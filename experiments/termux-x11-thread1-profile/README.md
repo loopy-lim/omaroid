@@ -234,3 +234,23 @@ CPU 경로 직결의 원인이다.
    Weston 자체 repaint 유래인지 분리.
 2. 발신자 측 폐기 — damage 빌드 보강/refresh 강등으로 idle present를 0으로.
 3. GPU 오프로드 경로 활성화(ahb-wsi 축) — 원인이 SELinux가 아니라 SHM 포맷임은 확정.
+
+## 11. 2026-11-21 A1 — idle 커밋 발신자 규명 [실측]
+
+도구: `device-a1-commit-count.py`(prepare/restore — guest `WAYLAND_DEBUG=1`, native
+`WESTON_DEBUG=timeline` 주입, install.json sha·래퍼 pin 갱신 포함, 측정 후 원복·검증 완료).
+아티팩트·receipt: `build/diagnostics/termux-x11-a1-commit-count-20261121-01/`.
+
+| 항목 | 값 |
+| --- | --- |
+| 발신자 | **Hyprland**(aquamarine Wayland 백엔드, wl_surface#3 출력 서피스만 커밋) |
+| idle 커밋 | 초당 ~29.8(66.1s 창, WAYLAND_DEBUG 하한 — 비계측 present ~49/s) |
+| 정렬 | 커밋 = attach = damage = frame 요청, 매초 1:1; `wl_callback.done` ≈ 커밋 수 |
+| damage 내용 | **1966/1966 전부 `damage_buffer(0, 0, 1920, 1280)` 풀스크린** |
+| damage 빌드 | `HYPRLAND_SHM_DAMAGE=1` 활성인데도 전면 damage — 제출 단에서 무효 |
+| 입력·버퍼 | 무입력(안정 구간); SHM 버퍼 3개 스타트업 1회 생성 후 회전 |
+
+판정: 발신자는 Hyprland로 확정. idle임에도 매 프레임 전면 damage를 담아 커밋하며,
+Weston의 프레임 콜백 재공급으로 루프가 자기유지된다. 정적 화면의 정상 상태는 ~0 커밋이므로
+**해법의 직접 레버는 A3(damage 빌드의 빈-damage 커밋 스킵 + 전면 damage 발생원 분리)**다.
+이후 전개는 [해법 문서](../../docs/research/2026-11-20-thread1-idle-cost-remediation.md) §2·§4 참조.
