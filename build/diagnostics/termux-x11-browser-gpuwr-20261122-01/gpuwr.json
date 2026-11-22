@@ -1,0 +1,65 @@
+{
+  "date": "2026-11-22",
+  "device_serial": "HA2H8QSD",
+  "question": "게스트 firefox 160의 GPU 가속 — (1) 하드웨어 WebRender 합성을 켤 수 있는가 (2) URL별 GPU fd 상관(about:support만 live)의 본체 (3) zen 1.24.3b도 동일 env에서 재실측",
+  "verdict": "합성 불가·WebGL 가능(부분 GPU 모델 확정). GPU-live 암(kgsl fd+libvulkan 맵 존재)에서 about:support 실측: Compositing=WebRender (Software), WebGL 1·2 Driver Renderer='Mesa -- zink Vulkan 1.4(Adreno (TM) 830v1 (MESA_TURNIP))' — WebGL은 진짜 하드웨어, 페이지 합성은 SW. WebRender HW 초기화 실패의 원점은 eglChooseConfig 0개(로그 'Failed to create EGLConfig for WebRender!' 반복)이며 안드로이드 mesa kgsl(§10 매트릭스)·arch mesa zink 풀env 양쪽에서 동일. GPU 프로세스 무효화(layers.gpu-process.enabled=false)로도 동일 실패(RcANGLE(no shared GL)은 공유 단계의 2차 증상) — 현 스택에서 우회로 없음.",
+  "launch_recipe_gpu_env": "run-as com.termux sh /data/local/tmp/gpu-guest-run.sh env LD_LIBRARY_PATH= MESA_LOADER_DRIVER_OVERRIDE=zink VK_ICD_FILENAMES=/opt/omarchy-android/mesa/freedreno_icd.json MOZ_DISABLE_CONTENT_SANDBOX=1 MOZ_DISABLE_RDD_SANDBOX=1 MOZ_DISABLE_GMP_SANDBOX=1 GDK_BACKEND=wayland MOZ_ENABLE_WAYLAND=1 firefox [--marionette] [--new-window URL] (래퍼 기본 kgsl env를 zink으로 정면 덮기 — LD_LIBRARY_PATH= 공백 무효화 포함)",
+  "arms": [
+    {"arm": "h264 1080p30 비디오 GPU-env", "cpu_pct_of_one_core": "48-56", "gpu_state": "dead(kgsl 0)", "note": "SW 암과 동률 — 디코드·합성 모두 SW"},
+    {"arm": "h264 1080p30 비디오 SW(무env)", "cpu_pct_of_one_core": "53.8-56", "note": "매트릭스 기준 38-39%와 다름 — file://·http·marionette 유무 등 조건 차, 원본 로그는 호스트 재부팅으로 소실"},
+    {"arm": "CSS transform 애니메이션 24정사각형 GPU-env", "cpu_pct_of_one_core": "100-124", "gpu_state": "dead(kgsl 0)", "note": "SW 암과 동률 — 합성 바운드"},
+    {"arm": "CSS transform 애니메이션 SW", "cpu_pct_of_one_core": "103-119"},
+    {"arm": "about:support GPU-env(판정 암)", "gpu_state": "live(kgsl fd 1·libvulkan 맵 8)", "note": "판정용 — 아래 verbatim 판독의 대상"}
+  ],
+  "url_correlation_matrix": [
+    {"url": "about:support(기동 직후)", "gpu_live": true, "n": "7/7"},
+    {"url": "file://mp4 ×2·http://mp4·http://static html·응답 없는 URL·about:blank", "gpu_live": false, "n": "6/6"},
+    {"url": "MOZ_LOG='gfx:5,Dmabuf:5' + about:support", "gpu_live": false, "note": "독립 2차 킬러 — gfx 로그가 프로브 자체를 변조"}
+  ],
+  "url_correlation_explanation": "about:support만이 gfxInfo 어댑터 열거(WebGL/EGL 컨텍스트 생성 강제)를 유발 → kgsl fd가 열린 채 잔류. 콘텐츠 페이지는 GL을 열지 않는다. 'GPU-live'는 WebGL 기계장의 부수물이지 합성 가속이 아니었다.",
+  "about_support_verbatim_gpu_live_arm": {
+    "Compositing": "WebRender (Software)",
+    "Window_Device_Pixel_Ratios": "1.6666666666666667",
+    "WebGL1_Driver_Renderer": "Mesa -- zink Vulkan 1.4(Adreno (TM) 830v1 (MESA_TURNIP))",
+    "WebGL2_Driver_Renderer": "Mesa -- zink Vulkan 1.4(Adreno (TM) 830v1 (MESA_TURNIP))",
+    "WebGL1_Version": "OpenGL ES 3.2 Mesa 26.2.1-arch1.1",
+    "WebGL1_WSI": "EGL_VENDOR= Mesa Project, EGL_VERSION= 1.5 (EGL_ANDROID_blob_cache·EGL_KHR_no_config_context 등)",
+    "Decision_Log_WEBRENDER": "runtime: unavailable — \"WebRender initialization failed\" — \"Blocklisted; failure code RcANGLE(no share…\"(화면 우측 절단, 로그로 전문 복원) / env: blocklisted — FEATURE_FAILURE_GLXTEST_FAILED",
+    "Decision_Log_HW_COMPOSITING": "runtime: unavailable — 동일 RcANGLE / env: blocklisted",
+    "Decision_Log_WEBRENDER_COMPOSITOR_GPU_process": "env: blocklisted",
+    "Decision_Log_OPENGL_COMPOSITING": "default: available / user: force_enabled"
+  },
+  "failure_chain_log_verbatim": [
+    "Failed to create EGLConfig for WebRender!  ×13 (t=1.31~3.00s, 3개 재시도 사이클)",
+    "Failed GL context creation for hardware WebRender: true ×4 → Failed GL context creation for WebRender: 0",
+    "RcANGLE(no shared GL) (t=3.00)",
+    "Failed to connect WebRenderBridgeChild. isParent=true",
+    "Fallback WR to SW-WR (t=3.00) — SW-WebRender 명시적 폴백"
+  ],
+  "levers_tried": [
+    {"lever": "안드로이드 mesa kgsl 빌드(래퍼 기본 env)", "result": "동일 EGLConfig 실패(§10 매트릭스)"},
+    {"lever": "arch mesa zink 풀env(LD_LIBRARY_PATH= 무효화+Turnip ICD)", "result": "동일 EGLConfig 실패 + RcANGLE(no shared GL) + Fallback WR to SW-WR"},
+    {"lever": "GPU 프로세스 무효화(user_pref layers.gpu-process.enabled=false)", "result": "동일 실패 사슬(전문 동일, t만 단축) — GL 공유 단계 제거로도 원점(eglChooseConfig 0개)은 우회 불가"}
+  ],
+  "zen_retest": {
+    "question": "zen 1.24.3b에 동일 zink 풀env를 걸고 anim.html로 A/B",
+    "result": "실측 불가 — 5회 런치 전부 조용한 조기 사망: GPU-env 1회 <10s·재시도 ~2min(사망 직전 122-136%/core·kgsl 0), SW-env <15s, 래퍼 기본 env <26s(RES 539MB), 기본 페이지(무 file://) <65s. 로그는 전부 '[pid] Sandbox: Couldn't list /dev'에서 끝나 크래시 메시지 없음. 기기 RAM 여유 2.3GB(OOM 아님). hyprctl dispatch exec 경유 기동도 lua API 경로 미해결로 미실시. 매트릭스(~94%/core SW 웰컴 애니메이션)가 유일 zen 데이터포인트로 유지.",
+    "drift_note": "전일 매트릭스에선 zen 기동 PASS — 당일 장시간 zink 스트레스 이후 상태 드리프트 의심(재부팅·재프로비저닝 후 재확인 과제)"
+  },
+  "measurement_contract_additions": [
+    "페이지 스크롤 주입: Android input keyevent 92/93는 게스트 페이지에 도달하지 않는다(로리 매핍) — 게스트 wtype -P Page_Down/Page_Up만 즉효",
+    "about:support 스크롤 맵(페이지 상단에서 net Page_Down 수): +1 Remote Processes·+2 Graphics 머리(Compositing)·+3 WebGL 1 WSI/Renderer·+5 WebGL 확장·+8 Environment 꼬리+Decision Log — 왕복 오버슈트 산술 필요",
+    "CPU 샘플링: 게스트 top -b -n1 -p PID가 이 중첩 셸에선 빈 출력 — /proc/PID/stat 필드 14+15 델타(Δutime+Δstime / Δt)로 호스트 계산",
+    "프레임 애니메이션 판정: 3초 간격 grim 2장 sha 비교(§19 계약 준수). 프로세스 사망 후 촬영하면 정지 프레임 — 생존 확인 후 촬영",
+    "nohup 래퍼 기동 시 pgrep 첫 결과는 env 중간 셸(즉시 소멸) — ps aux로 실제 부모 재확인",
+    "pkill -f '패턴'은 래퍼 sh -c 자기 자신 cmdline에도 매치(자기살상 137) — [b]racket 트릭 필수",
+    "hyprctl(Aug-31 omarchy 빌드) lua 문법: hyprctl dispatch hl.dsp.window.fullscreen → ok(베어 함수명). 괄호·dispatch exec 계열은 'nil value' — 전수 API는 미탐사",
+    "MOZ_LOG gfx:5는 GPU 상태 자체를 죽인다(프로브 변조) — 진단 로그와 상태 상관 실험은 별개 암으로"
+  ],
+  "timeline_kst": "21:09 호스트 재부팅(재부팅 전 /tmp 증거 전량 소실, 본 JSON의 로그는 전부 재부팅 후) → 21:19 zink 보강 기동 → 21:33-21:47 A/B(비디오·CSS 애니) → 21:47 판정 암 firefox(26970) 기동 → 21:50-21:55 about:support 물리 판독(gfx2-8.png) → 21:56 GPU프로세스 무효화 암 → 21:58-22:00 zen 5회 재실측 전멸",
+  "open_items": [
+    "zen 조기 사망 원인(기기 상태 드리프트 가설) — 재부팅 후 재현 확인",
+    "hyprctl dispatch exec 등 lua 디스패처 전수 경로",
+    "WebGL 하드웨어 경로가 실사용(예: WebGL 게임)에서 주는 이득 정량 — 본 판정은 상태·패널 판독까지만"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-22",
+  "device_serial": "HA2H8QSD",
+  "session": "thread1 browser GPU acceleration verdict (PR #15 branch docs/thread1-3axis-rejection)",
+  "diagnostics": [
+    {
+      "file": "gpuwr.json",
+      "what": "판정 본문 — 부분 GPU 모델(WebGL HW·합성 SW), 실패 사슬 전문, 레버 3종, zen 재실측 불가, 측정 계약 8종"
+    }
+  ],
+  "redaction": "Tailscale IP·포트·세션 UUID·호스트명은 기록하지 않는다(정책 준수). 기기 일련번호 HA2H8QSD만 허용.",
+  "evidence_sha256_local_only": {
+    "firefox-verdict.log": "4694a2a2bef1a8c74dbc2e6e46eebb561a0870f6ae1ab9bca619ce756ba2d631",
+    "firefox-gpudev.log": "8adfb0b70e32656ec207ce4976e70ab2731472853fea3b1a7ae7b47f706fdcde",
+    "firefox-anim-gpu.log": "69f4336fc2fe5dd1a1bf4e36df8337726cb4e507eedcf6434219d57b870ce232",
+    "firefox-anim-sw.log": "8e0cc50bdf5faa8c85b4939d8e49ca7f2b04bb4c11316f38afcfc495951de0ea",
+    "firefox-sw-ab.log": "18be28581cf251ec75ed8ecd4dccc68b0ab8a40b7f32d564007454f773b17d80",
+    "firefox-zink-sup2.log": "5a19c3847951c5f72a05aaab7e0e0b10ca65602f6ce34c4198b76c88df387a87",
+    "firefox-zink-sup4.log": "b3a2a234f6fc7ba9b4b6a79634cbd2264e07917195fc7f6dae35f2f79065e17a",
+    "firefox-zink-sup5.log": "000b2b38c219c916a0c7571ddfbfdf62fcb67eb16a72a06ef0a65a70a4bebd2e",
+    "firefox-zink-mar.log": "817cafab963c60308a9a42187eabc13d4828a68a6ffa33f95dd2083d14cc08a3",
+    "firefox-zink-hang.log": "443d7ef7de9413c827a80eb00ca2794cea136b96f16f210caac5311c5d9c1df2",
+    "firefox-zink-revive.log": "f9d1b0cbffd719f57997609876ab6a49c0dd3fcb613780953a8ea5e144956439",
+    "zen-gpu-anim.log": "8eafeae56808af9b5ec8de87b77d8a4fb2fd2d8e81ae4aefaf1b4a251de4a0d2",
+    "zen-gpu2.log": "24eecb569f290e5f64726fbe740f4b0f3eb3aee83d139ac863576623fac7c44d",
+    "zen-sw-anim.log": "82ee1b1cd9104e2f593198d7ef24c884a6c5cfea75652641e4d5456384875676",
+    "zen-plain.log": "6ad3dfad26360f73ec4f16a847363e62ebe11361b94272fa10912774c935e77b",
+    "zen-def.log": "cf64c165610763cea8bf20d975b3e96ae7c913313af3e2a5ea4875d08f901dc4",
+    "verdict-gfx2.png(top·keyevent 무효 증거)": "e92d880248e8e8cbdfc8c0e37425b3f13040b903e4128acc7cb229d70ab3fdf1",
+    "verdict-gfx3.png(Environment 꼬리+Decision Log)": "7d0e20c376bb7b32e7bb38b5d45c5e47ba7e0df232f48933789fb17d58864745",
+    "verdict-gfx4.png(WebGL 1 확장+WebGL 2 Renderer)": "8abce72baccfe4eee8f1b8ea5c19f7f51fba1786e303f3fcb9f6da0db89ff832",
+    "verdict-gfx5.png(WebGL 1 WSI+Renderer)": "a49e8cf6a78bb629b68165b7f13db3d17bee18f5b1b59da7f13c9f4a00e8d596",
+    "verdict-gfx6.png(오버슈트·Remote Processes)": "a7e7c106b44418432e1b6e9f7c31d15b9af8fca0a028ddc03c31f36dcd28b794",
+    "verdict-gfx7.png(Features·Compositing 행 판정)": "0eac683fdd13e45f602b1b473aaa4de2959235e51f163ecb8383dedb1c2d99eb",
+    "verdict-gfx8.png(풀스크린 시도 후 재촬영)": "c585e91c34fe8aa3d05af49f6dc73b5a46fb4f13071e13585fbc64d7dbda4db1"
+  },
+  "evidence_notes": "호스트 /tmp 로그·PNG는 비 JSON 원본으로 로컬 유지(규칙 6). 게스트 측 zen-a/b·zen-c/d png는 프로세스 사망 후 정지 프레임이라 판정 가치 없어 미인출. 21:09(KST) 호스트 재부팅으로 재부팅 전 /tmp 증상 로그 소실 — 본 영수증 해시는 전부 재부팅 후 생성분.",
+  "cleanup": "firefox 26970·6593 트리 및 zen 전 프로세스 kill 완료, 측정용 user.js(3줄) 삭제로 프로파일 원복, adb forward tcp:2828 제거, 게스트 http.server(8000) 종료. 게스트 /tmp png·로그는 잔존(휘발성)."
+}

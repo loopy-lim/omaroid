@@ -447,3 +447,28 @@ receipt `build/diagnostics/termux-x11-refresh120-touch-20261121-01/`. 요약: �
   env·파일 전무) — 외부 셸 X11 클라이언트 불가. GTK/Qt는 Wayland 네이티브로 판정.
 - **대용량 전송**: adb push는 Tailscale 경로에서 0.2MB/s까지 하락 — 100MB급은 게스트
   직접 curl(~180KB/s)과 병렬 경쟁 후 빠른 쪽.
+
+## 20. 2026-11-22 브라우저 GPU 가속 판정 — 측정 계약 추가 [실측]
+
+- **Gecko 페이지 판독(물리 경로)**: about:support 등 권한 페이지는 marionette
+  execute_script 거부 → **게스트 `wtype -P Page_Down/Page_Up` 스크롤 + grim +
+  exec-out 인출**로 읽는다. Android `input keyevent 92/93`은 게스트 페이지에
+  도달하지 않는다(로리 매핑). 스크롤 맵(net Page_Down from top): +1 Remote
+  Processes·+2 Graphics 머리(Compositing 행)·+3 WebGL WSI/Renderer·+5 WebGL
+  확장·+8 Environment 꼬리+Decision Log.
+- **GPU-live 판정 재계약**: kgsl fd+libvulkan 맵 존재는 "WebGL 기계장 활성"의
+  표지이지 합성 가격이 아니다 — about:support만 어댑터 열거를 강제해 live가
+  된다(콘텐츠 URL 6/6 dead). 합성 백엔드는 about:support Compositing 행 또는
+  MOZ_LOG 실패 사슬(`EGLConfig ×N → RcANGLE(no shared GL) → Fallback WR to
+  SW-WR`)로 판정. **MOZ_LOG gfx:5는 GPU 상태 자체를 죽인다** — 진단 암과 상태
+  암은 분리.
+- **CPU 샘플링 대체**: 중첩 셸에서 게스트 `top -b -n1 -p PID`는 빈 출력 —
+  `/proc/PID/stat` 필드 14+15 델타를 두 번 cat해 호스트에서 계산.
+- **런치 pid 함정**: nohup 래퍼 직후 pgrep 첫 결과는 env 중간 셸(즉시 소멸) —
+  ps aux로 실제 부모를 재확인. `pkill -f`는 래퍼 cmdline 자기 매치(137 자기살상)
+  — `[b]racket` 트릭.
+- **hyprctl(omarchy Aug-31 빌드) lua 문법**: `hyprctl dispatch
+  hl.dsp.window.fullscreen` → ok(베어 함수명). 괄호·exec 계열은 nil 에러 —
+  세션 내부 exec가 필요하면 별도 탐사 필요.
+- **프로세스 사망 후 grim은 정지 프레임**: 2장 sha 동일이 "애니메이션 정지"가
+  아니라 "프로세스 사망"일 수 있다 — 생존 확인 후 판정 프레임 촬영.
