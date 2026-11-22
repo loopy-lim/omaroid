@@ -317,6 +317,9 @@ GPU 라우트 복원 후 "지원 앱은 최대 지원 + omarchy 내부에서 쉽
 
 ## 11. receipts
 
+- `build/diagnostics/termux-x11-guest-realuse-20261122-02/` — 실사용 자동 기동 검증
+  (alacritty GPU PASS·VS Code 조건부·세션 아키텍처 해명·zink 세션 크래시 사건·
+  수송 레시피·재현 시험 BLOCKED 인계) (receipt.json, realuse.json; 원본 로그·PNG sha 위임).
 - `build/diagnostics/termux-x11-browser-gpuwr-20261122-01/` — 브라우저 GPU 가속 판정
   (부분 GPU 모델·실패 사슬 전문·레버 3종·zen 재실측 불가) (receipt.json, gpuwr.json;
   원본 로그·PNG sha 위임).
@@ -368,3 +371,35 @@ GPU 라우트 복원 후 "지원 앱은 최대 지원 + omarchy 내부에서 쉽
 - **zen 재실측 불가**: 5회 런치(GPU-env·SW-env·래퍼 기본·기본 페이지) 전부
   조용한 조기 사망(<10s~<65s, 로그 무크래시 메시지, RAM 여유 충분). 전일
   매트릭스 PASS와 불일치 — 기기 상태 드리프트 의심, 재부팅 후 재확인 과제.
+
+## 13. 실사용 수준 — native GPU GUI·Electron 자동 기동 [실측, 2026-11-22]
+
+"실사용 수준까지 올리고 싶다 — native shell(Rust GUI·GPU 계열)과 Electron
+계열이 자동으로 잘 되는지"에 대한 검증. 상세·전문·해시는
+`termux-x11-guest-realuse-20261122-02/realuse.json`.
+
+- **세션 아키텍처 전모 해명**: state.json·세션 자식 environ 실측으로 체인
+  확정 — `termux-x11(X :20) → weston(kiosk·gl) → proot-guard → dbus-run-session
+  → omaroid-hyprland → 게스트 앱(wayland-1)`. 슈퍼바이저
+  `omarchy_runtime.py _supervise`는 비정상 사망 시 같은 부팅 내 start/stop를
+  설계상 거부(복구는 재부팅 후 복구 증명 재실행이 유일 경로). 세션은 GPU
+  스택 전량을 export(`MESA_LOADER_DRIVER_OVERRIDE=kgsl`,
+  `FD_KGSL_ENABLE_DMABUF=1`, `LIBGL_DRIVERS_PATH`, 120Hz mailbox present) —
+  **세션 내부 사용자 기동은 env 주입 없이 자동 GPU**.
+- **alacritty(Rust GPU GUI 대표) = PASS**: kgsl fd×3+dmabuf×2(imv 동일 서명),
+  libEGL_mesa/libgallium maps 407개, `/kgsl-3d0` 직접 매핑. wtype 타이핑→bash
+  실행→출력 렌더 완전 상호작용, 4000자 버스트 렌더 CPU 6틱, idle 극저.
+  `pacman -S alacritty` 1회 설치로 실사용 준비 완료.
+- **VS Code(Electron 대표) = 조건부 작동**: 순수 기동은 chromium과 동일
+  SIGTRAP(FD-ownership, proot 구조 제약의 Electron판). 우회 체계:
+  `ELECTRON_DISABLE_SANDBOX=1`(profile.d 전역)이 SIGTRAP을 소멸시키고
+  `--ozone-platform=wayland`(PATH 심)로 풀 렌더 — SW 합성 폴백이라 §12
+  firefox와 동일 부분-GPU 모델. argv.json `disable-sandbox`는 무시됨,
+  신형 Electron은 `ELECTRON_OZONE_PLATFORM_HINT` env도 무시(CLI만 유효).
+- **대형 파일 수송 레시피**: VS Code 387MB — code.visualstudio.com 게스트
+  직접 curl은 HTML 폴백, adb push는 0.2MB/s. **호스트 Tailscale HTTP 서빙 →
+  게스트 curl**이 sha 완전 일치 평균 ~3MB/s(릴레이=tok 경유 상한).
+- **Electron 세션 크래시 사건(22:36:54)**: 2회째 wayland 런치 중
+  `MESA: error: zink: swapchain killed` 직후 weston SIGTERM → 세션 전체
+  사망(첫 런치는 렌더 성공). 슈퍼바이저 설계상 재부팅 복구뿐. 재부팅 후
+  클린 세션 재현 시험 결과는 realuse.json `post_reboot_repro_test`.
