@@ -317,6 +317,9 @@ GPU 라우트 복원 후 "지원 앱은 최대 지원 + omarchy 내부에서 쉽
 
 ## 11. receipts
 
+- `build/diagnostics/termux-x11-browser-gpuwr-20261122-01/` — 브라우저 GPU 가속 판정
+  (부분 GPU 모델·실패 사슬 전문·레버 3종·zen 재실측 불가) (receipt.json, gpuwr.json;
+  원본 로그·PNG sha 위임).
 - `build/diagnostics/termux-x11-app-matrix-20261122-01/` — 게스트 앱 전수 매트릭스
   (비디오·firefox/zen·glycin-bwrap 수리·Xwayland) (receipt.json, app-matrix.json;
   원본 로그·PNG sha 위임).
@@ -342,3 +345,26 @@ GPU 라우트 복원 후 "지원 앱은 최대 지원 + omarchy 내부에서 쉽
 - `build/diagnostics/termux-x11-thread1-decomp-20261120-01/` — 3항 기각 측정 원본.
 - `build/diagnostics/damage-deploy-20261118-01/receipt.json` — damage 배포 절감 이력.
 - `build/diagnostics/thread1-baseline-20261118-01/` — 비계측 기준선 36.8%.
+
+## 12. 브라우저 GPU 가속 종결 — 부분 GPU 모델 확정 [실측, 2026-11-22]
+
+"그거 성능 가능하게 하는 방법 없어?"에 대한 최종 판정. 상세·전문·해시는
+`termux-x11-browser-gpuwr-20261122-01/gpuwr.json`.
+
+- **부분 GPU 모델**: zink 풀env GPU-live 암(kgsl fd+libvulkan 맵)의 about:support
+  실측 — **WebGL 1·2 = 하드웨어**(`Mesa -- zink Vulkan 1.4(Adreno (TM) 830v1
+  (MESA_TURNIP))`, WSI EGL 1.5 Mesa Project), **합성 = `WebRender (Software)`**.
+  "kgsl fd는 gfxInfo 프로브 잔상" 가설 기각 — fd는 실재하는 WebGL 기계장이며,
+  about:support만 GPU-live인 상관의 본체(그 페이지만 어댑터 열거 강제).
+- **합성 HW화 불가 확정**: 실패 사슬 전문(로그) `Failed to create EGLConfig for
+  WebRender! ×13 → Failed GL context creation for WebRender: 0 →
+  RcANGLE(no shared GL) → Fallback WR to SW-WR`. 원점은 eglChooseConfig 0개로
+  안드로이드 mesa kgsl·arch mesa zink 양 스택 공통, GPU 프로세스 무효화로도
+  동일 — 우회로 없음. A/B 동률(비디오 GPU 48-56% ≈ SW 53.8-56%, CSS 애니
+  100-124% ≈ 103-119%)도 합성 SW 양쪽으로 완전 설명.
+- **실용 결론**: 일상 브라우징(스크롤·CSS·비디오)은 SW-WR 그대로가 상한.
+  WebGL 콘텐츠만 하드웨어 이득 — 주 사용처가 아니므로 env 상시 적용 불필요.
+  순수 기동(무 env)이 표준인 §10 결정 유지.
+- **zen 재실측 불가**: 5회 런치(GPU-env·SW-env·래퍼 기본·기본 페이지) 전부
+  조용한 조기 사망(<10s~<65s, 로그 무크래시 메시지, RAM 여유 충분). 전일
+  매트릭스 PASS와 불일치 — 기기 상태 드리프트 의심, 재부팅 후 재확인 과제.
