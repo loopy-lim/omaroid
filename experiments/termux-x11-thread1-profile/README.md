@@ -472,3 +472,28 @@ receipt `build/diagnostics/termux-x11-refresh120-touch-20261121-01/`. 요약: �
   세션 내부 exec가 필요하면 별도 탐사 필요.
 - **프로세스 사망 후 grim은 정지 프레임**: 2장 sha 동일이 "애니메이션 정지"가
   아니라 "프로세스 사망"일 수 있다 — 생존 확인 후 판정 프레임 촬영.
+
+## 21. 2026-11-22 실사용 앱 자동 기동 — 측정 계약 추가 [실측]
+
+- **proot 래퍼 PID ≠ 앱 PID**: `gpu-guest-run.sh app`의 pgrep 첫 결과는 proot
+  래퍼(예: 27093)다 — maps/fd/CPU는 `ps aux`로 확인한 실제 앱 PID(예: 27102)로.
+  래퍼를 측정하면 GL 매핑 0·fd 0의 유사-미가속 오탐이 나온다.
+- **GPU-GUI 판정 서명**: kgsl fd ×3 + dmabuf ×2 + libEGL_mesa/libgallium maps +
+  `/kgsl-3d0` 디바이스 맵(imv·alacritty 동일 서명). 세션 자식 environ에
+  `MESA_LOADER_DRIVER_OVERRIDE` 등이 있으면 세션 내부 기동은 자동 GPU다.
+- **wtype 첫 글자 유실**: 초점 경합으로 첫 키가 사라진다 — 희생 키 1개를
+  선행 발송하되, 희생 키가 다음 명령에 붙는 부작용('z'+'echo'→'zecho')을
+  감안해 판독은 실행 결과(stdout)로 한다.
+- **대형 파일 게스트 수송**: adb push 0.2MB/s·공식 CDN 게스트 curl 리다이렉트
+  폴백 → **호스트 Tailscale HTTP(`python3 -m http.server --bind <host-ts-ip>`)
+  → 게스트 curl + sha256 대조**. ~3MB/s(릴레이=tok 상한).
+- **proot 내 대량 파일 tar 추출**: foreground adb 호출은 타임아웃(exit 144) —
+  §19 호스트 백그라운드 + `EXTRACT_OK` 신호 grep 대기.
+- **Electron 판정 프로토콜**: ① 순수 기동(SIGTRAP=chromium FD-ownership와
+  동일 사인) ② `ELECTRON_DISABLE_SANDBOX=1`로 트랩 소멸 확인 ③ ozone은 env
+  hint 무시 — CLI `--ozone-platform=wayland`(PATH 심)만 유효 ④ argv.json
+  `disable-sandbox`는 무시됨.
+- **세션 사망 사인 수집**: weston/hyprland/x11 로그는
+  `~/.local/share/omaroid/sessions/<token>/` 아래 — 세션 죽으면 즉시 말미
+  인출(`caught signal`·`zink: swapchain` 라인이 사인). 슈퍼바이저는 같은 부팅
+  내 start/stop 거부: 재현 시험은 재부팅 1회를 각오하고 설계한다.
