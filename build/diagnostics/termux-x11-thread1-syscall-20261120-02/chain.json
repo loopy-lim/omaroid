@@ -1,0 +1,43 @@
+{
+  "xserver_pid": 15653,
+  "xserver_tid_busy": 15669,
+  "thread_comm": "Thread-1",
+  "selinux": "u:r:runas_app:s0:c67,c257,c512,c768",
+  "chain": [
+    {
+      "pid": 15653,
+      "name": "termux-x11 (app_process, lorie X server :20)",
+      "uid": 10323
+    },
+    {
+      "pid": 15696,
+      "name": "weston (weston-host, x11-backend + gl-renderer, DISPLAY=:20)",
+      "uid": 10323
+    },
+    {
+      "pid": 15722,
+      "name": "Hyprland (/opt/omarchy-android/hyprland/bin/Hyprland, damage build, proot)",
+      "uid": 10323
+    }
+  ],
+  "hyprland_env": [
+    "AQ_SHM_ONLY=1",
+    "AQ_WAYLAND_REFRESH_MHZ=60000",
+    "AQ_NO_KMS_REQUIREMENT=1",
+    "AQ_NO_MODIFIERS=1",
+    "AQ_ANDROID_DMABUF_HEAP=0",
+    "AQ_ANDROID_DMABUF_VULKAN=0",
+    "AQ_ANDROID_DMABUF_GLFINISH=0"
+  ],
+  "weston_gl_libs": [
+    "libEGL_mesa.so",
+    "libGLESv2.so.2.1.0",
+    "libvulkan.so.1.4.368",
+    "libvulkan_freedreno.so"
+  ],
+  "xserver_dev_fds": [
+    "/dev/kgsl-3d0 (fd72)",
+    "/dev/binderfs/binder (fd58)",
+    "3x /memfd:xshmfence (fd2048-2050)"
+  ]
+}

@@ -167,6 +167,24 @@
       "patch_sha256": "525ea145a827de0939f5199886272312ba7055a9d52967afb54568183d988fcd",
       "scope": "Loopy real-region damage: track per-buffer accumulated damage since the parent compositor last saw each rotating swapchain buffer, and send that union (this frame's committed state damage plus the buffer's backlog) via wl_surface.damage_buffer rects instead of a full-frame rectangle. Falls back to full-frame when the consumer commits no damage region. Not a Hyprland renderer, Android or GPU acceptance.",
       "upstream_commit": "f31c47a1b9d300847d8fc3108ad959448103dfc1"
+    },
+    {
+      "files": {
+        "include/aquamarine/allocator/Swapchain.hpp": {
+          "patched_sha256": "3914cc8235e512fb28c9b6dfd6a6e97e0825471ef09497d9ab6043f5243edca9",
+          "preimage_sha256": "2509a5fcf5109dbce99b1c1c0f5c620a17c9f5f508902e4f5124d4f56feb377b"
+        },
+        "src/allocator/Swapchain.cpp": {
+          "patched_sha256": "71696f46804cabeee25f513c4f6e0bea8484bfc5a18aed15bcd3ff9ec0027fad",
+          "preimage_sha256": "de12e96cbe51a135363e6ab19674b2fe995730b7932da4b9c22dfd8d319debb2"
+        }
+      },
+      "metadata_file": "native/omarchy/patches/aquamarine-shm-buffer-age.json",
+      "metadata_sha256": "5295af87fd461eb9f78e61349d317701b67763a951e8d2d8e8c1586965dff04b",
+      "patch": "native/omarchy/patches/aquamarine-shm-buffer-age.patch",
+      "patch_sha256": "23e619e35ccd8273d7c3070e7647b031ac7db7e7a5872f1d560eb14195fc9dc5",
+      "scope": "SHM swapchain next() reports each slot's true buffer age from per-slot handout sequence instead of a hardcoded 0, so damage-ring consumers can restore only what the rotating slot missed instead of repainting the full frame every commit. Idle-cost fix measured on Y900-REDACTED; upstreaming candidate.",
+      "upstream_commit": "f31c47a1b9d300847d8fc3108ad959448103dfc1"
     }
   ],
   "graphics_sources": [
@@ -365,6 +383,20 @@
       "patch": "native/omarchy/patches/hyprland-damage-commit.patch",
       "patch_sha256": "82ddcbd3950b8e16cd2e6110782dadb6577bbb099f01512ee035845c470f9a21",
       "scope": "Propagate the rendered frame's damage ring region into the Aquamarine output state on buffer commits so the nested Wayland backend can forward real regions to the parent compositor. State-only commits (no buffer attached) are unchanged.",
+      "upstream_commit": "efb50993780079460b0cbed1363e2166a2de1d9f"
+    },
+    {
+      "files": {
+        "src/render/GLRenderer.cpp": {
+          "patched_sha256": "db05c3b11f2b24b7e97c417d9ed2ac5369975edef2538d317c02815b2b372107",
+          "preimage_sha256": "85d2cb449486117fede446b49f550b04f2f76b320d7a7cc605abba6e4e5afa1a"
+        }
+      },
+      "metadata_file": "native/omarchy/patches/hyprland-shm-readback-skip.json",
+      "metadata_sha256": "b8abc688e38fab4318b5ec9b4ca09d1f2385bdde101706c554c376e670f7c5b8",
+      "patch": "native/omarchy/patches/hyprland-shm-readback-skip.patch",
+      "patch_sha256": "91d80b52a6ebfd10134d83abc25c495c50572ca03560a33a30e8f34ec0d36894",
+      "scope": "endRender skips the SHM glReadPixels/BGRA resolve when the render pass reports no damage, gated on the swapchain's real buffer age so an empty region provably means the buffer already holds the scene the parent compositor last saw. Removes the idle full-frame readback; pairs with aquamarine-shm-buffer-age. Idle-cost fix measured on Y900-REDACTED; upstreaming candidate.",
       "upstream_commit": "efb50993780079460b0cbed1363e2166a2de1d9f"
     }
   ],

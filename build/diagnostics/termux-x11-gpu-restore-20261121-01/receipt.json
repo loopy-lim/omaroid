@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "id": "termux-x11-gpu-restore-20261121-01",
+  "date": "2026-11-21",
+  "purpose": "사용자 '스트레스 테스트 해주라. 그 비용으로 GPU로 해결하게 해줘' — B1 GPU 라우트 복원(차단 원인 3단 규명 + Aug-31 바이너리 복구)과 복원 후 스트레스 실측",
+  "device": "Lenovo Y900(시리얼 Y900-REDACTED). 세션 1920x1280 @120Hz, 스케일 1.6667(요청 1.75), touchMode=2.",
+  "build": "게스트 Hyprland/hyprctl = Aug-31 GPU 시대 빌드(백업 이식), libaquamarine 0.14.0(원래 설치분). Weston 14.0.2 + gl-renderer(zink)는 종래대로. AHB 그래픽스 드라이버는 미설치(바이너리 실종) — weston→lorie는 X11 SHM 경로.",
+  "analysis": {
+    "why_shm": "3단 차단 — ① 자체 패치 aquamarine-parent-versions가 v4 미만 dmabuf 바인딩 거부 ② Weston 부모는 v3만 광고 ③ 11-18 재빌드가 GL_DMABUF_EXPORT 패치를 코퍼스에서 상실(strings 대조 실증). AQ_SHM_ONLY=1은 이 우회의 정책 낙인.",
+    "recovery": "Aug-31 바이너리 복원만으로 GPU 경로 재개(신규 코드 0). aq 0.14는 v3 협상·v3 format_table 경로 내장(0.15.1은 feedback v4 전용 — 업스트림 회귀)."
+  },
+  "sessions": [
+    {
+      "name": "gpu-swap-verify",
+      "setup": "omaroid stop → 바이너리 이식 → start → fd/와이어 검증",
+      "produced": "restore.json"
+    },
+    {
+      "name": "stress",
+      "setup": "foot yes 플러드 + idle 각 8초 timestats + top, grim 픽셀, 워크스페이스 전환",
+      "produced": "stress.json"
+    },
+    {
+      "name": "wire-debug ×2",
+      "setup": "WAYLAND_DEBUG 세션(유휴→플러드→탭 / 탭 단독) — dmabuf 바인딩·버퍼·탭 반응 캡처",
+      "produced": "restore.json wire_proof, stress.json tap_to_reaction_ms"
+    },
+    {
+      "name": "gpu-3d-stress",
+      "setup": "es2gears(GLES 풀스크린)·vkgears(Vulkan)·이중 동시 소크 + 온도",
+      "produced": "gpu-stress.json"
+    },
+    {
+      "name": "gpu-3d-stress-max",
+      "setup": "vkgears MSAA4 mailbox ×3 + es2gears 스웜 150s+ 소크 → foot yes CPU 플러드 복합 → 단계 제거·회복·안정성",
+      "produced": "gpu-stress-max.json"
+    }
+  ],
+  "decisions": [
+    "GPU 시대 바이너리 유지(캐던스·반응 목표 달성). 되돌리기: ws-aq-logs/backup-20261121-gpu-restore/의 damage-era 쌍 재이식.",
+    "레포 기본값(AQ_SHM_ONLY=1)은 불변 — 패치 코퍼스가 damage-era를 기준으로 잠겨 있고, v4 게이트/export 패치 복원 전까지 재빌드 시 SHM으로 회귀함. 기기-레포 불일치는 이 영수증이 계약화.",
+    "후속 레버 기록: ① export 패치 코퍼스 복원+parent-versions 게이트 완화(v3 경로)로 두 시대 장점 융합 ② AHB 턴ip 리빌드로 weston→lorie SHM 복사 제거(B1b)."
+  ],
+  "tooling_notes": [
+    "run-as com.termux의 HOME은 문맥별로 /data/user/0/com.termux와 files/home이 갈림 — 절대경로 기술.",
+    "adb shell 인자 결합 시 내부 따옴표가 벗겨짐 — 전체 원격 명령을 겹따옴표로 감쌀 것.",
+    "게스트 루트fs는 proot-distro containers/<name>/rootfs(installed-rootfs 아님).",
+    "와이어 로그 1MiB 상한 창은 GPU 라우트에서 ~19s(≈107 커밋/s) — 운동(탭 등)은 세션 시작 후 즉시 배치할 것.",
+    "바 탭 워크스페이스2 버튼은 절대 지정(2회 탭 = ws2 유지, grim 픽셀 동일로 실증)."
+  ],
+  "files": [
+    "receipt.json",
+    "restore.json",
+    "stress.json",
+    "gpu-stress.json",
+    "gpu-stress-max.json"
+  ],
+  "redaction": "세션 토큰·인스턴스 서명·Tailscale 주소 제외(정책). 기기 시리얼 허용.",
+  "artifacts_local_only": "와이어 로그·timestats·CPU·탭 출력 로컬 보관, 각 json 내 sha256 위임(정책 rule 6)."
+}

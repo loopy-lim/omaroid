@@ -1,0 +1,15 @@
+{
+  "files": {
+    "include/aquamarine/allocator/Swapchain.hpp": {
+      "patched_sha256": "3914cc8235e512fb28c9b6dfd6a6e97e0825471ef09497d9ab6043f5243edca9",
+      "preimage_sha256": "2509a5fcf5109dbce99b1c1c0f5c620a17c9f5f508902e4f5124d4f56feb377b"
+    },
+    "src/allocator/Swapchain.cpp": {
+      "patched_sha256": "71696f46804cabeee25f513c4f6e0bea8484bfc5a18aed15bcd3ff9ec0027fad",
+      "preimage_sha256": "de12e96cbe51a135363e6ab19674b2fe995730b7932da4b9c22dfd8d319debb2"
+    }
+  },
+  "patch_sha256": "23e619e35ccd8273d7c3070e7647b031ac7db7e7a5872f1d560eb14195fc9dc5",
+  "scope": "SHM swapchain next() reports each slot's true buffer age from per-slot handout sequence instead of a hardcoded 0, so damage-ring consumers can restore only what the rotating slot missed instead of repainting the full frame every commit. Idle-cost fix measured on Y900-REDACTED; upstreaming candidate.",
+  "upstream_commit": "f31c47a1b9d300847d8fc3108ad959448103dfc1"
+}

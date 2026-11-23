@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-22",
+  "device_serial": "Y900-REDACTED",
+  "session": "thread1 게스트 실사용 수준 검증 — native GPU GUI·Electron 자동 기동 (PR #15 branch docs/thread1-3axis-rejection)",
+  "diagnostics": "termux-x11-guest-realuse-20261122-02/realuse.json",
+  "redaction": "Tailscale IP·포트·세션 토큰·호스트명은 기록하지 않는다(정책 준수). 기기 일련번호 Y900-REDACTED만 허용.",
+  "evidence_sha256_local_only": {
+    "/tmp/realuse-evidence-sha256.txt": "호스트 /tmp 원본 목록-해시 대장(비JSON 로컬 유지, 규칙 6)",
+    "files": {
+      "code-arm64.tar.gz": "b137f53a29a1debf9fc30027823556863202f94c10d924dd70f2d2370795412d",
+      "alac-1.png": "affabf345f6838b187f1712d9d3535548cda92f07230ec4b3dd3ca15c1a9b7fb",
+      "alac-2.png": "9e77dac23a4c268774d9f690a094699edb4b8b34805b4372e4d704a4dea7e880",
+      "alac-3.png": "c90cb44eaf32dc40298ea5934b5120a435c12600acf658e3f0f7eeb24a393582",
+      "code-1.png": "0c8b6874f3e8050a266a00045564aff76dfe867e20c8982f2263370c756153b0",
+      "sess-hyprland.log": "8f5fc269902e5cb3e41cb6473a9c9f1a037eef236f7b45901e24136d790bd15a",
+      "sess-weston.log": "f6f210948e40091cc7349b1c26876db2bfd162f7eda9e88384c4b6f00568c25a"
+    }
+  },
+  "evidence_notes": "호스트 /tmp PNG·로그는 비JSON 원본으로 로컬 유지(규칙 6). 스크린샷 판독은 CLI 비전 도구 경유(프롬프트·출력 문구 검증). weston/hyprland 로그는 세션 토큰 디렉터리에서 말미만 인출.",
+  "handoff": "태블릿 22:42:34 재부팅 후 Tailscale 미복귀(16분 관찰)로 원격 단절 — 재현 시험은 접속 복구 후 진행. 복구 프로토콜은 realuse.json post_reboot_repro_test 참조.",
+  "cleanup": "VS Code 트리 kill 완료(전멸 확인), 호스트 http.server 8377·핑 루프 종료. 게스트 설치물(alacritty·VS Code·심·profile.d)은 유지 — 실사용 자산이자 재현 시험 재료."
+}

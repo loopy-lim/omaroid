@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "termux-x11-scale175-presentation-20261121-01",
+  "date": "2026-11-21",
+  "purpose": "사용자 요청 2건 — ① OMARCHY_SCALE 1.5→1.75 적용(체감 UI 확대), ② '왜 느려 보이는가' 재조사: 프레젠테이션 꼬리(SurfaceFlinger) 실측 + 상단바 탭 무반응(미해결) 해명",
+  "device": "Lenovo Y900(시리얼 Y900-REDACTED). 잠금 해제·화면 ON·Termux:X11 포그라운드. 세션 1920x1280 @120Hz(A3 빌드 + display-refresh.json 120000 유지).",
+  "build": "A3 패치 빌드 그대로(aquamarine-shm-buffer-age + hyprland-shm-readback-skip)",
+  "sessions": [
+    {"name": "scale-apply", "setup": "scale-change.py(런타임 repin: omarchy_commands.py 교체→install.json runtime_files sha 갱신→래퍼 sha 교체→재시작)", "produced": "scale.json"},
+    {"name": "flood-timestats", "setup": "foot yes 플러드 중 dumpsys SurfaceFlinger --timestats 15초 창", "produced": "presentation.json의 플러드 구간"},
+    {"name": "idle-timestats", "setup": "클린 세션 idle 8초 창 --timestats", "produced": "presentation.json의 idle 대조"},
+    {"name": "deadzone-debug", "setup": "WAYLAND_DEBUG 세션에서 탭 4종+스와이프 1종 adb input 브래킷", "produced": "deadzone.json"}
+  ],
+  "decisions": [
+    "OMARCHY_SCALE 1.75 확정(레포 소스 반영). Hyprland는 1.75를 1.6666666(5/3)로 스냅해 정수 논리 1152x768 확보 — 사용자 의도(약간 키움)는 달성, 요청값과 유효값 상이는 문서로 명시.",
+    "'느려 보임'의 본체는 지연(터치→광자 30-40ms)이 아니라 모션 중 ~50fps+16/25ms 불균일 프레젠테이션 캐던스로 판정 — B1(파이프라인 프레임 상한)이 유일한 실질 개선 레버.",
+    "상단바 탭 무반응(전 회차 미해결)은 input tap 주입 특성(모션 없는 탭)으로 해명 — 컴포지터 라우팅 버그 아님. 후속 조치 없음."
+  ],
+  "tooling_notes": [
+    "dumpsys SurfaceFlinger --latency는 BLAST 레이어에서 전부 0(레거시 경로 폐기) — timestats(-enable/-clear/-maxlayers N -dump)로 측정할 것.",
+    "gfxinfo는 네이티브 렌더링(lorie) 프로세스에서 비어 있음(No process found com.termux.x11 — 프로세스명은 'termux-x11', pid 지정도 HWUI 미사용으로 빈 출력).",
+    "restore 후 최신 세션 토큰은 클린 재시작분 — 디버그 로그는 두 번째 최신 토큰(크기 1MiB 근처로 식별)."
+  ],
+  "files": ["receipt.json", "scale.json", "presentation.json", "deadzone.json"],
+  "redaction": "세션 토큰·Tailscale 주소 제외(정책). 기기 시리얼은 허용 범위.",
+  "artifacts_local_only": "timestats 3종·와이어 로그·탭 출력·스케일 적용 로그·PNG는 로컬(/tmp) 보관, 각 json 내 sha256 위임(정책 rule 6)."
+}

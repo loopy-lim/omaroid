@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "capture": "hyprland-wayland-debug-vfrfalse.log",
+  "sha256": "bee0662a2acd84b396ee99d6561a35131486a65ac3831c8b5dd2969e66bc0fd9",
+  "condition": "vfr=false, idle desktop, display dozed during capture (lock screen) — commit loop verified alive while dozed; WAYLAND_DEBUG window ends ~46s after session start when Hyprland redirects logs",
+  "window": {
+    "first": "09:54:15",
+    "last": "09:55:01",
+    "active_seconds": 46
+  },
+  "startup_burst": {
+    "full_screen_damage": 67,
+    "seconds": "09:54:15-09:54:18"
+  },
+  "steady_state": {
+    "seconds": 42,
+    "commit_per_second": 44.0,
+    "cb_done_per_second": 44.55,
+    "damage_per_second": 1.66,
+    "damage_geometry_steady": {
+      "1920x42@0,0": 23
+    },
+    "full_screen_damage_in_steady": 0
+  },
+  "comparison_a1": {
+    "commit_per_second": 29.76,
+    "damage_per_second": 29.76,
+    "damage_full_screen_share": "1966/1966",
+    "note": "A1 window 66s awake; A3 loop runs faster per frame after fix (less CPU per frame)"
+  }
+}
