@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "id": "termux-x11-touchmode2-20261121-01/touchmode",
+  "date": "2026-11-21",
+  "purpose": "touchMode 1→2 전환의 원인·검증 — 와이어로 본 절대 좌표화와 탭 반응 지연",
+  "method": {
+    "source_semantics": "TouchInputHandler.java InputMode: TRACKPAD=1 / SIMULATED_TOUCH=2 / TOUCH=3. 모드 1의 onTap은 트랙패드 분기라 moveCursorToScreenPoint를 건너뛰고 현 커서 위치 클릭; 모드 2는 onTap·onLongPress에서 moveCursorToScreenPoint(절대) 후 클릭, 드래그는 slop 통과 시 press-and-hold+절대 이동.",
+    "apply": "am force-stop com.termux.x11 → shared_prefs touchMode 2 → 세션 재시작",
+    "probes": "타깃 탭 4종(워크스페이스2 300,21 / 시계 1680,21 / 홈 90,21 / 데스크 960,700) + 스와이프, date -u 브래킷, WAYLAND_DEBUG 상관"
+  },
+  "results": {
+    "absolute_position_proof": {
+      "mode1_before": "스와이프 첫 모션 (974,640) = 부팅 커서 (960,640) 근처에서 시작 — 상대 이동. 탭은 모션 없이 button만(전 회차 deadzone.json).",
+      "mode2_after": "각 탭 직전 모션이 정확히 손가락 게스트 좌표: 데스크 (480,350), 워크스페이스2 (150,10), 시계 (840,10), 홈 (45,10) — 절대 좌표화 확인."
+    },
+    "routing_proof": {
+      "ws2": "-> wl_pointer#25.enter(surface#38 omarchy-bar, 90,6) — 바가 포인터를 받은 최초 관측",
+      "home": "-> wl_pointer#25.enter(surface#58 런처, 27,6) + 키보드 enter + surface#58 매핑(2304x1536)",
+      "desk": "enter(surface#48 omarchy-background, 288,210)"
+    },
+    "tap_to_reaction_ms": {
+      "workspace2_button": 29.4,
+      "home_launcher_fullscreen": 31.3,
+      "clock_bar_widget": 28.0,
+      "desk_control_cursor_jump": 152.0,
+      "note": "데스크 대조 탭은 직전 스와이프 종료 9ms 뒤라 예외적(루프 정지 구간 겹침). 상호작용 탭 3종은 28-31ms로 일관 — 게스트 구간 터치→반영(~20-30ms)과 정합."
+    }
+  },
+  "conclusion": "터치 '안 됨'의 본체는 컴포지터도 게스트도 아닌 Termux:X11 입력 전략(트랙패드 모드)이었다. 모드 2 전환으로 손가락 위치 절대 탭·드래그가 성립하고 바·런처·위젯 탭이 28-31ms에 반응(와이어 검증).",
+  "revert": "touchMode 값 '1'로 복원 + 앱 재시작(트랙패드: 상대 이동·stale 커서 클릭으로 회귀).",
+  "raw_local_sha256": {
+    "t5-touch2-hyprland.log": "c30be3eb73201afb759c64667500c68e8592dcccc95555bc4270b84f085f6ab0",
+    "t5-tap-out.txt": "5f416e190f54f9c833ac1d995d907f2b0b5e6ed2a7ada22fdb2320ba717fbb93"
+  }
+}

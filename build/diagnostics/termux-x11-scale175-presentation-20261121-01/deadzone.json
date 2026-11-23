@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "termux-x11-scale175-presentation-20261121-01/deadzone",
+  "date": "2026-11-21",
+  "purpose": "상단바 탭 무반응(전 회차 미해결) 해명 — WAYLAND_DEBUG 세션에서 탭 4종+스와이프 대조",
+  "method": {
+    "probes": "adb input tap 홈(90,21)/시계(1680,21)/워크스페이스2(300,21)/데스크(960,700) + swipe(400,640→1500,640, 300ms). 안드로이드 좌표, date -u 브래킷.",
+    "wire": "sessions/<token>/hyprland.log(WAYLAND_DEBUG)에서 wl_pointer enter/motion/button과 damage 상관"
+  },
+  "results": {
+    "button_delivery": "탭 4종 전부 wl_pointer.button(272) press+release 도착 — 브래킷 대비 18-22ms. 입력 수송 정상.",
+    "motion_delivery": "wl_pointer.motion은 스와이프 구간에만 존재(64개). 탭 4종에서 motion 0개 — input tap은 좌표 갱신 없이 DOWN/UP만 주입.",
+    "routing": "스와이프 중 포인터 enter가 omarchy-background(layer 0, 풀스크린, wl_surface#48)로 향한 뒤 leave 없이 탭 4종의 button이 전부 해당 서피스로 전달. omarchy-bar(top layer, 1152x26)는 enter 자체를 못 받음 — 포인터가 바 좌표로 '이동'한 적이 없으므로 정상 동작.",
+    "verdict": "탭 무반응 = 측정 도구 특성(모션 없는 탭 → 마지막 포인터 위치 서피스로 라우팅). 컴포지터·바 라우팅 버그 아님. 실물 터치는 절대 좌표 모션을 동반해 정상 라우팅될 것으로 추정(원격 검증 불가, 미실측으로 명시).",
+    "bonus": "스와이프 첫 모션 (974,640) vs 부팅 커서 (960,640) — lorie는 터치 드래그를 절대 이동이 아닌 현재 커서 위치 기준 상대 모션으로 변환(스와이프 델타도 감쇠). 터치로 '그 지점'을 가리키는 동작은 성립하지 않는 구조."
+  },
+  "raw_local_sha256": {
+    "t4-deadzone-hyprland.log": "10e8e6f4584accf0434907db7b831f829a8a12beb2b71765a4cc4ff09cb4507b",
+    "t4-tap-out.txt": "fb3c81bc1ec10a41228af613ae0090fd8d020f00d8fe67c088769a46de0098fd"
+  }
+}

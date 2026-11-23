@@ -124,7 +124,7 @@ def commands(runtime, value):
              'XDG_SESSION_DESKTOP': 'Hyprland', 'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8',
              'OMARCHY_PROOT': '1', 'OMARCHY_GPU_MODE': 'kgsl', 'OMARCHY_UNLIMITED_PROCS': '1',
              'OMARCHY_OUTPUT_WIDTH': width, 'OMARCHY_OUTPUT_HEIGHT': height,
-             'OMARCHY_REFRESH_MHZ': refresh, 'OMARCHY_SCALE': '1.5',
+             'OMARCHY_REFRESH_MHZ': refresh, 'OMARCHY_SCALE': '1.75',
              'OMARCHY_KEYBOARD_LAYOUT': 'us', 'NO_AT_BRIDGE': '1', 'QT_ACCESSIBILITY': '0',
              'GTK_A11Y': 'none', 'XCURSOR_THEME': 'Adwaita', 'XCURSOR_SIZE': '48',
              'HYPRCURSOR_SIZE': '48', 'XWAYLAND_NO_GLAMOR': '1',

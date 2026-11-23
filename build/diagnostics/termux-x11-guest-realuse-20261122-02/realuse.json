@@ -1,0 +1,100 @@
+{
+  "date": "2026-11-22",
+  "device_serial": "HA2H8QSD",
+  "question": "게스트를 실사용 수준으로 — native shell(Rust GUI·GPU 계열)과 Electron 계열이 env 수동 조정 없이 자동으로 잘 기동하는가",
+  "verdict": {
+    "alacritty_0.17.0_native_gpu_gui": "PASS — 완전 GPU(kgsl×3 fd+dmabuf×2, libEGL_mesa/libgallium-26.3.0-devel maps + /kgsl-3d0 디바이스 매핑), 완전 상호작용(wtype→bash→출력 렌더), idle CPU 극저. 세션 내부 기동은 자동 GPU(Hyprland 세션이 GPU 스택 전량 export 확인).",
+    "vscode_electron": "조건부 — 순수 기동 SIGTRAP(chromium FD-ownership), ELECTRON_DISABLE_SANDBOX=1+--ozone-platform=wayland로 완전 렌더(SW 합성 폴백). 단 2회째 wayland 런치에서 zink swapchain killed→weston SIGTERM→세션 전체 사망 사건(재부팅 후 재검증 결과는 post_reboot 재현 시험 참조).",
+    "automation": "세션 env는 GPU 전량 상속(실측). Electron의 샌드박스는 profile.d env로 전역 무효화 유효. ozone은 신형 Electron이 env hint 무시 — CLI 플래그(PATH 심) 필요."
+  },
+  "session_architecture_resolved": {
+    "chain": "termux-x11(X :20) → weston -B x11 --renderer=gl --shell=kiosk --socket=wayland-omaroid → proot-guard → dbus-run-session(proot-session-bus.conf) → omaroid-hyprland(hyprland.lua) → 게스트 앱(wayland-1)",
+    "supervisor": "omarchy_runtime.py _supervise <token> :20 — 슈퍼바이저 비정상 사망 시 같은 부팅 내 start/stop 거부(cleanup-unconfirmed/runtime-entry-unrecorded), 재부팅 후 복구 증명 재실행이 설계상 유일 경로",
+    "session_manager_cli": "python3 ~/.local/share/omaroid/omarchy_runtime.py start|stop|status|doctor <uuid-v4>",
+    "session_env_gpu_exports_verbatim": "AQ_WAYLAND_REFRESH_MHZ=120000, MESA_LOADER_DRIVER_OVERRIDE=kgsl, MESA_VK_WSI_PRESENT_MODE=mailbox, FD_KGSL_ENABLE_DMABUF=1, XWAYLAND_NO_GLAMOR=1, WAYLAND_DISPLAY, LIBGL_DRIVERS_PATH=/opt/omarchy-android/mesa/root/usr/lib/dri, LD_LIBRARY_PATH=/opt/omarchy-android/mesa/root/usr/lib:/opt/omarchy-android/aquamarine/lib, XDG_RUNTIME_DIR=/run/user/1000",
+    "source": "sessions/<token>/state.json + /proc/<Hyprland-자식-bash>/environ 실측"
+  },
+  "alacritty_arm": {
+    "install": "루트 래퍼(proot-distro --user root)로 pacman -S alacritty 성공 — ALARM 미러 네트워크 정상",
+    "launch": "gpu-guest-run.sh alacritty 1회 명령, 무수동 env",
+    "gpu_proof": {
+      "maps_grep_count": 407,
+      "maps_libraries": ["libEGL_mesa.so.0.0.0", "libgallium-26.3.0-devel.so", "libgbm.so.1.0.0", "/kgsl-3d0(디바이스 직접)", "mesa_shader_cache/index"],
+      "fd_counts": {"kgsl": 3, "dmabuf": 2, "memfd": 1},
+      "note": "imv(kgsl×3+dmabuf)와 동일한 완전 GPU 서명"
+    },
+    "interaction_proof": "wtype 타이핑→bash 실행→출력 렌더. yes A×24|head -c 4000|tail -c 20 결과 'A'×19 렌더(수학적 정확). wtype 첫 글자 유실은 초점 경합(함정 기록).",
+    "cpu": "4000자 버스트 렌더 중 utime+stime 델타 6틱(≈60ms@100Hz), idle 13/16틱",
+    "stability": "4분+ 생존(측정 종료 시까지 이상 무)",
+    "verdict": "Rust GUI·native shell 계열 대표로 실사용 준비 완료"
+  },
+  "vscode_electron_arm": {
+    "acquisition": "공식 linux-arm64 stable tarball 387,756,351B sha256 b137f53a29a1debf9fc30027823556863202f94c10d924dd70f2d2370795412d",
+    "transfer_recipe": "code.visualstudio.com 게스트 직접 curl은 HTML 폴백(27KB) — 리다이렉트 미수행. 호스트 Tailscale HTTP 서빙(python3 -m http.server)으로 게스트 curl 수송, sha 완전 일치(평균 ~3MB/s, adb push 0.2MB/s 대비 15배)",
+    "extract": "루트 래퍼 tar -xzf → /opt/VSCode-linux-arm64, chown omarchy. proot 내 대량 파일 추출은 foreground 타임아웃 걸림(exit 144) — 백그라운드 필수",
+    "deps": "gtk3 3.24.52 / nss 3.134(firefox 승격분 공동 유효) / libxkbcommon 1.13.2 / alsa-lib — 전부 게스트 충족",
+    "pure_launch": "수 초 내 SIGTRAP(signal 5) — chromium FD-ownership 검증과 동일 트랩, 매트릭스 chromium DEAD 기록의 Electron 재현",
+    "no_sandbox_cli": "--no-sandbox --ozone-platform=wayland → 완전 작동: 14프로세스 풀트리(main/zygote/renderer), Welcome+Copilot 시그인 다이얼로그 풀 렌더(스크린샷 판독). GPU 프로세스 exit 256×2 후 SW 합성 폴백 — firefox와 동일 부분-GPU 모델",
+    "argv_json_disable_sandbox": "무시됨 — SIGTRAP 지속(템플릿 미기재 키 비지원)",
+    "electron_disable_sandbox_env": "/etc/profile.d/electron.sh export ELECTRON_DISABLE_SANDBOX=1 → SIGTRAP 소멸(유효)",
+    "ozone_hint_env": "ELECTRON_OZONE_PLATFORM_HINT=auto/wayland 모두 무시되고 X11 선택→사망(Xwayland auth 미노출). CLI --ozone-platform=wayland만 유효. 신형 Electron에서 env hint 제거로 추정",
+    "path_shim": "/usr/local/bin/code → exec /opt/VSCode-linux-arm64/code --ozone-platform=wayland \"$@\"",
+    "session_crash_incident": {
+      "when_kst": "22:36:54",
+      "evidence": "weston.log 말미: 'MESA: error: zink: swapchain killed 0xb400007472ed5280' 직후 '[22:36:54.308] caught signal 15' + 'X connection to :20 broken' / hyprland.log: 'proot info: vpid 1: terminated with signal 15'",
+      "interpretation": "세션 슈퍼바이저가 zink swapchain 오류 후 트리 전체 SIGTERM. 첫 wayland 런치(13:31)는 렌더 성공 후 정상 kill — 2회째만 사망. 상태 의존(zombie GL 자원 등) 가설, 결정론적 재현 여부는 post_reboot 시험",
+      "recovery": "키트 설계상 같은 부팅 내 복구 거부 → 태블릿 재부팅(22:42:34) 후 omarchy_runtime.py start로 복구"
+    }
+  },
+  "post_reboot_repro_test": {
+    "status": "BLOCKED(기기 접속 단절)",
+    "detail": "22:42:34 태블릿 재부팅 후 Tailscale 미복귀 — 16분 관찰(핑 루프 2회, tailscale status 'offline, last seen 12m+ ago')에도 오프라인 지속. 안드로이드 Tailscale 앱 부팅 자동시작 미설정으로 판단. 재현 시험(클린 세션에서 code 심 런치 → 결정론적 세션 킬러 여부)은 사용자가 기기에서 Tailscale 앱을 열어 접속이 복구된 뒤 수행 가능. 복구 후 프로토콜: omarchy_runtime.py start <uuid4> → wayland-1 소켓 확인 → bash -lc 'code' 1회 → 세션 생존 60s 관찰 → weston.log 말미 사인 대조."
+  },
+  "traps_new": [
+    "proot 래퍴 PID(27093)와 실제 앱 PID(27102) 혼동 — maps/fd/CPU는 반드시 실제 앱 PID로(함정 ⑪ 재발, ps aux로 확인)",
+    "wtype 첫 글자 유실 — 초점 경합. 희생 키 1개 선행 발송으로 회피(단 희생 키가 명령에 붙음 — 'z'+'echo'→'zecho')",
+    "code.visualstudio.com /sha/download 리다이렉트 — 게스트 curl HTML 폴백, 호스트 HEAD/range도 404 회전. 대형 파일은 호스트 Tailscale HTTP 직공급",
+    "proot 내 15k 파일 tar 추출 — foreground adb 호출 타임아웃(exit 144), 백그라운드+EXTRACT_OK 신호 대기",
+    "argv.json disable-sandbox 비지원(무시) — ELECTRON_DISABLE_SANDBOX=1 env가 정답",
+    "신형 Electron ELECTRON_OZONE_PLATFORM_HINT 무시 — CLI 플래그만 유효",
+    "Electron 순수 기동 SIGTRAP은 chromium 매트릭스 사인과 동일(FD-ownership) — proot 구조 제약의 Electron판",
+    "세션 슈퍼바이저 사망 시 start/stop 전부 거부(cleanup-unconfirmed) — 재부팅이 유일 경로(설계)",
+    "weston.log/hyprland.log는 sessions/<token>/ 아래(각 앱 디렉터리 아님)"
+  ],
+  "evidence_sha256_local_only": {
+    "/tmp/code-arm64.tar.gz": "b137f53a29a1debf9fc30027823556863202f94c10d924dd70f2d2370795412d",
+    "/tmp/alac-1.png_프롬프트_레벨": "affabf345f6838b187f1712d9d3535548cda92f07230ec4b3dd3ca15c1a9b7fb",
+    "/tmp/alac-2.png_cho_명령": "9e77dac23a4c268774d9f690a094699edb4b8b34805b4372e4d704a4dea7e880",
+    "/tmp/alac-3.png_yes_파이프라인_출력": "c90cb44eaf32dc40298ea5934b5120a435c12600acf658e3f0f7eeb24a393582",
+    "/tmp/code-1.png_VSCode_웰컴렌더": "0c8b6874f3e8050a266a00045564aff76dfe867e20c8982f2263370c756153b0",
+    "/tmp/sess-hyprland.log": "8f5fc269902e5cb3e41cb6473a9c9f1a037eef236f7b45901e24136d790bd15a",
+    "/tmp/sess-weston.log_사인": "f6f210948e40091cc7349b1c26876db2bfd162f7eda9e88384c4b6f00568c25a"
+  },
+  "timeline_kst": [
+    "13:22 alacritty 스크린샷 판독 — 프롬프트 렌더 정상",
+    "13:24 실제 PID(27102) maps/fd — GPU 완전 서명 확인",
+    "13:25 wtype 타이핑·yes 파이프라인 출력 렌더 확인, CPU 6틱",
+    "13:26 Hyprland 세션 자식 environ — GPU env 전량 상속 확인(자동성 입증)",
+    "13:25-13:30 VS Code tarball Tailscale HTTP 수송 sha 일치",
+    "13:30 /opt 추출(EXTRACT_OK)",
+    "13:31 순수 기동 SIGTRAP → --no-sandbox 웰컴 풀 렌더(2창)",
+    "13:34 VS Code 트리 kill",
+    "13:35 argv.json disable-sandbox → 재현 SIGTRAP(무시 판정)",
+    "13:35 profile.d ELECTRON_DISABLE_SANDBOX → SIGTRAP 소멸하나 ozone X11 선택 사망",
+    "13:36 PATH 심 설치 → 2회째 wayland 런치 중 zink swapchain killed → 22:36:54 weston SIGTERM → 세션 전체 사망",
+    "13:38-13:41 세션 복구 시도 — start/stop 전부 거부(설계상 재부팅 필수)",
+    "13:42 weston/hyprland 로그 인출(사인 규명) 후 태블릿 재부팅 실시"
+  ],
+  "open_items": [
+    "기기 접속 복구(사용자가 태블릿에서 Tailscale 앱 열기 — 부팅 자동시작 설정 권장) 후 세션 start",
+    "클린 세션에서 code 심 런치 재현 시험 — 결정론적 세션 킬러인지 상태 의존인지",
+    "zen 1.24.3b 재실측(재부팅 후 상태 — 기존 과제와 기회 중첩)",
+    "kitty(66MB) 제2 GPU-GUI 변종 — alacritty로 대표성 확보되어 우선순위 하향",
+    "Electron 세션 크래시의 정확한 트리거(zink swapchain 실패 조건) — 재현성 확정 후에만 심화"
+  ],
+  "cleanup_state_at_handoff": {
+    "guest_installed_kept": "alacritty(사용 유지), /opt/VSCode-linux-arm64+심 /usr/local/bin/code+profile.d/electron.sh(재현 시험 대기 — 세션 죽는 것이 확정되면 심 제거 검토)",
+    "guest_processes": "VS Code 트리 전멸 확인. alacritty·Hyprland 등 전 프로세스는 재부팅으로 소멸.",
+    "host": "http.server 8377 종료, adb 연결 재부팅으로 단절. 루트 래퍼 gpu-guest-root.sh는 유지(기기 로컬·향후 설치용)."
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "termux-x11-refresh120-touch-20261121-01",
+  "date": "2026-11-21",
+  "purpose": "사용자 체감 '느려 보임' 추적 — 프레임클록 120Hz A/B + 터치 경로 최초 실측",
+  "device": "Lenovo Y900(시리얼 HA2H8QSD). 패널 2560x3840(가로 3840x2560), SF 활성 120.00001Hz(144 지원, 사용자 선호 120). 측정 전반 잠금 해제·화면 ON 상태(기준선과 동일 조건). 세션 기하 1920x1280(owned-x11-root = Termux:X11 표시 비율, 안드로이드 좌표와 2배 관계).",
+  "build": "A3 패치 빌드 그대로(aquamarine-shm-buffer-age + hyprland-shm-readback-skip)",
+  "sessions": [
+    {"name": "idle120-debug", "setup": "WAYLAND_DEBUG(1 MiB 로그 캡 — 창은 클럭에 반비례, 120Hz에서 약 20초)", "produced": "refresh-ab.json의 idle 와이어"},
+    {"name": "probe120-debug", "setup": "프로브 5종(hl.dsp.*)", "produced": "refresh-ab.json의 디스패치 지연"},
+    {"name": "tap120-debug", "setup": "adb input tap/swipe 4종 브래킷", "produced": "touch.json"},
+    {"name": "clean-120", "setup": "클린 세션", "produced": "idle CPU 3샘플 + 플러드 CPU 1샘플"}
+  ],
+  "decisions": [
+    "display-refresh.json 120000 유지(체감 우선). 되돌림: 값 60000 또는 파일 삭제 후 재시작.",
+    "해상도 상향은 파이프라인 프레임 상한(~52fps @1920x1280)과 직접 상충 — UI 축소 요구는 OMARCHY_SCALE(omarchy_commands.py 게스트 env, 현재 1.5 하드코딩) 조정이 렌더 비용 불변 경로. 별도 작업."
+  ],
+  "tooling_notes": [
+    "WAYLAND_DEBUG 로그에서 수신 이벤트는 이 빌드에서 화살표 없이 출력된다(`<- ` 없음) — 요청(`-> `)과 이벤트를 화살표로 구분하는 grep은 입력 이벤트를 전부 놓친다.",
+    "세션 하이프륄 로그는 sessions/<token>/hyprland.log, 1 MiB 크기 상한 — 120Hz에서 캡처 창 ~20초. 프로브는 세션 준비 직후 즉시.",
+    "run-as com.termux 경로: files/usr/… (prefix), lr/ (소켓, data 루트). proot-distro 실행은 run-as 필요(plain shell은 permission denied).",
+    "display-refresh.json은 소유 검증(st_uid 일치 + mode & 0o022 == 0) — run-as로 생성 시 umask 주의(chmod 600 필요할 수 있음)."
+  ],
+  "files": ["receipt.json", "refresh-ab.json", "touch.json"],
+  "redaction": "세션 토큰·인스턴스 서명·Tailscale 주소 제외(정책). 기기 시리얼은 허용 범위.",
+  "artifacts_local_only": "와이어 로그 3종·프로브 출력·CPU 샘플은 로컬 보관, 각 json 내 sha256 위임(정책 rule 6)."
+}

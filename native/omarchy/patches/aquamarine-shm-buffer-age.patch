@@ -1,0 +1,41 @@
+--- a/src/allocator/Swapchain.cpp
++++ b/src/allocator/Swapchain.cpp
+@@ -70,10 +70,22 @@
+         return nullptr;
+ 
+     if (allocator->type() == AQ_ALLOCATOR_TYPE_SHM) {
++        const uint64_t seq = ++frameSeq;
++        if (slotFrameSeq.size() != buffers.size())
++            slotFrameSeq.assign(buffers.size(), 0);
+         for (size_t i = 0; i < buffers.size(); ++i) {
+             lastAcquired = (lastAcquired + 1) % buffers.size();
+             if (!buffers.at(lastAcquired)->backendPinCount()) {
+-                if (age) *age = 0; // full repaint until tracked damage history exists
++                // Report the slot's true age: how many frames have completed since it
++                // was last handed out. A damage-ring consumer unions that many recent
++                // frames to restore everything this buffer has missed while the other
++                // slots rotated. Never-handed-out slots report 0 (consumers treat an
++                // unknown age as full-frame damage), and large gaps stay large so
++                // bounded rings fall back to the full frame as before.
++                const uint64_t used = slotFrameSeq.at(lastAcquired);
++                if (age)
++                    *age = used ? static_cast<int>(std::min<uint64_t>(seq - used, 64)) : 0;
++                slotFrameSeq.at(lastAcquired) = seq;
+                 return buffers.at(lastAcquired);
+             }
+         }
+--- a/include/aquamarine/allocator/Swapchain.hpp
++++ b/include/aquamarine/allocator/Swapchain.hpp
+@@ -45,6 +45,12 @@
+         Hyprutils::Memory::CWeakPointer<IBackendImplementation> backendImpl;
+         std::vector<Hyprutils::Memory::CSharedPointer<IBuffer>> buffers;
+         int                                                     lastAcquired = 0;
++        // SHM rotation bookkeeping: a monotonically increasing frame sequence and the
++        // sequence each slot was last handed out at, so next() can report the slot's
++        // real age (frames completed since its previous handout) to damage-ring
++        // consumers instead of unconditionally forcing a full-frame repaint.
++        uint64_t                                               frameSeq = 0;
++        std::vector<uint64_t>                                  slotFrameSeq;
+ 
+         friend class CGBMBuffer;
+     };

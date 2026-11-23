@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "termux-x11-scale175-presentation-20261121-01/presentation",
+  "date": "2026-11-21",
+  "purpose": "'왜 느려 보이는가' — 게스트 체인 바깥 프레젠테이션 꼬리(lorie post→패널 광자) 최초 실측 + 모션/idle 패널 캐던스 대조",
+  "method": {
+    "tool": "dumpsys SurfaceFlinger --timestats (-enable/-clear/-maxlayers N/-dump). 레거시 --latency는 BLAST 레이어에서 전부 0으로 폐기.",
+    "layer": "SurfaceView[com.termux.x11/com.termux.x11.MainActivity](BLAST) — lorie가 그리는 실제 렌더 서피스",
+    "flood": "foot yes 플러드 중 15.0초 창(744프레임)",
+    "idle": "클린 세션 정지 화면 8초 창(975프레임)"
+  },
+  "results": {
+    "flood": {
+      "averageFPS": 49.53,
+      "droppedFrames": 0,
+      "lateAcquireFrames": 0,
+      "present2present_ms": {"8": 7, "16": 396, "24": 120, "25": 215, "33": 13},
+      "present2present_delta_ms": {"0-1": 138, "8": 208, "9": 374, "17": 23},
+      "post2acquire_ms": {"0": 744},
+      "latch2present_ms": {"10": 736},
+      "acquire2present_ms": {"10": 600, "11": 79, "17-18": 62},
+      "post2present_ms": {"10": 673, "11": 6, "17-18": 62},
+      "clientComposition": "749/752 (99.6%), RenderEngine 평균 2.04ms/프레임"
+    },
+    "idle": {
+      "averageFPS": 125.0,
+      "present2present_ms": {"8": 975},
+      "interpretation": "A3 수리 후 damage 0 노오프 커밋(120/s)이 weston→lorie→SF를 그대로 통과해 패널이 정지 화면을 120fps로 재생 — B1(업스트림 노오프 감소) 레버의 SF 단면 정량화. 캐던스는 8ms 균일(지터 없음)."
+    }
+  },
+  "conclusion": [
+    "안드로이드 꼬리는 깨끗: post2acquire 0ms(즉시 인계) + latch/acquire→present ~10ms(다음 vsync) + drop 0 — lorie post→패널 광자 ≈ 10ms.",
+    "터치→광자 총 지연 ≈ 30-40ms(터치→게스트 프레임 20-30 + 꼬리 ~10) — 지각상 문제 없음. '느려 보임'의 본체가 아니다.",
+    "본체 = 모션 중 프레젠테이션 캐던스: 프로듀서(렌더+SHM readback ~19-22ms/프레임)가 120Hz vsync 그리드(8.33ms)와 2:3 얼라이싱 → 16/25ms 교대 간격(평균 ~50fps, P2P delta ±8-9ms). 120Hz OLED에서 이 불균일 간격이 끊김('다 느려 보임')으로 체감.",
+    "부수: SF 클라이언트 합성 99.6% + RenderEngine 2.0ms — 전력·발열 손해(풀스크린 SurfaceView가 device 합성으로 못 가는 원인은 별도 과제)."
+  ],
+  "raw_local_sha256": {
+    "t4-timestats.txt": "6e35a048287e19ba2da7090923bdba4448d7dfb0e9c6c8ee1787ed58948b38bd",
+    "t4-timestats-layers.txt": "7a1e96ec8b80f2c203ca0de6e60d6d480e182859ab0d9f5a7e90cd257c5e3f09",
+    "t4-timestats-idle.txt": "f439b1dd2b67090e266b9ccf0906edb028fc794f87a75a45b0c7da560a4766cc",
+    "t4-sf-latency-blast.txt": "17250ba4e7c0b8c7630ac67ccdb926f5c9a0e6171b917329c1b39c5230fd4652"
+  }
+}

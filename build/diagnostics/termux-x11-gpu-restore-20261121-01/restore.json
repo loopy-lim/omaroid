@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "termux-x11-gpu-restore-20261121-01/restore",
+  "date": "2026-11-21",
+  "purpose": "B1 GPU 라우트 복원 — 캐던스 지터(§7 본체)의 프로듀서 병목(렌더+SHM readback ~19-22ms)을 GPU dmabuf export로 제거",
+  "blocker_chain": {
+    "gate": "aquamarine-parent-versions.patch가 zwp_linux_dmabuf_v1 < v4 바인딩을 거부(자체 패치, 2026-11-18 damage 배포와 함께 도입). Weston 부모는 v3만 광고(와이어 실증: global(14, \"zwp_linux_dmabuf_v1\", 3)).",
+    "lost_feature": "2026-11-18 재빌드(Hyprland efb5099 + 패치 6종)는 HYPRLAND_GL_DMABUF_EXPORT 경로가 담긴 패치를 코퍼스에서 잃음 — strings 비교: 현 빌드에는 HYPRLAND_EGL_NO_MODIFIERS만, Aug-31 빌드에는 GL_DMABUF_EXPORT/SHM_DAMAGE/SHM_GLFINISH/SHM_PROFILE/EGL_SURFACELESS 전부.",
+    "policy_fallback": "AQ_SHM_ONLY=1 기본화(이슈 #13) — 버전 게이트가 풀릴 때까지의 임시 계약."
+  },
+  "recovery": {
+    "method": "Aug-31 GPU 시대 바이너리 복원(순수 복구, 신규 코드 없음). ws-aq-logs/backup-20261118-damage/의 Hyprland.omaroid(c1f642c1…)+hyprctl.omaroid(b3a44b05…)를 게스트 /opt/omarchy-android/hyprland/bin/에 이식. libaquamarine.so.0.14.0은 게스트에 원존재(.so.13 심볼릭 링크 유효) — 11-18 배포가 0.15.1을 '추가'만 했으므로.",
+    "manifest": "이식된 sha가 게스트 /opt/omarchy-android/SHA256SUMS 기재값과 일치 — 11-18 배포가 manifest를 갱신하지 않았으므로 복원이 오히려 무결성 일치를 회복.",
+    "damage_era_backup": "교체된 damage-era 바이너리 쌍은 ws-aq-logs/backup-20261121-gpu-restore/에 보존(되돌리기: 이 파일을 bin/에 재이식).",
+    "env_minimal_change": "런타임 env(AQ_SHM_ONLY=1 포함)은 미수정 — aq 0.14에는 AQ_SHM_ONLY 리더가 없어 불활성. 유일한 기기 변경 = 바이너리 2개."
+  },
+  "compatibility": {
+    "watchdog": "Aug-31 빌드가 --watchdog-fd 지원(start-hyprland 계약 유지, strings 실증).",
+    "lua_desktop": "Lua 심볼 2080개로 동일 — 바·런처·hl.dsp 브리지 생존(탭 라우팅 실측으로 재확인).",
+    "linkage": "NEDED libaquamarine.so.13 → 게스트 0.14.0 해석 정상."
+  },
+  "wire_proof": {
+    "bind": "wl_registry.global(14, zwp_linux_dmabuf_v1, 3) → bind(14, …, 3) — v3 협상 성립(v4 게이트는 패치된 aq에만 존재했던 인공물).",
+    "buffers": "zwp_linux_buffer_params.create_params 다수(스왑체인 dmabuf 랩), wl_shm 흔적은 커서 등 소량.",
+    "fds": "weston 12 dmabuf fd / 0 memfd(SHM 시대 memfd 풀과 대조). Hyprland 6 dmabuf export fd(10-19 문서 §7 시그니처)."
+  },
+  "raw_local_sha256": {
+    "b1-debug-hyprland.log": "155a60bf706be2907faf0bf5aaf739e2e12e7adce72748e5fec2568da17edf0e",
+    "b1-debug2-hyprland.log": "6715391d6bb2aaeeb035d67cf48f1ebd5498596c477ca9f519cfc9e446e6bcbf",
+    "b1-debug-weston.log": "58e9c2a6d85c54d3b3b8cb38fa59e876f22e8625061a801e4c629e9396a114c9"
+  }
+}

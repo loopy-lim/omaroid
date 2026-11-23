@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "termux-x11-a3-latency-stress-20261121-01",
+  "date": "2026-11-21",
+  "purpose": "A3(SHM buffer age 수리 + 빈 damage readback 스킵) 적용 빌드의 사후 검증 — 인터랙션 지연, 풀 스크롤 스트레스 비용·페이싱, 픽셀 정합성",
+  "device": "Lenovo Y900(시리얼 HA2H8QSD), Termux:X11 체인: Hyprland(damage 빌드, proot) → Weston(x11-backend) → lorie → Android Surface",
+  "build": {
+    "patches": ["aquamarine-shm-buffer-age", "hyprland-shm-readback-skip"],
+    "baselines": ["termux-x11-a3-agefix-20261121-01", "termux-x11-a1-commit-count-20261121-01"]
+  },
+  "sessions": [
+    {
+      "name": "latency-debug",
+      "setup": "WAYLAND_DEBUG=1 주입(a1-commit-count prepare/restore, 원복 확인) + 프로브 5종(hl.dsp.* 디스패치)",
+      "produced": "latency.json 전체 + stress.json의 wire 구간"
+    },
+    {
+      "name": "stress-clean-1",
+      "setup": "클린 세션, foot yes-flood(창 1176x750), 10s CPU 샘플 2회",
+      "produced": "stress.json의 cpu 구간"
+    },
+    {
+      "name": "stress-clean-2",
+      "setup": "클린 세션, foot yes-flood ~11s, grim 스트레스 중/후 캡처(wayland-N 소켓)",
+      "produced": "stress.json의 pixel_correctness 구간"
+    }
+  ],
+  "conclusions": {
+    "latency": "디스패치 반환→첫 반응 프레임 15-27 ms(작업공간 전환·창 닫기, 60Hz 1-1.5프레임). 실행류는 foot spawn 지배(172-183 ms). 터치 입력 전체 경로는 기기 PIN 잠금으로 미측정 — 와이어 반응성은 정상.",
+    "stress": "풀 플러드에서 커밋 36/s·중앙 갭 28ms·최대 32ms(스톨 0), damage 100% 창 영역. Hyprland 46.6-47.0 %/core — stock idle(54.1)보다 낮다.",
+    "pixels": "idle/스트레스 중/후 전면 PASS — A3의 age 기반 스킵이 화면 정합성을 훼손하지 않음."
+  },
+  "tooling_notes": [
+    "이 Hyprland-Lua 빌드의 hyprctl dispatch는 인자를 Lua로 래핑(hl.dispatch(...)) — 표준 문법은 조용히 실패. 올바른 형태는 android/assets/omarchy-bridge/hyprland_actions.py의 hl.dsp.* API. 조용한 실패는 와이어 반응 부재로만 검출 가능.",
+    "grim은 Hyprland 자체 소켓(wayland-N, /data/data/com.termux/lr/에서 동적 발견)을 써야 함 — wayland-omaroid는 Weston 소켓(wlr-screencopy 부재).",
+    "와이어 로그·프로브 타임스탬프는 모두 UTC(기기 KST=UTC+9)."
+  ],
+  "files": ["receipt.json", "latency.json", "stress.json"],
+  "redaction": "세션 토큰·인스턴스 서명·요청 UUID·Tailscale 주소·호스트명 제외(기존 정책). 기기 시리얼은 허용 범위.",
+  "artifacts_local_only": "와이어 로그·프로브 출력·CPU 샘플·PNG 원본은 로컬 보관, 각 json 내 sha256으로 위임(정책 rule 6)."
+}

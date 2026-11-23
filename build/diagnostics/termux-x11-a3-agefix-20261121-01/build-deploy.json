@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "patches": {
+    "aquamarine-shm-buffer-age": {
+      "role": "SHM swapchain next() reports real per-slot age (frameSeq bookkeeping) instead of hardcoded 0",
+      "files": {
+        "src/allocator/Swapchain.cpp": [
+          "de12e96cbe51a135363e6ab19674b2fe995730b7932da4b9c22dfd8d319debb2",
+          "71696f46804cabeee25f513c4f6e0bea8484bfc5a18aed15bcd3ff9ec0027fad"
+        ],
+        "include/aquamarine/allocator/Swapchain.hpp": [
+          "2509a5fcf5109dbce99b1c1c0f5c620a17c9f5f508902e4f5124d4f56feb377b",
+          "3914cc8235e512fb28c9b6dfd6a6e97e0825471ef09497d9ab6043f5243edca9"
+        ]
+      }
+    },
+    "hyprland-shm-readback-skip": {
+      "role": "endRender skips glReadPixels/BGRA resolve when render region is empty",
+      "files": {
+        "src/render/GLRenderer.cpp": [
+          "85d2cb449486117fede446b49f550b04f2f76b320d7a7cc605abba6e4e5afa1a",
+          "db05c3b11f2b24b7e97c417d9ed2ac5369975edef2538d317c02815b2b372107"
+        ]
+      }
+    }
+  },
+  "built_on": "device loopy-omarchy proot container, incremental ninja (aquamarine 16/17 targets, hyprland 21 targets)",
+  "deployed": {
+    "libaquamarine.so.0.15.1": "76ff0b60132176cecd4771aa9f6569f6ad8b017727a19de7dd239d19881eea1e",
+    "Hyprland": "92763f32cade404563de1ecdc7fb7fb740b9dd5cc4bced5945ec0e957d2de5c0",
+    "GIT_COMMIT_HASH": "efb50993780079460b0cbed1363e2166a2de1d9f (rebuilt after first attempt baked 'unknown' — supervisor rejects non-hex instance names)",
+    "backup": "~/ws-aq-logs/backup-20261121-agefix/ (pre-agefix Hyprland, hyprctl, lib, header, SHA256SUMS)"
+  },
+  "repo_formalization": "guarded prepare end-to-end verified: graphics_patches 9, hyprland_patches 7; prepared sources byte-exact with device-built trees"
+}

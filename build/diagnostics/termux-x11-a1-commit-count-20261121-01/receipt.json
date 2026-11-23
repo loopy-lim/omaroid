@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "slug": "termux-x11-a1-commit-count-20261121-01",
+  "device": "HA2H8QSD",
+  "collected_at_kst": "2026-11-21T18:05:00+09:00",
+  "method": "런타임 env 자리 패치(experiments/termux-x11-thread1-profile/device-a1-commit-count.py prepare)로 guest에 WAYLAND_DEBUG=1, native에 WESTON_DEBUG=timeline 주입 후 세션 재시작, sessions/<redacted-token>/hyprland.log를 66.1s 캡처. 측정 후 restore로 원복(라이브 env에서 디버그 변수 부재 확인)",
+  "condition": "idle desktop, screen awake + stayon, 무입력(측정 창 입력 이벤트 11회 전부 스타트업 국면, 안정 구간 1초만 잔여). WAYLAND_DEBUG 오버헤드로 커밋 루프가 느려짐 — 관측 레이트는 하한(비계측 present ~49/s)",
+  "window": {
+    "first": "09:04:53.619704",
+    "last": "09:06:00.028018",
+    "seconds": 66.1
+  },
+  "totals": {
+    "commit": 1967,
+    "attach": 1967,
+    "damage_buffer": 1966,
+    "damage_fullscreen_1920x1280": 1966,
+    "surface_frame_request": 1964,
+    "wl_callback_done": 1969,
+    "input_events": 11
+  },
+  "steady_window": {
+    "seconds": 66,
+    "avg_per_second": {
+      "commit": 29.76,
+      "attach": 29.76,
+      "damage": 29.76,
+      "damage_full": 29.76,
+      "frame_req": 29.73,
+      "cb_done": 29.8,
+      "input": 0.15
+    }
+  },
+  "findings": [
+    "A1 판정: idle 커밋 발신자는 Hyprland(aquamarine Wayland 백엔드)다. wl_surface#3(출력 서피스, wl_pointer.enter 대상)만 커밋하며 초당 ~29.8회(하한) — 커밋/attach/damage/frame 요청이 매초 1:1로 정렬",
+    "wl_callback.done 1969회 ≈ 커밋 수 — 루프 구조는 '프레임 콜백 수신 → 렌더 → 커밋 → frame 재요청'. Weston(X11-backend)이 프레임 콜백을 재공급하는 한 스스로 영속한다(발단 불문 자기유지 루프)",
+    "damage_buffer 1966/1966 전부 (0, 0, 1920, 1280) 풀스크린 — idle임에도 매 프레임 전면 damage. 정적 화면이면 ~0 커밋이 정상이므로 damage 추적이 제출 단(Weston 바인딩)에서 무효",
+    "HYPRLAND_SHM_DAMAGE=1이 런타임에 설정돼 있었다(omarchy_commands.py live 확인) — damage 빌드 env가 활성인데도 와이어상 전면 damage. 내부 렌더 축 절감(36.8%→16.9% 이력)과 제출 축은 별개로 추정",
+    "SHM 버퍼 3개를 스타트업에 1회 생성해 회전(attach+wl_buffer.release, 풀 재생성 없음) — 버퍼 관리 비용 아님",
+    "weston timeline 스코프는 62줄로 사실상 무신호(이 빌드의 x11-backend 타임라인 미지원/미출력) — 발신자 분리는 Hyprland 쪽 로그로 충분"
+  ],
+  "artifacts": {
+    "hyprland-wayland-debug-66s.log": "cef8daec34050d606ea62c2268f9b32308cb69fe8ca71dd6f5cfdafc59bd9686",
+    "weston-timeline.log": "ea707ece1f32ec5fab6e5864329e451aec49f1f40493ba1a0796dc0dd6cf9d12",
+    "per-second.json": "210a93c8939f3ddd98515b41acef434619eb8dd0612fe3bbb5f1d0a839cb7339"
+  },
+  "next": "A3: damage 빌드(hyprland-damage-commit/aquamarine-damage-track)에서 축적 damage가 비면 커밋 자체를 스킵하도록 보강 — 발신 억제의 직접 레버. 보조: 무엇이 매 프레임 전면 damage를 발생시키는지(애니메이션 미수렴 / 소프트웨어 커서 전면 재렌더 / damage 누적 리셋) 하이프릴랜드 소스에서 분리"
+}

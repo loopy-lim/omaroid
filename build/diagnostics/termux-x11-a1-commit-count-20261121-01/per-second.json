@@ -1,0 +1,644 @@
+{
+  "schema": 1,
+  "source": "hyprland-wayland-debug-66s.log",
+  "window": {
+    "first": "09:04:53.619704",
+    "last": "09:06:00.028018"
+  },
+  "perSecond": {
+    "09:04:53": {
+      "commit": 2,
+      "attach": 2,
+      "damage": 1,
+      "damage_full": 1,
+      "frame_req": 1,
+      "cb_done": 1,
+      "input": 1
+    },
+    "09:04:54": {
+      "commit": 38,
+      "attach": 38,
+      "damage": 38,
+      "damage_full": 38,
+      "frame_req": 36,
+      "cb_done": 40,
+      "input": 10
+    },
+    "09:04:55": {
+      "commit": 37,
+      "attach": 37,
+      "damage": 37,
+      "damage_full": 37,
+      "frame_req": 37,
+      "cb_done": 38,
+      "input": 0
+    },
+    "09:04:56": {
+      "commit": 20,
+      "attach": 20,
+      "damage": 20,
+      "damage_full": 20,
+      "frame_req": 20,
+      "cb_done": 20,
+      "input": 0
+    },
+    "09:04:57": {
+      "commit": 44,
+      "attach": 44,
+      "damage": 44,
+      "damage_full": 44,
+      "frame_req": 44,
+      "cb_done": 44,
+      "input": 0
+    },
+    "09:04:58": {
+      "commit": 34,
+      "attach": 34,
+      "damage": 34,
+      "damage_full": 34,
+      "frame_req": 34,
+      "cb_done": 34,
+      "input": 0
+    },
+    "09:04:59": {
+      "commit": 29,
+      "attach": 29,
+      "damage": 29,
+      "damage_full": 29,
+      "frame_req": 29,
+      "cb_done": 28,
+      "input": 0
+    },
+    "09:05:00": {
+      "commit": 30,
+      "attach": 30,
+      "damage": 30,
+      "damage_full": 30,
+      "frame_req": 30,
+      "cb_done": 31,
+      "input": 0
+    },
+    "09:05:01": {
+      "commit": 28,
+      "attach": 28,
+      "damage": 28,
+      "damage_full": 28,
+      "frame_req": 28,
+      "cb_done": 28,
+      "input": 0
+    },
+    "09:05:02": {
+      "commit": 29,
+      "attach": 29,
+      "damage": 29,
+      "damage_full": 29,
+      "frame_req": 29,
+      "cb_done": 29,
+      "input": 0
+    },
+    "09:05:03": {
+      "commit": 28,
+      "attach": 28,
+      "damage": 28,
+      "damage_full": 28,
+      "frame_req": 28,
+      "cb_done": 28,
+      "input": 0
+    },
+    "09:05:04": {
+      "commit": 29,
+      "attach": 29,
+      "damage": 29,
+      "damage_full": 29,
+      "frame_req": 29,
+      "cb_done": 29,
+      "input": 0
+    },
+    "09:05:05": {
+      "commit": 29,
+      "attach": 29,
+      "damage": 29,
+      "damage_full": 29,
+      "frame_req": 29,
+      "cb_done": 29,
+      "input": 0
+    },
+    "09:05:06": {
+      "commit": 30,
+      "attach": 30,
+      "damage": 30,
+      "damage_full": 30,
+      "frame_req": 30,
+      "cb_done": 30,
+      "input": 0
+    },
+    "09:05:07": {
+      "commit": 28,
+      "attach": 28,
+      "damage": 28,
+      "damage_full": 28,
+      "frame_req": 28,
+      "cb_done": 28,
+      "input": 0
+    },
+    "09:05:08": {
+      "commit": 30,
+      "attach": 30,
+      "damage": 30,
+      "damage_full": 30,
+      "frame_req": 30,
+      "cb_done": 30,
+      "input": 0
+    },
+    "09:05:09": {
+      "commit": 29,
+      "attach": 29,
+      "damage": 29,
+      "damage_full": 29,
+      "frame_req": 29,
+      "cb_done": 29,
+      "input": 0
+    },
+    "09:05:10": {
+      "commit": 30,
+      "attach": 30,
+      "damage": 30,
+      "damage_full": 30,
+      "frame_req": 30,
+      "cb_done": 30,
+      "input": 0
+    },
+    "09:05:11": {
+      "commit": 29,
+      "attach": 29,
+      "damage": 29,
+      "damage_full": 29,
+      "frame_req": 29,
+      "cb_done": 29,
+      "input": 0
+    },
+    "09:05:12": {
+      "commit": 30,
+      "attach": 30,
+      "damage": 30,
+      "damage_full": 30,
+      "frame_req": 30,
+      "cb_done": 30,
+      "input": 0
+    },
+    "09:05:13": {
+      "commit": 28,
+      "attach": 28,
+      "damage": 28,
+      "damage_full": 28,
+      "frame_req": 28,
+      "cb_done": 28,
+      "input": 0
+    },
+    "09:05:14": {
+      "commit": 29,
+      "attach": 29,
+      "damage": 29,
+      "damage_full": 29,
+      "frame_req": 29,
+      "cb_done": 28,
+      "input": 0
+    },
+    "09:05:15": {
+      "commit": 29,
+      "attach": 29,
+      "damage": 29,
+      "damage_full": 29,
+      "frame_req": 29,
+      "cb_done": 30,
+      "input": 0
+    },
+    "09:05:16": {
+      "commit": 29,
+      "attach": 29,
+      "damage": 29,
+      "damage_full": 29,
+      "frame_req": 29,
+      "cb_done": 29,
+      "input": 0
+    },
+    "09:05:17": {
+      "commit": 28,
+      "attach": 28,
+      "damage": 28,
+      "damage_full": 28,
+      "frame_req": 28,
+      "cb_done": 28,
+      "input": 0
+    },
+    "09:05:18": {
+      "commit": 28,
+      "attach": 28,
+      "damage": 28,
+      "damage_full": 28,
+      "frame_req": 28,
+      "cb_done": 28,
+      "input": 0
+    },
+    "09:05:19": {
+      "commit": 28,
+      "attach": 28,
+      "damage": 28,
+      "damage_full": 28,
+      "frame_req": 28,
+      "cb_done": 27,
+      "input": 0
+    },
+    "09:05:20": {
+      "commit": 28,
+      "attach": 28,
+      "damage": 28,
+      "damage_full": 28,
+      "frame_req": 28,
+      "cb_done": 29,
+      "input": 0
+    },
+    "09:05:21": {
+      "commit": 28,
+      "attach": 28,
+      "damage": 28,
+      "damage_full": 28,
+      "frame_req": 28,
+      "cb_done": 28,
+      "input": 0
+    },
+    "09:05:22": {
+      "commit": 30,
+      "attach": 30,
+      "damage": 30,
+      "damage_full": 30,
+      "frame_req": 30,
+      "cb_done": 29,
+      "input": 0
+    },
+    "09:05:23": {
+      "commit": 27,
+      "attach": 27,
+      "damage": 27,
+      "damage_full": 27,
+      "frame_req": 27,
+      "cb_done": 28,
+      "input": 0
+    },
+    "09:05:24": {
+      "commit": 30,
+      "attach": 30,
+      "damage": 30,
+      "damage_full": 30,
+      "frame_req": 30,
+      "cb_done": 29,
+      "input": 0
+    },
+    "09:05:25": {
+      "commit": 29,
+      "attach": 29,
+      "damage": 29,
+      "damage_full": 29,
+      "frame_req": 29,
+      "cb_done": 29,
+      "input": 0
+    },
+    "09:05:26": {
+      "commit": 29,
+      "attach": 29,
+      "damage": 29,
+      "damage_full": 29,
+      "frame_req": 29,
+      "cb_done": 29,
+      "input": 0
+    },
+    "09:05:27": {
+      "commit": 42,
+      "attach": 42,
+      "damage": 42,
+      "damage_full": 42,
+      "frame_req": 42,
+      "cb_done": 43,
+      "input": 0
+    },
+    "09:05:28": {
+      "commit": 48,
+      "attach": 48,
+      "damage": 48,
+      "damage_full": 48,
+      "frame_req": 48,
+      "cb_done": 48,
+      "input": 0
+    },
+    "09:05:29": {
+      "commit": 40,
+      "attach": 40,
+      "damage": 40,
+      "damage_full": 40,
+      "frame_req": 40,
+      "cb_done": 40,
+      "input": 0
+    },
+    "09:05:30": {
+      "commit": 30,
+      "attach": 30,
+      "damage": 30,
+      "damage_full": 30,
+      "frame_req": 30,
+      "cb_done": 30,
+      "input": 0
+    },
+    "09:05:31": {
+      "commit": 30,
+      "attach": 30,
+      "damage": 30,
+      "damage_full": 30,
+      "frame_req": 30,
+      "cb_done": 30,
+      "input": 0
+    },
+    "09:05:32": {
+      "commit": 29,
+      "attach": 29,
+      "damage": 29,
+      "damage_full": 29,
+      "frame_req": 29,
+      "cb_done": 29,
+      "input": 0
+    },
+    "09:05:33": {
+      "commit": 28,
+      "attach": 28,
+      "damage": 28,
+      "damage_full": 28,
+      "frame_req": 28,
+      "cb_done": 28,
+      "input": 0
+    },
+    "09:05:34": {
+      "commit": 29,
+      "attach": 29,
+      "damage": 29,
+      "damage_full": 29,
+      "frame_req": 29,
+      "cb_done": 28,
+      "input": 0
+    },
+    "09:05:35": {
+      "commit": 29,
+      "attach": 29,
+      "damage": 29,
+      "damage_full": 29,
+      "frame_req": 29,
+      "cb_done": 29,
+      "input": 0
+    },
+    "09:05:36": {
+      "commit": 28,
+      "attach": 28,
+      "damage": 28,
+      "damage_full": 28,
+      "frame_req": 28,
+      "cb_done": 28,
+      "input": 0
+    },
+    "09:05:37": {
+      "commit": 29,
+      "attach": 29,
+      "damage": 29,
+      "damage_full": 29,
+      "frame_req": 29,
+      "cb_done": 30,
+      "input": 0
+    },
+    "09:05:38": {
+      "commit": 29,
+      "attach": 29,
+      "damage": 29,
+      "damage_full": 29,
+      "frame_req": 29,
+      "cb_done": 28,
+      "input": 0
+    },
+    "09:05:39": {
+      "commit": 28,
+      "attach": 28,
+      "damage": 28,
+      "damage_full": 28,
+      "frame_req": 28,
+      "cb_done": 29,
+      "input": 0
+    },
+    "09:05:40": {
+      "commit": 28,
+      "attach": 28,
+      "damage": 28,
+      "damage_full": 28,
+      "frame_req": 28,
+      "cb_done": 28,
+      "input": 0
+    },
+    "09:05:41": {
+      "commit": 27,
+      "attach": 27,
+      "damage": 27,
+      "damage_full": 27,
+      "frame_req": 27,
+      "cb_done": 27,
+      "input": 0
+    },
+    "09:05:42": {
+      "commit": 28,
+      "attach": 28,
+      "damage": 28,
+      "damage_full": 28,
+      "frame_req": 28,
+      "cb_done": 28,
+      "input": 0
+    },
+    "09:05:43": {
+      "commit": 28,
+      "attach": 28,
+      "damage": 28,
+      "damage_full": 28,
+      "frame_req": 28,
+      "cb_done": 28,
+      "input": 0
+    },
+    "09:05:44": {
+      "commit": 28,
+      "attach": 28,
+      "damage": 28,
+      "damage_full": 28,
+      "frame_req": 28,
+      "cb_done": 28,
+      "input": 0
+    },
+    "09:05:45": {
+      "commit": 28,
+      "attach": 28,
+      "damage": 28,
+      "damage_full": 28,
+      "frame_req": 28,
+      "cb_done": 28,
+      "input": 0
+    },
+    "09:05:46": {
+      "commit": 30,
+      "attach": 30,
+      "damage": 30,
+      "damage_full": 30,
+      "frame_req": 30,
+      "cb_done": 30,
+      "input": 0
+    },
+    "09:05:47": {
+      "commit": 28,
+      "attach": 28,
+      "damage": 28,
+      "damage_full": 28,
+      "frame_req": 28,
+      "cb_done": 27,
+      "input": 0
+    },
+    "09:05:48": {
+      "commit": 29,
+      "attach": 29,
+      "damage": 29,
+      "damage_full": 29,
+      "frame_req": 29,
+      "cb_done": 30,
+      "input": 0
+    },
+    "09:05:49": {
+      "commit": 28,
+      "attach": 28,
+      "damage": 28,
+      "damage_full": 28,
+      "frame_req": 28,
+      "cb_done": 28,
+      "input": 0
+    },
+    "09:05:50": {
+      "commit": 29,
+      "attach": 29,
+      "damage": 29,
+      "damage_full": 29,
+      "frame_req": 29,
+      "cb_done": 29,
+      "input": 0
+    },
+    "09:05:51": {
+      "commit": 27,
+      "attach": 27,
+      "damage": 27,
+      "damage_full": 27,
+      "frame_req": 27,
+      "cb_done": 27,
+      "input": 0
+    },
+    "09:05:52": {
+      "commit": 29,
+      "attach": 29,
+      "damage": 29,
+      "damage_full": 29,
+      "frame_req": 29,
+      "cb_done": 28,
+      "input": 0
+    },
+    "09:05:53": {
+      "commit": 27,
+      "attach": 27,
+      "damage": 27,
+      "damage_full": 27,
+      "frame_req": 27,
+      "cb_done": 27,
+      "input": 0
+    },
+    "09:05:54": {
+      "commit": 29,
+      "attach": 29,
+      "damage": 29,
+      "damage_full": 29,
+      "frame_req": 29,
+      "cb_done": 30,
+      "input": 0
+    },
+    "09:05:55": {
+      "commit": 28,
+      "attach": 28,
+      "damage": 28,
+      "damage_full": 28,
+      "frame_req": 28,
+      "cb_done": 27,
+      "input": 0
+    },
+    "09:05:56": {
+      "commit": 27,
+      "attach": 27,
+      "damage": 27,
+      "damage_full": 27,
+      "frame_req": 27,
+      "cb_done": 28,
+      "input": 0
+    },
+    "09:05:57": {
+      "commit": 29,
+      "attach": 29,
+      "damage": 29,
+      "damage_full": 29,
+      "frame_req": 29,
+      "cb_done": 28,
+      "input": 0
+    },
+    "09:05:58": {
+      "commit": 28,
+      "attach": 28,
+      "damage": 28,
+      "damage_full": 28,
+      "frame_req": 28,
+      "cb_done": 29,
+      "input": 0
+    },
+    "09:05:59": {
+      "commit": 29,
+      "attach": 29,
+      "damage": 29,
+      "damage_full": 29,
+      "frame_req": 29,
+      "cb_done": 29,
+      "input": 0
+    },
+    "09:06:00": {
+      "commit": 1,
+      "attach": 1,
+      "damage": 1,
+      "damage_full": 1,
+      "frame_req": 1,
+      "cb_done": 1,
+      "input": 0
+    }
+  },
+  "totals": {
+    "commit": 1967,
+    "attach": 1967,
+    "damage": 1966,
+    "damage_full": 1966,
+    "frame_req": 1964,
+    "cb_done": 1969,
+    "input": 11
+  },
+  "steadyWindow": {
+    "seconds": 66,
+    "avgPerSecond": {
+      "commit": 29.76,
+      "attach": 29.76,
+      "damage": 29.76,
+      "damage_full": 29.76,
+      "frame_req": 29.73,
+      "cb_done": 29.8,
+      "input": 0.15
+    },
+    "secondsWithInput": 1
+  }
+}
