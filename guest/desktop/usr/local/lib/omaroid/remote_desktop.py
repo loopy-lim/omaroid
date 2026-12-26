@@ -21,7 +21,7 @@ def profile(protocol, host, user='', port=None):
         raise ValueError('RDP 또는 VNC를 선택하세요.')
     if port is None:
         port = 3389 if protocol == 'RDP' else 5900
-    address = ssh.profile(host, 'loopy', port)
+    address = ssh.profile(host, 'omaroid', port)
     if not isinstance(user, str) or len(user) > 256 or user != user.strip() \
             or any(ord(char) < 32 or ord(char) == 127 for char in user):
         raise ValueError('사용자 이름을 확인하세요. DOMAIN\\user와 이메일 이름을 사용할 수 있습니다.')

@@ -146,8 +146,8 @@
       "sha256": "225de1332f15aabc7197a05a1f0150f93363a757801568ec5aedfe25533a8e71"
     },
     "lua/polish.lua": {
-      "bytes": 7429,
-      "sha256": "46cb55664ce1cd58c4a578a981194829d751bf89a8cc3c6ef45fee336279a3d0",
+      "bytes": 7437,
+      "sha256": "fe509721babb2b43eac5e74b619e2cc2ed79ea81c2d9cb7e5d885b8410c73771",
       "sourceSHA256": "57c4ec9289771f04f46e38ea66b362039ccbc5afa736f921cb3dec6c6e04a706"
     }
   },
