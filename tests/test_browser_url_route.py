@@ -347,7 +347,7 @@ class BrowserUrlTransportTests(unittest.TestCase):
                                LOOPY_TEST_RUNNER=str(runner), LOOPY_TEST_RECORD=str(record),
                                LOOPY_TEST_ASSETS=str(ASSETS), LOOPY_TEST_CATALOG=str(catalog),
                                PYTHONDONTWRITEBYTECODE='1')
-            child = subprocess.run(['/bin/bash', str(ASSETS / 'loopy-app-launch'), '--',
+            child = subprocess.run(['/bin/bash', str(ASSETS / 'omaroid-app-launch'), '--',
                                     'gtk-launch', 'chromium.desktop', URL],
                                    env=environment, capture_output=True, timeout=5)
             self.assertEqual(child.stderr, b'', 'The transport fixture crashed')
