@@ -17,7 +17,7 @@ import omarchy_personal_nvim_plugins as plugins
 from processes import identity, run_bounded, same_identity, snapshot
 
 JOURNAL = 'personal-nvim-install.json'
-GUEST_SHA = '176687214ea445d5bc9bfd39740900721c30b2111ee083abd0027e3777573102'
+GUEST_SHA = '6fd8bd8b82e37fd8297e4e9aef56b055b73d08d0c4936075bfd4ae2ff9258873'
 
 
 def guest_source():
