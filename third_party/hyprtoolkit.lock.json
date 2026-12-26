@@ -236,7 +236,7 @@
   "patches": [
     {
       "metadata_file": "native/omarchy/patches/hyprtoolkit-shm.json",
-      "metadata_sha256": "873a285c840ac99c1563f02153a1814d3babf240e2c14e5086ed4d0fd9a6e47f",
+      "metadata_sha256": "5930dbaf4fa19ffdc530c31a987151e4e7b94f34e07678f5de98ec8ec8919475",
       "patch": "native/omarchy/patches/hyprtoolkit-shm.patch",
       "patch_sha256": "3158458aa8435b385439ccdbeb1bf644bc9679499eb179911ab114055e2afec6"
     }

@@ -218,8 +218,12 @@ def _validate(root, candidate):
                 or built.get('bytes') != item['binary_bytes']):
             raise ValueError('Delivered candidate differs from the actual ARM build')
         patches = source.get('patches'); baseline = lock.get(patch_key)
-        if (not isinstance(baseline, list) or not baseline or not isinstance(patches, list)
-                or len(patches) != len(baseline) + 1 or patches[:-1] != baseline):
+        if not isinstance(baseline, list) or not baseline or not isinstance(patches, list):
+            raise ValueError('Candidate requires the exact canonical patch chain and one refresh patch')
+        refresh = f'native/omarchy/patches/{component.lower()}-parent-refresh.patch'
+        matches = [p for p in patches if isinstance(p, dict) and p.get('patch') == refresh]
+        if (len(matches) != 1 or matches[0].get('metadata_file') != refresh.removesuffix('.patch') + '.json'
+                or (patches != baseline and patches != baseline + matches)):
             raise ValueError('Candidate requires the exact canonical patch chain and one refresh patch')
         postimages = {}
         for patch in patches:

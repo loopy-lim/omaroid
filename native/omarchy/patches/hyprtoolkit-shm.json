@@ -1,7 +1,7 @@
 {
   "added_files": {
-    "src/renderer/gl/OmaroidShmReadback.cpp": "918439c6e9a5a739cac8379d74195532d12077f304d178b54124f0947e80470d",
-    "src/renderer/gl/OmaroidShmReadback.hpp": "4f481b475b48a2cdd599ea5cf9f30bba13c929471f10087575f24560ce409ab7"
+    "src/renderer/gl/OmaroidShmReadback.cpp": "d50180bb7e1d427f1d70d4a5466d2f77cc56a8d26218acf1a8ecc3f54ae358c4",
+    "src/renderer/gl/OmaroidShmReadback.hpp": "bf58c5df8ddb6c88449007194c3b545d9f8ba06b048877359c5c60dcfdf31563"
   },
   "files": {
     "src/core/platforms/WaylandPlatform.cpp": {
@@ -13,7 +13,7 @@
       "preimage_sha256": "337658b00fae7eee50d499e6a2595a7a73535b50e8a7b2be8da4a682ab4b8665"
     },
     "src/renderer/gl/OpenGL.cpp": {
-      "patched_sha256": "c806be53043c56ae7c3fcb0d37412feaeb164b68eb404ebf4a961da5185bda67",
+      "patched_sha256": "d4af5ed0e11e6449c7a5f8ef7dc54bef59d11c07ebd90e421699aa6204eae18b",
       "preimage_sha256": "0a275365d56f45d78ea743ea26f84a2aff5204c043063305acd96061d392ec60"
     },
     "src/renderer/gl/OpenGL.hpp": {
