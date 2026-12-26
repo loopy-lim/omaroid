@@ -18,14 +18,13 @@ SOURCE = REPO / 'tools/package_termux_omarchy_setup.py'
 CATALOG = REPO / 'third_party/termux-omarchy-setup-20261009-08.lock.json'
 FROZEN_ARCHIVE = REPO / 'build/deliverables/Omaroid-Termux-native-setup-20261009-08.tar.gz'
 FROZEN_ARCHIVE_SHA = '3065a167a117607f561c87ff0e005096d11000bc5afa4530f90551dd4e28d388'
-ADVANCED_RUNTIME_SOURCES = ('omarchy_install.py', 'omarchy_resources.py', 'omarchy_runtime.py', 'processes.py')
+ADVANCED_RUNTIME_SOURCES = ('omarchy_boot.py', 'omarchy_commands.py', 'omarchy_install.py',
+                            'omarchy_resources.py', 'omarchy_runtime.py', 'processes.py')
 
 
 class PackagingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        # These four sources advanced after setup08. Cache only their approved small members,
-        # so historical packaging tests do not silently become tests of a new runtime bundle.
         catalog = json.loads(CATALOG.read_bytes())
         digest = hashlib.sha256()
         with FROZEN_ARCHIVE.open('rb') as stream:

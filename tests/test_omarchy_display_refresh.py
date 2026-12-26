@@ -14,6 +14,7 @@ class DisplayRefreshTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             runtime = types.SimpleNamespace(root=root, prefix=root/'prefix', short=root/'run', host=root/'host', env={})
+            runtime.short.mkdir(mode=0o700)
             for cadence in (None, 120000, 90000):
                 if cadence:
                     (root/'display-refresh.json').write_text(json.dumps({'schema':1, 'refreshMhz':cadence}))
@@ -28,6 +29,7 @@ class DisplayRefreshTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             runtime = types.SimpleNamespace(root=root, prefix=root/'prefix', short=root/'run', host=root/'host', env={})
+            runtime.short.mkdir(mode=0o700)
             (root/'display-refresh.json').write_text(json.dumps({'schema': 1, 'refreshMhz': 60000}))
             with patch.object(commands, 'selection', return_value=None):
                 rows = commands.commands(runtime, {'display': ':1', 'token': 'fixture', 'requestedRefreshMhz': 120000})
