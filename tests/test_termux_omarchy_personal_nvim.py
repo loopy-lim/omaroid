@@ -10,6 +10,11 @@ import sys
 import tempfile
 import unittest
 
+if __package__:
+    from .test_termux_omarchy_nvim_tools import InstallerHome
+else:
+    from test_termux_omarchy_nvim_tools import InstallerHome
+
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'termux/omarchy_personal_nvim_guest.py'
 PAYLOAD = ROOT / 'termux/nvim'
@@ -163,23 +168,15 @@ print("CONFIG_OPTIONS_READY")
         self.assertIn('CONFIG_OPTIONS_READY', result.stdout + result.stderr)
 
 
-
-
-class PersonalNvimInstallerTests(unittest.TestCase):
+class PersonalNvimInstallerTests(InstallerHome, unittest.TestCase):
     def setUp(self):
         from unittest import mock
-        import test_termux_omarchy_nvim_tools as existing
-        self.fixture = existing.NeovimInstallerTests()
-        self.fixture.setUp(); self.addCleanup(self.fixture.doCleanups)
-        source = SOURCE.with_name('omarchy_personal_nvim_install.py')
-        self.assertTrue(source.is_file(), 'personal Nvim native installer is missing')
-        spec = importlib.util.spec_from_file_location('personal_nvim_install_test', source)
-        self.host = importlib.util.module_from_spec(spec); spec.loader.exec_module(self.host)
-        self.home, self.prefix, self.managed, self.rootfs = (getattr(self.fixture, k)
-            for k in ('home', 'prefix', 'managed', 'rootfs'))
+        self.temp = tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name).resolve()
+        self.prepare_home(SOURCE.with_name('omarchy_personal_nvim_install.py'))
         shutil.rmtree(self.rootfs / 'home/omarchy/.config/nvim')
-        self.fixture.preserved = [p for p in self.fixture.preserved if '.config/nvim/' not in str(p)]
-        self.fixture.before = {str(p): self.fixture.before[str(p)] for p in self.fixture.preserved}
+        self.preserved = [p for p in self.preserved if '.config/nvim/' not in str(p)]
+        self.before = {str(p): self.before[str(p)] for p in self.preserved}
         self.calls = []
         def transport(argv, **kwargs):
             self.calls.append((argv, kwargs['env']))
@@ -196,13 +193,13 @@ class PersonalNvimInstallerTests(unittest.TestCase):
         self.assertEqual(row['configState'], 'absent'); self.assertFalse(row['configWrites'])
         self.assertEqual(sorted(str(p.relative_to(self.rootfs)) for p in self.rootfs.rglob('*')), before)
         self.assertFalse((self.managed / self.host.JOURNAL).exists()); self.assertFalse(self.calls)
-        self.fixture.assert_preserved()
+        self.assert_preserved()
 
     def test_native_install_guards_runtime_and_uses_separate_journal(self):
         row = self.host.install(PAYLOAD, self.home, self.prefix)
         self.assertEqual(row['phase'], 'INSTALLED'); self.assertTrue(row['configWrites'])
         self.assertTrue((self.rootfs / 'home/omarchy/.config/nvim/init.lua').is_file())
-        self.fixture.assert_preserved()
+        self.assert_preserved()
         for args, env in self.calls:
             self.assertEqual(env['PD_PROOT_BIN'], str(self.managed / 'proot-guard/proot'))
             self.assertIn('PROOT_EXITKILL=1', args); self.assertIn('TMPDIR=/tmp', args)
@@ -214,22 +211,22 @@ class PersonalNvimInstallerTests(unittest.TestCase):
     def test_native_full_install_writes_only_reviewed_source_plugins_and_config(self):
         directory = ROOT / 'build/diagnostics/termux-omarchy-personal-nvim-plugin-payload-20261009-01'
         old = self.rootfs / 'home/omarchy/.local/share/nvim/lazy/personal.lua'
-        old.unlink(); old.parent.rmdir(); self.fixture.preserved.remove(old); self.fixture.before.pop(str(old))
+        old.unlink(); old.parent.rmdir(); self.preserved.remove(old); self.before.pop(str(old))
         row = self.host.install(PAYLOAD, self.home, self.prefix, plugin_directory=directory)
         self.assertEqual(row['phase'], 'INSTALLED'); self.assertEqual(row['missingPlugins'], 0)
         self.assertEqual(row['pluginResult']['plugins'], 81)
         self.assertTrue(row['pluginResult']['pluginWrites'])
         self.assertFalse(row['pluginResult']['networkRequested']); self.assertFalse(row['pluginResult']['buildScriptsRun'])
-        self.fixture.assert_preserved()
+        self.assert_preserved()
 
     def test_ready_session_install_keeps_all_runtime_identities_and_rejects_nvim(self):
         from unittest import mock
         records = [{'pid': 200 + i, 'ppid': 1, 'pgid': 200 + i, 'uid': os.getuid(),
                     'tty_nr': 0, 'starttime': str(800 + i), 'command': ['/usr/bin/runtime-' + str(i)]}
                    for i in range(5)]
-        state = dict(self.fixture.state, phase='ready', terminationConfirmed=False, processes=records[:4],
+        state = dict(self.state, phase='ready', terminationConfirmed=False, processes=records[:4],
                      hyprland=records[4], token='public-session', display=':20')
-        self.fixture.write(self.managed / 'runtime-state.json', json.dumps(state).encode())
+        self.write(self.managed / 'runtime-state.json', json.dumps(state).encode())
         before = (self.managed / 'runtime-state.json').read_bytes()
         with mock.patch.object(self.host, 'identity', create=True, side_effect=lambda pid, **kwargs: records[pid - 200]), \
              mock.patch.object(self.host, 'snapshot', create=True, return_value={r['pid']: r for r in records}):
@@ -251,8 +248,8 @@ class PersonalNvimInstallerTests(unittest.TestCase):
 
 
     def test_native_running_runtime_refuses_before_stage_and_guest(self):
-        state = dict(self.fixture.state, phase='ready', terminationConfirmed=False)
-        self.fixture.write(self.managed / 'runtime-state.json', json.dumps(state).encode())
+        state = dict(self.state, phase='ready', terminationConfirmed=False)
+        self.write(self.managed / 'runtime-state.json', json.dumps(state).encode())
         before = list((self.rootfs / 'opt').iterdir()) if (self.rootfs / 'opt').exists() else []
         with self.assertRaisesRegex(ValueError, 'personal-nvim-runtime-active'):
             self.host.install(PAYLOAD, self.home, self.prefix)
@@ -260,7 +257,7 @@ class PersonalNvimInstallerTests(unittest.TestCase):
         self.assertEqual(list((self.rootfs / 'opt').iterdir()) if (self.rootfs / 'opt').exists() else [], before)
 
     def test_native_existing_user_config_is_preserved_and_recorded(self):
-        path = self.rootfs / 'home/omarchy/.config/nvim/init.lua'; self.fixture.write(path, b'-- user config\n')
+        path = self.rootfs / 'home/omarchy/.config/nvim/init.lua'; self.write(path, b'-- user config\n')
         row = self.host.install(PAYLOAD, self.home, self.prefix)
         self.assertEqual(row['phase'], 'PRESERVED'); self.assertFalse(row['configWrites'])
         self.assertEqual(path.read_bytes(), b'-- user config\n')
