@@ -14,6 +14,7 @@ import uuid
 
 SOURCE_SHA = 'c52b358f4c70e24e6f289fd5920b655fa1d4dbb08c8979d3626f0b9a295222e0'
 TABLET_SOURCE_SHA = '772b47ffae39dae1f6c44b713da7110ec528d39bc63508ef9da682ad0d6b60b6'
+PRESENTATION_SOURCE_SHA = '562fedd2fac7796bf266b0202fb3f427147bdefa3a5aeb3ab52ee170c0a104ba'
 PREVIOUS_SOURCE_SHA = '31a869ff6f6d3a64beb94d9348f074a6ba4ec2ed3f0c803c6f03a53983e91182'
 JOURNAL = 'terminal-command-update.json'
 NOFOLLOW = os.O_NOFOLLOW | os.O_CLOEXEC
@@ -76,17 +77,19 @@ def save_record(launcher, fd, row, previous):
 
 
 def binding(checked, predecessor):
-    require(predecessor in (PREVIOUS_SOURCE_SHA, TABLET_SOURCE_SHA), 'terminal-command-exists')
+    require(predecessor in (PREVIOUS_SOURCE_SHA, TABLET_SOURCE_SHA, PRESENTATION_SOURCE_SHA),
+            'terminal-command-exists')
     return dict(schema=1, uid=checked['uid'], root=checked['rootIdentity'], prefix=checked['prefix'],
                 previousLauncherSHA256=predecessor, launcherSHA256=SOURCE_SHA)
 
 
 def verify_migration(launcher, root, checked, row, after):
     predecessor = row.get('previousLauncherSHA256')
+    recorded = row.get('original')
     require(all(row.get(key) == value for key, value in binding(checked, predecessor).items())
             and row.get('phase') == 'INSTALLED' and row.get('after') == after
-            and row.get('original', {}).get('sha256') == predecessor
-            and row.get('original', {}).get('mode') == 0o700, 'terminal-update-uncertain')
+            and isinstance(recorded, dict) and recorded.get('sha256') == predecessor
+            and recorded.get('mode') == 0o700, 'terminal-update-uncertain')
     name = row.get('backupDirectory', '')
     require(isinstance(name, str) and re.fullmatch(r'\.terminal-command-backup-[0-9a-f]{32}', name),
             'terminal-update-backup')
@@ -105,6 +108,7 @@ def verify_migration(launcher, root, checked, row, after):
 def migrate(launcher, checked, fd, root, original, before, data, home, prefix, prior_journal=None):
     locks, saved = [], None
     predecessor = hashlib.sha256(original).hexdigest()
+    require(predecessor != PRESENTATION_SOURCE_SHA or prior_journal is None, 'terminal-command-exists')
     row = dict(binding(checked, predecessor), phase='BACKUP', original=dict(fingerprint=before,
         sha256=predecessor, mode=0o700), backupDirectory='.terminal-command-backup-' + uuid.uuid4().hex)
     temporary = '.omaroid-' + uuid.uuid4().hex
