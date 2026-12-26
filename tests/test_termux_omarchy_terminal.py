@@ -11,6 +11,11 @@ import tempfile
 import unittest
 from unittest import mock
 
+if __package__:
+    from .termux_links import hardlink_case
+else:
+    from termux_links import hardlink_case
+
 REPO = Path(__file__).resolve().parents[1]
 SOURCE = REPO / 'termux/omarchy_terminal.py'
 INSTALLER = REPO / 'termux/omarchy_terminal_install.py'
@@ -130,7 +135,10 @@ class TerminalCommandTests(unittest.TestCase):
         self.command.write_bytes(b'public personal command'); self.command.chmod(0o700)
         self.rejected(); self.command.unlink()
         self.command.symlink_to(self.source); self.rejected(); self.command.unlink()
-        os.link(self.source, self.command); self.rejected(); self.command.unlink()
+        self.source.chmod(0o700)
+        with hardlink_case(self.source, self.command):
+            self.rejected()
+        self.command.unlink()
         self.command.write_bytes(SOURCE.read_bytes()); self.command.chmod(0o600)
         self.rejected()
 
@@ -287,6 +295,32 @@ class TerminalCommandTests(unittest.TestCase):
         self.assertEqual(self.command.read_bytes(), SOURCE.read_bytes())
         self.assertEqual(self.install()['status'], 'unchanged')
         backup.write_bytes((REPO / 'tests/fixtures/omarchy-terminal-31a869ff.py').read_bytes())
+        self.rejected()
+
+    def test_presentation_launcher_requires_exact_bytes_and_no_prior_journal(self):
+        original = SOURCE.read_bytes().replace(self.launcher.RUNTIME_SHA['omarchy_commands.py'].encode(),
+            b'b2a8c79d597a6af506bd5be7f3f502d8bb1182303035fa18383eb9bdc2a61671')
+        self.assertEqual(hashlib.sha256(original).hexdigest(),
+                         '562fedd2fac7796bf266b0202fb3f427147bdefa3a5aeb3ab52ee170c0a104ba')
+        self.command.write_bytes(original + b'\n'); self.command.chmod(0o700)
+        self.rejected()
+        self.command.write_bytes(original)
+        result = self.install()
+        self.assertEqual(result['status'], 'updated')
+        self.assertEqual((self.root / result['backupDirectory'] / 'omaroid').read_bytes(), original)
+        self.assertEqual(self.command.read_bytes(), SOURCE.read_bytes())
+        before = snapshot(self.path)
+        self.assertEqual(self.install()['status'], 'unchanged')
+        self.assertEqual(snapshot(self.path), before)
+        self.command.write_bytes(original)
+        self.rejected()
+
+    def test_replay_refuses_null_original_launcher_record(self):
+        self.migration_fixture()
+        self.install()
+        path = self.root / 'terminal-command-update.json'
+        row = json.loads(path.read_bytes())
+        path.write_text(json.dumps(dict(row, original=None)))
         self.rejected()
 
     def test_command_migration_failure_keeps_backup_and_unknown_journal(self):
