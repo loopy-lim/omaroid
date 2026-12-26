@@ -3,12 +3,12 @@
     "start/src/helpers/OmaroidGpuRecovery.hpp": "native/omarchy/watchdog/OmaroidGpuRecovery.hpp"
   },
   "added_files": {
-    "start/src/helpers/OmaroidGpuRecovery.hpp": "412edb3973852747ffa9de596a562697989d9dbe61c999ea0451731984f5acaf"
+    "start/src/helpers/OmaroidGpuRecovery.hpp": "9e319cdf309c27df9b0dd755fa252cdc4fa8999b9c8d7fc88e2486b887787873"
   },
   "build_inputs": [],
   "files": {
     "start/src/main.cpp": {
-      "patched_sha256": "4c564843d86aa391ff366fe2a022dacca6b5be12435cc27b86a37a240c0d13e6",
+      "patched_sha256": "64d80e8d1607b6e4bffc84e1a002d9ea74f09c8469506d39c110c17817783e1f",
       "preimage_sha256": "75dc77407571bb668cee6b9f137b8d2162adfa75081efe794d8c7fafea8a873b"
     }
   },

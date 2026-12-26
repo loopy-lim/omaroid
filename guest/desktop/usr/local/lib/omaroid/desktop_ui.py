@@ -19,10 +19,14 @@ TOKEN = re.compile(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
 COMPONENT = re.compile(r"[A-Za-z][A-Za-z0-9_.]*/[A-Za-z0-9_.$]+")
 HOME = Path.home()
 IPC = Path("/run/omaroid")
-THEMES = Path("/usr/share/loopy/themes.json")
+SHARE = Path("/usr/share/omaroid")
+CONFIG = Path(".config/omaroid")
+THEMES = SHARE / "themes.json"
 APPLICATIONS = Path("/usr/share/applications")
-DEFAULTS = Path("/usr/share/loopy/defaults")
+DEFAULTS = SHARE / "defaults"
 PREVIOUS_SWAY_DEFAULTS = {
+    "c25fc2b09c397bac33071b77b4fcbbfb4b4fbba0c670acda99712f2c8aa7f713",
+    "e2a87d95f3f454fc0d70873c489513886789c9d73b21013cd82aaea9fa319b71",
     "a58e6a8dc2416e6a0ea176b80bd395832b38710972478f9d4ab5dee9d7756fbe",
     "0eef5f18310f00f6d032b49a7fe5fc8ac4cb9fad04e1ca0ab75680389481cb52",
     "b316cdca98255db5507762138a135c473ec3f02272fffa59014748a962fa634a",
@@ -59,7 +63,7 @@ def atomic_write(path, data):
 
 
 def initialize_defaults(home=HOME, defaults=DEFAULTS, previous=PREVIOUS_SWAY_DEFAULTS):
-    """Upgrade only a known shipped Sway default; never overwrite user edits."""
+    """Upgrade only known shipped defaults; never overwrite user edits."""
     home, defaults = Path(home), Path(defaults)
     import shell_profile
     shell_profile.install(home)
@@ -75,6 +79,12 @@ def initialize_defaults(home=HOME, defaults=DEFAULTS, previous=PREVIOUS_SWAY_DEF
             config.parent.mkdir(parents=True, exist_ok=True)
             with config.open("xb") as target:
                 target.write(new_config)
+    gtk = home / ".config/gtk-3.0/gtk.css"
+    if not any(parent.is_symlink() for parent in gtk.parents) and not gtk.is_symlink() \
+            and gtk.is_file() and gtk.stat().st_size <= 16384:
+        css = gtk.read_bytes()
+        if hashlib.sha256(css).hexdigest() == "0ce27a76b349f529fd683ebb1546399066a414670178585daf83fd403340f82b":
+            atomic_write(gtk, css.replace(b"../loopy/gtk.css", b"../omaroid/gtk.css"))
     foot, foot_default = home / ".config/foot/foot.ini", defaults / "foot/foot.ini"
     if foot_default.is_file() and not foot_default.is_symlink() and foot_default.stat().st_size <= 16384 \
             and foot.is_file() and not foot.is_symlink() and foot.stat().st_size <= 16384 \
@@ -145,7 +155,7 @@ def apply_theme(name, home, themes):
     palette = themes[name]
     if set(palette) != set(COLOR_ROLES) or not all(re.fullmatch("[0-9a-fA-F]{6}", c) for c in palette.values()):
         raise ValueError("Invalid desktop theme tokens")
-    home, generated = Path(home), Path(home) / ".config/loopy"
+    home, generated = Path(home), Path(home) / CONFIG
     theme = "\n".join(f"set ${role} #{palette[role]}" for role in COLOR_ROLES) + "\n"
     atomic_write(generated / "theme", theme.encode())
     foot = configparser.ConfigParser(interpolation=None)
@@ -185,7 +195,7 @@ def apply_theme(name, home, themes):
 
 def read_preferences(home=HOME):
     try:
-        path = Path(home) / ".config/omaroid/preferences.json"
+        path = Path(home) / CONFIG / "preferences.json"
         if path.is_symlink() or path.stat().st_size > 4096:
             raise ValueError("Invalid desktop preferences file")
         preferences = json.loads(path.read_text())
@@ -198,7 +208,7 @@ def set_modifier(name, home=HOME):
     modifiers = {"CTRL_ALT": "Ctrl+Mod1", "META": "Mod4", "ALT": "Mod1"}
     if name not in modifiers:
         raise ValueError("Unknown desktop modifier")
-    generated = Path(home) / ".config/loopy"
+    generated = Path(home) / CONFIG
     preferences = read_preferences(home)
     preferences["modifier"] = name
     atomic_write(generated / "modifier", ("set $mod " + modifiers[name] + "\n").encode())
@@ -241,7 +251,7 @@ def application_command(app, home=HOME):
                 "cli-files": ["yazi", folder], "monitor": ["btop"]}
     if app not in commands:
         raise ValueError("Unknown Linux application")
-    return ["foot", "--config", str(Path(home) / ".config/omaroid/foot.ini"), "-a", "loopy-" + app] + commands[app]
+    return ["foot", "--config", str(Path(home) / CONFIG / "foot.ini"), "-a", "loopy-" + app] + commands[app]
 
 
 def installed_applications(directory=APPLICATIONS, bin_directory=Path("/usr/bin")):

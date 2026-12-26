@@ -8,6 +8,7 @@ from pathlib import Path
 import pty
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -117,7 +118,11 @@ class PersonalProfileTests(unittest.TestCase):
             (self.bundle / name).write_bytes((REPO / 'termux/profile' / name).read_bytes())
         self.install()
         repository = self.home / 'public-repo'; repository.mkdir()
-        env = dict(HOME=str(self.home), ZDOTDIR=str(self.home), PATH='/usr/bin:/bin',
+        tools = self.home / 'bin'
+        tools.mkdir()
+        for name in ('git', 'mkdir', 'mv', 'rm', 'uname'):
+            (tools / name).symlink_to(shutil.which(name))
+        env = dict(HOME=str(self.home), ZDOTDIR=str(self.home), PATH=str(tools),
                    TERM='xterm-256color', GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL='/dev/null')
         subprocess.run(['/usr/bin/git', 'init', '-q', str(repository)], env=env, check=True,
                        capture_output=True, timeout=5)
@@ -142,7 +147,8 @@ class PersonalProfileTests(unittest.TestCase):
             self.install()
         except ValueError:
             self.fail('The reviewed Omarchy XDG tmux config must load the personal override')
-        with tempfile.TemporaryDirectory(prefix='omarchy-tmux-', dir='/private/tmp') as folder:
+        tmp = '/private/tmp' if sys.platform == 'darwin' else '/tmp'
+        with tempfile.TemporaryDirectory(prefix='omarchy-tmux-', dir=tmp) as folder:
             sock = str(Path(folder) / 's')
             env = dict(os.environ, HOME=str(self.home), TERM='xterm-256color',
                        XDG_CONFIG_HOME=str(self.home / '.config'))

@@ -3,8 +3,8 @@
   "patch_sha256": "1fd137e48eeca3a0df13946bb81ad6b4ed487e6c2de904156049b74f148a412e",
   "files": {
     "src/output/Monitor.cpp": {
-      "preimage_sha256": "c90e62f60df38012ddaa42370ef88224961c5f0d515fbeb6ea97f332f4e294f9",
-      "patched_sha256": "c94931185fe7951dc231f1a115a5029452ed9a7ce48c5a5f2988701fef5c70ba"
+      "preimage_sha256": "8e5d2fa2ab3450e7faad1b2f3f68d5715e301e0c85a78ada331f47c145c279ce",
+      "patched_sha256": "fa91ee7dfe679e968d4bdd542b53a6653809945f7a68646fa0129624ef72c961"
     }
   },
   "added_files": {},

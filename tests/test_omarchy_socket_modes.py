@@ -21,7 +21,8 @@ class RuntimeSocketModesTests(unittest.TestCase):
         self.addCleanup(sys.path.remove, str(REPO / 'termux'))
         spec = importlib.util.spec_from_file_location('socket_mode_resources', REPO / 'termux/omarchy_resources.py')
         self.module = importlib.util.module_from_spec(spec); spec.loader.exec_module(self.module)
-        self.temp = tempfile.TemporaryDirectory(prefix='os-', dir='/private/tmp')
+        tmp = '/private/tmp' if sys.platform == 'darwin' else '/tmp'
+        self.temp = tempfile.TemporaryDirectory(prefix='os-', dir=tmp)
         self.addCleanup(self.temp.cleanup)
         self.short = Path(self.temp.name).resolve()
         (self.short / 'owner.json').write_text('{}')
