@@ -272,6 +272,23 @@ class TerminalCommandTests(unittest.TestCase):
         self.assertEqual(self.install()['status'], 'unchanged')
         self.assertEqual(snapshot(self.path), before)
 
+    def test_scale_update_retains_exact_tablet_launcher_and_checks_its_backup(self):
+        original = SOURCE.read_bytes().replace(self.launcher.RUNTIME_SHA['omarchy_commands.py'].encode(),
+            b'4dcab485a89d97a7679afaeee210ff6f1d62e586d8c3db5b8d9c72fc4ec35151')
+        self.assertEqual(hashlib.sha256(original).hexdigest(),
+                         '772b47ffae39dae1f6c44b713da7110ec528d39bc63508ef9da682ad0d6b60b6')
+        self.command.write_bytes(original); self.command.chmod(0o700)
+        result = self.install()
+        self.assertEqual(result['status'], 'updated')
+        row = json.loads((self.root / 'terminal-command-update.json').read_bytes())
+        self.assertEqual(row['previousLauncherSHA256'], hashlib.sha256(original).hexdigest())
+        backup = self.root / row['backupDirectory'] / 'omaroid'
+        self.assertEqual(backup.read_bytes(), original)
+        self.assertEqual(self.command.read_bytes(), SOURCE.read_bytes())
+        self.assertEqual(self.install()['status'], 'unchanged')
+        backup.write_bytes((REPO / 'tests/fixtures/omarchy-terminal-31a869ff.py').read_bytes())
+        self.rejected()
+
     def test_command_migration_failure_keeps_backup_and_unknown_journal(self):
         self.migration_fixture(); replace = os.replace
         def interrupted(source, destination, **kwargs):

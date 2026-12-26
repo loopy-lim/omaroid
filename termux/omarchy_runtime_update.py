@@ -95,6 +95,13 @@ FREEZE_RUNTIME_SHA = {
     'omarchy_android_client.py': 'e0daa3e8cb5114403641ee6e23087b41655c6ecf9365247f21d84313a0d17cd0',
 }
 TABLET_SCOPE = frozenset(('omarchy_commands.py', 'omarchy_boot.py', 'processes.py'))
+SCALE_JOURNAL = 'runtime-update-scale.json'
+TABLET_RUNTIME_SHA = {
+    **FREEZE_RUNTIME_SHA,
+    'omarchy_commands.py': '4dcab485a89d97a7679afaeee210ff6f1d62e586d8c3db5b8d9c72fc4ec35151',
+    'processes.py': 'cb5ad9c6cafecf96c3fab666efc70accc16831f3c7da25dd3f16870f6a9f9131',
+    'omarchy_boot.py': '754b33f660546726c72c34490dc0f62c35ef9079c7af8ea5ef2d27c749742193',
+}
 # Generation the reviewed resources update installed (its deliverable install map).
 RESOURCES_RUNTIME_SHA = {
     'omarchy_proot.py': '4240de2a165af00be564f449c047a0e46614f4e9f4e1943756aa5d20f6e4d03a',
@@ -319,13 +326,24 @@ def read_history(fd, installed, guarded_pins, tmpdir_pins, inventory_pins):
                     if name not in (FREEZE_JOURNAL, TABLET_JOURNAL) and value[0] is not None},
                 'runtime-update-uncertain')
     if originals[TABLET_JOURNAL][0] is not None:
-        require(completed_record(tenth, installed, base.RUNTIME_SHA)
+        prior = {name: value[0]['sha256'] for name, value in originals.items()
+                 if name != TABLET_JOURNAL and value[0] is not None}
+        require(any(completed_record(tenth, installed, pins) for pins in (TABLET_RUNTIME_SHA, base.RUNTIME_SHA))
                 and tenth.get('previous_runtime_files') == FREEZE_RUNTIME_SHA
-                and completed_record(ninth, installed, FREEZE_RUNTIME_SHA)
-                and tenth.get('previousJournals') == {name: value[0]['sha256']
-                    for name, value in originals.items() if name != TABLET_JOURNAL and value[0] is not None},
-                'runtime-update-uncertain')
-    return first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, originals
+                and (not prior or completed_record(ninth, installed, FREEZE_RUNTIME_SHA))
+                and tenth.get('previousJournals') == prior, 'runtime-update-uncertain')
+    scale = None
+    before, data = read(fd, SCALE_JOURNAL, 16384)
+    if before is not None:
+        scale = json.loads(data)
+        prior = {name: value[0]['sha256'] for name, value in originals.items() if value[0] is not None}
+        require(completed_record(scale, installed, base.RUNTIME_SHA)
+                and scale.get('previous_runtime_files') == TABLET_RUNTIME_SHA
+                and scale.get('applied') == ['omarchy_commands.py']
+                and (not prior or completed_record(tenth, installed, TABLET_RUNTIME_SHA))
+                and scale.get('previousJournals') == prior, 'runtime-update-uncertain')
+    originals[SCALE_JOURNAL] = before, data
+    return first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, scale, originals
 
 
 def history_unchanged(fd, history):
@@ -362,17 +380,26 @@ def update(sources, home, prefix):
                 and installed.get('bundle_sha256') == base.OUTER_SHA, 'runtime-update-install-identity')
         state = stopped(fd, installed['root'])
         context(fd, root, prefix, installed, state)
-        first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, journal_originals = read_history(
+        first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, scale, journal_originals = read_history(
             fd, installed, guarded_pins, tmpdir_pins, inventory_pins)
         current = targets(fd)
+        latest = scale or tenth or ninth or eighth or seventh or sixth or fifth or fourth or third or second or first
         if installed.get('runtime_files') == base.RUNTIME_SHA and matches(current, base.RUNTIME_SHA):
-            latest = tenth or ninth or eighth or seventh or sixth or fifth or fourth or third or second or first
             require(latest is None or latest['runtime_files'] == base.RUNTIME_SHA,
                     'runtime-update-incomplete-history')
             return latest or dict(schema=1, phase='INSTALLED', uid=os.getuid(), root=installed['root'],
                                             runtime_files=dict(base.RUNTIME_SHA), backupDirectory=None)
-        require(tenth is None, 'runtime-update-installed-changed')
-        if installed.get('runtime_files') == FREEZE_RUNTIME_SHA and matches(current, FREEZE_RUNTIME_SHA):
+        require(scale is None, 'runtime-update-installed-changed')
+        if installed.get('runtime_files') == TABLET_RUNTIME_SHA and matches(current, TABLET_RUNTIME_SHA):
+            require(set(base.RUNTIME_SHA) == set(TABLET_RUNTIME_SHA) and
+                    {name for name in base.RUNTIME_SHA if base.RUNTIME_SHA[name] != TABLET_RUNTIME_SHA[name]}
+                    == {'omarchy_commands.py'}, 'runtime-update-scale-scope')
+            require(latest is None or completed_record(tenth, installed, TABLET_RUNTIME_SHA),
+                    'runtime-update-original-mismatch')
+            journal, previous_pins = SCALE_JOURNAL, TABLET_RUNTIME_SHA
+        elif tenth is not None:
+            raise ValueError('runtime-update-installed-changed')
+        elif installed.get('runtime_files') == FREEZE_RUNTIME_SHA and matches(current, FREEZE_RUNTIME_SHA):
             require({name for name in base.RUNTIME_SHA if base.RUNTIME_SHA[name] != FREEZE_RUNTIME_SHA.get(name)}
                     == TABLET_SCOPE, 'runtime-update-tablet-scope')
             require(ninth is None or completed_record(ninth, installed, FREEZE_RUNTIME_SHA), 'runtime-update-original-mismatch')
@@ -436,7 +463,7 @@ def update(sources, home, prefix):
                    originals={name: value[0] for name, value in originals.items()}, applied=[])
         if journal == TMPDIR_JOURNAL:
             row['previousJournal'] = {'path': JOURNAL, 'sha256': journal_originals[JOURNAL][0]['sha256']}
-        elif journal in (INVENTORY_JOURNAL, PROOT_TEMP_JOURNAL, RESOURCES_JOURNAL, HEAL_JOURNAL, VIDEO_JOURNAL, DIRECT_JOURNAL, FREEZE_JOURNAL, TABLET_JOURNAL):
+        elif journal in (INVENTORY_JOURNAL, PROOT_TEMP_JOURNAL, RESOURCES_JOURNAL, HEAL_JOURNAL, VIDEO_JOURNAL, DIRECT_JOURNAL, FREEZE_JOURNAL, TABLET_JOURNAL, SCALE_JOURNAL):
             row['previousJournals'] = {name: value['sha256'] for name, value in history.items() if value is not None}
         context(fd, root, prefix, installed, state)
         history_unchanged(fd, history)
