@@ -94,7 +94,7 @@ class BrowserDesktopLaunchTests(unittest.TestCase):
                            LOOPY_TEST_CATALOG=str(self.catalog_directory),
                            LOOPY_TEST_COMMANDLINE=commandline, LOOPY_TEST_ENTRY_ABSENT=str(int(absent)),
                            PYTHONDONTWRITEBYTECODE='1')
-        child = subprocess.run(['/bin/bash', str(ASSETS / 'loopy-app-launch'), '--', *argv],
+        child = subprocess.run(['/bin/bash', str(ASSETS / 'omaroid-app-launch'), '--', *argv],
                                env=environment, capture_output=True, timeout=5)
         self.assertEqual(child.stderr, b'', 'The routing fixture crashed instead of choosing a route')
         return child.returncode, json.loads(self.record.read_text())

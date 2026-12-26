@@ -8,7 +8,7 @@ import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-LAUNCH = ROOT / 'android/assets/omarchy-bridge/loopy-app-launch'
+LAUNCH = ROOT / 'android/assets/omarchy-bridge/omaroid-app-launch'
 
 
 class OmarchyAppLaunchTests(unittest.TestCase):
@@ -36,3 +36,4 @@ class OmarchyAppLaunchTests(unittest.TestCase):
         result = subprocess.run(['/bin/bash', str(LAUNCH), '--', '/no-such-public-command'],
             env=dict(os.environ, OMAROID_SESSION='current'), capture_output=True, text=True, timeout=10)
         self.assertIn(result.returncode, (126, 127), result.stderr)
+        self.assertIn('/no-such-public-command', result.stderr)
