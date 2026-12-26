@@ -11,6 +11,11 @@ import tempfile
 import unittest
 from unittest import mock
 
+if __package__:
+    from .termux_links import hardlink_case
+else:
+    from termux_links import hardlink_case
+
 SOURCE = Path(__file__).resolve().parents[1] / 'termux/omarchy_runtime_update.py'
 FIXTURE = Path(__file__).resolve().parents[1] / 'tests/fixtures/omarchy-terminal-cccb8ac0.py'
 NAMES = ('omarchy.py', 'processes.py', 'omarchy_runtime.py', 'omarchy_resources.py',
@@ -197,7 +202,9 @@ class RuntimeUpdateTests(unittest.TestCase):
         path = self.root / 'omarchy_runtime.py'; path.unlink()
         other = self.home / 'original'; self.write(other, self.old['omarchy_runtime.py'])
         path.symlink_to(other); self.assert_refused_without_writes()
-        path.unlink(); os.link(other, path); self.assert_refused_without_writes()
+        path.unlink()
+        with hardlink_case(other, path):
+            self.assert_refused_without_writes()
         self.assertEqual(other.read_bytes(), self.old['omarchy_runtime.py'])
 
     def test_mid_update_failure_preserves_exact_backup_and_refuses_retry(self):
@@ -839,6 +846,20 @@ class RuntimeUpdateTests(unittest.TestCase):
         with self.assertRaises(ValueError): self.update()
         self.assertEqual(self.inventory(), changed)
 
+    def test_scale_replay_requires_the_backed_up_journals(self):
+        self.scale_fixture()
+        row = self.update()
+        backup = self.root / row['backupDirectory'] / 'runtime-update-tablet.json'
+        for action in ('alter', 'remove'):
+            with self.subTest(action=action):
+                if action == 'alter':
+                    self.write(backup, b'{}')
+                else:
+                    backup.unlink()
+                before = self.inventory()
+                with self.assertRaises(ValueError): self.update()
+                self.assertEqual(self.inventory(), before)
+
     def test_scale_only_migration_from_fresh_tablet_repeats_without_writes(self):
         self.scale_fixture(fresh=True)
         row = self.update()
@@ -846,6 +867,85 @@ class RuntimeUpdateTests(unittest.TestCase):
         self.assertEqual(row['applied'], ['omarchy_commands.py'])
         before = self.inventory()
         self.assertEqual(self.update(), row)
+        self.assertEqual(self.inventory(), before)
+
+    def presentation_fixture(self, *, fresh=True):
+        self.scale_fixture(fresh=fresh)
+        command = b'VALUE = 9\n'
+        self.m.PRESENTATION_RUNTIME_SHA = {**self.m.TABLET_RUNTIME_SHA, 'omarchy_commands.py': sha(command)}
+        self.write(self.root / 'omarchy_commands.py', command)
+        self.write_json(self.root / 'install.json', dict(self.installed, runtime_files=self.m.PRESENTATION_RUNTIME_SHA))
+        return command
+
+    def test_presentation_migration_binds_the_unjournalled_commands_and_backup(self):
+        command = self.presentation_fixture()
+        before = self.inventory()
+        row = self.update()
+        self.assertEqual(row['applied'], ['omarchy_commands.py'])
+        self.assertEqual(row['previous_runtime_files'], self.m.PRESENTATION_RUNTIME_SHA)
+        self.assertEqual(row['previousJournals'], {})
+        backup = self.root / row['backupDirectory']
+        self.assertEqual((backup / 'omarchy_commands.py').read_bytes(), command)
+        self.assertEqual((backup / 'install.json').read_bytes(), before['install.json'][3])
+        after = self.inventory()
+        for name, value in before.items():
+            if name not in ('omarchy_commands.py', 'install.json'):
+                self.assertEqual(after[name], value, name)
+        self.assertEqual(self.update(), row)
+        self.assertEqual(self.inventory(), after)
+        self.write(backup / 'omarchy_commands.py', self.new['omarchy_commands.py'])
+        changed = self.inventory()
+        with self.assertRaises(ValueError): self.update()
+        self.assertEqual(self.inventory(), changed)
+
+    def test_presentation_rechecks_backup_before_publishing_the_command(self):
+        command = self.presentation_fixture()
+        backup = self.m.backup
+        def corrupt(fd, row, originals):
+            backup(fd, row, originals)
+            self.write(self.root / row['backupDirectory'] / 'omarchy_commands.py', b'changed')
+        with mock.patch.object(self.m, 'backup', side_effect=corrupt):
+            with self.assertRaisesRegex(ValueError, 'runtime-update-uncertain'): self.update()
+        self.assertEqual((self.root / 'omarchy_commands.py').read_bytes(), command)
+        row = json.loads((self.root / 'runtime-update-scale.json').read_bytes())
+        self.assertEqual(row['phase'], 'UPDATE_UNKNOWN')
+
+    def test_presentation_backup_loss_during_publication_never_reports_installed(self):
+        self.presentation_fixture()
+        publish = self.m.publish_target
+        def remove(fd, name, data, previous):
+            publish(fd, name, data, previous)
+            if name == 'install.json':
+                backup, = self.root.glob('.runtime-update-*/install.json')
+                backup.unlink()
+        with mock.patch.object(self.m, 'publish_target', side_effect=remove):
+            with self.assertRaisesRegex(ValueError, 'runtime-update-uncertain'): self.update()
+        row = json.loads((self.root / 'runtime-update-scale.json').read_bytes())
+        self.assertEqual(row['phase'], 'UPDATE_UNKNOWN')
+        before = self.inventory()
+        with self.assertRaises(ValueError): self.update()
+        self.assertEqual(self.inventory(), before)
+
+    def test_presentation_replay_rejects_unrecorded_backup_files(self):
+        self.presentation_fixture()
+        row = self.update()
+        self.write(self.root / row['backupDirectory'] / 'unrecorded', b'untouched')
+        before = self.inventory()
+        with self.assertRaises(ValueError): self.update()
+        self.assertEqual(self.inventory(), before)
+
+    def test_presentation_refuses_failed_state_or_an_edited_command_without_writes(self):
+        command = self.presentation_fixture()
+        self.write_json(self.root / 'runtime-state.json', dict(self.state, phase='failed', terminationConfirmed=False))
+        self.assert_refused_without_writes()
+        self.write_json(self.root / 'runtime-state.json', self.state)
+        self.write(self.root / 'omarchy_commands.py', command + b'\n')
+        self.assert_refused_without_writes()
+
+    def test_presentation_cannot_replace_a_journalled_tablet(self):
+        self.presentation_fixture(fresh=False)
+        before = self.inventory()
+        with self.assertRaises(ValueError): self.update()
         self.assertEqual(self.inventory(), before)
 
     def test_scale_only_migration_refuses_extra_drift_or_uncertain_journal(self):
@@ -895,6 +995,8 @@ class RuntimeUpdateTests(unittest.TestCase):
         self.assertEqual({name for name in fresh_base.RUNTIME_SHA
                           if fresh_base.RUNTIME_SHA[name] != fresh.TABLET_RUNTIME_SHA[name]},
                          {'omarchy_commands.py'})
+        self.assertEqual(fresh.PRESENTATION_RUNTIME_SHA, {**fresh.TABLET_RUNTIME_SHA,
+            'omarchy_commands.py': 'b2a8c79d597a6af506bd5be7f3f502d8bb1182303035fa18383eb9bdc2a61671'})
         commands = SOURCE.with_name('omarchy_commands.py').read_bytes()
         self.assertEqual(sha(commands.replace(b"'OMARCHY_SCALE': '1.75'", b"'OMARCHY_SCALE': '1.5'")),
                          fresh.TABLET_RUNTIME_SHA['omarchy_commands.py'])
