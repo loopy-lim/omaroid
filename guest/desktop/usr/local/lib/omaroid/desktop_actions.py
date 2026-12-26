@@ -66,7 +66,7 @@ def setting_current(action, name):
     # Reconnecting Android should not disrupt existing clients with two no-op reloads.
     if ui.read_preferences(ui.HOME).get(action) != name:
         return False
-    generated = ui.HOME / ".config/loopy"
+    generated = ui.HOME / ui.CONFIG
     required = ("modifier",) if action == "modifier" else ("theme", "foot.ini", "gtk.css", "modifier")
     return all((generated / name).is_file() and not (generated / name).is_symlink() for name in required)
 

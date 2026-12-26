@@ -19,6 +19,46 @@ spec.loader.exec_module(ui)
 
 
 class ScrollMigrationTests(unittest.TestCase):
+    def test_upgrade_repairs_only_shipped_launcher_and_theme_paths(self):
+        shipped = PRODUCT / 'guest/desktop/root/.config'
+        versions = (
+            ('sway/config', b'/usr/local/bin/omaroid-', b'/usr/local/bin/loopy-',
+             'e2a87d95f3f454fc0d70873c489513886789c9d73b21013cd82aaea9fa319b71'),
+            ('sway/config', b'omaroid', b'loopy',
+             'c25fc2b09c397bac33071b77b4fcbbfb4b4fbba0c670acda99712f2c8aa7f713'),
+            ('gtk-3.0/gtk.css', b'omaroid', b'loopy',
+             '0ce27a76b349f529fd683ebb1546399066a414670178585daf83fd403340f82b'),
+        )
+        for name, new, old, digest in versions:
+            with self.subTest(digest=digest), tempfile.TemporaryDirectory() as temporary:
+                home = Path(temporary).resolve()
+                config = home / '.config' / name
+                config.parent.mkdir(parents=True)
+                current = (shipped / name).read_bytes()
+                previous = current.replace(new, old)
+                self.assertEqual(hashlib.sha256(previous).hexdigest(), digest)
+                custom = previous + b'\n'
+                config.write_bytes(custom)
+                ui.initialize_defaults(home, DEFAULTS)
+                self.assertEqual(config.read_bytes(), custom)
+                config.write_bytes(previous)
+                ui.initialize_defaults(home, DEFAULTS)
+                self.assertEqual(config.read_bytes(), current)
+
+    def test_upgrade_keeps_symlinked_gtk_overrides(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            home = Path(temporary).resolve()
+            css = home / 'personal.css'
+            current = (PRODUCT / 'guest/desktop/root/.config/gtk-3.0/gtk.css').read_bytes()
+            old = current.replace(b'omaroid', b'loopy')
+            css.write_bytes(old)
+            config = home / '.config/gtk-3.0/gtk.css'
+            config.parent.mkdir(parents=True)
+            config.symlink_to(css)
+            ui.initialize_defaults(home, DEFAULTS)
+            self.assertTrue(config.is_symlink())
+            self.assertEqual(css.read_bytes(), old)
+
     def test_only_shipped_sway_configs_gain_single_layer_scroll_policy(self):
         current = (DEFAULTS / "sway/config").read_bytes()
         self.assertTrue(b"input type:pointer natural_scroll disabled\n" in current)

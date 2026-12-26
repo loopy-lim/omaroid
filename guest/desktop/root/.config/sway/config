@@ -18,7 +18,7 @@ client.unfocused $border $surface $muted $border $border
 client.focused_inactive $border $surface $muted $border $border
 
 bindsym $mod+Return exec $term
-bindsym $mod+space exec /usr/local/bin/loopy-launcher
+bindsym $mod+space exec /usr/local/bin/omaroid-launcher
 bindsym $mod+e exec python3 /usr/local/lib/omaroid/desktop_ui.py files
 bindsym $mod+Shift+e exec python3 /usr/local/lib/omaroid/desktop_ui.py editor
 bindsym $mod+Shift+b exec python3 /usr/local/lib/omaroid/desktop_ui.py browser
@@ -82,8 +82,8 @@ bar {
         inactive_workspace $surface $surface $muted
     }
 }
-exec /usr/local/bin/loopy-ready
-exec /usr/local/bin/loopy-launcher
+exec /usr/local/bin/omaroid-ready
+exec /usr/local/bin/omaroid-launcher
 # Utility forms use their own size instead of occupying half the desktop.
 for_window [app_id="^(remote_connections.py|remote_desktop.py)$"] floating enable, move position center
 for_window [app_id="^graphics_demo.py$"] floating enable, resize set width 640 px height 480 px, move position center
