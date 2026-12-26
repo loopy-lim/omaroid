@@ -16,7 +16,7 @@ from tools.prepare_omarchy import relative, verify_file
 
 COMMIT = 'efb50993780079460b0cbed1363e2166a2de1d9f'
 ARCHIVE_SHA256 = '5b05ce7ba5296fa46e666852bf108ab5af121bf577f8043787e2d2c252d8f109'
-METADATA_SHA256 = 'eaf04799172775f86c0e4400023ef70ea3bb513df5468a976d9a2906757e1ca0'
+METADATA_SHA256 = 'd6db6cf2c1683fe6dc2739d6d38a3492f077920cfbb323b8f7cf13ace9202653'
 PATCH = ROOT / 'native/omarchy/patches/hyprland-gpu-recovery-v4.patch'
 METADATA = PATCH.with_suffix('.json')
 MODULES = ROOT / 'native/omarchy/watchdog'

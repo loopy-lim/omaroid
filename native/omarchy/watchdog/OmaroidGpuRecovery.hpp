@@ -29,7 +29,7 @@ class CGpuRecovery {
     static bool ownedGpuRoute() {
         const char* driver = std::getenv("GALLIUM_DRIVER");
         const char* socket = std::getenv("VTEST_SOCKET_NAME");
-        const char* token = std::getenv("LOOPY_SESSION");
+        const char* token = std::getenv("OMAROID_SESSION");
         if (!driver || std::string_view(driver) != "virpipe" || !socket || !token)
             return false;
         const std::string_view session(token);
