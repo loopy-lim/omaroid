@@ -805,6 +805,58 @@ class RuntimeUpdateTests(unittest.TestCase):
         self.assertEqual(json.loads((self.root / 'install.json').read_bytes())['runtime_files'], self.pins)
         self.update(); self.assertEqual(self.inventory(), after)
 
+    def scale_fixture(self, *, fresh=False):
+        if fresh:
+            for name, data in self.new.items():
+                self.write(self.root / name, data)
+            self.write_json(self.root / 'install.json', dict(self.installed, runtime_files=self.pins))
+        else:
+            self.tablet_fixture()
+            self.update()
+        self.m.TABLET_RUNTIME_SHA = dict(self.pins)
+        command = b'VALUE = 11\n'
+        self.write(self.sources / 'omarchy_commands.py', command)
+        self.pins['omarchy_commands.py'] = sha(command)
+
+    def test_scale_only_migration_binds_all_ten_journals_and_preserves_other_bytes(self):
+        self.scale_fixture()
+        before = self.inventory()
+        result = self.update()
+        self.assertEqual(result['applied'], ['omarchy_commands.py'])
+        self.assertEqual(result['previous_runtime_files'], self.m.TABLET_RUNTIME_SHA)
+        self.assertEqual(result['previousJournals'], {name: sha(item[3]) for name, item in before.items()
+                         if name.startswith('runtime-update') and name.endswith('.json')})
+        self.assertEqual(len(result['previousJournals']), 10)
+        self.assertEqual(json.loads((self.root / 'runtime-update-scale.json').read_bytes()), result)
+        after = self.inventory()
+        for name, value in before.items():
+            if name not in ('omarchy_commands.py', 'install.json'):
+                self.assertEqual(after[name], value, name)
+        self.assertEqual(self.update(), result)
+        self.assertEqual(self.inventory(), after)
+        (self.root / 'runtime-update-tablet.json').unlink()
+        changed = self.inventory()
+        with self.assertRaises(ValueError): self.update()
+        self.assertEqual(self.inventory(), changed)
+
+    def test_scale_only_migration_from_fresh_tablet_repeats_without_writes(self):
+        self.scale_fixture(fresh=True)
+        row = self.update()
+        self.assertEqual(row['previousJournals'], {})
+        self.assertEqual(row['applied'], ['omarchy_commands.py'])
+        before = self.inventory()
+        self.assertEqual(self.update(), row)
+        self.assertEqual(self.inventory(), before)
+
+    def test_scale_only_migration_refuses_extra_drift_or_uncertain_journal(self):
+        self.scale_fixture(fresh=True)
+        self.write_json(self.root / 'runtime-update-scale.json', {'phase': 'BACKUP'})
+        self.assert_refused_without_writes()
+        (self.root / 'runtime-update-scale.json').unlink()
+        self.write(self.sources / 'processes.py', b'VALUE = 12\n')
+        self.pins['processes.py'] = sha(b'VALUE = 12\n')
+        self.assert_refused_without_writes()
+
     def test_freeze_refuses_direct_generation_drift_without_writes(self):
         self.freeze_fixture()
         self.m.DIRECT_RUNTIME_SHA['omarchy_android.py'] = '0' * 64
@@ -840,7 +892,12 @@ class RuntimeUpdateTests(unittest.TestCase):
         self.assertEqual({name for name in fresh.VIDEO_RUNTIME_SHA
                           if fresh.VIDEO_RUNTIME_SHA[name] != fresh.HEAL_RUNTIME_SHA[name]},
                          set(fresh.VIDEO_SCOPE))
-        # Tablet tip must differ from the freeze generation only in TABLET_SCOPE.
+        self.assertEqual({name for name in fresh_base.RUNTIME_SHA
+                          if fresh_base.RUNTIME_SHA[name] != fresh.TABLET_RUNTIME_SHA[name]},
+                         {'omarchy_commands.py'})
+        commands = SOURCE.with_name('omarchy_commands.py').read_bytes()
+        self.assertEqual(sha(commands.replace(b"'OMARCHY_SCALE': '1.75'", b"'OMARCHY_SCALE': '1.5'")),
+                         fresh.TABLET_RUNTIME_SHA['omarchy_commands.py'])
         self.assertEqual({name for name in fresh_base.RUNTIME_SHA
                           if fresh_base.RUNTIME_SHA[name] != fresh.FREEZE_RUNTIME_SHA[name]},
                          set(fresh.TABLET_SCOPE))
