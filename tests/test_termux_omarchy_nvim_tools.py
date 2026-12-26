@@ -10,7 +10,10 @@ import tempfile
 import unittest
 from unittest import mock
 
-import test_termux_omarchy_tools as fixtures
+if __package__:
+    from . import test_termux_omarchy_tools as fixtures
+else:
+    import test_termux_omarchy_tools as fixtures
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'termux/omarchy_nvim_tools_guest.py'
@@ -155,13 +158,11 @@ class NeovimGuestTests(PayloadFixture, unittest.TestCase):
         self.assertEqual(json.loads(original.db.read_bytes())['original'], '8-1')
 
 
-class InstallerFixture(PayloadFixture):
-    def setUp(self):
-        super().setUp()
-        source = SOURCE.with_name('omarchy_nvim_tools_install.py')
-        self.assertTrue(source.is_file(), 'separate Neovim native installer is missing')
-        sys.path.insert(0, str(SOURCE.parent)); self.addCleanup(sys.path.remove, str(SOURCE.parent))
-        spec = importlib.util.spec_from_file_location('tested_nvim_install', source)
+class InstallerHome:
+    def prepare_home(self, source):
+        self.assertTrue(source.is_file(), f'{source.name} is missing')
+        sys.path.insert(0, str(source.parent)); self.addCleanup(sys.path.remove, str(source.parent))
+        spec = importlib.util.spec_from_file_location(source.stem, source)
         self.host = importlib.util.module_from_spec(spec); spec.loader.exec_module(self.host)
         self.home, self.prefix = self.root / 'home', self.root / 'prefix'
         self.home.mkdir(mode=0o700); self.prefix.mkdir(mode=0o700)
@@ -193,6 +194,20 @@ class InstallerFixture(PayloadFixture):
             'uid': os.getuid(), 'root': identity(self.managed.stat()), 'directory': identity(target.stat()),
             'files': self.host.guard.FILES}).encode())
         self.before = {str(p): (p.read_bytes(), p.stat().st_ino, p.stat().st_mtime_ns) for p in self.preserved}
+
+    def write(self, path, data):
+        path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+        path.write_bytes(data); path.chmod(0o600)
+
+    def assert_preserved(self):
+        after = {str(p): (p.read_bytes(), p.stat().st_ino, p.stat().st_mtime_ns) for p in self.preserved}
+        self.assertEqual(after, self.before)
+
+
+class InstallerFixture(PayloadFixture, InstallerHome):
+    def setUp(self):
+        super().setUp()
+        self.prepare_home(SOURCE.with_name('omarchy_nvim_tools_install.py'))
         self.already_installed, self.interrupt = False, False
         self.guest_commands, self.calls = {}, []
         def transport(argv, **kwargs):
@@ -212,16 +227,8 @@ class InstallerFixture(PayloadFixture):
         patch = mock.patch.object(self.host, 'run_bounded', side_effect=transport)
         patch.start(); self.addCleanup(patch.stop)
 
-    def write(self, path, data):
-        path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
-        path.write_bytes(data); path.chmod(0o600)
-
     def install(self):
         return self.host.install(self.stage, self.home, self.prefix)
-
-    def assert_preserved(self):
-        after = {str(p): (p.read_bytes(), p.stat().st_ino, p.stat().st_mtime_ns) for p in self.preserved}
-        self.assertEqual(after, self.before)
 
 
 class NeovimInstallerTests(InstallerFixture, unittest.TestCase):
