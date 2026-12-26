@@ -37,7 +37,12 @@ class ProotTempTests(unittest.TestCase):
             env = commands.environment(self.home, self.prefix, self.host)
         runtime = SimpleNamespace(env=env, prefix=self.prefix, root=self.root, host=self.host,
                                   short=self.home / 'short')
+        runtime.short.mkdir(mode=0o700)
         result = commands.commands(runtime, {'display': ':11', 'token': 'public-session'})
+        wrapper = runtime.short / 'omaroid-hyprland'
+        self.assertEqual(wrapper.read_text(), commands.HYPRLAND_WRAPPER)
+        self.assertEqual(wrapper.stat().st_mode & 0o777, 0o700)
+        self.assertIn('/run/user/1000/omaroid-hyprland', result[2][0])
         args, native = result[2]
         guest = dict(args[index + 1].split('=', 1) for index, value in enumerate(args) if value == '-e')
         self.assertEqual(native.get('PROOT_TMP_DIR'), str(self.prefix / 'tmp'))

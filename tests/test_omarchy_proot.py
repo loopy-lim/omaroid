@@ -44,6 +44,8 @@ class ProotSelectionTests(unittest.TestCase):
         home, prefix = p / 'home', p / 'usr'
         home.mkdir(); prefix.mkdir()
         self.runtime = Runtime(home, prefix)
+        self.runtime.short = p / 'short'
+        self.runtime.short.mkdir(mode=0o700)
         self.value = {'display': ':20', 'token': 'public-fixture', 'width': 1920, 'height': 1280}
 
     def test_ambient_proot_switches_cannot_disable_or_replace_managed_selection(self):
