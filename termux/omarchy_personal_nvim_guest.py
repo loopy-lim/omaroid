@@ -12,7 +12,7 @@ import sys
 import uuid
 
 MANIFEST = 'personal-nvim-manifest.json'
-MANIFEST_SHA = 'edf332d32f47f2047ed2f69519bb9d47f5a61634e4a75c35879c006aa7c8eacb'
+MANIFEST_SHA = '100f3e4582fba96b5529e2e4ab2fd89f1fca6ac4a12a665397b79fc08149ca6f'
 MANIFEST_BYTES = 7199
 OWNER = '.local/share/omaroid-personal-nvim/owner.json'
 TARGET = '.config/nvim'
