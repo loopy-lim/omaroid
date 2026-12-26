@@ -116,10 +116,13 @@ class YaziRebindTests(unittest.TestCase):
         with self.assertRaises(ValueError): self.capture([record])
         self.assertEqual(self.value['resources']['runtime:yazi+1000/.dds.sock'], old)
 
-    def test_yazi_listener_cannot_replace_a_core_wayland_socket(self):
-        path, old, replacement, record = self.replace(relative='wayland-1')
-        with self.assertRaises(ValueError): self.capture([record])
-        self.assertEqual(self.value['resources']['runtime:wayland-1'], old)
+    def test_owned_listener_cannot_rebind_a_dds_backup_socket(self):
+        relative = 'yazi+1000/.dds.sock.bak'
+        path, old, _, record = self.replace(relative=relative)
+        with self.assertRaisesRegex(self.module.ResourceFailure, '^resource-replaced$'):
+            self.capture([record])
+        self.assertEqual(self.value['resources']['runtime:' + relative], old)
+        self.assertTrue(path.is_socket())
 
     def test_symlink_at_dds_path_is_never_followed_or_accepted(self):
         path = self.short / 'yazi+1000/.dds.sock'
