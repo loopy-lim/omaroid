@@ -13,7 +13,7 @@
       "patch": "native/omarchy/patches/hyprland-gpu-recovery.patch",
       "patch_sha256": "04d8213b1e117dc15761da27fe8f04efe206a3dad94bf7922a09b9ae72d67a63",
       "metadata_file": "native/omarchy/patches/hyprland-gpu-recovery.json",
-      "metadata_sha256": "aa96e38af8771f5cd0f2e541baaa82a6f486bbc136bd278fd6ed455d61e03127"
+      "metadata_sha256": "ec6d0957e5b56ee0f162c42357e8f210940e7103d17eb03ddbb2b75700f7ed14"
     },
     {
       "name": "hyprland-gpu-recovery-v4",
@@ -24,7 +24,7 @@
       "patch": "native/omarchy/patches/hyprland-gpu-recovery-v4.patch",
       "patch_sha256": "19d5ed364412020babb3e19249d3bac1fdfad4b3763a06eae607d63fd9f9ba19",
       "metadata_file": "native/omarchy/patches/hyprland-gpu-recovery-v4.json",
-      "metadata_sha256": "eaf04799172775f86c0e4400023ef70ea3bb513df5468a976d9a2906757e1ca0"
+      "metadata_sha256": "d6db6cf2c1683fe6dc2739d6d38a3492f077920cfbb323b8f7cf13ace9202653"
     },
     {
       "name": "hyprland-parent-refresh",
@@ -35,7 +35,7 @@
       "patch": "native/omarchy/patches/hyprland-parent-refresh.patch",
       "patch_sha256": "1fd137e48eeca3a0df13946bb81ad6b4ed487e6c2de904156049b74f148a412e",
       "metadata_file": "native/omarchy/patches/hyprland-parent-refresh.json",
-      "metadata_sha256": "7b9b2ceb7aa39496698bbe8683fb7a04c1c3ba2a6a1e40eabd050c5e833db714"
+      "metadata_sha256": "65a8fa4d46cafd3e66f7f28466e3a0e4f1751f36fb2610ef7f2195763aee2596"
     }
   ]
 }

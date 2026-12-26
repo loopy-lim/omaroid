@@ -52,11 +52,17 @@ def prepare_candidate(destination):
             data = prepare(ROOT / "third_party/omarchy.lock.json", ROOT / "build/omarchy-sources", source)
             patch = ROOT / ("native/omarchy/patches/" + component + "-parent-refresh.patch")
             metadata = patch.with_suffix(".json")
+            if patch.is_symlink() or metadata.is_symlink():
+                raise ValueError("Parent refresh patch identity differs: " + component)
             item = json.loads(metadata.read_text())
-            apply_guarded_patch(source, patch, item, project=component)
             item.update(metadata_file=str(metadata.relative_to(ROOT)), metadata_sha256=digest(metadata), patch=str(patch.relative_to(ROOT)))
-            data["patches"].append(item)
-            data["patches_applied"] = len(data["patches"])
+            applied = [entry for entry in data["patches"] if entry["patch"] == item["patch"]]
+            if not applied:
+                apply_guarded_patch(source, patch, item, project=component)
+                data["patches"].append(item)
+                data["patches_applied"] = len(data["patches"])
+            elif applied != [item] or data["patches_applied"] != len(data["patches"]):
+                raise ValueError("Parent refresh patch identity differs: " + component)
             record = source / "loopy-source-receipt.json"
             data["source_files"] = {str(p.relative_to(source)): digest(p) for p in sorted(source.rglob("*")) if p.is_file() and p != record}
             record.write_text(json.dumps(data, indent=2) + "\n")

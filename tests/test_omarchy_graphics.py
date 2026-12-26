@@ -48,7 +48,7 @@ class GraphicsPreparationTests(unittest.TestCase):
                 apply_guarded_patch(root, patch, metadata)
             self.assertEqual((root / "owned.cpp").read_text(), "private local work\n")
 
-    def test_pinned_real_source_and_all_five_patches_prepare_identical_candidate(self):
+    def test_pinned_real_source_and_locked_patches_prepare_identical_candidate(self):
         root = Path(__file__).resolve().parents[1]
         source = json.loads((root / "third_party/omarchy.lock.json").read_text())["graphics_sources"][0]
         if not (root / "build/omarchy-sources" / ("aquamarine-" + source["commit"] + ".tar.gz")).is_file():
@@ -56,7 +56,8 @@ class GraphicsPreparationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             candidate = Path(folder) / "candidate"
             receipt = prepare(root / "third_party/omarchy.lock.json", root / "build/omarchy-sources", candidate)
-            self.assertEqual(receipt["patches_applied"], 5)
+            self.assertEqual(receipt["patches_applied"], 9)
+            self.assertEqual(receipt["patches"], json.loads((root / "third_party/omarchy.lock.json").read_text())["graphics_patches"])
             self.assertFalse(receipt["omarchy_support_complete"])
             expected = root / "build/omarchy-sources/aquamarine-cursor"
             for name in ("src/backend/Wayland.cpp", "include/aquamarine/backend/Wayland.hpp",

@@ -70,7 +70,7 @@ class RefreshInputsTests(unittest.TestCase):
             lock['graphics_sources'].append({'repo': repo, 'commit': commit})
             prior = self.patch(component.lower() + '-baseline', commit)
             lock[key] = [prior]
-            patches[component] = [prior, self.patch(component.lower() + '-refresh', commit)]
+            patches[component] = [prior, self.patch(component.lower() + '-parent-refresh', commit)]
         self.write_json('third_party/omarchy.lock.json', lock, pin=True)
         lock_sha = self.inputs['third_party/omarchy.lock.json']
         self.record = {'schema': 1, 'status': 'compiled-in-reference-vm', 'architecture': 'aarch64',
@@ -145,6 +145,24 @@ class RefreshInputsTests(unittest.TestCase):
         self.assertIn(self.candidate / 'hyprland-source/src/output.cpp', result)
         self.assertEqual(before, {p.relative_to(self.root): p.read_bytes() for p in self.root.rglob('*') if p.is_file()})
 
+    def test_promoted_refresh_must_match_the_entire_locked_chain_once(self):
+        path = 'third_party/omarchy.lock.json'
+        lock = json.loads((self.root / path).read_text())
+        source = json.loads((self.candidate / 'aquamarine-source/loopy-source-receipt.json').read_text())
+        patches = source['patches']
+        lock['graphics_patches'] = patches
+        self.write_json(path, lock, pin=True)
+        for component in STOCK:
+            for key in ('source_receipt', 'build_receipt'):
+                self.edit_receipt(component, key, lambda row: row.update(lock_sha256=self.inputs[path]))
+        self.check()
+        for invalid in (patches[:-1], patches + [patches[-1]], list(reversed(patches)),
+                        [patches[0], dict(patches[-1], patch_sha256='0' * 64)]):
+            for key in ('source_receipt', 'build_receipt'):
+                self.edit_receipt('Aquamarine', key, lambda row: row.update(patches=invalid))
+            with self.assertRaisesRegex(ValueError, 'canonical patch chain'):
+                self.check()
+
     def test_rejects_any_binary_source_producer_or_receipt_drift(self):
         self.check()
         for name in ('components/Hyprland', 'components/libaquamarine.so.0.15.1',
@@ -197,7 +215,7 @@ class RefreshInputsTests(unittest.TestCase):
         item = self.record['components'].pop('Aquamarine'); self.save_record()
         with self.assertRaises(ValueError): self.check()
         self.record['components']['Aquamarine'] = item
-        key = 'native/omarchy/patches/aquamarine-refresh.json'; self.inputs.pop(key); self.save_record()
+        key = 'native/omarchy/patches/aquamarine-parent-refresh.json'; self.inputs.pop(key); self.save_record()
         with self.assertRaises(ValueError): self.check()
 
     def test_matching_receipts_cannot_hide_wrong_architecture_or_library_abi(self):
@@ -227,7 +245,7 @@ class RefreshInputsTests(unittest.TestCase):
         with self.assertRaises(ValueError): self.check()
 
     def test_broken_patch_preimage_chain_is_rejected_even_with_matching_inputs(self):
-        name = 'native/omarchy/patches/aquamarine-refresh.json'
+        name = 'native/omarchy/patches/aquamarine-parent-refresh.json'
         metadata = json.loads((self.root / name).read_text())
         metadata['files']['src/output.cpp']['preimage_sha256'] = '0' * 64
         self.write_json(name, metadata, pin=True)
