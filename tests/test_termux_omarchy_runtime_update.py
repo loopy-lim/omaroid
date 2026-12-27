@@ -846,6 +846,59 @@ class RuntimeUpdateTests(unittest.TestCase):
         with self.assertRaises(ValueError): self.update()
         self.assertEqual(self.inventory(), changed)
 
+    def test_recovery_after_direct_scale_install_binds_first_journal(self):
+        self.m.SCALE_RUNTIME_SHA = dict(self.pins)
+        self.update()
+        journal = self.root / self.m.JOURNAL
+        original = journal.read_bytes()
+        resource = b'VALUE = 15\n'
+        self.pins['omarchy_resources.py'] = sha(resource)
+        self.write(self.sources / 'omarchy_resources.py', resource)
+        row = self.update()
+        self.assertEqual(row['previousJournals'], {journal.name: sha(original)})
+        self.assertEqual(row['applied'], ['omarchy_resources.py'])
+        self.assertEqual((self.root / row['backupDirectory'] / journal.name).read_bytes(), original)
+        before = self.inventory()
+        self.assertEqual(self.update(), row)
+        self.assertEqual(self.inventory(), before)
+        self.write(journal, original + b'\n')
+        before = self.inventory()
+        with self.assertRaisesRegex(ValueError, 'runtime-update-uncertain'):
+            self.update()
+        self.assertEqual(self.inventory(), before)
+
+    def test_recovery_update_records_exact_scale_backup_and_rejects_drift(self):
+        self.scale_fixture()
+        self.update()
+        self.m.SCALE_RUNTIME_SHA = dict(self.pins)
+        previous = (self.root / 'omarchy_resources.py').read_bytes()
+        resource = b'VALUE = 15\n'
+        self.pins['omarchy_resources.py'] = sha(resource)
+        self.write(self.sources / 'omarchy_resources.py', resource)
+        row = self.update()
+        self.assertEqual(row['applied'], ['omarchy_resources.py'])
+        self.assertEqual(row['previous_runtime_files'], self.m.SCALE_RUNTIME_SHA)
+        self.assertEqual(len(row['previousJournals']), 11)
+        backup = self.root / row['backupDirectory'] / 'omarchy_resources.py'
+        self.assertEqual(backup.read_bytes(), previous)
+        self.assertEqual((self.root / 'omarchy_resources.py').read_bytes(), resource)
+        self.assertEqual(self.update(), row)
+        self.write(backup, b'changed')
+        before = self.inventory()
+        with self.assertRaisesRegex(ValueError, 'runtime-update-backup-changed'):
+            self.update()
+        self.assertEqual(before, self.inventory())
+
+    def test_recovery_from_tablet_validates_both_changed_files(self):
+        self.scale_fixture(fresh=True)
+        self.m.SCALE_RUNTIME_SHA = dict(self.pins)
+        resource = b'VALUE = 15\n'
+        self.pins['omarchy_resources.py'] = sha(resource)
+        self.write(self.sources / 'omarchy_resources.py', resource)
+        row = self.update()
+        self.assertEqual(set(row['applied']), {'omarchy_resources.py', 'omarchy_commands.py'})
+        self.assertEqual(self.update(), row)
+
     def test_scale_replay_requires_the_backed_up_journals(self):
         self.scale_fixture()
         row = self.update()
@@ -992,16 +1045,19 @@ class RuntimeUpdateTests(unittest.TestCase):
         self.assertEqual({name for name in fresh.VIDEO_RUNTIME_SHA
                           if fresh.VIDEO_RUNTIME_SHA[name] != fresh.HEAL_RUNTIME_SHA[name]},
                          set(fresh.VIDEO_SCOPE))
-        self.assertEqual({name for name in fresh_base.RUNTIME_SHA
-                          if fresh_base.RUNTIME_SHA[name] != fresh.TABLET_RUNTIME_SHA[name]},
+        self.assertEqual({name for name in fresh.SCALE_RUNTIME_SHA
+                          if fresh.SCALE_RUNTIME_SHA[name] != fresh.TABLET_RUNTIME_SHA[name]},
                          {'omarchy_commands.py'})
+        self.assertEqual({name for name in fresh_base.RUNTIME_SHA
+                          if fresh_base.RUNTIME_SHA[name] != fresh.SCALE_RUNTIME_SHA[name]},
+                         {'omarchy_resources.py'})
         self.assertEqual(fresh.PRESENTATION_RUNTIME_SHA, {**fresh.TABLET_RUNTIME_SHA,
             'omarchy_commands.py': 'b2a8c79d597a6af506bd5be7f3f502d8bb1182303035fa18383eb9bdc2a61671'})
         commands = SOURCE.with_name('omarchy_commands.py').read_bytes()
         self.assertEqual(sha(commands.replace(b"'OMARCHY_SCALE': '1.75'", b"'OMARCHY_SCALE': '1.5'")),
                          fresh.TABLET_RUNTIME_SHA['omarchy_commands.py'])
-        self.assertEqual({name for name in fresh_base.RUNTIME_SHA
-                          if fresh_base.RUNTIME_SHA[name] != fresh.FREEZE_RUNTIME_SHA[name]},
+        self.assertEqual({name for name in fresh.SCALE_RUNTIME_SHA
+                          if fresh.SCALE_RUNTIME_SHA[name] != fresh.FREEZE_RUNTIME_SHA[name]},
                          set(fresh.TABLET_SCOPE))
         self.assertEqual(set(fresh.TABLET_SCOPE), set(TABLET_NAMES))
 

@@ -52,7 +52,7 @@ RUNTIME_SHA = {
     'omarchy.py': 'ac702d2681dcdd7c297bffdb5039ec857ae7a5382baf193b953de307701183b3',
     'processes.py': 'cb5ad9c6cafecf96c3fab666efc70accc16831f3c7da25dd3f16870f6a9f9131',
     'omarchy_runtime.py': '69aca5d37cf5e9a4e959ae0d01df521f3b6cb8b98f1930f129431430bffc90d6',
-    'omarchy_resources.py': 'e3276fcdd7af97cdc7286d7f694cac5bf9eff2d7b87dda679f661ef52499fff3',
+    'omarchy_resources.py': 'e8f6715c3ef8c16afe9e275576d385ca0274b932641173c4e48ab95320791231',
     'omarchy_boot.py': '754b33f660546726c72c34490dc0f62c35ef9079c7af8ea5ef2d27c749742193',
     'omarchy_input.py': '9f05c692f2c387809d854bc3da0036b2c4c85e661e410be996b0a58328fb5fca',
     'omarchy_audio.py': 'eac4f59d05d203e86c34668f1393d0053e2a8888f6f994d539fca29c43a8b48d',

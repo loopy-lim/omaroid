@@ -14,34 +14,37 @@ import tarfile
 import tempfile
 
 REPO = Path(__file__).resolve().parents[1]
-CATALOG = REPO / 'third_party/termux-omarchy-setup-20261009-08.lock.json'
-CATALOG_SHA = '199ddb610a0676ae6cc646da6b298d49c09b8944a7ed5d8b03c9431912584458'
-KIT = 'Omaroid-Termux-native-setup-20261009-08'
+CATALOG = REPO / 'third_party/termux-omarchy-setup.lock.json'
+CATALOG_SHA = 'a6ce3922c7156c29b9a03f86d907ef2a2e3bd19dfc26914e38916f715f4c24a9'
+KIT = 'Omaroid-Termux-native-setup-09'
 SOURCES = frozenset(('omarchy.py omarchy_android.py omarchy_android_client.py omarchy_audio.py '
     'omarchy_boot.py omarchy_commands.py omarchy_guest_install.py omarchy_host_install.py '
     'omarchy_input.py omarchy_input_install.py omarchy_install.py omarchy_machine_id.py '
     'omarchy_proot.py omarchy_proot_install.py omarchy_resources.py omarchy_runtime.py '
-    'omarchy_setup.py omarchy_tools_guest.py omarchy_tools_install.py omarchy_workflow_install.py '
+    'omarchy_setup.py omarchy_terminal.py omarchy_terminal_install.py '
+    'omarchy_tools_guest.py omarchy_tools_install.py omarchy_workflow_install.py '
     'processes.py').split())
 NOFOLLOW = os.O_NOFOLLOW | os.O_CLOEXEC
-README = '''Termux Omarchy fresh setup / 2026-10-09 / setup08
+README = '''Termux Omarchy fresh setup / setup09
 
 새 폴더에서 SHA256SUMS와 archive checksum을 확인한 뒤 실행합니다.
-python ./omarchy_setup.py --bundle /absolute/path/to/owned/bundle.tar
+python ./omarchy_setup.py --bundle /absolute/path/to/owned/bundle.tar && python ./omarchy_terminal_install.py
+성공 후 기본 Termux 터미널에서 omaroid doctor, omaroid 순서로 실행합니다.
+omaroid graphics는 바이너리 해시와 DMA-BUF FD 수를 표시하며 실측 FPS가 아닙니다.
+omaroid recover는 종료 후 정리 단계에 멈춘 기존 감독 프로세스에만 재시도를 요청합니다.
+감독 프로세스가 사라지고 종료 확인이 없으면 태블릿을 재부팅한 뒤 omaroid를 실행합니다.
 
 큰 base bundle은 포함하지 않습니다. external-bundle.json의 고정 URL,
 1,181,941,760 bytes와 독립 SHA256을 확인하고 소유 일반 파일로 준비합니다.
 Termux Python, proot-distro 5.8.x, Termux:X11, libc++와 native graphics/audio
 의존성은 별도 준비 조건입니다. 이 묶음은 Android 앱/권한을 설치하지 않습니다.
 
-21개 Python source는 runtime11와 component 설치기로 구성됩니다.
-setup08은 PRoot native 임시 경로를 전달하는 현재 runtime11을 포함합니다.
-workflow는 현재 개인 bindings와 기존 나머지 14개 파일을 포함합니다.
-Meta 숫자 workspace, Alt 숫자 tmux와 Alt+Space 메뉴를 유지합니다.
+런타임 11개와 설치 도구, omaroid 실행기를 포함합니다.
+개인 workflow 파일은 검증용으로만 포함하며 자동 설치하지 않습니다.
 추가 Neovim package, VS Code, Notion·Figma 설치 경로는 포함하지 않습니다.
 모든 payload와 package/signature bytes를 먼저 확인한 뒤 base → private
 PRoot guard → Weston14 → guest adapters → machine-id → developer tools →
-workflow → Fcitx7/config5 순서로 설치합니다. 실제 package 서명 신뢰는
+Fcitx7/config5 순서로 설치합니다. 실제 package 서명 신뢰는
 설치 시 기존 guest keyring의 GPG VALIDSIG와 FULLY/ULTIMATE trust로 확인합니다.
 포장 단계의 signature SHA 검증은 새 기기에서의 trusted GPG 검증이 아닙니다.
 
@@ -163,19 +166,35 @@ def tar_payload(data, payload, manifest, prefix, count):
     if prefix == 'weston-host': require(seen == found | parents)
 
 
-def validate(repo):
+def setup08_payloads(path, files):
+    raw = read_owned(path.parent, path.name, 48 * 1024 * 1024)
+    require(sha(raw) == '3065a167a117607f561c87ff0e005096d11000bc5afa4530f90551dd4e28d388',
+            'setup-package-payload-archive-sha')
+    payloads = {}
+    with tarfile.open(fileobj=io.BytesIO(raw), mode='r:gz') as archive:
+        for name, row in files.items():
+            if name in SOURCES:
+                continue
+            member = archive.getmember('Omaroid-Termux-native-setup-20261009-08/' + name)
+            require(member.isfile() and member.size == row['bytes'])
+            payloads[name] = archive.extractfile(member).read()
+    return payloads
+
+
+def validate(repo, payload_archive=None):
     raw = read_owned(CATALOG.parent, CATALOG.name, 131072)
     require(sha(raw) == CATALOG_SHA, 'setup-package-catalog-sha')
     catalog = json.loads(raw)
     require(catalog['schema'] == 1 and catalog['kit'] == KIT and set(catalog['sourceClosure']) == SOURCES)
     data, modes = {}, {}
+    payloads = setup08_payloads(payload_archive, catalog['files']) if payload_archive is not None else {}
     for name, row in catalog['files'].items():
         relative(name); require(set(row) == {'source', 'sha256', 'bytes', 'mode'} and row['mode'] in (0o600, 0o700))
-        content = read_owned(repo, row['source'], row['bytes'])
+        content = payloads[name] if name in payloads else read_owned(repo, row['source'], row['bytes'])
         require(len(content) == row['bytes'] and sha(content) == row['sha256'], 'setup-package-input-sha')
         data[name], modes[name] = content, row['mode']
     require({n for n in data if n.endswith('.py')} == SOURCES)
-    pending, reached = ['omarchy_setup.py'], set()
+    pending, reached = ['omarchy_setup.py', 'omarchy_terminal_install.py', 'omarchy_terminal.py'], set()
     while pending:
         name = pending.pop()
         if name in reached: continue
@@ -187,6 +206,10 @@ def validate(repo):
     runtime = assignment(data['omarchy_install.py'], 'RUNTIME_SHA')
     require(len(runtime) == 11 and reached | set(runtime) == SOURCES)
     require(all(name in data and sha(data[name]) == pin for name, pin in runtime.items()))
+    require(assignment(data['omarchy_terminal.py'], 'RUNTIME_SHA') == runtime
+            and assignment(data['omarchy_terminal.py'], 'BUNDLE_SHA') == catalog['externalBundle']['sha256']
+            and assignment(data['omarchy_terminal_install.py'], 'SOURCE_SHA') == sha(data['omarchy_terminal.py']),
+            'setup-package-launcher-sha')
     require(catalog['externalBundle']['sha256'] == assignment(data['omarchy_install.py'], 'OUTER_SHA')
             and catalog['externalBundle']['bytes'] == assignment(data['omarchy_install.py'], 'OUTER_BYTES'))
     for module, payload, manifest, count, prefix in (
@@ -235,14 +258,14 @@ def write_file(path,data,mode=0o600):
         stream.write(data); stream.flush(); os.fchmod(stream.fileno(),mode); os.fsync(stream.fileno())
 
 
-def package(repo,output):
+def package(repo, output, payload_archive=None):
     repo=Path(repo).resolve(strict=True); output=Path(output).absolute()
     require(output.parent.resolve(strict=True)==output.parent,'setup-package-output-symlink')
     fd=directory(output.parent)
     names=[output.name,output.name+'.tar.gz',output.name+'.tar.gz.sha256',output.name+'.packaging.json']
     try:
         require(all(not os.path.lexists(output.parent/n) for n in names),'setup-package-output-exists')
-        catalog,data,modes=validate(repo)  # All source, payload and signature pins before any output write.
+        catalog, data, modes = validate(repo, payload_archive)
         manifest=dict(schema=1,kit=KIT,componentCounts=catalog['componentCounts'],sourceCatalogSHA256=CATALOG_SHA,
             fullDesktopConfigured=False,freshDeviceInstallVerified=False,trustedSignaturesVerifiedByPackager=False,
             files={n:dict(sha256=sha(b),bytes=len(b),mode=modes[n]) for n,b in sorted(data.items())})
@@ -291,9 +314,10 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repo',type=Path,default=REPO)
     parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--payload-archive', type=Path, help='Use only non-Python payloads from the pinned setup08 archive')
     args=parser.parse_args()
     try:
-        print(json.dumps(package(args.repo,args.output),sort_keys=True)); return 0
+        print(json.dumps(package(args.repo, args.output, args.payload_archive), sort_keys=True)); return 0
     except (ValueError,OSError,KeyError,TypeError,SyntaxError,tarfile.TarError):
         print('{"schema":1,"status":"failed","reason":"setup-package-boundary"}'); return 1
 

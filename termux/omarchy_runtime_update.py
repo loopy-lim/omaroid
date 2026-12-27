@@ -97,11 +97,16 @@ FREEZE_RUNTIME_SHA = {
 }
 TABLET_SCOPE = frozenset(('omarchy_commands.py', 'omarchy_boot.py', 'processes.py'))
 SCALE_JOURNAL = 'runtime-update-scale.json'
+RECOVERY_JOURNAL = 'runtime-update-recovery.json'
 TABLET_RUNTIME_SHA = {
     **FREEZE_RUNTIME_SHA,
     'omarchy_commands.py': '4dcab485a89d97a7679afaeee210ff6f1d62e586d8c3db5b8d9c72fc4ec35151',
     'processes.py': 'cb5ad9c6cafecf96c3fab666efc70accc16831f3c7da25dd3f16870f6a9f9131',
     'omarchy_boot.py': '754b33f660546726c72c34490dc0f62c35ef9079c7af8ea5ef2d27c749742193',
+}
+SCALE_RUNTIME_SHA = {
+    **TABLET_RUNTIME_SHA,
+    'omarchy_commands.py': 'c723fe64b053b963fe9df983441beb702f4423dbb0dacc1603749821773a7335',
 }
 PRESENTATION_RUNTIME_SHA = {
     **TABLET_RUNTIME_SHA,
@@ -263,7 +268,16 @@ def completed_record(value, installed, pins):
         and value.get('runtime_files') == pins
 
 
-def verify_scale_backup(fd, row):
+def recovery_changes(previous):
+    if previous not in (FREEZE_RUNTIME_SHA, TABLET_RUNTIME_SHA, PRESENTATION_RUNTIME_SHA, SCALE_RUNTIME_SHA):
+        return []
+    if set(base.RUNTIME_SHA) != set(SCALE_RUNTIME_SHA) or {name for name in base.RUNTIME_SHA
+            if base.RUNTIME_SHA[name] != SCALE_RUNTIME_SHA[name]} != {'omarchy_resources.py'}:
+        return []
+    return [name for name in (*OLD_NAMES, *NEW_NAMES) if previous.get(name) != base.RUNTIME_SHA[name]]
+
+
+def verify_backup(fd, row, changes):
     name = row.get('backupDirectory')
     require(isinstance(name, str) and re.fullmatch(r'\.runtime-update-[0-9a-f]{32}', name),
             'runtime-update-backup-changed')
@@ -273,7 +287,7 @@ def verify_scale_backup(fd, row):
         require(same_owned_identity(row.get('backupIdentity'), base.identity(info))
                 and stat.S_IMODE(info.st_mode) == 0o700, 'runtime-update-backup-changed')
         originals = row.get('originals')
-        expected = {'omarchy_commands.py', 'install.json', *row['previousJournals']}
+        expected = {*changes, 'install.json', *row['previousJournals']}
         require(isinstance(originals, dict) and set(originals) == set(os.listdir(backup_fd)) == expected,
                 'runtime-update-backup-changed')
         previous = row['previous_runtime_files']
@@ -286,7 +300,7 @@ def verify_scale_backup(fd, row):
                 installed = json.loads(data)
                 require(isinstance(installed, dict) and installed.get('runtime_files') == previous,
                         'runtime-update-backup-changed')
-            elif filename == 'omarchy_commands.py':
+            elif filename in changes:
                 require(current['sha256'] == previous[filename], 'runtime-update-backup-changed')
             else:
                 require(current['sha256'] == row['previousJournals'][filename], 'runtime-update-backup-changed')
@@ -299,23 +313,24 @@ def read_history(fd, installed, guarded_pins, tmpdir_pins, inventory_pins):
                  for name in (JOURNAL, TMPDIR_JOURNAL, INVENTORY_JOURNAL, PROOT_TEMP_JOURNAL, RESOURCES_JOURNAL, HEAL_JOURNAL, VIDEO_JOURNAL, DIRECT_JOURNAL, FREEZE_JOURNAL, TABLET_JOURNAL)}
     first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth = [
         json.loads(data) if before is not None else None for before, data in originals.values()]
+    direct_targets = (PREVIOUS_RUNTIME_SHA, RESOURCES_RUNTIME_SHA, FREEZE_RUNTIME_SHA, SCALE_RUNTIME_SHA, base.RUNTIME_SHA)
     if originals[JOURNAL][0] is not None:
         require(any(completed_record(first, installed, pins)
-                for pins in (guarded_pins, tmpdir_pins, inventory_pins, PREVIOUS_RUNTIME_SHA, RESOURCES_RUNTIME_SHA, FREEZE_RUNTIME_SHA, base.RUNTIME_SHA)), 'runtime-update-uncertain')
+                for pins in (guarded_pins, tmpdir_pins, inventory_pins, *direct_targets)), 'runtime-update-uncertain')
     if originals[TMPDIR_JOURNAL][0] is not None:
-        require(any(completed_record(second, installed, pins) for pins in (tmpdir_pins, inventory_pins, PREVIOUS_RUNTIME_SHA, RESOURCES_RUNTIME_SHA, FREEZE_RUNTIME_SHA, base.RUNTIME_SHA))
+        require(any(completed_record(second, installed, pins) for pins in (tmpdir_pins, inventory_pins, *direct_targets))
                 and completed_record(first, installed, guarded_pins)
                 and second.get('previous_runtime_files') == guarded_pins
                 and second.get('previousJournal') == {'path': JOURNAL, 'sha256': originals[JOURNAL][0]['sha256']},
                 'runtime-update-uncertain')
     if originals[INVENTORY_JOURNAL][0] is not None:
-        require(any(completed_record(third, installed, pins) for pins in (inventory_pins, PREVIOUS_RUNTIME_SHA, RESOURCES_RUNTIME_SHA, FREEZE_RUNTIME_SHA, base.RUNTIME_SHA))
+        require(any(completed_record(third, installed, pins) for pins in (inventory_pins, *direct_targets))
                 and completed_record(second, installed, tmpdir_pins)
                 and third.get('previous_runtime_files') == tmpdir_pins
                 and third.get('previousJournals') == {n: originals[n][0]['sha256'] for n in (JOURNAL, TMPDIR_JOURNAL)},
                 'runtime-update-uncertain')
     if originals[PROOT_TEMP_JOURNAL][0] is not None:
-        require(any(completed_record(fourth, installed, pins) for pins in (PREVIOUS_RUNTIME_SHA, RESOURCES_RUNTIME_SHA, FREEZE_RUNTIME_SHA, base.RUNTIME_SHA))
+        require(any(completed_record(fourth, installed, pins) for pins in direct_targets)
                 and completed_record(third, installed, inventory_pins)
                 and fourth.get('previous_runtime_files') == inventory_pins
                 and fourth.get('previousJournals') == {n: originals[n][0]['sha256']
@@ -364,7 +379,7 @@ def read_history(fd, installed, guarded_pins, tmpdir_pins, inventory_pins):
     if originals[TABLET_JOURNAL][0] is not None:
         prior = {name: value[0]['sha256'] for name, value in originals.items()
                  if name != TABLET_JOURNAL and value[0] is not None}
-        require(any(completed_record(tenth, installed, pins) for pins in (TABLET_RUNTIME_SHA, base.RUNTIME_SHA))
+        require(any(completed_record(tenth, installed, pins) for pins in (TABLET_RUNTIME_SHA, SCALE_RUNTIME_SHA, base.RUNTIME_SHA))
                 and tenth.get('previous_runtime_files') == FREEZE_RUNTIME_SHA
                 and (not prior or completed_record(ninth, installed, FREEZE_RUNTIME_SHA))
                 and tenth.get('previousJournals') == prior, 'runtime-update-uncertain')
@@ -373,15 +388,29 @@ def read_history(fd, installed, guarded_pins, tmpdir_pins, inventory_pins):
     if before is not None:
         scale = json.loads(data)
         prior = {name: value[0]['sha256'] for name, value in originals.items() if value[0] is not None}
-        require(completed_record(scale, installed, base.RUNTIME_SHA)
+        require(any(completed_record(scale, installed, pins) for pins in (SCALE_RUNTIME_SHA, base.RUNTIME_SHA))
                 and scale.get('previous_runtime_files') in (TABLET_RUNTIME_SHA, PRESENTATION_RUNTIME_SHA)
                 and scale.get('applied') == ['omarchy_commands.py']
                 and (not prior or (scale['previous_runtime_files'] == TABLET_RUNTIME_SHA
                                    and completed_record(tenth, installed, TABLET_RUNTIME_SHA)))
                 and scale.get('previousJournals') == prior, 'runtime-update-uncertain')
-        verify_scale_backup(fd, scale)
+        verify_backup(fd, scale, ['omarchy_commands.py'])
     originals[SCALE_JOURNAL] = before, data
-    return first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, scale, originals
+    latest = scale or tenth or ninth or eighth or seventh or sixth or fifth or fourth or third or second or first
+    recovery = None
+    before, data = read(fd, RECOVERY_JOURNAL, 16384)
+    if before is not None:
+        recovery = json.loads(data)
+        require(completed_record(recovery, installed, base.RUNTIME_SHA), 'runtime-update-uncertain')
+        previous = recovery.get('previous_runtime_files')
+        changes = recovery_changes(previous)
+        prior = {name: value[0]['sha256'] for name, value in originals.items() if value[0] is not None}
+        require(changes and recovery.get('applied') == changes and recovery.get('previousJournals') == prior
+                and (not prior or completed_record(latest, installed, previous)),
+                'runtime-update-uncertain')
+        verify_backup(fd, recovery, changes)
+    originals[RECOVERY_JOURNAL] = before, data
+    return first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, scale, recovery, recovery or latest, originals
 
 
 def history_unchanged(fd, history):
@@ -418,18 +447,23 @@ def update(sources, home, prefix):
                 and installed.get('bundle_sha256') == base.OUTER_SHA, 'runtime-update-install-identity')
         state = stopped(fd, installed['root'])
         context(fd, root, prefix, installed, state)
-        first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, scale, journal_originals = read_history(
+        first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, scale, recovery, latest, journal_originals = read_history(
             fd, installed, guarded_pins, tmpdir_pins, inventory_pins)
         current = targets(fd)
-        latest = scale or tenth or ninth or eighth or seventh or sixth or fifth or fourth or third or second or first
         if installed.get('runtime_files') == base.RUNTIME_SHA and matches(current, base.RUNTIME_SHA):
             require(latest is None or latest['runtime_files'] == base.RUNTIME_SHA,
                     'runtime-update-incomplete-history')
             return latest or dict(schema=1, phase='INSTALLED', uid=os.getuid(), root=installed['root'],
                                             runtime_files=dict(base.RUNTIME_SHA), backupDirectory=None)
-        require(scale is None, 'runtime-update-installed-changed')
+        require(recovery is None, 'runtime-update-installed-changed')
         previous_pins = installed.get('runtime_files')
-        if previous_pins in (TABLET_RUNTIME_SHA, PRESENTATION_RUNTIME_SHA) and matches(current, previous_pins):
+        if recovery_changes(previous_pins) and matches(current, previous_pins):
+            require(latest is None or completed_record(latest, installed, previous_pins),
+                    'runtime-update-original-mismatch')
+            journal = RECOVERY_JOURNAL
+        elif scale is not None:
+            raise ValueError('runtime-update-installed-changed')
+        elif previous_pins in (TABLET_RUNTIME_SHA, PRESENTATION_RUNTIME_SHA) and matches(current, previous_pins):
             require(set(base.RUNTIME_SHA) == set(previous_pins) and
                     {name for name in base.RUNTIME_SHA if base.RUNTIME_SHA[name] != previous_pins[name]}
                     == {'omarchy_commands.py'}, 'runtime-update-scale-scope')
@@ -503,7 +537,7 @@ def update(sources, home, prefix):
                    originals={name: value[0] for name, value in originals.items()}, applied=[])
         if journal == TMPDIR_JOURNAL:
             row['previousJournal'] = {'path': JOURNAL, 'sha256': journal_originals[JOURNAL][0]['sha256']}
-        elif journal in (INVENTORY_JOURNAL, PROOT_TEMP_JOURNAL, RESOURCES_JOURNAL, HEAL_JOURNAL, VIDEO_JOURNAL, DIRECT_JOURNAL, FREEZE_JOURNAL, TABLET_JOURNAL, SCALE_JOURNAL):
+        elif journal in (INVENTORY_JOURNAL, PROOT_TEMP_JOURNAL, RESOURCES_JOURNAL, HEAL_JOURNAL, VIDEO_JOURNAL, DIRECT_JOURNAL, FREEZE_JOURNAL, TABLET_JOURNAL, SCALE_JOURNAL, RECOVERY_JOURNAL):
             row['previousJournals'] = {name: value['sha256'] for name, value in history.items() if value is not None}
         context(fd, root, prefix, installed, state)
         history_unchanged(fd, history)
@@ -512,8 +546,8 @@ def update(sources, home, prefix):
         saved = persist(fd, row, None, journal)
         try:
             backup(fd, row, originals)
-            if journal == SCALE_JOURNAL:
-                verify_scale_backup(fd, row)
+            if journal in (SCALE_JOURNAL, RECOVERY_JOURNAL):
+                verify_backup(fd, row, changes)
             row['phase'] = 'UPDATING'; saved = persist(fd, row, saved, journal)
             for name in changes:
                 context(fd, root, prefix, installed, state)
@@ -532,8 +566,8 @@ def update(sources, home, prefix):
                            original_install)
             require(base.read_journal(fd) == final and not source.missing(fd), 'runtime-update-final-incomplete')
             base.check_installed(root, prefix, final)
-            if journal == SCALE_JOURNAL:
-                verify_scale_backup(fd, row)
+            if journal in (SCALE_JOURNAL, RECOVERY_JOURNAL):
+                verify_backup(fd, row, changes)
             row['phase'] = 'INSTALLED'; persist(fd, row, saved, journal)
             return row
         except BaseException:

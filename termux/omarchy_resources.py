@@ -321,16 +321,17 @@ def cleanup(short, prefix, value):
         raise ResourceFailure('runtime-directory-changed')
     found = inventory(short, value['runtime'])
     resources, directories = value.get('resources', {}), value.get('directories', {})
-    fifo_ledger = value.get('fifoResources', {})
-    if value.get('_bootRegularWitness') is True and (not isinstance(fifo_ledger, dict) or len(fifo_ledger) > 256):
-        raise ResourceFailure('boot-fifo-ledger')
+    regulars, fifos = value.get('regularResources', {}), value.get('fifoResources', {})
+    boot = value.get('_bootRegularWitness') is True
+    if not isinstance(fifos, dict) or len(fifos) > 256:
+        raise ResourceFailure('boot-fifo-ledger' if boot else 'fifo-resource-count')
+    if not isinstance(regulars, dict) or len(regulars) + len(fifos) > 256:
+        raise ResourceFailure('boot-regular-ledger' if boot else 'regular-resource-count')
     for relative, current in found.items():
-        if value.get('_bootRegularWitness') is True and stat.S_ISREG(current[3]) \
-                and relative != 'owner.json' and value.get('regularResources', {}).get(relative) != current:
-            raise ResourceFailure('boot-regular-changed')
-        if value.get('_bootRegularWitness') is True and stat.S_ISFIFO(current[3]) \
-                and fifo_ledger.get(relative) != current:
-            raise ResourceFailure('boot-fifo-changed')
+        if stat.S_ISREG(current[3]) and relative != 'owner.json' and regulars.get(relative) != current:
+            raise ResourceFailure('boot-regular-changed' if boot else 'runtime-entry-unrecorded')
+        if stat.S_ISFIFO(current[3]) and fifos.get(relative) != current:
+            raise ResourceFailure('boot-fifo-changed' if boot else 'runtime-entry-unrecorded')
         if stat.S_ISDIR(current[3]) and directories.get(relative) != current[:3]:
             raise ResourceFailure('runtime-parent-unrecorded')
         if (stat.S_ISSOCK(current[3]) or stat.S_ISLNK(current[3])) \

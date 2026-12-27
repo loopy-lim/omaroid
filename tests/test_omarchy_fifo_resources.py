@@ -84,6 +84,28 @@ class RuntimeFIFOTests(unittest.TestCase):
         self.assertFalse(path.exists())
         self.assertEqual({path.name for path in self.short.iterdir()}, {'owner.json'})
 
+    def test_retry_preserves_new_and_replaced_files_and_fifos_before_unlink(self):
+        existing = self.short / 'existing'
+        existing.write_bytes(b'owned')
+        original = self.fifo()
+        self.capture()
+        self.value['cleanupEvidence'] = {'stage': 'resources'}
+        for name, fifo in [('new-file', False), ('new-fifo', True), (existing.name, False), (original.name, True)]:
+            with self.subTest(name=name):
+                path = self.short / name
+                backup = self.base / name
+                if path.exists(): path.rename(backup)
+                if fifo: self.fifo(name)
+                else: path.write_bytes(b'preserve')
+                before = self.module.inventory(self.short)
+                with self.assertRaisesRegex(self.module.ResourceFailure, 'runtime-entry-unrecorded'):
+                    self.module.cleanup(self.short, self.prefix, self.value)
+                self.assertEqual(self.module.inventory(self.short), before)
+                path.unlink()
+                if backup.exists(): backup.rename(path)
+        self.module.cleanup(self.short, self.prefix, self.value)
+        self.assertEqual(os.listdir(self.short), ['owner.json'])
+
     def test_boot_cleanup_removes_only_exact_recorded_fifo(self):
         path = self.fifo(); self.capture()
         self.module.cleanup(self.short, self.prefix, dict(self.value, _bootRegularWitness=True))

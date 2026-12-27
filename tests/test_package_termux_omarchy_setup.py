@@ -1,4 +1,4 @@
-"""Historical setup08 payloads and filesystem boundaries; no current-bundle claim."""
+"""Current setup packaging, historical archive integrity and filesystem boundaries."""
 import hashlib
 import importlib.util
 import io
@@ -15,24 +15,23 @@ from unittest import mock
 
 REPO = Path(__file__).resolve().parents[1]
 SOURCE = REPO / 'tools/package_termux_omarchy_setup.py'
-CATALOG = REPO / 'third_party/termux-omarchy-setup-20261009-08.lock.json'
+CATALOG = REPO / 'third_party/termux-omarchy-setup.lock.json'
+FROZEN_CATALOG = REPO / 'third_party/termux-omarchy-setup-20261009-08.lock.json'
 FROZEN_ARCHIVE = REPO / 'build/deliverables/Omaroid-Termux-native-setup-20261009-08.tar.gz'
 FROZEN_ARCHIVE_SHA = '3065a167a117607f561c87ff0e005096d11000bc5afa4530f90551dd4e28d388'
 ADVANCED_RUNTIME_SOURCES = ('omarchy_boot.py', 'omarchy_commands.py', 'omarchy_install.py',
                             'omarchy_resources.py', 'omarchy_runtime.py', 'processes.py')
 
 
-class PackagingTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        catalog = json.loads(CATALOG.read_bytes())
+class HistoricalArchiveTests(unittest.TestCase):
+    def test_setup08_matches_original_catalog(self):
+        catalog = json.loads(FROZEN_CATALOG.read_bytes())
         digest = hashlib.sha256()
         with FROZEN_ARCHIVE.open('rb') as stream:
             for chunk in iter(lambda: stream.read(1024 * 1024), b''):
                 digest.update(chunk)
         if digest.hexdigest() != FROZEN_ARCHIVE_SHA:
             raise AssertionError('historical setup08 archive SHA mismatch')
-        cls.frozen_runtime = {}
         with tarfile.open(FROZEN_ARCHIVE, 'r:gz') as archive:
             for name in ADVANCED_RUNTIME_SOURCES:
                 member = archive.getmember(catalog['kit'] + '/' + name)
@@ -42,8 +41,9 @@ class PackagingTests(unittest.TestCase):
                 content = archive.extractfile(member).read()
                 if len(content) != row['bytes'] or hashlib.sha256(content).hexdigest() != row['sha256']:
                     raise AssertionError('historical setup08 member SHA: ' + name)
-                cls.frozen_runtime[name] = content
 
+
+class PackagingTests(unittest.TestCase):
     def setUp(self):
         self.assertTrue(SOURCE.is_file(), 'fresh setup packager missing')
         spec = importlib.util.spec_from_file_location('tested_setup_packager', SOURCE)
@@ -51,15 +51,11 @@ class PackagingTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
         self.directory = Path(self.tmp.name).resolve()
         self.repo = self.directory / 'repo'; self.repo.mkdir(mode=0o700)
-        self.output = self.directory / 'setup08'
+        self.output = self.directory / 'setup09'
         self.catalog = json.loads(CATALOG.read_bytes())
-        for name, row in self.catalog['files'].items():
+        for row in self.catalog['files'].values():
             path = self.repo / row['source']; path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-            source = REPO / row['source']
-            if name in self.frozen_runtime and hashlib.sha256(source.read_bytes()).hexdigest() != row['sha256']:
-                path.write_bytes(self.frozen_runtime[name])
-            else:
-                shutil.copyfile(source, path)
+            shutil.copyfile(REPO / row['source'], path)
             path.chmod(0o600)
 
     def package(self):
@@ -72,6 +68,22 @@ class PackagingTests(unittest.TestCase):
 
     def source(self, name):
         return self.repo / self.catalog['files'][name]['source']
+
+    def test_archive_replaces_only_payload_inputs_and_produces_identical_kit(self):
+        normal = self.package()
+        shutil.rmtree(self.repo / 'build')
+        archive_kit = self.directory / 'from-archive'
+        rebuilt = self.m.package(self.repo, archive_kit, FROZEN_ARCHIVE)
+        self.assertEqual(rebuilt['archiveSHA256'], normal['archiveSHA256'])
+        self.source('omarchy_commands.py').write_bytes(b'drift')
+        with self.assertRaisesRegex(ValueError, 'setup-package-input-sha'):
+            self.m.validate(self.repo, FROZEN_ARCHIVE)
+
+    def test_wrong_archive_is_rejected_before_opening_member_data(self):
+        bad = self.directory / 'bad.tar.gz'
+        bad.write_bytes(b'not a setup kit')
+        with self.assertRaisesRegex(ValueError, 'setup-package-payload-archive-sha'):
+            self.m.validate(self.repo, bad)
 
     def test_changed_current_source_is_refused_before_output_creation(self):
         with self.source('omarchy_setup.py').open('ab') as stream: stream.write(b'\n# changed\n')
@@ -100,7 +112,7 @@ class PackagingTests(unittest.TestCase):
             path=self.source(name); before=path.read_bytes(); path.write_bytes(before+b'changed')
             self.rejected(); path.write_bytes(before)
 
-    def test_historical_setup08_workflow_packages_pinned_profile_and_preserves_other_members(self):
+    def test_workflow_packages_pinned_profile_and_preserves_other_members(self):
         _, data, _ = self.m.validate(self.repo)
         with tarfile.open(fileobj=io.BytesIO(data['workflow-payload.tar']), mode='r:') as archive:
             members = {row.name: archive.extractfile(row).read() for row in archive}
@@ -160,12 +172,14 @@ class PackagingTests(unittest.TestCase):
     def test_complete_kit_contains_closed_sources_exact_manifests_and_no_device_claim(self):
         result=self.package()
         self.assertEqual(result['status'],'packaged-verified-bytes')
-        self.assertEqual(result['kit'], 'Omaroid-Termux-native-setup-20261009-08')
+        self.assertEqual(result['kit'], 'Omaroid-Termux-native-setup-09')
+        for name in ('omarchy_terminal.py', 'omarchy_terminal_install.py', *ADVANCED_RUNTIME_SOURCES):
+            self.assertEqual((self.output / name).read_bytes(), (REPO / 'termux' / name).read_bytes())
         self.assertEqual((self.output/'source-catalog.json').read_bytes(), CATALOG.read_bytes())
         self.assertFalse(result['fullDesktopConfigured'])
         self.assertFalse(result['freshDeviceInstallVerified'])
         manifest=json.loads((self.output/'manifest.json').read_bytes())
-        self.assertEqual(manifest['componentCounts'],{'sourceFiles':21,'runtimeFiles':11,'privateProotFiles':3,
+        self.assertEqual(manifest['componentCounts'],{'sourceFiles':23,'runtimeFiles':11,'privateProotFiles':3,
             'westonFiles':87,'guestFiles':11,'workflowFiles':15,'developerPackages':29,'inputPackages':7,'inputConfigFiles':5})
         self.assertNotIn('omarchy_runtime_update.py',manifest['files'])
         self.assertEqual(set(p.name for p in (self.output/'proot-guard').iterdir()),{'proot','loader','libandroid-shmem.so'})

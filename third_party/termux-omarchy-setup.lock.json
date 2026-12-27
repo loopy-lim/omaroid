@@ -6,7 +6,7 @@
     "inputPackages": 7,
     "privateProotFiles": 3,
     "runtimeFiles": 11,
-    "sourceFiles": 21,
+    "sourceFiles": 23,
     "westonFiles": 87,
     "workflowFiles": 15
   },
@@ -330,15 +330,15 @@
       "source": "termux/omarchy_audio.py"
     },
     "omarchy_boot.py": {
-      "bytes": 5368,
+      "bytes": 8464,
       "mode": 384,
-      "sha256": "f7b10200f58f84922d1d993ace12e24c1f31e0d03f725c29871039c7ae0e3559",
+      "sha256": "754b33f660546726c72c34490dc0f62c35ef9079c7af8ea5ef2d27c749742193",
       "source": "termux/omarchy_boot.py"
     },
     "omarchy_commands.py": {
-      "bytes": 7933,
+      "bytes": 9444,
       "mode": 384,
-      "sha256": "07d53151b24165bfb1a6d9d9c3f305bdbacba89e4e989ad4b9a67d8878be09c6",
+      "sha256": "c723fe64b053b963fe9df983441beb702f4423dbb0dacc1603749821773a7335",
       "source": "termux/omarchy_commands.py"
     },
     "omarchy_guest_install.py": {
@@ -368,7 +368,7 @@
     "omarchy_install.py": {
       "bytes": 23003,
       "mode": 384,
-      "sha256": "d35dadbb008ea6fcfd7a33b267f36eb0493dc6816337591620d7efbd5ce0faf7",
+      "sha256": "76db515f91c968f4b198f4e01886e36fa948f79ccb9266c1e905d49a077350c0",
       "source": "termux/omarchy_install.py"
     },
     "omarchy_machine_id.py": {
@@ -390,9 +390,9 @@
       "source": "termux/omarchy_proot_install.py"
     },
     "omarchy_resources.py": {
-      "bytes": 18629,
+      "bytes": 18785,
       "mode": 384,
-      "sha256": "e3276fcdd7af97cdc7286d7f694cac5bf9eff2d7b87dda679f661ef52499fff3",
+      "sha256": "e8f6715c3ef8c16afe9e275576d385ca0274b932641173c4e48ab95320791231",
       "source": "termux/omarchy_resources.py"
     },
     "omarchy_runtime.py": {
@@ -406,6 +406,18 @@
       "mode": 384,
       "sha256": "7a19a3d645081e6cd3b5e3cc804d0562ac52716272c579c4b4b66e1a5f905ade",
       "source": "termux/omarchy_setup.py"
+    },
+    "omarchy_terminal.py": {
+      "bytes": 10580,
+      "mode": 448,
+      "sha256": "78614c9dffd6003fcb4ecfcb7667ed8f8e25f3b3243ee09def79dbefe1259604",
+      "source": "termux/omarchy_terminal.py"
+    },
+    "omarchy_terminal_install.py": {
+      "bytes": 12887,
+      "mode": 384,
+      "sha256": "36290993808dfd3d48fc621fbc13a048b8e394fafa015db5e65a3bb5684de831",
+      "source": "termux/omarchy_terminal_install.py"
     },
     "omarchy_tools_guest.py": {
       "bytes": 10272,
@@ -438,9 +450,9 @@
       "source": "build/diagnostics/termux-omarchy-weston-host-20261009-01/payload.tar"
     },
     "processes.py": {
-      "bytes": 17076,
+      "bytes": 17136,
       "mode": 384,
-      "sha256": "cda6028651ccb08a55bacf91c68186e4e9189bf9456cfd79ca587f354d3c946e",
+      "sha256": "cb5ad9c6cafecf96c3fab666efc70accc16831f3c7da25dd3f16870f6a9f9131",
       "source": "termux/processes.py"
     },
     "proot-exitkill.patch": {
@@ -708,7 +720,7 @@
       "source": "build/diagnostics/termux-omarchy-tools-payload-20261009-01/zsh-syntax-highlighting-0.8.0-2-any.pkg.tar.xz.sig"
     }
   },
-  "kit": "Omaroid-Termux-native-setup-20261009-08",
+  "kit": "Omaroid-Termux-native-setup-09",
   "schema": 1,
   "sourceClosure": [
     "omarchy.py",
@@ -728,6 +740,8 @@
     "omarchy_resources.py",
     "omarchy_runtime.py",
     "omarchy_setup.py",
+    "omarchy_terminal.py",
+    "omarchy_terminal_install.py",
     "omarchy_tools_guest.py",
     "omarchy_tools_install.py",
     "omarchy_workflow_install.py",

@@ -1,8 +1,11 @@
 """Add a terminal command without changing installed runtime or user entries."""
+import fcntl
 import hashlib
 import importlib.util
 import json
 import os
+import select
+import uuid
 from pathlib import Path
 import shutil
 import subprocess
@@ -124,6 +127,98 @@ class TerminalCommandTests(unittest.TestCase):
                 self.assertEqual(argv, [str(self.interpreter), str(self.root / 'omarchy.py'), action])
                 self.assertNotIn('PYTHONPATH', env); self.assertNotIn('PYTHONHOME', env)
                 self.assertEqual(env['HOME'], str(self.home)); self.assertEqual(env['PREFIX'], str(self.prefix))
+
+    def test_graphics_checks_binaries_without_claiming_active_buffers_on_stopped_session(self):
+        (self.root / 'runtime-state.json').unlink()
+        binary = self.rootfs / 'opt/omarchy-android/hyprland/bin/Hyprland'
+        binary.parent.mkdir(parents=True)
+        binary.write_bytes(b'candidate')
+        with mock.patch('builtins.print') as output:
+            self.assertEqual(self.launcher.main(['graphics']), 0)
+        result = json.loads(output.call_args.args[0])
+        self.assertEqual(result['recordedPhase'], 'stopped')
+        self.assertIsNone(result['westonDmaBufFds'])
+        self.assertIsNone(result['hyprlandDmaBufFds'])
+        self.assertEqual(result['binarySHA256']['hyprland/bin/Hyprland'], hashlib.sha256(b'candidate').hexdigest())
+        binary.unlink()
+        binary.symlink_to(self.home / '.zshrc')
+        with self.assertRaises(OSError): self.launcher.main(['graphics'])
+
+    def test_recover_only_retries_retirement_after_owned_termination(self):
+        runtime = mock.Mock(root=self.root)
+        failed = dict(phase='failed', bootId='current', processes=[{'pid': 333}], token='session',
+                      terminationConfirmed=False, cleanupEvidence={'stage': 'resources'})
+        for changes in ({'phase': 'starting'}, {'processes': []}, {'cleanupEvidence': {'stage': 'terminate'}},
+                        {'cleanupEvidence': None}):
+            runtime.state.return_value = dict(failed, **changes)
+            with self.assertRaisesRegex(ValueError, 'recovery-not-safe'):
+                self.launcher.retry_retirement(runtime, 'current')
+        for changes in ({'phase': 'ready'}, {'bootId': 'previous'}, {'phase': 'stopped', 'terminationConfirmed': True}):
+            runtime.state.return_value = dict(failed, **changes)
+            self.launcher.retry_retirement(runtime, 'current')
+        runtime.state.return_value = failed
+        with (self.root / 'runtime-control.lock').open('rb') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            with self.assertRaisesRegex(ValueError, 'control-busy'):
+                self.launcher.retry_retirement(runtime, 'current')
+        runtime.stop.assert_not_called()
+        runtime.stop.return_value = dict(status='stopped', token='other', terminationConfirmed=True)
+        with self.assertRaisesRegex(ValueError, 'cleanup-unconfirmed'):
+            self.launcher.retry_retirement(runtime, 'current')
+        runtime.stop.return_value = dict(status='stopped', token='session', terminationConfirmed=True)
+        self.launcher.retry_retirement(runtime, 'current')
+        self.assertEqual(runtime.stop.call_count, 2)
+
+    @unittest.skipUnless(Path('/proc/self/stat').exists(), 'requires Linux process identities')
+    def test_retry_signals_exact_owner_and_requires_same_session_completion(self):
+        with mock.patch.object(sys, 'path', [str(REPO / 'termux'), *sys.path]):
+            from omarchy_runtime import Runtime, identity as process_identity
+        runtime = Runtime(self.home, self.prefix)
+        self.interpreter.unlink()
+        self.interpreter.symlink_to(sys.executable)
+        runner = self.root / 'omarchy_runtime.py'
+        runner.write_text('''import json, signal, sys
+from pathlib import Path
+path = Path(__file__).with_name('runtime-state.json')
+def finish(*args):
+    value = json.loads(path.read_text())
+    value.update(phase='stopped', terminationConfirmed=True)
+    staged = path.with_suffix('.tmp')
+    staged.write_text(json.dumps(value))
+    staged.replace(path)
+    sys.exit(0)
+signal.signal(signal.SIGTERM, finish)
+print('ready', flush=True)
+signal.pause()
+''')
+        token = str(uuid.uuid4())
+        session = self.root / 'sessions' / token
+        session.mkdir(parents=True)
+        with subprocess.Popen([str(self.interpreter), str(runner), '_supervise', token, ':20'],
+                              stdout=subprocess.PIPE, start_new_session=True) as child:
+            try:
+                self.assertTrue(select.select([child.stdout], [], [], 5)[0])
+                self.assertEqual(child.stdout.readline(), b'ready\n')
+                state = dict(schema=1, root=identity(self.root), uid=os.getuid(), token=token, display=':20',
+                             session=identity(session), processes=[process_identity(child.pid, strict=True)],
+                             bootId='current', phase='failed', terminationConfirmed=False, runtimeGone=True,
+                             cleanupEvidence={'stage': 'resources'})
+                runtime.publish(state)
+                self.launcher.retry_retirement(runtime, 'current')
+                self.assertEqual(child.wait(timeout=2), 0)
+                self.assertTrue(runtime.state()['terminationConfirmed'])
+                runtime.publish(state)
+                with self.assertRaisesRegex(ValueError, 'supervisor-lost-cleanup-unconfirmed'):
+                    self.launcher.retry_retirement(runtime, 'current')
+            finally:
+                if child.poll() is None:
+                    child.kill()
+
+    def test_recover_no_session_goes_through_normal_start_only(self):
+        (self.root / 'runtime-state.json').unlink()
+        with mock.patch.object(self.launcher.os, 'execve') as execute:
+            self.launcher.main(['recover'])
+        self.assertEqual(execute.call_args.args[1], [str(self.interpreter), str(self.root / 'omarchy.py'), 'start'])
 
     def test_unsupported_arguments_do_not_execute_runtime(self):
         for args in (['shell'], ['start', 'extra'], ['; touch /public/file']):
@@ -280,8 +375,17 @@ class TerminalCommandTests(unittest.TestCase):
         self.assertEqual(self.install()['status'], 'unchanged')
         self.assertEqual(snapshot(self.path), before)
 
+    def test_recovery_update_backs_up_exact_scale_command(self):
+        original = (REPO / 'tests/fixtures/omarchy-terminal-c52b358f.py').read_bytes()
+        self.assertEqual(hashlib.sha256(original).hexdigest(), self.installer.SCALE_SOURCE_SHA)
+        self.command.write_bytes(original); self.command.chmod(0o700)
+        result = self.install()
+        self.assertEqual((self.root / result['backupDirectory'] / 'omaroid').read_bytes(), original)
+        self.assertEqual(self.command.read_bytes(), SOURCE.read_bytes())
+        self.assertEqual(self.install()['status'], 'unchanged')
+
     def test_scale_update_retains_exact_tablet_launcher_and_checks_its_backup(self):
-        original = SOURCE.read_bytes().replace(self.launcher.RUNTIME_SHA['omarchy_commands.py'].encode(),
+        original = (REPO / 'tests/fixtures/omarchy-terminal-c52b358f.py').read_bytes().replace(self.launcher.RUNTIME_SHA['omarchy_commands.py'].encode(),
             b'4dcab485a89d97a7679afaeee210ff6f1d62e586d8c3db5b8d9c72fc4ec35151')
         self.assertEqual(hashlib.sha256(original).hexdigest(),
                          '772b47ffae39dae1f6c44b713da7110ec528d39bc63508ef9da682ad0d6b60b6')
@@ -298,7 +402,7 @@ class TerminalCommandTests(unittest.TestCase):
         self.rejected()
 
     def test_presentation_launcher_requires_exact_bytes_and_no_prior_journal(self):
-        original = SOURCE.read_bytes().replace(self.launcher.RUNTIME_SHA['omarchy_commands.py'].encode(),
+        original = (REPO / 'tests/fixtures/omarchy-terminal-c52b358f.py').read_bytes().replace(self.launcher.RUNTIME_SHA['omarchy_commands.py'].encode(),
             b'b2a8c79d597a6af506bd5be7f3f502d8bb1182303035fa18383eb9bdc2a61671')
         self.assertEqual(hashlib.sha256(original).hexdigest(),
                          '562fedd2fac7796bf266b0202fb3f427147bdefa3a5aeb3ab52ee170c0a104ba')
