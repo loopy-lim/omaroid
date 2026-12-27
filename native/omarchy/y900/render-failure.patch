@@ -1,0 +1,8 @@
+--- a/src/render/Renderer.cpp
++++ b/src/render/Renderer.cpp
+@@ -1747,3 +1747,5 @@
+     if (!initRenderBuffer(m_currentBuffer, pMonitor->m_output->state->state().drmFormat)) {
++        if (!buffer)
++            pMonitor->m_output->swapchain->rollback();
+         Log::logger->log(Log::ERR, "failed to start a render pass for output {}, no RBO could be obtained", pMonitor->m_name);
+         return false;

@@ -52,7 +52,8 @@ HANDOFF = r'''    const auto outputBuffer = m_hlBuffer.lock();
         bool skippedFinish = false;
         uint64_t finishUs = 0;
 
-        if (handoff && !forceFinish && g_pHyprOpenGL->m_proc.eglCreateSyncKHR &&
+        if (handoff && !forceFinish && outputBuffer->canHandoffPresentationFence() &&
+            g_pHyprOpenGL->m_proc.eglCreateSyncKHR && g_pHyprOpenGL->m_proc.eglDestroySyncKHR &&
             g_pHyprOpenGL->m_proc.eglDupNativeFenceFDANDROID) {
             const EGLint syncAttrs[] = {EGL_NONE};
             EGLSyncKHR sync = g_pHyprOpenGL->m_proc.eglCreateSyncKHR(
@@ -67,14 +68,14 @@ HANDOFF = r'''    const auto outputBuffer = m_hlBuffer.lock();
                     else
                         close(fenceFd);
                 }
-                if (g_pHyprOpenGL->m_proc.eglDestroySyncKHR)
-                    g_pHyprOpenGL->m_proc.eglDestroySyncKHR(g_pHyprOpenGL->m_eglDisplay, sync);
+                g_pHyprOpenGL->m_proc.eglDestroySyncKHR(g_pHyprOpenGL->m_eglDisplay, sync);
             }
         }
 
         if (!skippedFinish) {
             const auto started = std::chrono::steady_clock::now();
             glFinish();
+            outputBuffer->clearPresentationAcquireFence();
             finishUs = std::chrono::duration_cast<std::chrono::microseconds>(
                            std::chrono::steady_clock::now() - started)
                            .count();
@@ -140,7 +141,7 @@ def main() -> int:
             r'    }\n)',
             re.S,
         )
-        new_text, n = pattern.subn(HANDOFF, text, count=1)
+        new_text, n = pattern.subn(lambda _: HANDOFF, text, count=1)
         if n != 1:
             print('export presentation block not found; reset file to post-am state first',
                   file=sys.stderr)

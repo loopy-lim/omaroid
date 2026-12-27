@@ -20,10 +20,10 @@ Source: `build/diagnostics/hyprland-export-fence-gpu-path-profile-20261019.json`
 
 ## Required change
 
-1. Hyprland export unbind: create→flush→dup fence FD; **omit `glFinish` only when FD is queued for parent**
+1. Hyprland export unbind: only try create→flush→dup after Aquamarine has committed this presentation DMA-BUF on a surface with explicit sync. Reset eligibility on buffer changes. **Omit `glFinish` only when the FD is queued for the parent.** A non-explicit parent stays on the renderer’s synchronous path.
 2. Aquamarine `CWaylandOutput::commit`: bind `zwp_linux_explicit_synchronization_v1`, `get_synchronization(surface)`, `set_acquire_fence(fd)` before attach/commit
 3. Weston (stock): `eglWaitSync` on acquire fence (already capable when explicit sync advertised)
-4. Fallback: if protocol missing or dup fails → keep `glFinish`
+4. If the renderer cannot queue a fence, it keeps `glFinish`. If Aquamarine has a queued fence but cannot pass it to the parent, it waits before locking or attaching the buffer. Timeout, poll failure or a non-successful `SYNC_IOC_FILE_INFO` result returns the fence to the buffer and rejects the commit. See the [host checks and device limits](../y900-kernel-cost/README.md).
 
 ## Implementation (in tree)
 

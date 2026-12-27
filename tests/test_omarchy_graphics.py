@@ -59,10 +59,16 @@ class GraphicsPreparationTests(unittest.TestCase):
             self.assertEqual(receipt["patches_applied"], 9)
             self.assertEqual(receipt["patches"], json.loads((root / "third_party/omarchy.lock.json").read_text())["graphics_patches"])
             self.assertFalse(receipt["omarchy_support_complete"])
-            expected = root / "build/omarchy-sources/aquamarine-cursor"
-            for name in ("src/backend/Wayland.cpp", "include/aquamarine/backend/Wayland.hpp",
-                         "src/allocator/Swapchain.cpp", "src/allocator/SHM.cpp", "CMakeLists.txt"):
-                self.assertEqual((candidate / name).read_bytes(), (expected / name).read_bytes())
+            expected = {}
+            for entry in receipt['patches']:
+                metadata = json.loads((root / entry['metadata_file']).read_bytes())
+                changed = metadata.get('files') or {metadata['source_file']: metadata}
+                expected.update({name: row['patched_sha256'] for name, row in changed.items()})
+                expected.update(metadata.get('added_files', {}))
+            self.assertTrue({'src/backend/Wayland.cpp', 'include/aquamarine/backend/Wayland.hpp',
+                             'src/allocator/Swapchain.cpp', 'src/allocator/SHM.cpp', 'CMakeLists.txt'} <= expected.keys())
+            for name, digest in expected.items():
+                self.assertEqual(hashlib.sha256((candidate / name).read_bytes()).hexdigest(), digest, name)
             with self.assertRaises(ValueError):
                 prepare(root / "third_party/omarchy.lock.json", root / "build/omarchy-sources", candidate)
 

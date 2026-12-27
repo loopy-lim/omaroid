@@ -46,7 +46,9 @@ PROBE = '''void CGLRenderbuffer::unbind() {
 
 class ApplyExportFence(unittest.TestCase):
     def _tree(self, text: str) -> Path:
-        root = Path(tempfile.mkdtemp())
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
         path = root / 'src/render/gl/GLRenderbuffer.cpp'
         path.parent.mkdir(parents=True)
         path.write_text(text)
@@ -58,6 +60,8 @@ class ApplyExportFence(unittest.TestCase):
         out = (tree / 'src/render/gl/GLRenderbuffer.cpp').read_text()
         self.assertIn('HYPRLAND_GL_EXPORT_HANDOFF', out)
         self.assertIn('setPresentationAcquireFence', out)
+        self.assertLess(out.index('canHandoffPresentationFence()'), out.index('eglCreateSyncKHR'))
+        self.assertLess(out.index('glFinish();'), out.index('clearPresentationAcquireFence();'))
         self.assertIn('export fence-handoff:', out)
         self.assertIn('/tmp/loopy-export-profile.log', out)
         self.assertIn('glFinish();', out)  # fallback path kept
@@ -69,6 +73,7 @@ class ApplyExportFence(unittest.TestCase):
         out = (tree / 'src/render/gl/GLRenderbuffer.cpp').read_text()
         self.assertIn('HYPRLAND_GL_EXPORT_HANDOFF', out)
         self.assertNotIn('HYPRLAND_GL_NATIVE_FENCE_PROBE', out)
+        self.assertIn(r"fputc('\n', f);", out)
 
     def test_rejects_unpatched_tree(self):
         tree = self._tree('void CGLRenderbuffer::unbind() {}\n')
@@ -77,7 +82,9 @@ class ApplyExportFence(unittest.TestCase):
 
 class ApplyAquamarineHandoff(unittest.TestCase):
     def _aq_tree(self) -> Path:
-        root = Path(tempfile.mkdtemp())
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
         (root / 'CMakeLists.txt').write_text(
             'protocolwayland()\n\n'
             'protocolnew("stable/xdg-shell" "xdg-shell" false)\n'
@@ -110,6 +117,12 @@ class ApplyAquamarineHandoff(unittest.TestCase):
 IBuffer::~IBuffer() {
     clearPresentationDMABUF();
     attachments.clear();
+}
+void Aquamarine::IBuffer::clearPresentationDMABUF() {
+    presentationDMABUFIsActive = false;
+}
+void Aquamarine::IBuffer::setPresentationDMABUFActive(bool active) {
+    presentationDMABUFIsActive = active;
 }
 bool Aquamarine::IBuffer::presentationDMABUFActive() const {
     return presentationDMABUFIsActive;
@@ -152,6 +165,10 @@ bool Aquamarine::IBuffer::presentationDMABUFActive() const {
         return;
     }
 
+    wlBuffer->pendingRelease = true;
+    state->internalState.buffer->lock();
+    state->internalState.buffer->lockedByBackend = true;
+
     // KGSL does not publish DRM implicit-sync fences for a DMA heap import in
     // every driver path. This diagnostic/compatibility switch establishes the
     // synchronization boundary before the parent compositor samples it. Once
@@ -176,6 +193,17 @@ bool Aquamarine::IBuffer::presentationDMABUFActive() const {
 ''')
         return root
 
+    def test_refuses_old_post_commit_wait(self):
+        tree = self._aq_tree()
+        path = tree / 'src/backend/Wayland.cpp'
+        subprocess.run(['python3', str(APPLY_AQ), str(tree)], check=True)
+        stale = path.read_text().replace('if (sentFd >= 0) {', 'if (!fenceSent) {')
+        path.write_text(stale)
+        result = subprocess.run(['python3', str(APPLY_AQ), str(tree)], capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b'unsafe fence fallback', result.stderr)
+        self.assertEqual(path.read_text(), stale)
+
     def test_aquamarine_handoff(self):
         tree = self._aq_tree()
         self.assertEqual(subprocess.run(['python3', str(APPLY_AQ), str(tree)], check=False).returncode, 0)
@@ -183,7 +211,19 @@ bool Aquamarine::IBuffer::presentationDMABUFActive() const {
                       (tree / 'CMakeLists.txt').read_text())
         self.assertIn('setPresentationAcquireFence',
                       (tree / 'include/aquamarine/buffer/Buffer.hpp').read_text())
-        self.assertIn('sendSetAcquireFence', (tree / 'src/backend/Wayland.cpp').read_text())
+        source = (tree / 'src/backend/Wayland.cpp').read_text()
+        self.assertIn('sendSetAcquireFence', source)
+        self.assertIn('const bool handoff = waylandState.surfaceSync && wlBuffer->usesPresentationDMABUF();', source)
+        self.assertLess(source.index('surface->sendCommit'), source.index('presentationFenceHandoff = handoff;'))
+        wait = source.index('poll(&pfd')
+        lock = source.index('wlBuffer->pendingRelease = true')
+        self.assertLess(wait, lock)
+        self.assertLess(lock, source.index('surface->sendAttach'))
+        self.assertIn('SYNC_IOC_FILE_INFO', source[wait:lock])
+        self.assertIn('info.status <= 0', source[wait:lock])
+        self.assertIn('setPresentationAcquireFence(fenceFd);', source[wait:lock])
+        self.assertIn('return false;', source[wait:lock])
+        self.assertIn('envEnabled("AQ_ANDROID_DMABUF_GLFINISH")', source[wait:lock])
         self.assertIn('zwp_linux_explicit_synchronization_v1',
                       (tree / 'src/backend/Wayland.cpp').read_text())
         # idempotent

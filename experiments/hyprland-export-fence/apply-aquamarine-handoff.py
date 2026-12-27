@@ -31,6 +31,8 @@ def patch_cmake(text: str) -> str:
 
 def patch_buffer_hpp(text: str) -> str:
     if MARKER in text:
+        if 'canHandoffPresentationFence' not in text:
+            raise SystemExit('Buffer.hpp: old fence API; start with a clean KGSL tree')
         return text
     old = '''        void                                           setPresentationDMABUFActive(bool active);
         bool                                           presentationDMABUFActive() const;
@@ -43,6 +45,7 @@ def patch_buffer_hpp(text: str) -> str:
         // Per-commit acquire fence (sync_file FD). Ownership transfers into
         // Aquamarine on takePresentationAcquireFence(); Wayland backend may
         // pass it to the parent via set_acquire_fence.
+        bool                                           canHandoffPresentationFence() const;
         bool                                           setPresentationAcquireFence(int fd);
         int                                            takePresentationAcquireFence();
         void                                           clearPresentationAcquireFence();
@@ -58,6 +61,8 @@ def patch_buffer_hpp(text: str) -> str:
 '''
     new_priv = '''        SDMABUFAttrs presentationDMABUFAttrs;
         bool        presentationDMABUFIsActive = false;
+        friend class CWaylandOutput;
+        bool        presentationFenceHandoff = false;
         int         presentationAcquireFenceFd = -1;
     };
 '''
@@ -70,14 +75,19 @@ def patch_buffer_cpp(text: str) -> str:
     if MARKER in text:
         return text
     old_dtor = 'IBuffer::~IBuffer() {\n    clearPresentationDMABUF();\n    attachments.clear();\n}'
-    new_dtor = (
-        'IBuffer::~IBuffer() {\n    clearPresentationDMABUF();\n'
-        '    clearPresentationAcquireFence();\n    attachments.clear();\n}'
-    )
     if old_dtor not in text:
         raise SystemExit('Buffer.cpp: destructor clearPresentationDMABUF missing')
-    text = text.replace(old_dtor, new_dtor, 1)
+    reset = '    presentationDMABUFIsActive = false;'
+    active = '    presentationDMABUFIsActive = active;'
+    if text.count(reset) != 1 or text.count(active) != 1:
+        raise SystemExit('Buffer.cpp: presentation state anchors not found')
+    text = text.replace(reset, reset + '\n    presentationFenceHandoff = false;\n    clearPresentationAcquireFence();')
+    text = text.replace(active, active + '\n    presentationFenceHandoff = false;')
     return text.rstrip() + '''
+
+bool Aquamarine::IBuffer::canHandoffPresentationFence() const {
+    return presentationDMABUFIsActive && presentationFenceHandoff;
+}
 
 bool Aquamarine::IBuffer::setPresentationAcquireFence(int fd) {
     clearPresentationAcquireFence();
@@ -148,6 +158,8 @@ def patch_wayland_hpp(text: str) -> str:
 
 
 def patch_wayland_cpp(text: str) -> str:
+    if 'sendSetAcquireFence' in text and ('if (!fenceSent)' in text or 'SYNC_IOC_FILE_INFO' not in text):
+        raise SystemExit('Wayland.cpp: unsafe fence fallback; start with a clean KGSL tree')
     if (
         'sendSetAcquireFence' in text
         and 'zwp_linux_explicit_synchronization_v1' in text
@@ -155,8 +167,9 @@ def patch_wayland_cpp(text: str) -> str:
     ):
         return text
 
-    if '#include <poll.h>' not in text:
-        text = text.replace('#include <unistd.h>\n', '#include <unistd.h>\n#include <poll.h>\n', 1)
+    for header in ('poll.h', 'sys/ioctl.h', 'linux/sync_file.h'):
+        if f'#include <{header}>' not in text:
+            text = text.replace('#include <unistd.h>\n', f'#include <unistd.h>\n#include <{header}>\n', 1)
 
     old_dmabuf = '''        } else if (NAME == "zwp_linux_dmabuf_v1") {
             const auto bindVersion = std::min(version, 4U);
@@ -223,7 +236,12 @@ def patch_wayland_cpp(text: str) -> str:
             raise SystemExit('Wayland.cpp: surface create block not found')
         text = text.replace(old_surf, new_surf, 1)
 
-    old_finish = '''    // KGSL does not publish DRM implicit-sync fences for a DMA heap import in
+    lock = '''    wlBuffer->pendingRelease = true;
+    state->internalState.buffer->lock();
+    state->internalState.buffer->lockedByBackend = true;
+
+'''
+    old_finish = lock + '''    // KGSL does not publish DRM implicit-sync fences for a DMA heap import in
     // every driver path. This diagnostic/compatibility switch establishes the
     // synchronization boundary before the parent compositor samples it. Once
     // validated, this can be replaced by a native fence hand-off.
@@ -232,23 +250,28 @@ def patch_wayland_cpp(text: str) -> str:
 
     waylandState.surface->sendAttach(wlBuffer->waylandState.buffer.get(), 0, 0);
 '''
-    new_finish = '''    // Prefer parent-side GPU wait via acquire fence. Fall back to poll(sync_file)
-    // when explicit-sync is unavailable, and to AQ_ANDROID_DMABUF_GLFINISH only
-    // when no fence was queued by the renderer.
-    int  fenceFd   = state->internalState.buffer->takePresentationAcquireFence();
-    int  sentFd    = -1;
-    bool fenceSent = false;
-    if (fenceFd >= 0 && waylandState.surfaceSync) {
-        // libwayland takes ownership of the fd passed to a request and closes
-        // it after the request is flushed. Send a dup so the original stays
-        // ours to close deterministically below — no double-close, no leak.
-        sentFd    = fcntl(fenceFd, F_DUPFD_CLOEXEC, 0);
-        fenceSent = sentFd >= 0;
-        if (fenceSent)
+    new_finish = '''    const bool handoff = waylandState.surfaceSync && wlBuffer->usesPresentationDMABUF();
+    const int fenceFd = state->internalState.buffer->takePresentationAcquireFence();
+    int sentFd = -1;
+    if (fenceFd >= 0) {
+        if (handoff)
+            sentFd = fcntl(fenceFd, F_DUPFD_CLOEXEC, 0);
+        if (sentFd >= 0) {
             waylandState.surfaceSync->sendSetAcquireFence(sentFd);
+        } else {
+            pollfd pfd{.fd = fenceFd, .events = POLLIN, .revents = 0};
+            sync_file_info info{};
+            if (poll(&pfd, 1, 1000) != 1 || pfd.revents != POLLIN ||
+                ioctl(fenceFd, SYNC_IOC_FILE_INFO, &info) != 0 || info.status <= 0) {
+                state->internalState.buffer->setPresentationAcquireFence(fenceFd);
+                return false;
+            }
+        }
+    } else if (state->internalState.buffer->type() == BUFFER_TYPE_DMABUF && envEnabled("AQ_ANDROID_DMABUF_GLFINISH")) {
+        glFinish();
     }
 
-    waylandState.surface->sendAttach(wlBuffer->waylandState.buffer.get(), 0, 0);
+''' + lock + '''    waylandState.surface->sendAttach(wlBuffer->waylandState.buffer.get(), 0, 0);
 '''
     if old_finish not in text:
         raise SystemExit('Wayland.cpp: AQ_ANDROID_DMABUF_GLFINISH commit block not found')
@@ -262,24 +285,12 @@ def patch_wayland_cpp(text: str) -> str:
     events.commit.emit();
 '''
     fence_close = '''    wl_display_flush(backend->waylandState.display);
+    state->internalState.buffer->presentationFenceHandoff = handoff;
 
-    if (fenceFd >= 0) {
-        if (!fenceSent) {
-            // No explicit-sync on the parent: CPU-wait on the sync_file so the
-            // compositor never samples the buffer before the GPU is done.
-            pollfd pfd{.fd = fenceFd, .events = POLLIN, .revents = 0};
-            while (true) {
-                const int rc = poll(&pfd, 1, -1);
-                if (rc > 0 || (rc < 0 && errno != EINTR))
-                    break;
-            }
-        }
-        // The dup sent into libwayland is never closed by this build; the
-        // request was flushed above, so weston already owns its own copy.
-        if (sentFd >= 0)
-            close(sentFd);
+    if (sentFd >= 0)
+        close(sentFd);
+    if (fenceFd >= 0)
         close(fenceFd);
-    }
 
     events.commit.emit();
 '''
@@ -308,9 +319,9 @@ def main() -> int:
         (root / 'include/aquamarine/backend/Wayland.hpp', patch_wayland_hpp),
         (root / 'src/backend/Wayland.cpp', patch_wayland_cpp),
     ]
-    for path, fn in patches:
-        text = path.read_text()
-        new = fn(text)
+    changes = [(path, path.read_text(), fn) for path, fn in patches]
+    prepared = [(path, text, fn(text)) for path, text, fn in changes]
+    for path, text, new in prepared:
         if new != text:
             path.write_text(new)
             print(path)

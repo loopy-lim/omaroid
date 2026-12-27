@@ -1,0 +1,108 @@
+--- a/include/aquamarine/allocator/Swapchain.hpp
++++ b/include/aquamarine/allocator/Swapchain.hpp
+@@ -46,4 +46,6 @@
+         std::vector<Hyprutils::Memory::CSharedPointer<IBuffer>> buffers;
+         int                                                     lastAcquired = 0;
++        int                                                     previousAcquired = 0;
++        std::vector<int>                                        ages;
+ 
+         friend class CGBMBuffer;
+--- a/include/aquamarine/backend/Wayland.hpp
++++ b/include/aquamarine/backend/Wayland.hpp
+@@ -29,4 +29,5 @@
+ 
+         bool pendingRelease = false;
++        bool presented = false;
+ 
+       private:
+--- a/include/aquamarine/output/Output.hpp
++++ b/include/aquamarine/output/Output.hpp
+@@ -93,4 +93,5 @@
+ 
+         bool                  needsReconfig() const;
++        Hyprutils::Math::CRegion presentationDamage(bool reusable) const;
+         void                  addDamage(const Hyprutils::Math::CRegion& region);
+         void                  clearDamage();
+--- a/src/allocator/Swapchain.cpp
++++ b/src/allocator/Swapchain.cpp
+@@ -1,3 +1,4 @@
+ #include <algorithm>
++#include <climits>
+ #include <aquamarine/allocator/Swapchain.hpp>
+ #include <aquamarine/backend/Backend.hpp>
+@@ -28,4 +29,5 @@
+         allocator->getBackend()->log(AQ_LOG_DEBUG, "Swapchain: Clearing");
+         buffers.clear();
++        ages.clear();
+         options = options_;
+         return true;
+@@ -41,4 +43,5 @@
+             return false;
+ 
++        ages.assign(buffers.size(), 0);
+         options = options_;
+ 
+@@ -51,4 +54,5 @@
+         return false;
+ 
++    ages.assign(buffers.size(), 0);
+     options = options_;
+     if (options.format == DRM_FORMAT_INVALID) {
+@@ -82,8 +86,13 @@
+             continue;
+ 
++        previousAcquired = lastAcquired;
+         lastAcquired = candidate;
+-
+         if (age)
+-            *age = options.length; // we always just rotate
++            *age = ages.at(candidate);
++        for (auto& elapsed : ages) {
++            if (elapsed > 0 && elapsed < INT_MAX)
++                ++elapsed;
++        }
++        ages.at(candidate) = age ? 1 : 0;
+ 
+         return buffers.at(lastAcquired);
+@@ -155,7 +164,6 @@
+ 
+ void Aquamarine::CSwapchain::rollback() {
+-    lastAcquired--;
+-    if (lastAcquired < 0)
+-        lastAcquired = options.length - 1;
++    lastAcquired = previousAcquired;
++    std::ranges::fill(ages, 0);
+ }
+ 
+--- a/src/backend/Wayland.cpp
++++ b/src/backend/Wayland.cpp
+@@ -787,5 +787,8 @@
+ 
+     waylandState.surface->sendAttach(wlBuffer->waylandState.buffer.get(), 0, 0);
+-    waylandState.surface->sendDamageBuffer(0, 0, INT32_MAX, INT32_MAX);
++    const bool reusable = wlBuffer->presented && wlBuffer->usesPresentationDMABUF() && waylandState.surfaceSize == state->internalState.buffer->size;
++    for (const auto& rect : state->presentationDamage(reusable).getRects())
++        waylandState.surface->sendDamageBuffer(rect.x1, rect.y1, rect.x2 - rect.x1, rect.y2 - rect.y1);
++    wlBuffer->presented = true;
+ 
+     // Register the next wl_surface.frame callback as part of this commit's pending state,
+--- a/src/output/Output.cpp
++++ b/src/output/Output.cpp
+@@ -64,4 +64,17 @@
+ }
+ 
++Hyprutils::Math::CRegion Aquamarine::COutputState::presentationDamage(bool reusable) const {
++    if (!internalState.buffer)
++        return {};
++    const auto size = internalState.buffer->size;
++    if (!reusable || needsReconfig() || !(internalState.committed & AQ_OUTPUT_STATE_DAMAGE))
++        return Hyprutils::Math::CBox{{}, size};
++    auto damage = internalState.damage.copy();
++    damage.intersect(0, 0, size.x, size.y);
++    if (pixman_region32_n_rects(damage.pixman()) > 8)
++        return damage.getExtents();
++    return damage;
++}
++
+ void Aquamarine::COutputState::addDamage(const Hyprutils::Math::CRegion& region) {
+     internalState.damage.add(region);
