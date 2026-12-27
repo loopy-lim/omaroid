@@ -1,5 +1,9 @@
 # Omaroid — Android 위의 Linux Wayland 데스크톱
 
+**Y900 성능 연구:** [PRoot·빌드·그래픽 실험](experiments/y900-kernel-cost/README.md)과 [SM8750 ARM64 계측 커널의 QEMU 부팅](experiments/y900-gki/README.md)은 설치본과 분리했습니다. 실제 태블릿에 적용하거나 플래시하는 파일이 아닙니다.
+
+**Y900 설치:** [setup09 빌드·설치와 GPU 검증](docs/y900-setup09.md). 현재 소스에서 `omaroid` 실행기까지 패키징합니다. `omaroid graphics`로 그래픽 상태를 확인하고, 종료 후 정리가 중단된 경우 `omaroid recover`로 재시도할 수 있습니다. 유휴 전력 패치는 별도 실험 빌드이며 실기기 수락 전입니다.
+
 **2026-10-19 저장소 재구성:** 이 프로젝트는 이제 Termux 경로만 유지한다. 예전 APK 방식의 Android 앱(`android/src`·`res`·manifest와 그 전용 빌드·프로브·VM 도구와 테스트)은 삭제했고, `android/assets`는 현재 Termux 설치가 쓰는 페이로드 저장소로 남긴다. 아래의 APK 시절 기록은 검증 이력 문서로만 남는다.
 
 **최신 설치 확인:** [4K120 HiDPI 실제 휠 스크롤 개선과 검증 범위](docs/validation/2026-10-12-scroll-responsiveness.md). 기기에 반영된 소스 해시와 실행 상태는 [최종 설치 기록](docs/validation/2026-10-12-installed-scroll-health.json)에 있습니다.

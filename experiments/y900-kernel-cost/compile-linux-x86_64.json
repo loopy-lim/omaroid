@@ -1,0 +1,524 @@
+{
+  "kernel": "7.2.8-9-omarchy",
+  "arch": "x86_64",
+  "cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "gcc": "16.2.1",
+  "objectAndDepDigest": "ef95101dccb302365096c1fcd5b7d3f602d2dcdc3b220ed1aa9d8e36a3689bd0",
+  "proot": "c126e7125210026aa597d4a5979f55121c5c5ee9caab277472eee015f645dbcf",
+  "objects": [
+    "extension/fake_id0/fake_id0.o",
+    "path/binding.o",
+    "execve/enter.o",
+    "path/path.o",
+    "execve/ldso.o",
+    "execve/exit.o",
+    "path/canon.o",
+    "execve/aoxp.o",
+    "extension/fake_id0/helper_functions.o",
+    "path/temp.o",
+    "execve/shebang.o",
+    "path/proc.o",
+    "extension/fake_id0/sendmsg.o",
+    "path/glue.o",
+    "extension/fake_id0/stat.o",
+    "path/f2fs-bug.o",
+    "execve/auxv.o",
+    "execve/elf.o",
+    "extension/fake_id0/chroot.o",
+    "extension/fake_id0/open.o",
+    "extension/fake_id0/chown.o",
+    "extension/fake_id0/rename.o",
+    "extension/fake_id0/utimensat.o",
+    "extension/fake_id0/chmod.o",
+    "extension/fake_id0/exec.o",
+    "extension/fake_id0/link.o",
+    "extension/fake_id0/access.o",
+    "extension/fake_id0/getsockopt.o",
+    "extension/fake_id0/mk.o",
+    "extension/fake_id0/unlink.o",
+    "extension/fake_id0/symlink.o",
+    "extension/fake_id0/socket.o"
+  ],
+  "profile": {
+    "native8": {
+      "ms": 191.847,
+      "voluntary": 285,
+      "cpuMs": 1387.634,
+      "leaderCpuMs": [
+        4.523
+      ]
+    },
+    "one2": {
+      "ms": 980.355,
+      "voluntary": 278737,
+      "cpuMs": 1798.755,
+      "leaderCpuMs": [
+        372.512
+      ]
+    },
+    "one8": {
+      "ms": 485.886,
+      "voluntary": 177009,
+      "cpuMs": 1932.999,
+      "leaderCpuMs": [
+        354.218
+      ]
+    },
+    "shared": {
+      "ms": 424.779,
+      "voluntary": 180885,
+      "cpuMs": 1923.453,
+      "leaderCpuMs": [
+        356.034
+      ]
+    },
+    "split": {
+      "ms": 410.521,
+      "voluntary": 261856,
+      "cpuMs": 2222.493,
+      "leaderCpuMs": [
+        135.793,
+        141.355,
+        147.157,
+        145.187
+      ]
+    },
+    "native8-flag": {
+      "ms": 191.253,
+      "voluntary": 234,
+      "cpuMs": 1371.518,
+      "leaderCpuMs": [
+        4.855
+      ]
+    },
+    "one2-flag": {
+      "ms": 754.574,
+      "voluntary": 67737,
+      "cpuMs": 1445.841,
+      "leaderCpuMs": [
+        130.524
+      ]
+    },
+    "one8-flag": {
+      "ms": 320.019,
+      "voluntary": 47768,
+      "cpuMs": 1611.793,
+      "leaderCpuMs": [
+        134.063
+      ]
+    }
+  },
+  "rows": [
+    {
+      "one8": {
+        "ms": 462.435,
+        "voluntary": 177796,
+        "cpuMs": 2027.625
+      },
+      "one8-flag": {
+        "ms": 257.176,
+        "voluntary": 47080,
+        "cpuMs": 1538.854
+      },
+      "shared": {
+        "ms": 442.049,
+        "voluntary": 181954,
+        "cpuMs": 1907.385
+      },
+      "split": {
+        "ms": 399.353,
+        "voluntary": 266577,
+        "cpuMs": 2210.714
+      },
+      "one2": {
+        "ms": 993.267,
+        "voluntary": 268218,
+        "cpuMs": 1795.476
+      },
+      "one2-flag": {
+        "ms": 722.201,
+        "voluntary": 65263,
+        "cpuMs": 1391.1
+      },
+      "native8": {
+        "ms": 184.958,
+        "voluntary": 207,
+        "cpuMs": 1320.131
+      },
+      "native8-flag": {
+        "ms": 186.427,
+        "voluntary": 227,
+        "cpuMs": 1313.129
+      }
+    },
+    {
+      "split": {
+        "ms": 386.064,
+        "voluntary": 263654,
+        "cpuMs": 2228.649
+      },
+      "shared": {
+        "ms": 451.934,
+        "voluntary": 181521,
+        "cpuMs": 1935.19
+      },
+      "one2-flag": {
+        "ms": 719.522,
+        "voluntary": 67433,
+        "cpuMs": 1404.68
+      },
+      "one2": {
+        "ms": 1026.642,
+        "voluntary": 264098,
+        "cpuMs": 1851.846
+      },
+      "native8-flag": {
+        "ms": 181.726,
+        "voluntary": 228,
+        "cpuMs": 1281.798
+      },
+      "native8": {
+        "ms": 190.171,
+        "voluntary": 213,
+        "cpuMs": 1374.0
+      },
+      "one8-flag": {
+        "ms": 270.48,
+        "voluntary": 46651,
+        "cpuMs": 1629.318
+      },
+      "one8": {
+        "ms": 428.334,
+        "voluntary": 178511,
+        "cpuMs": 1913.37
+      }
+    },
+    {
+      "one2": {
+        "ms": 999.486,
+        "voluntary": 269159,
+        "cpuMs": 1809.419
+      },
+      "one2-flag": {
+        "ms": 738.857,
+        "voluntary": 66844,
+        "cpuMs": 1421.979
+      },
+      "native8": {
+        "ms": 198.263,
+        "voluntary": 232,
+        "cpuMs": 1386.345
+      },
+      "native8-flag": {
+        "ms": 183.958,
+        "voluntary": 221,
+        "cpuMs": 1376.553
+      },
+      "one8": {
+        "ms": 441.029,
+        "voluntary": 177619,
+        "cpuMs": 1962.814
+      },
+      "one8-flag": {
+        "ms": 275.118,
+        "voluntary": 44317,
+        "cpuMs": 1579.199
+      },
+      "shared": {
+        "ms": 446.06,
+        "voluntary": 181750,
+        "cpuMs": 1986.304
+      },
+      "split": {
+        "ms": 376.007,
+        "voluntary": 271059,
+        "cpuMs": 2202.504
+      }
+    },
+    {
+      "native8-flag": {
+        "ms": 190.651,
+        "voluntary": 220,
+        "cpuMs": 1397.538
+      },
+      "native8": {
+        "ms": 188.072,
+        "voluntary": 205,
+        "cpuMs": 1384.559
+      },
+      "one8-flag": {
+        "ms": 275.991,
+        "voluntary": 46269,
+        "cpuMs": 1632.204
+      },
+      "one8": {
+        "ms": 468.79,
+        "voluntary": 177654,
+        "cpuMs": 2077.261
+      },
+      "split": {
+        "ms": 364.488,
+        "voluntary": 264818,
+        "cpuMs": 2060.389
+      },
+      "shared": {
+        "ms": 444.361,
+        "voluntary": 179163,
+        "cpuMs": 1919.472
+      },
+      "one2-flag": {
+        "ms": 728.361,
+        "voluntary": 66566,
+        "cpuMs": 1406.678
+      },
+      "one2": {
+        "ms": 977.827,
+        "voluntary": 266347,
+        "cpuMs": 1776.224
+      }
+    },
+    {
+      "one8": {
+        "ms": 433.155,
+        "voluntary": 178213,
+        "cpuMs": 1925.88
+      },
+      "one8-flag": {
+        "ms": 266.34,
+        "voluntary": 44265,
+        "cpuMs": 1492.172
+      },
+      "shared": {
+        "ms": 460.266,
+        "voluntary": 181263,
+        "cpuMs": 2011.344
+      },
+      "split": {
+        "ms": 391.361,
+        "voluntary": 270052,
+        "cpuMs": 2254.261
+      },
+      "one2": {
+        "ms": 1018.573,
+        "voluntary": 283092,
+        "cpuMs": 1859.038
+      },
+      "one2-flag": {
+        "ms": 744.347,
+        "voluntary": 68241,
+        "cpuMs": 1435.518
+      },
+      "native8": {
+        "ms": 184.061,
+        "voluntary": 214,
+        "cpuMs": 1375.136
+      },
+      "native8-flag": {
+        "ms": 190.284,
+        "voluntary": 232,
+        "cpuMs": 1353.319
+      }
+    },
+    {
+      "split": {
+        "ms": 414.03,
+        "voluntary": 262961,
+        "cpuMs": 2188.267
+      },
+      "shared": {
+        "ms": 475.281,
+        "voluntary": 179820,
+        "cpuMs": 2244.67
+      },
+      "one2-flag": {
+        "ms": 854.77,
+        "voluntary": 66283,
+        "cpuMs": 1646.474
+      },
+      "one2": {
+        "ms": 1020.411,
+        "voluntary": 278234,
+        "cpuMs": 1892.061
+      },
+      "native8-flag": {
+        "ms": 184.678,
+        "voluntary": 212,
+        "cpuMs": 1354.346
+      },
+      "native8": {
+        "ms": 182.893,
+        "voluntary": 228,
+        "cpuMs": 1381.719
+      },
+      "one8-flag": {
+        "ms": 283.306,
+        "voluntary": 45001,
+        "cpuMs": 1583.659
+      },
+      "one8": {
+        "ms": 441.739,
+        "voluntary": 178239,
+        "cpuMs": 1958.282
+      }
+    },
+    {
+      "one2": {
+        "ms": 1014.787,
+        "voluntary": 300264,
+        "cpuMs": 1877.888
+      },
+      "one2-flag": {
+        "ms": 720.85,
+        "voluntary": 69448,
+        "cpuMs": 1413.12
+      },
+      "native8": {
+        "ms": 192.742,
+        "voluntary": 209,
+        "cpuMs": 1381.695
+      },
+      "native8-flag": {
+        "ms": 184.485,
+        "voluntary": 224,
+        "cpuMs": 1373.982
+      },
+      "one8": {
+        "ms": 448.895,
+        "voluntary": 176887,
+        "cpuMs": 1932.59
+      },
+      "one8-flag": {
+        "ms": 279.479,
+        "voluntary": 44336,
+        "cpuMs": 1564.934
+      },
+      "shared": {
+        "ms": 460.46,
+        "voluntary": 182512,
+        "cpuMs": 1936.174
+      },
+      "split": {
+        "ms": 406.478,
+        "voluntary": 271498,
+        "cpuMs": 2320.302
+      }
+    },
+    {
+      "native8-flag": {
+        "ms": 191.62,
+        "voluntary": 223,
+        "cpuMs": 1387.186
+      },
+      "native8": {
+        "ms": 185.351,
+        "voluntary": 223,
+        "cpuMs": 1383.472
+      },
+      "one8-flag": {
+        "ms": 273.613,
+        "voluntary": 44445,
+        "cpuMs": 1564.614
+      },
+      "one8": {
+        "ms": 453.798,
+        "voluntary": 176758,
+        "cpuMs": 1993.723
+      },
+      "split": {
+        "ms": 402.918,
+        "voluntary": 267942,
+        "cpuMs": 2242.761
+      },
+      "shared": {
+        "ms": 456.187,
+        "voluntary": 181672,
+        "cpuMs": 1967.332
+      },
+      "one2-flag": {
+        "ms": 750.412,
+        "voluntary": 67928,
+        "cpuMs": 1449.219
+      },
+      "one2": {
+        "ms": 997.173,
+        "voluntary": 284448,
+        "cpuMs": 1831.951
+      }
+    }
+  ],
+  "summary": {
+    "native8": {
+      "medianMs": 186.7115,
+      "rangeMs": [
+        182.893,
+        198.263
+      ],
+      "medianCpuMs": 1381.7069999999999
+    },
+    "one2": {
+      "medianMs": 1007.1365000000001,
+      "rangeMs": [
+        977.827,
+        1026.642
+      ],
+      "medianCpuMs": 1841.8985
+    },
+    "one8": {
+      "medianMs": 445.317,
+      "rangeMs": [
+        428.334,
+        468.79
+      ],
+      "medianCpuMs": 1960.548
+    },
+    "shared": {
+      "medianMs": 454.06050000000005,
+      "rangeMs": [
+        442.049,
+        475.281
+      ],
+      "medianCpuMs": 1951.7530000000002
+    },
+    "split": {
+      "medianMs": 395.35699999999997,
+      "rangeMs": [
+        364.488,
+        414.03
+      ],
+      "medianCpuMs": 2219.6814999999997
+    },
+    "native8-flag": {
+      "medianMs": 185.5525,
+      "rangeMs": [
+        181.726,
+        191.62
+      ],
+      "medianCpuMs": 1364.164
+    },
+    "one2-flag": {
+      "medianMs": 733.6089999999999,
+      "rangeMs": [
+        719.522,
+        854.77
+      ],
+      "medianCpuMs": 1417.5495
+    },
+    "one8-flag": {
+      "medianMs": 274.3655,
+      "rangeMs": [
+        257.176,
+        283.306
+      ],
+      "medianCpuMs": 1572.0665
+    }
+  }
+}

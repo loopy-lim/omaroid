@@ -1,0 +1,62 @@
+--- a/kernel/seccomp.c
++++ b/kernel/seccomp.c
+@@ -45,6 +45,11 @@
+ #include <linux/uaccess.h>
+ #include <linux/anon_inodes.h>
+ #include <linux/lockdep.h>
++#include <linux/timekeeping.h>
++
++#define CREATE_TRACE_POINTS
++#include <trace/events/seccomp.h>
++#undef CREATE_TRACE_POINTS
+ 
+ /*
+  * When SECCOMP_IOCTL_NOTIF_ID_VALID was first introduced, it had the
+@@ -1205,6 +1210,7 @@
+ {
+ 	u32 filter_ret, action;
+ 	struct seccomp_filter *match = NULL;
++	u64 start_ns;
+ 	int data;
+ 	struct seccomp_data sd_local;
+ 
+@@ -1253,7 +1259,10 @@
+ 		}
+ 
+ 		/* Allow the BPF to provide the event message */
++		start_ns = trace_seccomp_ptrace_wait_enabled() ? ktime_get_ns() : 0;
+ 		ptrace_event(PTRACE_EVENT_SECCOMP, data);
++		if (start_ns)
++			trace_seccomp_ptrace_wait(sd->nr, ktime_get_ns() - start_ns);
+ 		/*
+ 		 * The delivery of a fatal signal during event
+ 		 * notification may silently skip tracer notification,
+--- /dev/null
++++ b/include/trace/events/seccomp.h
+@@ -0,0 +1,26 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++#undef TRACE_SYSTEM
++#define TRACE_SYSTEM seccomp
++
++#if !defined(_TRACE_SECCOMP_H) || defined(TRACE_HEADER_MULTI_READ)
++#define _TRACE_SECCOMP_H
++
++#include <linux/tracepoint.h>
++
++TRACE_EVENT(seccomp_ptrace_wait,
++	TP_PROTO(int nr, u64 elapsed_ns),
++	TP_ARGS(nr, elapsed_ns),
++	TP_STRUCT__entry(
++		__field(int, nr)
++		__field(u64, elapsed_ns)
++	),
++	TP_fast_assign(
++		__entry->nr = nr;
++		__entry->elapsed_ns = elapsed_ns;
++	),
++	TP_printk("nr=%d elapsed_ns=%llu", __entry->nr, __entry->elapsed_ns)
++);
++
++#endif
++
++#include <trace/define_trace.h>
