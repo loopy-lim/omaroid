@@ -8,7 +8,7 @@
 
 1. **내부 저장 공간을 6 GB 이상** 비우고 Wi-Fi에 연결하세요. Y900(TB522FU, Android 16, Adreno 830)에서 시험했습니다. APK는 ARM64 전용입니다.
 2. GitHub Releases에서 **`Omaroid-Lite.apk` 한 개만** 내려받아 엽니다. Android가 요청하면 파일을 연 브라우저나 파일 앱에만 이 출처의 앱 설치를 허용하고, 설치 후 다시 해제하세요.
-3. **Omaroid Lite → Arch Linux 설치**에서 설치 위치는 **GitHub Releases**로 둡니다. 기본 다운로드는 약 1.19 GB입니다. GCC·Clang·Rust·Node.js가 필요하면 **개발 도구 포함 · 약 290 MB 추가**를 선택하세요. v0.1.0에서 추가로 받는 파일은 약 285 MB입니다. 업데이트·복구 때는 이전 이미지와 새 이미지가 함께 있어 6 GB보다 더 많은 여유 공간이 필요할 수 있습니다.
+3. **Omaroid Lite → Arch Linux 설치**에서 설치 위치는 **GitHub Releases**로 둡니다. 기본 다운로드는 약 1.19 GB입니다. GCC·Clang·Rust·Node.js가 필요하면 **개발 도구 포함 · 약 290 MB 추가**를 선택하세요. v0.1.1에서 추가로 받는 파일은 약 285 MB입니다. 업데이트·복구 때는 이전 이미지와 새 이미지가 함께 있어 6 GB보다 더 많은 여유 공간이 필요할 수 있습니다.
 4. **설치**를 누르고 압축 해제가 끝날 때까지 기다립니다. 여러 파일을 차례로 받으므로 다운로드와 설치 상태가 번갈아 표시됩니다. 배경과 상단 패널, `foot` 터미널이 보이면 준비된 상태입니다.
 
 처음에는 GitHub의 서명된 설치 목록에 따라 [omarchy-android 배포 파일](https://github.com/BlackFireAlex/omarchy-android/releases/tag/v0.1.1)과 [Arch Linux ARM 패키지](https://ca.us.mirror.archlinuxarm.org/)를 직접 받습니다. 각 배포처에 연결 IP가 전달됩니다. 설치 후 일반 실행에는 서버가 필요 없습니다.

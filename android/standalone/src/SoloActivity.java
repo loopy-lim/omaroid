@@ -26,6 +26,7 @@ public final class SoloActivity extends SurfaceActivity implements ServiceConnec
         name.setText(isLite() ? "Omaroid Lite" : "Omaroid");
         name.setTextSize(32);
         name.setTextColor(0xff92edc7);
+        name.setGravity(Gravity.CENTER_HORIZONTAL);
         overlay.addView(name);
         progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
         progress.setProgressTintList(android.content.res.ColorStateList.valueOf(0xff92edc7));
@@ -35,6 +36,7 @@ public final class SoloActivity extends SurfaceActivity implements ServiceConnec
         status=new TextView(this);
         status.setTextSize(16);
         status.setTextColor(0xffe5edf4);
+        status.setGravity(Gravity.CENTER_HORIZONTAL);
         overlay.addView(status);
         addContentView(overlay,new ViewGroup.LayoutParams(-1,-1));
         update("prepare",0);

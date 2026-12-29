@@ -28,4 +28,4 @@ Lenovo Y900에서 Android를 종료하지 않고 **Arch Linux ARM64 데스크톱
 | 설치·실행 구조와 테스트 | [Android 앱 소스](android/standalone/README.md) |
 | 기존 Termux 환경, 그래픽 연구, 과거 검증 기록 | [문서 목록](docs/README.md) |
 
-[MIT 라이선스](LICENSE) · [제3자 구성 요소 고지](https://github.com/loopy-lim/omaroid/releases/download/v0.1.0/NOTICE.txt)
+[MIT 라이선스](LICENSE) · [제3자 구성 요소 고지](https://github.com/loopy-lim/omaroid/releases/download/v0.1.1/NOTICE.txt)

@@ -2,7 +2,7 @@
 
 **처음 설치한다면 [Omaroid Lite 사용 안내](desktop-quickstart-ko.md)에서 시작하세요.** 아래의 Termux 명령이나 이전 APK는 필요 없습니다.
 
-## Omaroid Lite · v0.1.0
+## Omaroid Lite · v0.1.1
 
 | 찾는 내용 | 문서 |
 | --- | --- |

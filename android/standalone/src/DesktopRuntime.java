@@ -36,6 +36,11 @@ final class DesktopRuntime {
         }
     }
 
+    private static String zone(File root) {
+        String id=java.util.TimeZone.getDefault().getID();
+        return id.matches("[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_+-]+)*") && new File(root,"usr/share/zoneinfo/"+id).isFile() ? id : "UTC";
+    }
+
     private void dns(File out) throws IOException {
         ConnectivityManager net=context.getSystemService(ConnectivityManager.class);
         LinkProperties links=net.getLinkProperties(net.getActiveNetwork());
@@ -94,7 +99,7 @@ final class DesktopRuntime {
                 "-b","/dev","-b","/proc","-b","/sys","-b",tmp+":/tmp","-b",tmp+":/dev/shm","-b",rt+":/run/user/1000",
                 "-b",kit+":/run/ao","-b",home+":/home/omarchy","-b",pci+":/proc/bus/pci/devices","-b",resolver+":/etc/resolv.conf",
                 "-b",machine+":/etc/machine-id","/usr/bin/env","-i","HOME=/home/omarchy","USER=omarchy","LOGNAME=omarchy",
-                "PATH=/usr/local/bin:/usr/bin:/bin","TERM=xterm-256color","SHELL=/bin/bash","LANG=C.UTF-8","TMPDIR=/tmp",
+                "PATH=/usr/local/bin:/usr/bin:/bin","TERM=xterm-256color","SHELL=/bin/bash","LANG=C.UTF-8","TZ="+zone(root),"TMPDIR=/tmp",
                 "XDG_RUNTIME_DIR=/run/user/1000","AQ_ANDROID_FD=30","AQ_ANDROID_RESCUE_FD=31","AQ_ANDROID_EXT_FD=32",
                 "OMAROID_CHECK="+task,"/bin/bash","/run/ao/start.sh"));
         if (devkit!=null) args.addAll(args.indexOf("/usr/bin/env"),Arrays.asList("-b",devkit+":/opt/omaroid-devkit"));

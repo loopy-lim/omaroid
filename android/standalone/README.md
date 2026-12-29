@@ -22,7 +22,7 @@ python3 -B android/standalone/test_release.py
 실제 채널을 확인하려면 한 릴리스의 `channel.txt`와 해시 이름 `.gz` 세 개만 `channel/`에 넣고 같은 버전의 APK를 준비하세요.
 
 ```sh
-python3 -B android/standalone/check_recipes.py Omaroid-Lite.apk channel v0.1.0
+python3 -B android/standalone/check_recipes.py Omaroid-Lite.apk channel v0.1.1
 ```
 
 이 검사는 서명, 태그, 레시피 해시, 경로, 참조 범위와 선언된 크기를 확인합니다. 실제 네트워크나 기기 실행을 시험하는 명령은 아닙니다.
