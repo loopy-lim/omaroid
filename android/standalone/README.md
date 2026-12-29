@@ -1,0 +1,39 @@
+# Omaroid Lite · Android 클라이언트
+
+[사용 안내](../../docs/desktop-quickstart-ko.md) · [APK 검증과 빌드](PUBLIC.md) · [전체 문서](../../docs/README.md)
+
+## 설치와 실행
+
+1. [SoloActivity](src/SoloActivity.java)가 첫 설치를 확인하고 [DesktopService](src/DesktopService.java)를 시작합니다. 일반 실행에서는 이미 저장한 설치 목록을 사용합니다.
+2. [RemoteImages](src/RemoteImages.java)가 `latest/download/channel.txt`의 RSA 서명과 버전 순서를 확인합니다. 공개판의 설치 목록에는 릴리스 태그가 서명되어 있어 복구할 때도 해당 버전의 레시피를 찾습니다. 같은 시퀀스의 다른 내용이나 이전 버전은 거부합니다.
+3. [ImageStore](src/ImageStore.java)와 [UpstreamFiles](src/UpstreamFiles.java)가 `arch`, `surface`, 선택 항목인 `tools`를 준비합니다. 원본 다운로드의 길이·SHA-256을 대조하고 XZ에서 지정된 파일만 추출합니다. 임시 디렉터리에서 검증한 뒤 완성된 이미지를 옮깁니다.
+4. [DesktopRuntime](src/DesktopRuntime.java)이 홈과 세션 임시 파일을 분리하고 [네이티브 실행기](start.cpp)를 통해 PRoot를 실행합니다. [게스트 시작 스크립트](guest/start.sh)가 PulseAudio와 Hyprland를 띄웁니다. [준비 검사](guest/desktop.sh)는 터미널, 패널, 배경과 입력·오디오 소켓을 확인합니다. 그 후에만 새 목록을 활성화합니다.
+5. [Android 출력 백엔드](../../experiments/y900-android-output/Android.cpp)와 [표시기](../../experiments/y900-android-output/host.cpp)가 화면을 연결합니다. 창 단축키는 [desktop.lua](guest/desktop.lua), Android 메뉴와 입력은 [SurfaceActivity](../../experiments/y900-android-output/SurfaceActivity.java)에 있습니다.
+
+## 호스트 검사
+
+저장소 루트에서 Python 3.11 이상과 OpenSSL로 실행합니다. 첫 두 검사는 실제 태블릿이나 배포 키가 필요 없습니다.
+
+```sh
+python3 -B android/standalone/test_pack.py
+python3 -B android/standalone/test_release.py
+```
+
+실제 채널을 확인하려면 한 릴리스의 `channel.txt`와 해시 이름 `.gz` 세 개만 `channel/`에 넣고 같은 버전의 APK를 준비하세요.
+
+```sh
+python3 -B android/standalone/check_recipes.py Omaroid-Lite.apk channel v0.1.0
+```
+
+이 검사는 서명, 태그, 레시피 해시, 경로, 참조 범위와 선언된 크기를 확인합니다. 실제 네트워크나 기기 실행을 시험하는 명령은 아닙니다.
+
+## 빌드 종류
+
+| 명령 | 용도 |
+| --- | --- |
+| `CLIENT_ONLY=1 bash android/standalone/build.sh --github` | [공개 소스](PUBLIC.md)로 클라이언트만 빌드 |
+| `build.sh --github` | 배포자용 v2 레시피·서명 목록 생성. `RELEASE`는 증가하는 정수이며 Git 태그와 별개입니다. |
+| `build.sh --lite` | 과거 로컬 v1 채널 재현 전용 |
+| `build.sh` | 이미지 내장형 `org.omaroid.desktop` 시험판. Lite와 별도 앱입니다. |
+
+과거 이미지, 전체판 APK, 실험용 설치 서버와 계측 APK는 공개 릴리스에 포함하지 않습니다. Git에 없는 로컬 빌드 입력을 전제로 한 예전 실험 절차는 공개판 빌드 방법이 아닙니다. 서버의 루트로 빌드 폴더를 통째로 쓰지 마세요.

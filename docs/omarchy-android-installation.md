@@ -1,4 +1,6 @@
-# Omarchy Android 설치 경로
+# 이전 Android 앱의 Omarchy 설치 기록
+
+> Sway와 Omarchy를 선택하던 구형 APK의 기록입니다. 지금 설치하려면 [Omaroid Lite 사용 안내](desktop-quickstart-ko.md)를 보세요.
 
 목표는 실제 Arch ARM64, Hyprland와 원본 Quickshell을 Y900에서 실행하고 원본 Omarchy의 전체 기능을 지원하는 것이다. 현재 기본 실행 세션은 기존 Alpine/Sway이며, Omarchy 설치 화면과 별도 설치 코어를 연결한 단계이다. 전체 Omarchy 지원 완료는 아니다.
 

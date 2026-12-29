@@ -1,0 +1,212 @@
+[
+  {
+    "name": "binutils",
+    "repo": "core",
+    "filename": "binutils-2.46+r70+g155188ea10a7-1-aarch64.pkg.tar.xz",
+    "sha256": "1acb6074f546ee662f29937897ab80bd87b0dcdd66c714381e8488d79cd53fcc",
+    "size_bytes": 7845808,
+    "signature": [
+      "iQIzBAABCAAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmoJ38MACgkQdxk/FSvb5qYStQ/+LkJ25pxDDR6Y6K6R4XXQLhwojRfUM6h0GNJ84QV5EwAV07D8fJyOkrgNqGnFU9bYJyqgJu3I0fmrn2XX59PQWMtwrkgVowWwxwKERHqm1qfuqWJtgHvC0DAGz/lh/Tj5zrllNtemFzCZYJGo8XOcybtI9aKR/xtGDh8CODuh21T2jaLv5/NdtYM4LhYHWmYkdvtQktDsvh5ch2TdsTAJPFjCRFWFnY5l8UzCy+SjBDtYvQNNo9xxY23PsGUPWZrhSOdpoGrHyWM0YG940EvE57Y0ZEwGbcttqsKKb6t6xy5/cGQrjBrcAbLUEPeyvEZ45ESsjabuohoCCRL3D5YSjrM85B7lbW3vgAUE3iuDn0AWxApJHDRHpFKNfri7H3wquqiaowCvbylgvVVMT2ONnun4sg/cmU3bIR032T0f7Um3iRv+W6C0HJctUVFg+/V2pxLId6WiwTXqVv4S0gZQQHyG5rZ4hjeu4QVSnDyfytxkzOwHrmJFj0UajA1AN46oZrjG4nNaxj1Hl5mFUGmRVQortHIsWvdzVeNJDK5++HmAYH9sdviCmdjx3dBvtA/oBT6tQnD+qwCpaLzavqvUhRT3fFtznOChcsAtxWIlbW57VtQ3Qgzs3xv37l+Q7b/9UPGA4GF6iEaCj4KfZ05cFmbgarmcCeonf5OTg0Dw1KY="
+    ]
+  },
+  {
+    "name": "c-ares",
+    "repo": "extra",
+    "filename": "c-ares-1.34.9-1-aarch64.pkg.tar.xz",
+    "sha256": "54cd10512e4dfe96018aef00af4a7ee951870c4778a33710ea230eb77f2da66a",
+    "size_bytes": 235836,
+    "signature": [
+      "iQIzBAABCgAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmraGmwACgkQdxk/FSvb5qbKQw/+NLk/+lEygyu6O0a/E3+71k7EgX8KWqtbS9RDJg5CuImo/CK0sJXkSCZyUlDsXasO1sqcigEVO5IJZxOQ5XzaNfwXwUEiuvtnc8KVofTU/+32rNDB2EyvBpgnam57+QpdnB1Kk9ec1SVTcDA+YZFlhEZU2Yfy/8e6f4sdu1L8JkLpJ0QimYgcgrZmUaai6hDAj5TQCSwGaM3S4HNgjleTVU6csi5TsMHycCUqK47CK5U22gqxxHqti8WtUnIKq3ultMZXjmYROQIGUcbIFAUuhs4/LJZmRNeorAuKTn7jf5HrBdBbiSESu/MUiyPLtk3L/bPFQJnAYdlmNGzEZDAUesG9sMnaAWrwpjF8RA6IkKBijTKFN6OAu8Kgtc+7ze7zYLYqorH/epiNtHYrn9ahncd3YH7FoPa6gZmiLKZbn2qJj1/lWcZZf5ZOZ4X6S7cQ+FmNStsqykp1IyHW6tnxwHXrCrCINRUeaKozPQi8TwmSzxheimtcfVMIK1oNaRJWEPy7zUC5LcswxoalWVtGT8xtCJY8D+M/0M91EznhPswLr78pCkmicz5CbkOobNFsBYYLf/82nAmPNpWGvySyDo6S9z+z9HzHow3sfgAXGg55G6KJgJHnj+hDzF8WNB/ZkXBeDE4vdK54xZ90sKlO6l+D5Rl72CPgeQZ8P5WVWF4="
+    ]
+  },
+  {
+    "name": "clang",
+    "repo": "extra",
+    "filename": "clang-23.1.7-4-aarch64.pkg.tar.xz",
+    "sha256": "47a762c7409c7396b8a920a2ad081997889c5fb178068bc4aaa4b9770f3eaeef",
+    "size_bytes": 23152148,
+    "signature": [
+      "iQIzBAABCgAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmsonDUACgkQdxk/FSvb5qYSAg//ck7jI+MPLR+kGxEIupiXikxiPd6Ruq6D6dINlATYICmfw+AdIwt2Z5ndFHMmL6OR361MxdVfjR0UUyr/4zSRAMPzd9srhsag1vug51FXq33gsQaTTpG69WlM/5fiGSR4kiJf3MuAhN9rlFBnEt5AI0g7jQCO7OUf6ezzyJZV/fNyv3f2TwMbmuJnnljqY8cbIJry6NWLokY56ZQIc76+J3Sv2eSPfThCpB3eOf3r8rIh/DEF1ZbzntXQJMsehecPqQGESCP6ApZ/Xob2gnC+SvyF/nxE/yD2bUZmp1i1h+CRV5AmzVAPoZntfyHTrYlHpz0a8Zq2SpvZ4xrCz4vqEvSf5D9Q+E+UpLdSd4CvUm0XGD2kpmqoHBcFzsFIZsop3Ms5+K2BpNmQWvfbt7ClG6DkGuamzyG50tLrb6uXpg3wQQjzBmsEYyFqn0om7XajacyCBSJFUhfqHezgwsIWGe/+csoiSoBGHJF0ccbg0Hbt1QCaBhNpeFtEKyWk5/gohOZ+g2wvRIdayVd/awrKv5jcEC7u2m5cPiHeJxvMPCt1DAJhff+w2YjSaI3HHeuMto7zRDTahsrOX3G/WBYieUJcwUSkcYGKxHloALnxwq6BzhKfpkPXuSZ1cZvZnQ7gAiKmxlhMM2mk66iXad2DbTVH4FFga6+WmSIW2DWYSlE="
+    ]
+  },
+  {
+    "name": "clang-libs",
+    "repo": "extra",
+    "filename": "clang-libs-23.1.7-4-aarch64.pkg.tar.xz",
+    "sha256": "7fe61e15fc0ae747737f8c6493154fc08b80d9ebd722430de87e92e80336b840",
+    "size_bytes": 29309200,
+    "signature": [
+      "iQIzBAABCgAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmsonDUACgkQdxk/FSvb5qZHEA/6A/1Mrdci6w90KXdY/4lu+KbdtcOXiVJjFT9rHLSep2pWmC9YZeS0Nt2WKEl6SoLrO45DemDiWt1VU5jGFgshziNg0OyIknh2LLs2fJRktnDDqi704U8Ag6+/JyBC5Qm/hyRUuWTdvtnpHVC5QQ8cbNj3mTzUevT0TCrzO9XB2Kk5qnHmoB14esTzn8tsrK0LUC1MiETl2crx1pWSQvhHXcx90hVhm8vebFsZhZG/yeLf13U1RM1rrHIkzx9LYR+VUysm0px7aU2mQJXhyOUtjecRpyDwkkx5wLYm9O9LfTRh1P0sbRbLtxrvLBaxRnCK9Nzd/Fhl14UtOFIVSXuCb9llr6+wxpmT+IOuRGfPlIVndjd5qlRF8Oyi8/WucTL2tYl/MhCUH8snmZWEGJz1OBmMcSoZTnw1Vb2x8nPsjR1eUQvQllSE1jI8eJVQ/y1/z5d65BnfXg6kPeGQNVcMWlIdYA/7ajaMtW4qa562cJznf8/LvZbOyTX3fth5yh5VG8CZqyo4plVsTOPnwTG2GfhiYpdqY5sN87uyve2KHJq1RYDswCxki4seiYvlf6P1UpX1mzjPMnvB1jmKIMjOHI2XngnVoYKI9KiMehAZOt+0O9dja1c0DTaCwsmmcM2GUnDp+e+f+RE/lVxbsSr7snpviM5nSYDyniBwzwNYPwI="
+    ]
+  },
+  {
+    "name": "compiler-rt",
+    "repo": "extra",
+    "filename": "compiler-rt-23.1.7-4-aarch64.pkg.tar.xz",
+    "sha256": "e9c9aa923df888370abbaafa44755dd4a0db5ca72e257b6f0aad3d7aa9e18c39",
+    "size_bytes": 2432292,
+    "signature": [
+      "iQIzBAABCgAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmsonDUACgkQdxk/FSvb5qbnWA//YfMCPsAnVo/VIo3jCnKU02hxYxlLy40jFz5c7qeXse/e5r3z+1Rbolu+grvArFap7RnsdLxgpw2KDrVxDBpTQI2ZL42QNb2pV56LGMSoC1xDqBbuZYWGnqgIIEtkOwDWNkYf+/DWooHSjwXlKRhZon9s4HkYgacLK/Zao3vgmSUnU2xolHOid2vfeH3h9JhALlIS14vXuCeE7SYXyhY4e8qqtHfVgKdPF3IqZLlUouxNCSSCfvdsYFIDTrBd1p7CSzztKAoLlUoA8TaM2RMX63XA++lIm3efOTmwZiNRQ/VwCxMUpslfSSa2eMxCycyCgOU+CzXSJYdZBMyZTwcxMIOZguFvPp2JgVJtmpJ1Ts7KI//JAI2/LemoyZOD/DwX46HAir2i+YzKs8MDETpga4HJsF99EeG9p16Fvdb2MpKBgGVljH1p4BM5TnOBAKfjBrxvSmV44ZaueX84JdiiK0JCIvnR3mDD3UiocSqi8WZ3bBfb3zmt0JVQmJp62L5RD+OYgJCzec6wA3ESbZ8EjQ8eal6D9eTAVE6FOWHTpNk42/5dSBEsfuKwKQzEeDJga9hTN73PZ7GCMR7GZP0xDq58csVL/AlT1gp5flF2B/CteTbvzR1aIpjgoBUXwViv95nHqTM2KDuIB+/EYf1P++xzXSlv477MWCy49gSnAQo="
+    ]
+  },
+  {
+    "name": "gc",
+    "repo": "core",
+    "filename": "gc-8.2.12-2-aarch64.pkg.tar.xz",
+    "sha256": "d39155c58892f03ef48bf7c95c46a02feb4628aa08e84183e07d5546a4d88ea0",
+    "size_bytes": 226208,
+    "signature": [
+      "iQIzBAABCgAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmsr2oIACgkQdxk/FSvb5qbSRQ//cLJbVSXHv/tuUyuNJJR5OgiVmW9q7qmG+paRVRUHNhC9u0WuJOU1G7WtwFbgX39pDoTOdFeRBpAhg5dmqbXiQCI1JhPaYBLTfWZhpWivso3z29LU/dR2V+JZEN03ERE+wzKx9uxXb1Oz6suXen6QHyGD97Cmvqt1hvQSXsqk84bO7ihGfNZsPmw36GE2k89Y+5RhYp7HTU+iVod97W8+NTlOCkiPAXFOgpYSrvOMAJAu07KuLD3zn5neW91HZZN2STk6Qvryi9ZmTBPnTMb4XqdEdMFOVo+fx6FhcUan+TlTTxDzYo8Chd2hzjPwgNTrAKo5gFbj/fn7LiMPLiYFfpo3RBXkIPLMLtOg6uMvGoEoDyqU1BWy8T1vMeuGFgy5xUQlanApZGv4RgO0jYuXJfmdb2cAOyrs1AU5+FWuRDk4ewUjJKPg/OvAyQeuM8nB+3pMrU8A41KKBdui6KfG+TcNRXiZXFHl8/rmujPgQtQaPq8TTfHLtM215KID6C/m148+3oLzIUi5VGw26vJ7qTCniQJLHIuvx87L0C6pKMv7gDoVgTO62emPx9dBg5zewjBTAd4tfUWlcQooV8C9yCuw7+/6BhNsPkFyULXgRQT7VYo90dUOb4JyDfHzjCtFHnTBOfvOd+beyky7W9FdTWtZtPZmmZ4lE8CcHZZMYKY="
+    ]
+  },
+  {
+    "name": "gcc",
+    "repo": "core",
+    "filename": "gcc-16.1.1+r12+g301eb08fa2c5-1-aarch64.pkg.tar.xz",
+    "sha256": "067a2aa64f5c7e626e3910fed6fd1f173a1fd9eb6bebaebdd7a7f5be58e170c4",
+    "size_bytes": 46558316,
+    "signature": [
+      "iQIzBAABCAAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmoJ3qcACgkQdxk/FSvb5qbNWhAAwYsPqIFQ2x492E8QXUJQJwah3yXnFJwSZYa1SFRMKdNfVp8dRQJY88+ftp84PCQyeSsYNFX9dnqJMj8dgxHott+4wNVav6IEUc2N6WS+speRkHfO6dK5HKT3tRtHxhHq3BiCDALPq7Z8LRBrloatEkz/tKxKZDVwKJWWAaORB6DMxe98dJcFp+Vqsi3RdrkeAiODznQuS/swi5oaxnrpNfBki2J0VkIFE86z3BkrE+iYKpgNrpsuDLmxifYVijJ3ME128OMnlJHs0JYOaXNCEyzKMRU3XdsbcoyipbDFULFebb6rgbX5V8iCGsDSXmvclLN6S5Kq6mMYNUVWBjvBu78IpB34LtSTLT1II6l141LRfXjvpDKzmciur07mg8NV+RVLfAoqXgzoAldqZ4us8bS6gXvnuk8UGU63t26s03igI2BWZ53yVBmo6QM2raHXHGF1NgTTHyrZwYWOcz+gX5FsKLlIKhwaMTaEhvJ6EaX/I0S2vd643CRxMTE4LKePYWXboql+60Bahr5gIzBOZPbCzDDkJFKwgiQMopcRDHpCeqUfTflBPzocflSwi/sDduHeMYJIarFUifURZXV3Kyd/aboedxUwJIAofG6MbKrcGtV5cdgTYe6KRS1qYxwHu5PkRipaXkqCyXM0nhav0q0ZXherxTY9rBJ7AX/gkrU="
+    ]
+  },
+  {
+    "name": "guile",
+    "repo": "core",
+    "filename": "guile-3.0.12-1-aarch64.pkg.tar.xz",
+    "sha256": "7230d6a893b7222098a919dc2f5ef1b36c1f9a476e68049cb2f3f33ca0118a0a",
+    "size_bytes": 8047296,
+    "signature": [
+      "iQIzBAABCgAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmsQoIgACgkQdxk/FSvb5qaxXw/9F5in6OkYbU0BQPxDdpVE2jWBS47qYb65qbHFqN9nC8pUa+tQoPF9cLJtWG0Tvf53I3tFYih9nuIm49XJHl2U5CYTo4pjaYo5ZsWCqz4jmhuBeWhdfKnzt9dBwQSTBNhW4pYwqfBp6CW0SXsGaKbtmQLlASdURV5XWfgZKR5xa++n2FwE/04j0jPKVuFub6BmmWGIInhrBGUKitoV2ftq9NNYtX0ne+mLfxttIBPfmL8NzfUMfDYFT1S6SZ2aIFzQOdT2crxHdA1yFSut+bnce/UCr4yxIt39NO+lKnNo3CJRwHUySz2JQsj0n0izt7SZSoAbL0SYSXZxwdgxt7XzBYr8bOoHRoxD0uUZYOkGT4kEE+m9S87uzX6+fQf5pY4XOB59T8gd2Pn5qIF7SB33WzXSdsCOnKVzWVNx6mFJxzKOLAJtBX4iy6PxI32XrBJuiocXWOMK00lrnlrOuFwLRcYWtZ+u90RgZPdCaeNR7oRCTXYAIOOGNbOo+dD6jaDyDavzsFXrcx1lxo15Xhf+YDjjIdhVv/JJe/F3vlyZP42xImTPj7z5PCPV6ZLmgWiXKLaFQHWeN2I5L3Mga6sWZchqt8vn2LcBpYTGkDC+cP8DfZJzYkxmoXG7ORFeT+lr7X4KbsvzXrQnq3ExHy8KUDuFdbCqs+Pp7FaWgIThlYs="
+    ]
+  },
+  {
+    "name": "icu",
+    "repo": "core",
+    "filename": "icu-78.3-1-aarch64.pkg.tar.xz",
+    "sha256": "314cb2fecde9fd2a64ca9b6652c4c0e517bec0dceeafaf7e6a0cd578c607357f",
+    "size_bytes": 10800876,
+    "signature": [
+      "iQIzBAABCgAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmm6oQcACgkQdxk/FSvb5qbmmg/+OKJHpbdPWF3rI+/8l8tXqxAu0k1IyT8/fJetJaoAmTI9U/AKp9i0BruJj+1ZMVQO3Q0675CtiOSsuj5zaGg2Or8TLoMDQs/YX0rfo/TZnWzTtBQhsA+v1uGIUlBY83GBVbLXOd99GbM+A8eP+tvIiU2nso6iaWsTVYwfbnN38P8mmBmDtnJzYGIHbiEYIX98Je5XJ0O3rRAxn/yl7caqej41iHVQ2L8VErR33KHNfQL293AKy9B6aLSTzSKLY+3fXD3zjYlJuz+g89LQOLiwQls2GawXSRyUfxtH2VCNY3aOvJg9tN0BbxRHfNbc7P2S5HcOsBO6wg/obhii5eyS2tqe8pVps7+uBFxcv5JtuBaTaOFz7Hvba9X8yvKrlf+iyt3XFye8jUlb1/3AKbAPWm0Y/G3ELHGPToUiokrxYgx4cCFi53gTEYBytK18xr1SZqRmo8wNhmPPnSQz7lp6BcpOe0R15/NaIyHF9Egx3lHqifstDcNviAwY4FcDIR38exIeM4CHdMwgfRjeDZ9wNnT/kigyMrETKfDZzUGryJl73cLk+TpMew38rj6YBtWJwT6e9C2v/nFt9qm8b5A75P3Yk1OTqa1o4vyYFomQl9Z770QHFb2jSztL8lAgU0afGl20jpXnA6aEvFP9XuaDfTsKYxYLjQo4d9VJm5a/8wo="
+    ]
+  },
+  {
+    "name": "libgit2",
+    "repo": "extra",
+    "filename": "libgit2-1:1.9.8-1-aarch64.pkg.tar.xz",
+    "sha256": "9c4cb4af6c34ae5a472a17dfc86269bd4396e8526c31f297d9c6341725b8a5d8",
+    "size_bytes": 778668,
+    "signature": [
+      "iQIzBAABCgAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmshSbsACgkQdxk/FSvb5qZw+xAAgZKoiWNXV+BlxyI+pipkRxn3gTcXrv18b6/HV82wO49nO8U3tYlrpcuXNsg13iCk796usC0kKKJ6Ozm82zJZoAlhVu6vz4wyL4SVrdbtDMcJ5N9fDpiPnoFzDb/2nRrTpi8eQoDHhCZrg3nG5foS3YPqklvrs2mG8gh7MpnDSNJfcmWa3vLEyB0D95E05GBXWs5rpokChGq2kIqmwrZ6Of264+yFRrJzWjzHPuwLYboi5gcnMfv8ERtkc2/Aespp82FtrkkJTu+v8wS1Aj2A6x0jlvrrKyUOomxTPRfZF96o+2maDutlTKN7Sn90YJzfujM96oZHOzExa59UhAp31Bt+FznJL47AWIa4RiPq/pBD+18m2FQYVSmIdDLizDmNpWeKARQYeLrEjAzY8LzUAFJF01uwbZO0q3mkIm4vBXNXtLus8F+oU7tRkTRg2bJHH8cDEVyxFPPQ+f0+O8m5gr1utdLRq2dJtHgkDtCJyqt4NetACtYCd/Fbu1bGwNmTiwRxhze2AZ6RDz93qIiKQSW8covrmsuFXi0mh62zCAx4hucHR9wCLuc4vPwq0eVgXxgbGHVnM1zkZzvJ6HzaiawRb+D++mwjpwMsuKk4Dxi+ZUVBUbGJBbmsSASQNRNUF58Njkc4gNZiqFKIxoe9ggiTfRWWZIpU8Sm9Xy6YLKw="
+    ]
+  },
+  {
+    "name": "libisl",
+    "repo": "core",
+    "filename": "libisl-0.28-1-aarch64.pkg.tar.xz",
+    "sha256": "09fbdc36a162be970ca6a2bdf95e778b998eeaacfc1655a8d73ae262ad1f9298",
+    "size_bytes": 1625616,
+    "signature": [
+      "iQIzBAABCgAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmpScHEACgkQdxk/FSvb5qb5+g//Yqw3IyBtZTIVSFzMR+/+MfFzJD2DUlI7WlnixWmUWcQNMo3YAcNAcgj9j3S8L1X8yr5m4azNTW83ird8tcLndSBK5FII7D9Txj60Qo+E8Vu58zhFwYdDbLSNYcAWyQsPqxRl//d74I7PS+xmIuO2WVLc27JQzP8Qhsocis7e0b4ayKslok3Oq3luP7kTG3xlquS+cYqU4L3qx8rowX2o1l6s9AWh2s+dUN5GFVRQr19gbVtabZx4yIqIM9Ap/63qEcQ3RoIccV3pC0pG15+Ta4pzFwnQXFcGQq5pibvfXKJMnOVSXIW93tfSwx4E29BqbIFp4us24DkY54VIVA/lTo7Y1sd5H0Lcj6wZWSmMHAQqJxEBex9zJySMy9pqjnFCZUmxnbscSLBwbsmVOQedBNvXzZyI1PvjfJHscOupQEwREnyn/nG048Azf6tWCbW0vkTmwdhilgM+LNUWR+Bv1xNXJhsEuC6iMHuTK7qgN7NKFt7sKtQKvpTRJKNQRebeKnuML6IVuOPdzEshPkBvYDUpjxeGjEOWz3upsEMUaSgY2Pu8pGipOmvuqL/0KrIGYJnIzIT18JSo478dow5fWcdYsSr+Q7tj9QPoV3N9vKUJhy1gLXu1XwRnMgTZKrmpDVyr7Re1rSG3YxBUAXNVzOtr4qKCoPAnzWukmSWyD74="
+    ]
+  },
+  {
+    "name": "libmpc",
+    "repo": "core",
+    "filename": "libmpc-1.4.1-1-aarch64.pkg.tar.xz",
+    "sha256": "91c23ad752247d9784bbd2c3da96f379efd6360a5a88c2316d458bb2ecda093c",
+    "size_bytes": 91352,
+    "signature": [
+      "iQIzBAABCgAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmnjz6IACgkQdxk/FSvb5qaz+Q/6AloJh83kd8q6Klpez5RyXZmoBm+o4NMJ4KQcoJWt54cfSuIWpBx4OsVJwHX6DwIdYKclSfviS6w6UUSjim5bNz9wUT6zBRq32+M/8/ciR9xvuYYMPxwStrnuaf7O0SpRsZReM/wo2BNvkIkA/ADC1ibPIjjm0INsDTeTM1QwkaFkgRyWmTwTHu/k0PNQS7BrjmpGpjAXNoLnpaGWMQ6nbnEEirmlMEww0mZuYfWR8c5Rn/g4iEsNxRfSufOdDzEAYWSwZtfll+/R979RsSQQkbemDve268EhuGzkO5h0qt6PArvY0gW3GS8G5DqO6URoGRbkY8S3Grm+0DClYZGKFkX9dV2NJjfg0O6uiRwrl5yzLBC1aFGdvNwsa48SyVl4GF7WtTtIdtEuPRGaSpxtbBMDkRdskYBCt7on3VdbSQOhWIL/bP/KwYGxeyQVFBH0N8y2uzVDq6HtkTs+btlCIhTvYohFyxHxKLZ8epItevhQ3BOZgA2NyjT0jj8KFyt4Zshhsnp/CADjgwdq2Qi8tRe7ff4atP5UMcrystQY5NP+f0pIKLp3N75igAtQjvcNHrFjBo96AZq7kw9XzP1HKs0mt3RkVDIcWQzwIyio1sOn6Xp6txfkrOlQTpnTZQnT/9/0At3abqGKlRKbkOdi6IVRp1BzmraH2vPLUcvfdHs="
+    ]
+  },
+  {
+    "name": "libuv",
+    "repo": "extra",
+    "filename": "libuv-1.53.0-1-aarch64.pkg.tar.xz",
+    "sha256": "66febf7c732337930f624bb69b1975b46041353c74d8a23820163a3209689180",
+    "size_bytes": 264716,
+    "signature": [
+      "iQIzBAABCgAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmrbgKEACgkQdxk/FSvb5qaahg//RZsAgncQ8sm6qUCN5SyP71G43qDYEMKMa4rVvw0A/rQpSZSnR7Z8Saq2tdSvVlX/YtXriROYULS5/dV2scU5txi/GLCLNJBApjChig7XiK7Uliv8AtRRuu0dTAJ9PMo3stBKhHVM12csvcXxM+VNCpQMnpBndbXqCkeKYM5pg8CoopbVA1So37k0X8fEAIusSGqr4aNcsDG55Lw+52Fg3ZsrPguFW44EHO0oawwVPbdLdVUigA573EZw24XCqPhef938cj151C8zcXWSkBbcV+1BV8MXNs5gELKhpPkZMaWTCW7+6CORBHMXBM8w+aLoQIIadRVKi5WYnFwS0mux1SPvAAt+23YVfAbnoR5/B71igdukpaYaEeYYvWIqXjkUKfN8ZbNDY/T7Ku+RhxZLB22v9d83munLK4LC5LKjpsrPT/ap6vMl0vC/gxPfZmQdh5taUo8RgRa0Vx7R8CorbeLLEmD7iHOLJPyRUUHx6Pqm6jw13FnqoGZXhmMUtT17KoGyOLk3e2v/PqnAjSIU/Ft/XcFJYyt4S+87ZjA3z2+XKW9OmjzuzwerB+Gv943xOAFmFKOE9l24g2uKuZEK26Ntjq4isLXxnwSyxoAIJYtJKJ5kDjQl4/12a1uMRotUujs+G1+0XMbra4zg71xPGj59SNjILUXOObKfwuA0Now="
+    ]
+  },
+  {
+    "name": "lld",
+    "repo": "extra",
+    "filename": "lld-23.1.7-4-aarch64.pkg.tar.xz",
+    "sha256": "650ff4cd23b36a01e7405e7bdf049d2badc52d1b8aeac2b04ee66c57b497afcd",
+    "size_bytes": 1842652,
+    "signature": [
+      "iQIzBAABCgAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmsonDYACgkQdxk/FSvb5qac+g/+IxZIatjBx3TEsJKWq9/0WRK+1RifXNa9uIF7Uty0EpRpDaMpXnn3RaO/+/+t0g7NO/EWMY2MzB8XqsAFWNGzG/ecqjOvbWrqh9musXSDEyG9VFtADFcOLjaWxR5t6ttPB2i1QuoT10I5gxLxIahQePCk6F66BA/rnM9ZqR9mTJkMnD+ABP67/JURBWdkWjH/KSMDqeEktLHF/5ZLOczsNtY0/N8UsfKDtAe+McxwcOyjjo7irxAFhvxhu0R1Ut8nDwUNRiRIjJvPsBj6Kiov+Iqo1H/4cNVtH29CKEPZoxIROnH4PeFz+w2A5uLFs3/In/bZN6xKyu9Ma/nv+v2s+HrndQrNthz9eEVw3kg/CdDW0ci9FPbrS1BAIUfPZa9CO9BetnbNg4yhgG0fpv9mczi/1bKTsTF8MyJtslo7rbdpZCJLPQQjpLIJ+5MLxWvjfWgEDYFDafEv2EVztf7RU7hrqBlYfyZ2g5dYuPgX65Qyfxa+lnFAg06AQX2OU1dh9oumugvU72vqg98t+l3gxg/PXuOak8t3cKD9tdVvFQbwNxOGSUoXJQes1GFpSfX/oCyZXDUftsR3LtPgUwfcS31k91Vtg+gp+EHWgiS9+utFJX8p9CY34O3ZJHBHYqnBKoIec48EynJf2Ks0IS+fiw/TPglp4TGXkndWjD0VXFM="
+    ]
+  },
+  {
+    "name": "llhttp",
+    "repo": "extra",
+    "filename": "llhttp-9.3.1-1-aarch64.pkg.tar.xz",
+    "sha256": "ffcd28cd2f93b1c5e6676ff9e842d6f6e3d54e6290a57cab0f8447f77459026a",
+    "size_bytes": 28604,
+    "signature": [
+      "iQIzBAABCgAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmmQ2+sACgkQdxk/FSvb5qaouhAAo0uLydXgLuMC17H27AVA5i99JOYUFbnNLe6X4SKCs4I5SPMt5KxjNSmNIsbN5ZbOqLEFxka4K5qLCUyWLbshpeu6ZLmamWCO0PrtL2wij8opfD74ELcC2GMMF7pLIZwu0oRPFdMrle3Y2KBjyp1W1FadXWvksA/0agf/QMLZR7rA5IEa2oE95LSySsUVNm+VxddfhdWySkaJI82tbSH4R3rGwbbdqNTxApA+SVmEDpzq3wmGdQwvUDabX14e2s6ljk5t0bNOcS+CxR4fa9jFRmiasYeivvAE78uGsfVXk5MBoigFyi32h0G1ON++mbafWgIbvdFFnhj51s++LI6yvfCEvf1H6RhFExkfMCEFfvCNCifK57QdwVuMr4kI+G/n9p3kZrxVd1KhmrUWVJoi2RwxD+bMT+Y9o1WrkFbZX9FG9aumkdhur77bq41kBAjiF55WfMlqYFLgAM54qRODF920BytkNqRLlJBiPeYmDMw8FlJrIGT7Zwh0M8c+p1t0xNC3Ikn8Wk7oAGPRkdqh9Lfo7tt2noG13uF05sz3uCeRX9iWaROBIDFdjPVUVZSGdm9q5Kj2Ikt0D5Kq3qfwIXPXaSdMvCny7BkYlLWapkhCuyiYtky46eG9Zt8dBxRW5fS0x4pLBSJX2bpFBvuG/sC1bL040sYj2dNBo5YlnUY="
+    ]
+  },
+  {
+    "name": "llvm-libs",
+    "repo": "extra",
+    "filename": "llvm-libs-23.1.7-4-aarch64.pkg.tar.xz",
+    "sha256": "a7ee7fedaa88ace7003b498ef52d2064792c7217834b9f71c6b54175a7b277e5",
+    "size_bytes": 37615464,
+    "signature": [
+      "iQIzBAABCgAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmsonDcACgkQdxk/FSvb5qb3Lw/9F4+t0NevLLr7jk6bp0qYEYbzzVPbbE87IGsYBg3cG1Mnv9p3Q/rrSXid3fAYwidNeq8SA3ddrNnCKt7oRlTadeZZoAm/Mb+7KyMIpvlnxrBxBQVaE3mJaAiymq7IrujIDBmJtIb7UKSkoT/WPzlDBwTWcFoHfuZjZaKarExvYxsDikzz1Eib4CUZGt/vRuVn9zDyB4drNjGQYE7DmvegNrm/vOuZmXrmRUEjsZVS8+VrvGhjPowFXARPAa2yh6U+7kJNUkb8CejL4HUGDUksorFgnlm9MfeXCRCVV7R0nqoZclhGgMZQxchzPAGFGs0F67MOIu9x/0yf0hhaeBmrBPbwXDGTHlh0MyEK6mJCowtA7ApegPwQorAuIM2b+RhqhkS8tceDxmI7dwgzLRZYEDTD+OGC9UKJwnTuqjCBHuZdLHYdEdaIPCVe4hlJcYynIxGCotdxsd4IEduPjhTLk1rYizvYAIe99weXHzZeCfDXBKaGg1/R1c2Wh6ISegxFH57Vbby3zamanXyq6FGHdJnJD3Mv6NteRE933e92CLXPL+9UBUkaZx1hDngL8AZ2tgezQbF7hgcZq1IKNESucCKVcGdpKPF9UsGPFbtjLmVGy1+X73MUpdVXsjgpB4axKvmMn3qoJCaXzjsVEk6YfvTei4i76x5ZP+i03IoPKZY="
+    ]
+  },
+  {
+    "name": "make",
+    "repo": "core",
+    "filename": "make-4.4.1-3-aarch64.pkg.tar.xz",
+    "sha256": "c5c8b56bfbacd875d72823f10c910747714730c4180994d94a176c89ecea1e06",
+    "size_bytes": 497124,
+    "signature": [
+      "iQIzBAABCgAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmnbmT8ACgkQdxk/FSvb5qYSmw//XCHq+b1ZP6i5vKuh1dIxmgPakIZYE6IWUZ7EQrEmhZ+pOUj/jUe2+tW1QB/CMe2HBuX40y7uinY8UDrhyBm9srfAbF7qBTP9N9ritYWBY+cmwV1DAUYwOqygCyX+L7v9vUJqFq9O9zYcoqTXVZkgmspLC9fHY8Zf4+dICyaI3s5QekZTT2+KPrEXExkQixOUCHr2rcVIyicuy47yGotmGg478A+3eU01TivVbDYjBICxyGX02kzhs08VlfynkTsLcTrv5j8gwWm0zSPl8HZB54Ezr0c8ZGjvOUNk52wE0enMvXS1M+bt9YPxzloYvXRh0yKGhrKdOxX+Tlyk4NXr1OuEolEnDIYStnya2JJJSwiqXrWtpavRaLV3WrV/NGvV4+OIsWewYo2STT3BP7efVxbCoOAtNKIcLoBkH/MLkd+DgAc/KexfFwXBvB/RIzYMfT554ZnrH4iVAsOoefVGyE7Xz/VjtgwgWZWxCkdOIP7VxYARNxJ98uKIaYZMOmpJOssvONjV9Mirzes9qq5+N4VQWdX0zl8j2k8IMratmOv7HY2HtxlPDOaQZJQOjJWoNTapXumy+ZCAOXLDnyCOgNRw7RxkuEmHnFUDUWSr0Ph4saGbe5vDdw2W70+5sbn9f4gLOJCizdX+XsK40ufErQrqakxh+axW8dcCOd1oDXw="
+    ]
+  },
+  {
+    "name": "nodejs-lts-jod",
+    "repo": "extra",
+    "filename": "nodejs-lts-jod-22.24.0-1-aarch64.pkg.tar.xz",
+    "sha256": "bcdc27132e71b67595a02da820c61235ef66e76a2f83b7eb9ae1b724e7b51d3d",
+    "size_bytes": 13399116,
+    "signature": [
+      "iQIzBAABCgAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmshyRMACgkQdxk/FSvb5qa2sBAAn2H5OrIQwqwkTDsi97KzpqXJZkq+UpyJTcLPORnlh9TAEwm33ss8E4lACvXtT2m7rKI3HjOAIGbZOGuoaF0+PvieedAmI+sExyMgqaiKzWNJrWMcV6+RDssLNI6DWsOsaCpWNVr+X3DAcT3xv3s95H+y3s4yPyhRLzO7u3ggq9HP5LsnUW+fsbHp7cnyiZbSc218jgAlXt90HoN0uAZrn9JhA3KJRgLH4ohbTxlvwrouy9dJxtBOtPeHc5nZh9yeECnU5z1Pbek7Z4+YPyd5FkXb6W0swL625KZETSVJqK4V2l1AXlOUbblwFpaZ1iUjPqxRgQrbK9BF/A19TjYnuYEM4fU4MDNMuZRZ55JAgIiT2+SYaUmv+TDotzndPm37abJ1L+5HddYisCq7GPl0HgwCQG3Bu8UhNGyoEwd9gZ8xtVq5ViXKEGK2FrHd+FI5x+hgsYAXdrtpWQiK6twR5TkL7/058/hRZjVpnYVQ4kkLniOLmJimDyR4US0b3VUdkz06r/oog1JHz7swJiB529Mv3FoNsHpCKhvif2/DGNl72Aj5k7KdgICbRF9N9HlmJHzbtzhjYfrnaPZ0e7ER6+Up7NMdiYlrBog4JTdj1VxckJZfkDpQg6G7Q3xWaenhPJKQF7vXOnigmCM9U3G/VHceWwMh92d8B5Y4DzbVhdo="
+    ]
+  },
+  {
+    "name": "openssl",
+    "repo": "core",
+    "filename": "openssl-4.1.1-1-aarch64.pkg.tar.xz",
+    "sha256": "2f201469046a709735bab331dffee38f0b60577a8cbd013e5c23311a1682dad6",
+    "size_bytes": 6030884,
+    "signature": [
+      "iQIzBAABCgAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmsPHRoACgkQdxk/FSvb5qaGUw/9GsAMslj8SRuuj42Wgad9jwQkQlkvLKG5QUITZnXMQ4jdxBTpQ1XBHI6+XbSm+obVa2ZOlUnCg2bFIu1siWjz+e2mI/HK+hZYIqE0kb92USZ1QjFABTyvyulFbeKixGo3L17YdhmQi6eB7ijmG8uNWDfBDzxtcV+XAQg3Uun0zUcKI0GLjCK/8KBFUjxpz59nRk+nJKRxPSi7c2r//0Fv/h3tbZUFojLufziLybxFkxTJQLalOU+ojq1kfMR4xHcHjYH2v8kIJQqRsqrq/ioZ4n4shDWh+4KxmTej2gu1QLpefTPDaEDqzvjMsgTUCrub1jnB43cBvfuc8Ctxf2qHPpmLxgz+pAqGqp+s3epM6sCgaOuvZF+1b75mCB29Ot51Skmdg7MWoN5+MTuHVcn9s2yoNHbL65XgUpHZVPTjqQs1aa+eLfhRz+ktKR057Hzzcm/NCNEjkhBTbKYjTv++DH/VqRuY2RskXRcVQ+wCnns8XGgwv2wUkYKf8a5plRP5zzsTkUeWOCyL+o5P3PC126LrtVEZWf8CzOEjzfTDc9mCYz5ZVr8Pxhiq1Ci7XNyvUrnEVrS17GWIGC0IrCISFMVf+bGQZZR9/0bdC5/lzxZ5Cbeua76nd/Xo/trOBrUgzyI1DpM7VdEczTDupo1KnrQ+ACWrZVOnWB5U7oQe/Ds="
+    ]
+  },
+  {
+    "name": "openssl-3",
+    "repo": "core",
+    "filename": "openssl-3-3.5.10-1-aarch64.pkg.tar.xz",
+    "sha256": "9bf4cda0e87134f81ad7370661a9b7e2cb6131fb4cc6c9395da7d18e352ff51d",
+    "size_bytes": 2761600,
+    "signature": [
+      "iQIzBAABCgAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmsPGgkACgkQdxk/FSvb5qZ90A/+NIu/nYJUddXoTUTIksZ9Jcy0HLBtOmbNdQPQQVxP1zYmRLn4XTIO4oAk0vfuchLS3d0gu13UMNEkNcdfcLtOzDd1CUS9vrCTB0re5LvtLm+PHq1UU9owf92CXlmCJdu1Y1Hvn1iQT42+PpZ1fvNGPGlUFFmR3VHjZWFMQpIcus+6jnBcj2aevqz6kfOHdlZu9EH4mJ1yM1Ex2L9wnJ94sXFHf1jzPYzxBqIxvTNSxQ5DDuGjVxdlFhfBWW0ho2YrwC7kTpCbq19CpOLXhA8GPpbimuMZy5yivZWDhCoxBTCt82YSmQbK5uAzOmKCIpdHjwTCnKJfqnII0hFN+e8l3rUoh93evQt0czlNavS+Lb2qFZ6tPyMb2bjnR1XlM4/hnZNbhvEwnhLLi4XQuPINh+yPQL1U50ElD4Rr78HRa3NFWLOVwl2CAlncbrUvf4B4hgdkwhXh2/0nrrcj77DR9Gau6esrRlVkCRnKdsaEuZFN81jukMC6OVsSrvquk7O49C68nYsLONRobU7h4YOSsSKFDVGEm4ba12pD9NT1Bnd56fgQk+THl9HAzQjTNRJjFNXUFbwr/DCLx+5FvagLrDBqTP64UxkmN40JcUjiSTXXSC6elGOToqrNcRvCwymDjZW5orN0eaDpx0itcnGQNTFftWBw4ej9O57aloru4XM="
+    ]
+  },
+  {
+    "name": "rust",
+    "repo": "extra",
+    "filename": "rust-1:1.101.0-1-aarch64.pkg.tar.xz",
+    "sha256": "5e76a6c74759ae60d170cd57573e8279e059d1d86cb4779b69333c60e2ef372f",
+    "size_bytes": 91775396,
+    "signature": [
+      "iQIzBAABCgAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmsvXGgACgkQdxk/FSvb5qYI6BAAxV91rYVOSqtT6pIZgTRhmjhfTHAL4yqVojI55ubXYinmZ2p95PfTgWuFNdChUVhlw859CBnk78JKfsk5+e+gBMPnglP/0bVlOiiea2ArAOuzfnH3KYfLlSY2BtV/xzRDFfnvs5T05wrgn9G/q6vYgl3rHdWMC5gBLynaMTGhQVIpOBViBLJnrPyF0JTdjf+72X5XHzrJFyA1s/Nj4xxfZo0t8PRSnc4kYuLllFxmt7iowiRqBnMWg7mwo2lcJyPoR+ybr4sBRyyFpagsy1x790SrQ6Kb3v5r5pPCu5Jicj0jYR/MpLlFGyi6FaC0+S6FgGN9srMACZnvCPTrNiejiaYeWx6GUvdZ254ziR8FQlOgb0QTXIuwBA9M6P/uL/saaCJeZWWyLltH02PySCyzhFqaHAIUVxztOf6FAgRgFcFFkR5pH8Yb3bmEtdEkYwfNAASrjuAUQPmQR7/mBcMocVzKobXT8czq+BBXokAQi6MrXx8JlLs8smGlbONyK9fFgcv7Vv5ui+Gv1zBd+8jQ5cjQ06OI+4cqSKai7rewiE10N1oEpZoKmudycpjVl440kpLKrWVPyOoYSoMIzntXchGBsXXA8leH38lELYhegM0ffWQ3E5CCCKbr+o0i6PEAxPXsJtyS8tE23vvc5BS/wJ6uhNALBoTk8OBtYzFffkk="
+    ]
+  }
+]

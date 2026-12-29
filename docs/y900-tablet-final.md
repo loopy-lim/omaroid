@@ -1,4 +1,6 @@
-# Y900 13 현재 구현과 검증
+# Y900 13 구형 APK 검증 · 2026년 10월
+
+> 아래 결과는 당시 설치본에 해당합니다. [Omaroid Lite 사용 안내](desktop-quickstart-ko.md)와 구분하세요.
 
 대상은 Lenovo TB522FU, ADB serial `Y900-REDACTED`, Android 패키지 `dev.omaroid.app`입니다. 현재 실제 세션은 Android Surface → Loopy Wayland 호스트 → PRoot의 Arch ARM64·Hyprland·Omarchy입니다. Termux 설치 없이 실행하며, Android OS를 교체한 결과는 아닙니다. 아래 날짜별 기록은 당시 APK의 이력입니다. 최신 상태는 먼저 나오는 기록을 기준으로 봅니다.
 

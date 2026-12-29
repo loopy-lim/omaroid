@@ -1,0 +1,16 @@
+#!/bin/bash
+set -eu
+case "$1" in
+    mute-toggle) pactl set-sink-mute desktop toggle ;;
+    volume) [[ $2 =~ ^(100|[1-9]?[0-9])$ ]] && pactl set-sink-volume desktop "$2%" || exit 1 ;;
+    status) ;;
+    *) exit 1 ;;
+esac
+if ! level=$(LC_ALL=C pactl get-sink-volume desktop 2>/dev/null) || ! mute=$(LC_ALL=C pactl get-sink-mute desktop 2>/dev/null); then
+    echo '0 1 0'
+    exit 0
+fi
+[[ $level =~ ([0-9]+)% ]]
+percent=${BASH_REMATCH[1]}
+[[ $mute == 'Mute: yes' ]] && disabled=1 || disabled=0
+echo "$percent $disabled 1"

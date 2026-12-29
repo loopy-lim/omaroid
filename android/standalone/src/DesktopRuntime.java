@@ -1,0 +1,143 @@
+package org.omaroid.surface;
+
+import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.LinkProperties;
+import android.os.Process;
+import java.io.*;
+import java.nio.channels.FileChannel;
+import java.nio.channels.FileLock;
+import java.nio.file.*;
+import java.util.*;
+
+final class DesktopRuntime {
+    private final Context context;
+    private final File base;
+    private final ImageStore.Progress progress;
+    private volatile java.lang.Process child;
+    private volatile boolean stopping;
+    private RemoteImages channel;
+    private File devkit;
+    String measurement;
+    volatile Set<String> obsolete=Collections.emptySet();
+
+    DesktopRuntime(Context context, ImageStore.Progress progress) {
+        this.context=context.getApplicationContext();
+        base=this.context.getFilesDir();
+        this.progress=progress;
+    }
+
+    void stop() {
+        stopping=true;
+        java.lang.Process process=child;
+        if (process!=null) {
+            try { process.getOutputStream().close(); }
+            catch (IOException e) { process.destroy(); }
+        }
+    }
+
+    private void dns(File out) throws IOException {
+        ConnectivityManager net=context.getSystemService(ConnectivityManager.class);
+        LinkProperties links=net.getLinkProperties(net.getActiveNetwork());
+        try (FileWriter file=new FileWriter(out)) {
+            if (links!=null) for (java.net.InetAddress server : links.getDnsServers()) {
+                file.write("nameserver "+server.getHostAddress()+"\n");
+            }
+        }
+    }
+
+    int run(String task) throws Exception {
+        try (FileChannel sessionFile=FileChannel.open(new File(base,"session.lock").toPath(),StandardOpenOption.CREATE,StandardOpenOption.WRITE,LinkOption.NOFOLLOW_LINKS);
+             FileLock lock=sessionFile.tryLock()) {
+            if (lock==null) throw new IOException("이미 실행 중인 데스크톱이 있습니다.");
+            ImageStore images=new ImageStore(context.getAssets(),base,progress,()->stopping);
+            if (RemoteImages.LITE.equals(context.getPackageName())) {
+                channel=new RemoteImages(context,progress,()->stopping);
+                images.source(channel);
+            }
+            File root=channel==null ? images.install("arch","arch","tools") : images.install("arch","arch");
+            if (channel!=null && channel.tools) devkit=new File(images.install("tools","tools"),"opt/omaroid-devkit");
+            File kit=images.install("desktop","surface");
+            android.content.SharedPreferences prefs=context.getSharedPreferences("images",Context.MODE_PRIVATE);
+            if (task.isEmpty()) {
+                Set<String> approved=prefs.getStringSet("approved",Collections.emptySet());
+                if (!approved.isEmpty()) {
+                    if (!prefs.edit().remove("approved").commit()) throw new IOException("Cannot confirm cleanup request");
+                    progress.update("prune",images.prune(root,kit,approved));
+                }
+                obsolete=images.obsolete(root,kit);
+            }
+            File home=ImageStore.directory(base,"home");
+            File work=ImageStore.directory(base,"sessions");
+            Path path=Files.createTempDirectory(work.toPath(),"s");
+            try {
+                if (stopping) return 0;
+                return launch(root,kit,path.toFile(),task.isEmpty() ? home : ImageStore.directory(path.toFile(),"home"),task);
+            } finally {
+                ImageStore.remove(path);
+            }
+        } catch (InterruptedException e) {
+            if (stopping) return 0;
+            throw e;
+        }
+    }
+
+    private int launch(File root, File kit, File work, File home, String task) throws Exception {
+        File rt=ImageStore.directory(work,"rt"), tmp=ImageStore.directory(work,"tmp");
+        File pci=new File(work,"pci"), resolver=new File(work,"dns"), machine=new File(base,"machine");
+        Files.createFile(pci.toPath());
+        if (!machine.exists()) Files.write(machine.toPath(),(UUID.randomUUID().toString().replace("-","")+"\n").getBytes(),StandardOpenOption.CREATE_NEW);
+        dns(resolver);
+        String lib=context.getApplicationInfo().nativeLibraryDir;
+        List<String> args=new ArrayList<>(Arrays.asList(lib+"/libstart.so",Integer.toString(Process.myPid()),lib+"/libproot.so",
+                "-r",root.getPath(),"--kill-on-exit","--link2symlink","--sysvipc","-k","6.17.0-PRoot-Omaroid","-i","1000:1000","-w","/home/omarchy",
+                "-b","/dev","-b","/proc","-b","/sys","-b",tmp+":/tmp","-b",tmp+":/dev/shm","-b",rt+":/run/user/1000",
+                "-b",kit+":/run/ao","-b",home+":/home/omarchy","-b",pci+":/proc/bus/pci/devices","-b",resolver+":/etc/resolv.conf",
+                "-b",machine+":/etc/machine-id","/usr/bin/env","-i","HOME=/home/omarchy","USER=omarchy","LOGNAME=omarchy",
+                "PATH=/usr/local/bin:/usr/bin:/bin","TERM=xterm-256color","SHELL=/bin/bash","LANG=C.UTF-8","TMPDIR=/tmp",
+                "XDG_RUNTIME_DIR=/run/user/1000","AQ_ANDROID_FD=30","AQ_ANDROID_RESCUE_FD=31","AQ_ANDROID_EXT_FD=32",
+                "OMAROID_CHECK="+task,"/bin/bash","/run/ao/start.sh"));
+        if (devkit!=null) args.addAll(args.indexOf("/usr/bin/env"),Arrays.asList("-b",devkit+":/opt/omaroid-devkit"));
+        ProcessBuilder cmd=new ProcessBuilder(args).directory(base);
+        cmd.environment().clear();
+        cmd.environment().put("PROOT_LOADER",lib+"/libloader.so");
+        cmd.environment().put("PROOT_TMP_DIR",ImageStore.directory(work,"trace").getPath());
+        cmd.environment().put("PATH","/system/bin");
+        cmd.redirectErrorStream(true);
+        progress.update("launch",100);
+        child=cmd.start();
+        if (stopping) stop();
+        boolean ready=false;
+        try (Speaker speaker=new Speaker(rt,task.equals("audio"));
+             BufferedReader log=new BufferedReader(new InputStreamReader(child.getInputStream()))) {
+            speaker.start();
+            String line;
+            while ((line=log.readLine())!=null) {
+                if (!ready && line.equals("OMAROID_READY") && new File(rt,"ready").isFile()) {
+                    if (channel!=null && !stopping) channel.activate();
+                    ready=true;
+                    progress.update("ready",100);
+                }
+                if (line.equals("OMAROID_TIMEOUT")) throw new IOException("Desktop startup timeout");
+                if (!task.isEmpty()) android.util.Log.i("OmaroidCheck",line);
+            }
+            int exit=child.waitFor();
+            if (task.isEmpty() && !ready && !stopping) throw new IOException("Desktop exited before startup: "+exit);
+            if (!task.isEmpty() && (exit!=0 || !task.equals(new String(Files.readAllBytes(new File(rt,"passed").toPath()),java.nio.charset.StandardCharsets.UTF_8))))
+                throw new IOException("Guest check failed: "+task+" exit="+exit);
+            if (task.equals("motion") || task.equals("input")) {
+                Path report=new File(rt,"motion.log").toPath();
+                if (Files.size(report)>32768) throw new IOException("Oversized timing log");
+                measurement=new String(Files.readAllBytes(report),java.nio.charset.StandardCharsets.US_ASCII);
+            }
+            return exit;
+        } finally {
+            stop();
+            if (!child.waitFor(10,java.util.concurrent.TimeUnit.SECONDS)) {
+                child.destroyForcibly();
+                if (!child.waitFor(3,java.util.concurrent.TimeUnit.SECONDS)) throw new IOException("Supervisor did not exit");
+            }
+            child=null;
+        }
+    }
+}

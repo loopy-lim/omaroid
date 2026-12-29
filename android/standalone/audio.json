@@ -1,0 +1,32 @@
+[
+  {
+    "name": "pulseaudio",
+    "repo": "extra",
+    "filename": "pulseaudio-17.0+r134+g77d25a1e6-2-aarch64.pkg.tar.xz",
+    "sha256": "1c72d7141e94147726af564d45ede3948c11af8647304b49d0f22342bb325e73",
+    "size_bytes": 1094388,
+    "signature": [
+      "iQIzBAABCgAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmr0VTcACgkQdxk/FSvb5qbV+A//SyxEtyqAs7M7bNpB06wIRL3n2ZmqdmTfuUtfpAyxF0vIR1lHayHL3KGswQSWwl1JRgY3mPxTDIIMigEMtu70pXe9qag7yQZAT2M6DN6OoRT1NMQf0Dj+ckfd2IugwLSDhUxYR0oirFEY0QEFDgaT23J8UmzLdHCFDCvghKqSACc/y/1va4J42DrTTAz15f3PGlarVYYGaJoChdcCmGdSyf/ZeRenmwYu+U3D2z13dwNH60QrCkLNj0QLrfs0+Ei2Wsmc1YihbaB3bP3J5AKciM/9OcgO++SVmK+7ttXPxSRPa+Z/zzKKbI1fMdXCvU/m3I4SPmeVKkrER/7QodaSdSVrRQ7evstsN9cnDmNI6q+3+ImDdzNFuj5Qi20hpvtuAhyoqrJtNMU3psXeJ2WfTpYZKaL7akgB/XkUw38zh4ZT1b1kl1GS0kwN3pfNFYZV6QH3wO4QJNuvuoD1H8vz4ABlCZqKQHkqhf+wYPpdrehQ7ZqSJNWro3QOmesSMx1upSg3uVIKJmxLZao1s7jxOlIC2Rvt7YliOuqwcfIBJJR3cBG1TbV/pCEkHSSH1aULuwjv4HIJpy9GJSLAYc2euZvZE3wMSrRsz4fXS4pJvFA1IhGZ1p4dWIWTlLcYBWZft/wWvBte3mEHHQWV7CTHiumy7PaShhd7lrJir7YWR1k="
+    ]
+  },
+  {
+    "name": "libpulse",
+    "repo": "extra",
+    "filename": "libpulse-17.0+r134+g77d25a1e6-2-aarch64.pkg.tar.xz",
+    "sha256": "37012521a6d7d1707b5559e27fd1434b0cba5a45157e8d19145739440c210fcf",
+    "size_bytes": 346332,
+    "signature": [
+      "iQIyBAABCgAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmr0VTcACgkQdxk/FSvb5qZhBg/3dHFQiKOtvsFZguybE3MfWE7WjBEO2E1XO88sjRymkB7NfqOcmTXr/bWsyPln3YN5EpkTXJn6eB1ApaJrLQc894jC/ySDCCEUaK/QVvKvtG4p8xDFca254W2Fn3EG+//YuFSoG/UyG/p2nh7KwlBjfXNJNIy3nS0nKRisWTt8IAHIZizq9sKAZGW7zbc3JwG2JlGRT7+WnevCvyOkKUr+mtd1nCgE5iCPCX/M/fbESmP87NOmwv0P6UIs4Fq4YgLzIcCXSw/bTY9HtODv8DdwMGWZeoypi5Ecc1gVJAilbqYVZxgi+Ck/HZx4MKNLEjg+6/RJ5l51jrdzKCTmQyei7gvAFuCqYFYHrL/xqoH7XwlK46EhBoiRN+hOA6xGDkO15mhVDbRuwMVdx4A94lAxucxO7GVHEpdGPKHLmQyS+2V5siyDsLD163TiuvLj98yqJshNfgBi4ene0Ye1+JTBk8pl73MSHiD0J2Tqkx4yKMhPPL4hHPpP0ZtS5u4JyfCeuV6bbZA0zqVIRsqsc9bGldaoP5dASNY3Wy0uT/zLXX8Q04plwFG52oDmMCw8nNMOfMx9QmCRBB3xQljGbdVeMko7bOg8+sctdv17GP4fSr6Sac/LFm3kxU68wkQR24Zq8XQQvVV+Bj3o8EtuefPB81XUXeHPGPDI4GyV4NMfnw=="
+    ]
+  },
+  {
+    "name": "tdb",
+    "repo": "extra",
+    "filename": "tdb-1.4.16-1-aarch64.pkg.tar.xz",
+    "sha256": "4d9a12365db43e50379c88df4f48200c91f64fe965dd89733a2c064890275239",
+    "size_bytes": 72572,
+    "signature": [
+      "iQIzBAABCgAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmslPhgACgkQdxk/FSvb5qbL7g//RRiZrvYaI1Fcumg8Sx69P4qEHZNxr2RYuAvaSujANB1xOsp8LNQ3fwTXe8uXrZLHAN2N+56naJo4qYV9v0poyPg9yxFvTQvYcfPuOkc06AAlnktFIS9RVkYoKbixNSM98i3YE1VyTOhBWzLwDPKWtk175xgqU1UrGD6Pri+BoMtQH+wx3Yir65LkODzz9BiEIV2UDn2/gWIP+s8VTmXWTSTMosNogAiS6onjQbCEk69atOUBQwSpDIJ1GqP4dIANKThiFFcVit4QsjXuTAimTI5j5PBv+r1BNrot3My4DgBJLtJdq4Ic7uLSq8yIFcx48W1s2k2Mhw3lpSrEjMq4gZsxWQz7kdfKPEKlGEQ4nUR26UwQOvUnjw09zzjkheGpCgo97myFHIML9s/RHTGDGUj5Dh2PLw2lFzf6j1e1UQ/PmmN99lHIBCkqlHOKFh2IsBUNi065gNOz2uDgPAXn5SriyvyAowmBMKKJlDb7UUMIz9ZYF9478IOx2u95szLQ9tDvGuUbLiE5KJhRuP73RqsaMfrgI9JY40yV7DMUiNQTzDRCKm6rhzhJXtlH8jGM5addQNah5gV45wrsBgK5LoaJQqQC8d/xtIUD8LZpZub8DhuIaiPmD6xznX8BpgWiIT2nFp5nmjhsm4DPbcY4amkh8JuKbDVxt72WThs2Y2s="
+    ]
+  }
+]

@@ -1,4 +1,6 @@
-# 데스크톱 개발 이력과 현재 제품 상태
+# 데스크톱 초기 개발 이력
+
+> 이전 앱의 개발 기록입니다. [현재 설치 방법](desktop-quickstart-ko.md)과 [문서 목록](README.md)은 별도로 관리합니다.
 
 이 문서는 초기 APK·Sway 경로의 개발 이력이다. 2026-10-09 현재 Y900의 사용 경로는 [Termux 기반 Hyprland·Omarchy](termux-omarchy-current.md)이며 아래의 미연결·미구현 문구를 현재 기기 상태로 해석하지 않는다.
 
