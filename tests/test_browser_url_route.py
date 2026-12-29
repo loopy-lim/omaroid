@@ -130,9 +130,7 @@ class BrowserUrlRouteTests(unittest.TestCase):
         original = list(values)
         environment, catalog, inside, linux, fallback = self.boundaries()
         with environment, catalog, inside, linux, fallback:
-            # The pre-feature source is an inert selector, yielding behavioral RED.
-            select = getattr(self.route, 'selection', lambda _values: None)
-            result = select(values)
+            result = self.route.selection(values)
         self.assertEqual(values, original)
         self.assertEqual(self.calls, [], 'A selector launched a browser')
         return result
