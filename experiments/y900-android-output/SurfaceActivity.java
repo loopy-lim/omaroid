@@ -3,10 +3,12 @@ package org.omaroid.surface;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Presentation;
+import android.content.res.ColorStateList;
 import android.hardware.display.DisplayManager;
 import android.hardware.input.InputManager;
 import android.os.Bundle;
 import android.view.Display;
+import android.view.Gravity;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -14,6 +16,11 @@ import android.view.PointerIcon;
 import android.view.Surface;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
+import android.view.View;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ToggleButton;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.widget.Toast;
@@ -24,13 +31,30 @@ public abstract class SurfaceActivity extends Activity implements SurfaceHolder.
     private int generation;
     private Mode mode = Mode.BALANCED;
     private Presentation presentation;
-    private boolean touch, pad, changing, invalidating;
+    private boolean touch, pad, changing, invalidating, keyboardWanted;
+    private int latch;
+    private boolean composing;
+    private final java.util.Set<Long> shiftedKeys=new java.util.HashSet<>();
+    private final java.util.Map<Integer,Integer> shiftedDevices=new java.util.HashMap<>();
+
+    private static final int ACCESSORY=-2;
+
+    private static int synthetic(int device) { return -1000-device; }
+    private static long key(int device, int scan) { return (long)device<<32|scan; }
+
+    private void press(int code, boolean down) { controls.key(ACCESSORY,code,down); }
+    private LinearLayout accessory;
+    private final ToggleButton[] latches = new ToggleButton[2];
     private final Controls controls = new Controls(this::send);
 
     private void invalidateInput() {
         if (invalidating || view == null) return;
         invalidating = true;
         view.post(() -> {
+            clearLatch();
+            composing=false;
+            shiftedKeys.clear();
+            shiftedDevices.clear();
             controls.clear();
             view.cancel();
             invalidating = false;
@@ -53,6 +77,17 @@ public abstract class SurfaceActivity extends Activity implements SurfaceHolder.
         view.setOnCapturedPointerListener((v,e) -> motion(e, true));
         setContentView(view);
         view.requestFocus();
+        touch=getSharedPreferences("ui",MODE_PRIVATE).getBoolean("touch",false);
+        addContentView(accessory=accessoryKeys(),new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM));
+        accessory.setOnApplyWindowInsetsListener((v,insets)->{
+            int bottom=insets.getInsets(WindowInsets.Type.ime()).bottom;
+            FrameLayout.LayoutParams params=(FrameLayout.LayoutParams)v.getLayoutParams();
+            params.bottomMargin=bottom;
+            v.setLayoutParams(params);
+            v.setVisibility(keyboardWanted && bottom>0 ? View.VISIBLE : View.GONE);
+            if (bottom==0) clearLatch();
+            return insets;
+        });
         getWindow().getInsetsController().hide(WindowInsets.Type.systemBars());
         getSystemService(InputManager.class).registerInputDeviceListener(this, null);
         startHost();
@@ -140,6 +175,94 @@ public abstract class SurfaceActivity extends Activity implements SurfaceHolder.
     String[] extraActions() { return new String[0]; }
     void extraAction(int index) {}
 
+    private static int scan(KeyEvent event) {
+        switch (event.getKeyCode()) {
+            case KeyEvent.KEYCODE_ENTER: case KeyEvent.KEYCODE_NUMPAD_ENTER: return Controls.ENTER;
+            case KeyEvent.KEYCODE_DEL: return Controls.BACKSPACE;
+            case KeyEvent.KEYCODE_ESCAPE: return Controls.ESCAPE;
+            case KeyEvent.KEYCODE_TAB: return Controls.TAB;
+            case KeyEvent.KEYCODE_SPACE: return 57;
+            case KeyEvent.KEYCODE_DPAD_LEFT: return 105;
+            case KeyEvent.KEYCODE_DPAD_RIGHT: return 106;
+            case KeyEvent.KEYCODE_DPAD_UP: return 103;
+            case KeyEvent.KEYCODE_DPAD_DOWN: return 108;
+            case KeyEvent.KEYCODE_MOVE_HOME: return 102;
+            case KeyEvent.KEYCODE_MOVE_END: return 107;
+            case KeyEvent.KEYCODE_PAGE_UP: return 104;
+            case KeyEvent.KEYCODE_PAGE_DOWN: return 109;
+            case KeyEvent.KEYCODE_FORWARD_DEL: return 111;
+            default:
+                int function=event.getKeyCode()-KeyEvent.KEYCODE_F1;
+                if (function>=0 && function<12) return function<10 ? 59+function : 77+function;
+                char label=event.getDisplayLabel();
+                return label>0 ? Controls.scan(label) : 0;
+        }
+    }
+
+    private int dp(int value) { return Math.round(value*getResources().getDisplayMetrics().density); }
+
+    private LinearLayout accessoryKeys() {
+        LinearLayout row=new LinearLayout(this);
+        row.setBackgroundColor(0xff141b22);
+        String[] labels={"Esc","Tab","Ctrl","Alt","Home","End","PgUp","PgDn","←","↑","↓","→"};
+        int[] codes={Controls.ESCAPE,Controls.TAB,Controls.CTRL,Controls.ALT,102,107,104,109,105,103,108,106};
+        for (int i=0;i<labels.length;i++) {
+            boolean modifier=i==2 || i==3;
+            Button button=modifier ? new ToggleButton(this) : new Button(this);
+            button.setText(labels[i]);
+            if (modifier) { ((ToggleButton)button).setTextOn(labels[i]); ((ToggleButton)button).setTextOff(labels[i]); latches[i-2]=(ToggleButton)button; }
+            button.setAllCaps(false);
+            button.setTextSize(13);
+            button.setBackgroundTintList(new ColorStateList(new int[][]{{android.R.attr.state_checked},{-android.R.attr.state_checked}},new int[]{0xff92edc7,0xff2a3440}));
+            button.setTextColor(new ColorStateList(new int[][]{{android.R.attr.state_checked},{-android.R.attr.state_checked}},new int[]{0xff141b22,0xffe5edf4}));
+            button.setPadding(0,0,0,0);
+            button.setMinWidth(0);
+            button.setMinimumWidth(0);
+            button.setMinHeight(0);
+            button.setMinimumHeight(0);
+            row.addView(button,new LinearLayout.LayoutParams(0,dp(44),1));
+            int code=codes[i];
+            if (modifier) button.setOnClickListener(v->{ latch=latch==code ? 0 : code; showLatch(); });
+            else button.setOnClickListener(v->key(code));
+        }
+        return row;
+    }
+
+    void accessory(boolean show) {
+        keyboardWanted=show;
+        if (!show) clearLatch();
+        if (!show) accessory.setVisibility(View.GONE);
+        accessory.requestApplyInsets();
+    }
+
+    private void showLatch() { for (int i=0;i<latches.length;i++) latches[i].setChecked(latch!=0 && latch==(i==0 ? Controls.CTRL : Controls.ALT)); }
+
+    private void key(int code) {
+        int modifier=latch;
+        clearLatch();
+        if (modifier!=0) press(modifier,true);
+        press(code,true);
+        press(code,false);
+        if (modifier!=0) press(modifier,false);
+    }
+
+    private boolean specialKey(char action,CharSequence text) {
+        char c=text.length()==1 ? text.charAt(0) : 0;
+        boolean letter=action=='C' && (c>='a' && c<='z' || c>='A' && c<='Z');
+        int code=action=='D' ? Controls.BACKSPACE : letter ? Controls.scan(c) : 0;
+        if (code<=0 || latch==0) return false;
+        boolean shift=letter && Controls.shifted(c);
+        int modifier=latch;
+        clearLatch();
+        if (modifier!=0) press(modifier,true);
+        if (shift) press(Controls.SHIFT,true);
+        press(code,true);
+        press(code,false);
+        if (shift) press(Controls.SHIFT,false);
+        if (modifier!=0) press(modifier,false);
+        return true;
+    }
+
     @Override public void onBackPressed() {
         if (view.hasPointerCapture()) { view.releasePointerCapture(); return; }
         String[] items = {"화면 모드 · " + mode, "키보드 표시", "마우스 캡처", "멀티터치 · " + (touch ? "켜짐" : "꺼짐"),
@@ -151,7 +274,10 @@ public abstract class SurfaceActivity extends Activity implements SurfaceHolder.
             if (n == 0) new AlertDialog.Builder(this).setTitle("출력 모드").setItems(java.util.Arrays.stream(Mode.values()).map(Mode::toString).toArray(String[]::new), (dialog,i) -> select(Mode.values()[i])).show();
             if (n == 1) view.postDelayed(view::toggleKeyboard, 150);
             if (n == 2) view.postDelayed(view::requestPointerCapture, 150);
-            if (n == 3) touch = !touch;
+            if (n == 3) {
+                touch = !touch;
+                getSharedPreferences("ui",MODE_PRIVATE).edit().putBoolean("touch",touch).apply();
+            }
             if (n == 4) pad = !pad;
             if (n == 5) external();
             if (n == 6) closeDisplay();
@@ -159,12 +285,26 @@ public abstract class SurfaceActivity extends Activity implements SurfaceHolder.
         }).show();
     }
 
-    boolean compose(char action, CharSequence text) {
+    boolean compose(char action, CharSequence text) { return compose(action,text,true); }
+
+    boolean compose(char action, CharSequence text, boolean chord) {
         if (invalidating || text.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 2048) return false;
-        if (host != null && host.text(action, text)) return true;
+        if (action=='C' && "\n".contentEquals(text)) {
+            clearLatch();
+            composing=false;
+            text="\r";
+        }
+        if (chord && host!=null && specialKey(action,text)) { composing=false; host.text('R',""); return true; }
+        if (host != null && host.text(action, text)) {
+            if (action=='P') composing=!text.toString().isEmpty();
+            else if (action=='C' || action=='R') composing=false;
+            return true;
+        }
         invalidateInput();
         return false;
     }
+
+    boolean composing() { return composing; }
     private static int unit(float value, int size) { return Math.max(0, Math.min(65535, Math.round(value * 65535 / Math.max(1, size)))); }
     private void point(int kind, MotionEvent e, int i) {
         int x = unit(e.getX(i), view.getWidth()), y = unit(e.getY(i), view.getHeight());
@@ -240,17 +380,36 @@ public abstract class SurfaceActivity extends Activity implements SurfaceHolder.
             return true;
         }
         int scan = e.getScanCode();
+        boolean shift=false, synthesized=scan<=0 && e.isFromSource(InputDevice.SOURCE_KEYBOARD);
         if (e.isFromSource(InputDevice.SOURCE_GAMEPAD) || e.isFromSource(InputDevice.SOURCE_DPAD)) scan = pad ? gameKey(code) : 0;
         else if (!e.isFromSource(InputDevice.SOURCE_KEYBOARD)) return super.dispatchKeyEvent(e);
+        else if (scan<=0 && (scan=scan(e))>0) shift=e.isShiftPressed();
         if (scan <= 0 || scan >= 768) return super.dispatchKeyEvent(e);
-        if (e.getRepeatCount() == 0) controls.key(e.getDeviceId(), scan, down);
+        if (e.getRepeatCount() == 0) {
+            int device=synthesized ? synthetic(e.getDeviceId()) : e.getDeviceId();
+            if (shift && down && shiftedKeys.add(key(device,scan)) && shiftedDevices.merge(device,1,Integer::sum)==1) controls.key(device,Controls.SHIFT,true);
+            controls.key(device, scan, down);
+            if (!down && shiftedKeys.remove(key(device,scan)) && shiftedDevices.merge(device,-1,Integer::sum)==0) {
+                shiftedDevices.remove(device);
+                controls.key(device,Controls.SHIFT,false);
+            }
+        }
         return true;
     }
 
-    private void reset() { controls.reset(); if (view != null) view.cancel(); }
+    void clearLatch() { if (latch!=0) { latch=0; showLatch(); } }
+
+    private void reset() { clearLatch(); composing=false; shiftedKeys.clear(); shiftedDevices.clear(); controls.reset(); if (view != null) view.cancel(); }
     @Override public void onInputDeviceAdded(int id) {}
-    @Override public void onInputDeviceRemoved(int id) { controls.remove(id); }
-    @Override public void onInputDeviceChanged(int id) { controls.remove(id); }
+    @Override public void onInputDeviceRemoved(int id) { forget(id); controls.remove(id); }
+    @Override public void onInputDeviceChanged(int id) { forget(id); controls.remove(id); }
+    private void forget(int device) {
+        for (int owner : new int[]{device,synthetic(device)}) {
+            shiftedKeys.removeIf(k -> (int)(k>>32)==owner);
+            shiftedDevices.remove(owner);
+            if (owner!=device) controls.forget(owner);
+        }
+    }
     @Override public void onPointerCaptureChanged(boolean captured) { super.onPointerCaptureChanged(captured); controls.cancelPointers(); }
     @Override public void onWindowFocusChanged(boolean focused) { super.onWindowFocusChanged(focused); if (!focused) reset(); }
     @Override public void surfaceCreated(SurfaceHolder h) {}

@@ -1,6 +1,7 @@
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import tarfile
 import tempfile
@@ -13,7 +14,11 @@ from tools.prepare_hyprtoolkit import prepare
 class HyprtoolkitPreparationTests(unittest.TestCase):
     def test_pinned_original_archive_reproduces_every_candidate_file(self):
         root = Path(__file__).resolve().parents[1]
-        expected = json.loads((root / 'build/omarchy-sources/hyprtoolkit-shm/loopy-source-receipt.json').read_text())
+        archive = root / json.loads((root / 'third_party/hyprtoolkit.lock.json').read_text())['upstream']['archive_file']
+        receipt = root / 'build/omarchy-sources/hyprtoolkit-shm/loopy-source-receipt.json'
+        if not (os.path.lexists(archive) and os.path.lexists(receipt)):
+            self.skipTest('requires the pinned toolkit archive and prepared source receipt')
+        expected = json.loads(receipt.read_text())
         with tempfile.TemporaryDirectory() as folder:
             output = Path(folder) / 'source'
             receipt = prepare(output)

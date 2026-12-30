@@ -15,7 +15,7 @@ Lenovo Y900에서 Android를 종료하지 않고 **Arch Linux ARM64 데스크톱
 
 ## 무엇을 할 수 있나요?
 
-- `foot` 터미널, `nano` 편집기, Android WebView 브라우저와 Vulkan 게임 Photon Relay를 엽니다.
+- `foot` 터미널, `nano` 편집기, Android WebView 브라우저와 Vulkan 게임 Photon Relay를 엽니다. 키보드 없이도 보조 키 행으로 Ctrl·Esc·방향키를 씁니다.
 - 개발 도구를 설치하면 `omaroid-dev`로 GCC·Clang·Rust·Node.js 혼합 빌드를 시험할 수 있습니다.
 - 기본 출력 요청은 1920×1280, 120 Hz입니다. 실제 화면 주사율과 앱별 성능은 다릅니다. Linux용 Chromium, VS Code, 마이크 입력은 이 시험판에 포함되지 않습니다.
 
@@ -28,4 +28,4 @@ Lenovo Y900에서 Android를 종료하지 않고 **Arch Linux ARM64 데스크톱
 | 설치·실행 구조와 테스트 | [Android 앱 소스](android/standalone/README.md) |
 | 기존 Termux 환경, 그래픽 연구, 과거 검증 기록 | [문서 목록](docs/README.md) |
 
-[MIT 라이선스](LICENSE) · [제3자 구성 요소 고지](https://github.com/loopy-lim/omaroid/releases/download/v0.1.1/NOTICE.txt)
+[MIT 라이선스](LICENSE) · [제3자 구성 요소 고지](https://github.com/loopy-lim/omaroid/releases/download/v0.1.2/NOTICE.txt)

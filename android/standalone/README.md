@@ -8,7 +8,8 @@
 2. [RemoteImages](src/RemoteImages.java)가 `latest/download/channel.txt`의 RSA 서명과 버전 순서를 확인합니다. 공개판의 설치 목록에는 릴리스 태그가 서명되어 있어 복구할 때도 해당 버전의 레시피를 찾습니다. 같은 시퀀스의 다른 내용이나 이전 버전은 거부합니다.
 3. [ImageStore](src/ImageStore.java)와 [UpstreamFiles](src/UpstreamFiles.java)가 `arch`, `surface`, 선택 항목인 `tools`를 준비합니다. 원본 다운로드의 길이·SHA-256을 대조하고 XZ에서 지정된 파일만 추출합니다. 임시 디렉터리에서 검증한 뒤 완성된 이미지를 옮깁니다.
 4. [DesktopRuntime](src/DesktopRuntime.java)이 홈과 세션 임시 파일을 분리하고 [네이티브 실행기](start.cpp)를 통해 PRoot를 실행합니다. [게스트 시작 스크립트](guest/start.sh)가 PulseAudio와 Hyprland를 띄웁니다. [준비 검사](guest/desktop.sh)는 터미널, 패널, 배경과 입력·오디오 소켓을 확인합니다. 그 후에만 새 목록을 활성화합니다.
-5. [Android 출력 백엔드](../../experiments/y900-android-output/Android.cpp)와 [표시기](../../experiments/y900-android-output/host.cpp)가 화면을 연결합니다. 창 단축키는 [desktop.lua](guest/desktop.lua), Android 메뉴와 입력은 [SurfaceActivity](../../experiments/y900-android-output/SurfaceActivity.java)에 있습니다.
+5. [Android 출력 백엔드](../../experiments/y900-android-output/Android.cpp)와 [표시기](../../experiments/y900-android-output/host.cpp)가 화면을 연결합니다. 창 단축키는 [desktop.lua](guest/desktop.lua), Android 메뉴와 입력은 [SurfaceActivity](../../experiments/y900-android-output/SurfaceActivity.java)에 있습니다. 소프트 키보드가 하단 인셋을 차지하는 동안만 그 위에 Esc·Tab·Ctrl·Alt·방향키 행을 띄우고, Ctrl·Alt는 IME가 조합 중이 아닌 다음 영문 글자나 Backspace에 한 번 조합됩니다. 행의 키는 조합 중이라도 래치를 씁니다. foot가 CSI 27;…로 인코딩해 셸이 글자로 보여 주는 Enter·숫자·기호에는 조합을 붙이지 않으며, 소프트 키보드의 Enter는 래치를 해제하고 숫자·기호는 래치를 유지한다. 물리 Enter는 키 이벤트로 전달되며 래치를 해제하지 않는다. 소프트 키보드의 Enter는 키가 아니라 IME 채널에 캐리지 리턴(`\r`) 커밋으로 보내어 바로 앞선 확정과 도착 순서가 뒤바뀌지 않게 한다. nano는 `\n` 커밋은 받지 않지만 `\r`은 줄 나눔으로 받는다. 보조 키와 물리 키보드가 같은 수정 키를 눌러도 [Controls](../../experiments/y900-android-output/Controls.java)의 소유 카운트로 먼저 뗀 쪽이 다른 쪽을 끊지 않는다. scan code가 없는 키 이벤트는 [Controls](../../experiments/y900-android-output/Controls.java)의 표로 바꿉니다.
+6. [DesktopRuntime](src/DesktopRuntime.java)이 매 시작 때 Arch 이미지의 `/etc/skel` 최상위 파일 중 홈에 없는 파일만 만들고 `시작하기.txt`가 없으면 씁니다. 이미 있는 파일은 건드리지 않습니다.
 
 ## 호스트 검사
 
@@ -22,7 +23,7 @@ python3 -B android/standalone/test_release.py
 실제 채널을 확인하려면 한 릴리스의 `channel.txt`와 해시 이름 `.gz` 세 개만 `channel/`에 넣고 같은 버전의 APK를 준비하세요.
 
 ```sh
-python3 -B android/standalone/check_recipes.py Omaroid-Lite.apk channel v0.1.1
+python3 -B android/standalone/check_recipes.py Omaroid-Lite.apk channel v0.1.2
 ```
 
 이 검사는 서명, 태그, 레시피 해시, 경로, 참조 범위와 선언된 크기를 확인합니다. 실제 네트워크나 기기 실행을 시험하는 명령은 아닙니다.

@@ -27,6 +27,7 @@ final class DesktopView extends SurfaceView {
         InputMethodManager ime = getContext().getSystemService(InputMethodManager.class);
         ime.restartInput(this);
         ime.showSoftInput(this, InputMethodManager.SHOW_IMPLICIT);
+        activity.accessory(true);
     }
 
     void cancel() {
@@ -34,6 +35,7 @@ final class DesktopView extends SurfaceView {
         if (!editing) return;
         editing = false;
         getContext().getSystemService(InputMethodManager.class).hideSoftInputFromWindow(getWindowToken(), 0);
+        activity.accessory(false);
     }
 
     @Override public boolean onCheckIsTextEditor() { return editing; }
@@ -51,16 +53,27 @@ final class DesktopView extends SurfaceView {
                 return true;
             }
             @Override public boolean commitText(CharSequence text, int cursor) {
-                if (!active() || !activity.compose('C', text)) return false;
+                if (!active()) return false;
+                if (!pending.isEmpty() && "\n".contentEquals(text)) {
+                    String word=pending;
+                    pending="";
+                    activity.compose('C', word, false);
+                }
+                boolean plain = activity.composing();
                 pending = "";
-                return true;
+                return activity.compose('C', text, !plain);
             }
             @Override public boolean finishComposingText() {
-                return pending.isEmpty() || commitText(pending, 1);
+                if (!active()) return true;
+                if (pending.isEmpty()) return true;
+                String text=pending;
+                pending="";
+                return activity.compose('C', text, false);
             }
             @Override public boolean deleteSurroundingText(int before, int after) {
                 if (!active() || before != 1 || after != 0) return false;
-                if (!pending.isEmpty()) {
+                if (activity.composing()) {
+                    if (pending.isEmpty()) return activity.compose('R', "");
                     int end = pending.offsetByCodePoints(pending.length(), -1);
                     return setComposingText(pending.substring(0, end), 1);
                 }

@@ -21,6 +21,8 @@ class TermuxX11LanguageTests(unittest.TestCase):
         self.assertTrue(callable(method), 'Synthetic language-switch native repair is missing')
         return method(data, **kwargs)
 
+    @unittest.skipUnless(os.path.lexists(BASE) or os.environ.get('LOOPY_LANGUAGE_TEST_APK'),
+                         'requires the pinned Termux:X11 process-fix APK or LOOPY_LANGUAGE_TEST_APK')
     def test_packaged_language_key_produces_linux_hangul_instead_of_reserved_x_code(self):
         with tempfile.TemporaryDirectory() as directory:
             supplied = os.environ.get('LOOPY_LANGUAGE_TEST_APK')
@@ -32,6 +34,7 @@ class TermuxX11LanguageTests(unittest.TestCase):
             linux_code, = struct.unpack_from('<I', native, OFFSET + 204 * 4)
             self.assertEqual(linux_code + 8, 130, 'KeyBridge language_switch must produce XKB Hangul')
 
+    @unittest.skipUnless(os.path.lexists(BASE), 'requires the pinned Termux:X11 process-fix APK')
     def test_real_native_repair_changes_only_the_synthetic_language_mapping(self):
         with zipfile.ZipFile(BASE) as archive:
             before = archive.read(LIBRARY)
@@ -41,6 +44,7 @@ class TermuxX11LanguageTests(unittest.TestCase):
         self.assertEqual(changed, [OFFSET + 204 * 4])
         self.assertEqual(len(before), len(after))
 
+    @unittest.skipUnless(os.path.lexists(BASE), 'requires the pinned Termux:X11 process-fix APK')
     def test_wrong_native_identity_and_already_modified_libraries_are_refused(self):
         with zipfile.ZipFile(BASE) as archive:
             native = archive.read(LIBRARY)
@@ -50,6 +54,7 @@ class TermuxX11LanguageTests(unittest.TestCase):
             with self.subTest(size=len(untrusted)), self.assertRaises(ValueError):
                 self.repair(untrusted)
 
+    @unittest.skipUnless(os.path.lexists(BASE), 'requires the pinned Termux:X11 process-fix APK')
     def test_apk_language_repair_preserves_manifest_dex_graphics_and_all_other_payloads(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / 'unsigned.apk'
@@ -68,6 +73,8 @@ class TermuxX11LanguageTests(unittest.TestCase):
                                     language_switch=True)
 
     def test_unknown_apk_is_rejected_without_creating_output(self):
+        self.assertTrue(callable(getattr(process, 'patch_language_switch', None)),
+                        'Synthetic language-switch native repair is missing')
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / 'unknown.apk'; source.write_bytes(b'unknown package')
             target = Path(directory) / 'candidate.apk'

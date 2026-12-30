@@ -8,7 +8,7 @@
 
 1. **내부 저장 공간을 6 GB 이상** 비우고 Wi-Fi에 연결하세요. Y900(TB522FU, Android 16, Adreno 830)에서 시험했습니다. APK는 ARM64 전용입니다.
 2. GitHub Releases에서 **`Omaroid-Lite.apk` 한 개만** 내려받아 엽니다. Android가 요청하면 파일을 연 브라우저나 파일 앱에만 이 출처의 앱 설치를 허용하고, 설치 후 다시 해제하세요.
-3. **Omaroid Lite → Arch Linux 설치**에서 설치 위치는 **GitHub Releases**로 둡니다. 기본 다운로드는 약 1.19 GB입니다. GCC·Clang·Rust·Node.js가 필요하면 **개발 도구 포함 · 약 290 MB 추가**를 선택하세요. v0.1.1에서 추가로 받는 파일은 약 285 MB입니다. 업데이트·복구 때는 이전 이미지와 새 이미지가 함께 있어 6 GB보다 더 많은 여유 공간이 필요할 수 있습니다.
+3. **Omaroid Lite → Arch Linux 설치**에서 설치 위치는 **GitHub Releases**로 둡니다. 기본 다운로드는 약 1.19 GB입니다. GCC·Clang·Rust·Node.js가 필요하면 **개발 도구 포함 · 약 290 MB 추가**를 선택하세요. v0.1.2에서 추가로 받는 파일은 약 285 MB입니다. 업데이트·복구 때는 이전 이미지와 새 이미지가 함께 있어 6 GB보다 더 많은 여유 공간이 필요할 수 있습니다.
 4. **설치**를 누르고 압축 해제가 끝날 때까지 기다립니다. 여러 파일을 차례로 받으므로 다운로드와 설치 상태가 번갈아 표시됩니다. 배경과 상단 패널, `foot` 터미널이 보이면 준비된 상태입니다.
 
 처음에는 GitHub의 서명된 설치 목록에 따라 [omarchy-android 배포 파일](https://github.com/BlackFireAlex/omarchy-android/releases/tag/v0.1.1)과 [Arch Linux ARM 패키지](https://ca.us.mirror.archlinuxarm.org/)를 직접 받습니다. 각 배포처에 연결 IP가 전달됩니다. 설치 후 일반 실행에는 서버가 필요 없습니다.
@@ -16,6 +16,10 @@
 ## 터치와 키보드
 
 Android **뒤로 가기**를 누르면 메뉴가 열립니다. 마우스가 캡처된 상태라면 한 번 눌러 캡처를 해제하고 다시 누르세요. 키보드 없이도 **키보드 표시**, **터미널**, **텍스트 편집기**, **웹 브라우저**를 선택할 수 있습니다.
+
+**키보드 표시**를 고르면 키보드가 화면에 들어온 동안(가려지면 함께 사라짐) 그 위에 **Esc · Tab · Ctrl · Alt · Home · End · PgUp · PgDn · 방향키** 행이 함께 나타납니다. 키보드가 조합 중인 글자에는 조합이 붙지 않습니다. **Ctrl**이나 **Alt**를 한 번 누르면 다음 영문 글자나 Backspace, 행의 키에 조합으로 붙습니다. 소프트 키보드의 Enter는 조합을 붙이지 않으면서 래치를 해제하고, 한글·숫자·기호는 조합을 붙이지 않으면서 래치를 유지합니다. 물리 키보드의 Enter는 키 이벤트로 전달되며 래치를 건드리지 않습니다. 터미널에서 `Ctrl` 뒤에 `c`를 누르면 Ctrl+C입니다. nano에서는 `Ctrl` 뒤에 `o`와 Enter로 저장하고, 다시 `Ctrl` 뒤에 `x`로 끝냅니다.
+
+**멀티터치**를 켜면 손가락 드래그로 스크롤하고, 끄면 드래그로 글자를 선택합니다. 선택은 다음 실행에도 유지됩니다.
 
 | 키 | 동작 |
 | --- | --- |
@@ -44,7 +48,7 @@ Super는 보통 Windows 또는 Command 키입니다. Android나 키보드가 특
 
 ## 지원 범위
 
-Linux 그래픽 앱은 Wayland를 지원해야 합니다. XWayland는 꺼져 있습니다. 웹 브라우저는 HTTPS 전용 Android WebView이며 Linux용 Firefox·Chromium·VS Code와 마이크 입력은 포함하지 않습니다. 물리 키보드·마우스, USB-C 외부 모니터, 실제 스피커 청취와 장시간 배터리 사용은 이 버전에서 검증하지 않았습니다.
+Linux 그래픽 앱은 Wayland를 지원해야 합니다. XWayland는 꺼져 있습니다. 웹 브라우저는 HTTPS 전용 Android WebView이며 파일 내려받기·올리기와 전체 화면 재생은 없습니다. Linux용 Firefox·Chromium·VS Code, `wget`·`zip`·`unzip`과 마이크 입력은 포함하지 않습니다. `curl`, `git`, `python3`은 있습니다. 물리 키보드·마우스, USB-C 외부 모니터, 실제 스피커 청취와 장시간 배터리 사용은 이 버전에서 검증하지 않았습니다.
 
 ## 파일을 잃지 않으려면
 

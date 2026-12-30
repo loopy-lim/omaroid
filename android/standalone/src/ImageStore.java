@@ -91,7 +91,12 @@ final class ImageStore {
 
     static File directory(File parent, String name) throws Exception {
         File dir = new File(parent,name);
-        if (!Files.isDirectory(dir.toPath(), LinkOption.NOFOLLOW_LINKS)) Os.mkdir(dir.getPath(),0700);
+        if (!Files.isDirectory(dir.toPath(), LinkOption.NOFOLLOW_LINKS)) {
+            try { Os.mkdir(dir.getPath(),0700); }
+            catch (android.system.ErrnoException exists) {
+                if (exists.errno != android.system.OsConstants.EEXIST || !Files.isDirectory(dir.toPath(), LinkOption.NOFOLLOW_LINKS)) throw exists;
+            }
+        }
         return dir;
     }
 

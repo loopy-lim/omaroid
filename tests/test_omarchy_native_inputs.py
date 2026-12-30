@@ -1,12 +1,16 @@
 """Packaging must reject drift between the shipped compositor, source and build evidence."""
 import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
 import tempfile
 import unittest
 
+from tools.build_omarchy_refresh import CANDIDATE
+
 ROOT = Path(__file__).resolve().parents[1]
+COMPONENT_RECEIPT = CANDIDATE.relative_to(ROOT) / 'component-receipt.json'
 
 
 class OmarchyNativeInputsTests(unittest.TestCase):
@@ -15,6 +19,8 @@ class OmarchyNativeInputsTests(unittest.TestCase):
         self.assertTrue(module.is_file(), 'SDK packaging has no native component provenance gate')
         spec = importlib.util.spec_from_file_location('native_inputs', module)
         checked = importlib.util.module_from_spec(spec); spec.loader.exec_module(checked)
+        if not os.path.lexists(ROOT / COMPONENT_RECEIPT):
+            self.skipTest('requires the pinned refresh component build receipt')
         inputs = checked.checked_inputs(ROOT)
         self.assertIn(ROOT / 'android/assets/omarchy-native/Hyprland', inputs)
         self.assertIn(ROOT / 'build/omarchy-refresh-20261008/hyprland-source/src/pointer/PointerManager.cpp', inputs)
@@ -31,7 +37,7 @@ class OmarchyNativeInputsTests(unittest.TestCase):
                              'build/omarchy-refresh-20261008/hyprland-source/src/pointer/PointerManager.cpp',
                              'android/assets/omarchy-native/aquamarine/libaquamarine.so.0.15.1',
                              'android/assets/omarchy-native/aquamarine/provenance.json',
-                             'build/omarchy-refresh-20261008/component-receipt.json',
+                             COMPONENT_RECEIPT,
                              'build/omarchy-refresh-20261008/reused/compile_commands.json',
                              'build/omarchy-refresh-20261008/reused/baseline-relink.json',
                              'third_party/omarchy.lock.json',

@@ -7,6 +7,18 @@ import java.util.Set;
 
 final class Controls {
     interface Sink { void send(int kind, int a, int b); }
+    static final int CTRL=29, ALT=56, SHIFT=42, ESCAPE=1, TAB=15, ENTER=28, BACKSPACE=14;
+    private static final String PLAIN="\0\0"+"1234567890"+"-="+"\0\0"+"qwertyuiop"+"[]"+"\0\0"+"asdfghjkl"+";'`"+"\0"+"\\"+"zxcvbnm"+",./";
+    private static final String SHIFTED="\0\0"+"!@#$%^&*()"+"_+"+"\0\0"+"\0\0\0\0\0\0\0\0\0\0"+"{}"+"\0\0"+"\0\0\0\0\0\0\0\0\0"+":\"~"+"\0"+"|"+"\0\0\0\0\0\0\0"+"<>?";
+
+    static int scan(char c) {
+        if (c>='A'&&c<='Z') c+=32;
+        int code=PLAIN.indexOf(c);
+        return code>=0 ? code : SHIFTED.indexOf(c);
+    }
+
+    static boolean shifted(char c) { return c>='A'&&c<='Z' || SHIFTED.indexOf(c)>=0; }
+
     private final Sink sink;
     private final Map<Integer, Set<Integer>> keys = new HashMap<>();
     private final int[] owners = new int[768];
@@ -67,6 +79,11 @@ final class Controls {
         buttons.remove(device);
         axes.remove(device);
         sink.send(12, 0, 0);
+    }
+
+    void forget(int device) {
+        Set<Integer> held = keys.remove(device);
+        if (held != null) for (int code : held) transition(code, false);
     }
 
     void cancelPointer(int device) {

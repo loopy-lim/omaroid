@@ -18,6 +18,7 @@ else:
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'termux/omarchy_personal_nvim_guest.py'
 PAYLOAD = ROOT / 'termux/nvim'
+PLUGINS = ROOT / 'build/diagnostics/termux-omarchy-personal-nvim-plugin-payload-20261009-01'
 
 
 class PersonalNvimTests(unittest.TestCase):
@@ -209,10 +210,11 @@ class PersonalNvimInstallerTests(InstallerHome, unittest.TestCase):
         self.assertEqual((self.managed / self.host.JOURNAL).stat().st_mtime_ns, before)
 
     def test_native_full_install_writes_only_reviewed_source_plugins_and_config(self):
-        directory = ROOT / 'build/diagnostics/termux-omarchy-personal-nvim-plugin-payload-20261009-01'
+        if not os.path.lexists(PLUGINS):
+            self.skipTest('requires the pinned personal Nvim plugin source payload')
         old = self.rootfs / 'home/omarchy/.local/share/nvim/lazy/personal.lua'
         old.unlink(); old.parent.rmdir(); self.preserved.remove(old); self.before.pop(str(old))
-        row = self.host.install(PAYLOAD, self.home, self.prefix, plugin_directory=directory)
+        row = self.host.install(PAYLOAD, self.home, self.prefix, plugin_directory=PLUGINS)
         self.assertEqual(row['phase'], 'INSTALLED'); self.assertEqual(row['missingPlugins'], 0)
         self.assertEqual(row['pluginResult']['plugins'], 81)
         self.assertTrue(row['pluginResult']['pluginWrites'])
@@ -268,10 +270,12 @@ class PersonalNvimPluginSourcesTests(unittest.TestCase):
     def setUp(self):
         source = SOURCE.with_name('omarchy_personal_nvim_plugins.py')
         self.assertTrue(source.is_file(), 'pinned personal plugin installer is missing')
+        if not os.path.lexists(PLUGINS):
+            self.skipTest('requires the pinned personal Nvim plugin source payload')
         sys.path.insert(0, str(SOURCE.parent)); self.addCleanup(sys.path.remove, str(SOURCE.parent))
         spec = importlib.util.spec_from_file_location('personal_nvim_plugins_test', source)
         self.module = importlib.util.module_from_spec(spec); spec.loader.exec_module(self.module)
-        self.directory = ROOT / 'build/diagnostics/termux-omarchy-personal-nvim-plugin-payload-20261009-01'
+        self.directory = PLUGINS
         self.temp = tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)
         self.home = Path(self.temp.name).resolve() / 'home'; self.home.mkdir(mode=0o700)
 

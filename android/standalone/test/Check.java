@@ -7,8 +7,12 @@ import android.media.Image;
 import android.media.ImageReader;
 import android.os.Bundle;
 import android.os.Process;
+import android.content.Context;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
 import android.os.SystemClock;
 import java.util.Arrays;
+import java.util.*;
 import java.util.concurrent.*;
 
 public final class Check extends Instrumentation {
@@ -23,7 +27,7 @@ public final class Check extends Instrumentation {
 
     @Override public void onStart() {
         try {
-            if (!Arrays.asList("probe","game","audio","build","session","ime","activity","web","reconnect","install","upgrade","motion","input","provision","tools","refresh","fresh","reject","shape","visual","repair","rollback","corrupt","fallback","github","restore").contains(task)) throw new IllegalArgumentException(task);
+            if (!Arrays.asList("probe","game","audio","build","session","ime","activity","web","reconnect","install","upgrade","motion","input","provision","tools","refresh","fresh","reject","shape","visual","repair","rollback","corrupt","fallback","github","restore","keys").contains(task)) throw new IllegalArgumentException(task);
             System.loadLibrary("surface");
             result.putInt("uid",Process.myUid());
             result.putString("package",getTargetContext().getPackageName());
@@ -54,6 +58,7 @@ public final class Check extends Instrumentation {
                 result.putString("retained",original.split("\n")[2]);
             }
             else if (task.equals("install")) InstallCheck.run(getTargetContext(),result);
+            else if (task.equals("keys")) keys(getTargetContext(),result);
             else if (task.equals("upgrade")) LauncherCheck.upgrade(this,result);
             else if (task.equals("activity")) new LauncherCheck().run(this,result);
             else if (task.equals("web")) LauncherCheck.web(this,result);
@@ -65,6 +70,32 @@ public final class Check extends Instrumentation {
             result.putString("failure",e.toString());
             finish(Activity.RESULT_CANCELED,result);
         }
+    }
+
+    private static void keys(Context app, Bundle result) throws Exception {
+        String plain="1234567890-=[]\\;',./`", symbols="!@#$%^&*()_+{}|:\"<>?~", letters="qwertyuiopasdfghjklzxcvbnm";
+        int[] codes=plain.chars().map(c->Controls.scan((char)c)).toArray(), shifted=symbols.chars().map(c->Controls.scan((char)c)).toArray(), alphabet=letters.chars().map(c->Controls.scan((char)c)).toArray();
+        if (!Arrays.equals(codes,new int[]{2,3,4,5,6,7,8,9,10,11,12,13,26,27,43,39,40,51,52,53,41}) || !Arrays.equals(shifted,codes)
+                || !Arrays.equals(alphabet,new int[]{16,17,18,19,20,21,22,23,24,25,30,31,32,33,34,35,36,37,38,44,45,46,47,48,49,50})
+                || plain.chars().anyMatch(c->Controls.shifted((char)c)) || !symbols.chars().allMatch(c->Controls.shifted((char)c))
+                || letters.chars().anyMatch(c->Controls.scan(Character.toUpperCase((char)c))!=Controls.scan((char)c) || !Controls.shifted(Character.toUpperCase((char)c)))
+                || Controls.scan(' ')>=0 || Controls.scan('한')>=0) throw new AssertionError("scan table");
+        Path base=Files.createTempDirectory(app.getCacheDir().toPath(),"seed-");
+        try {
+            Path root=Files.createDirectories(base.resolve("root")), skel=Files.createDirectories(root.resolve("etc/skel")), home=Files.createDirectories(base.resolve("home"));
+            Files.write(skel.resolve(".bashrc"),"alias ls='ls --color=auto'\n".getBytes(StandardCharsets.UTF_8));
+            Files.write(home.resolve(".bashrc"),"mine\n".getBytes(StandardCharsets.UTF_8));
+            DesktopRuntime.seed(root.toFile(),home.toFile());
+            DesktopRuntime.seed(root.toFile(),home.toFile());
+            if (!Arrays.equals(Files.readAllBytes(home.resolve(".bashrc")),"mine\n".getBytes(StandardCharsets.UTF_8)) || !Files.isRegularFile(home.resolve("시작하기.txt"))
+                    || home.toFile().list().length!=2 || !Files.isRegularFile(skel.resolve(".bashrc"))) throw new AssertionError("seed");
+            Path fresh=Files.createDirectory(base.resolve("fresh"));
+            DesktopRuntime.seed(root.toFile(),fresh.toFile());
+            if (!Arrays.equals(Files.readAllBytes(fresh.resolve(".bashrc")),Files.readAllBytes(skel.resolve(".bashrc"))) || fresh.toFile().list().length!=2)
+                throw new AssertionError("seed");
+        } finally { ImageStore.remove(base); }
+        result.putString("scan","table");
+        result.putInt("entries",plain.length()*2+letters.length()*2);
     }
 
     private void exercise() throws Exception {

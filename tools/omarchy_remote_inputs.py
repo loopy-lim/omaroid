@@ -30,20 +30,16 @@ def checked_sources(root):
     return paths
 
 
-def checked_inputs(root):
-    root = Path(root); paths = checked_sources(root)
+def checked_provenance(root):
+    root = Path(root)
     archive, provenance, inventory = root / ASSET, root / PROVENANCE, root / INVENTORY
     for path, maximum in ((archive, 16 * 1024**2), (provenance, 2 * 1024**2), (inventory, 1024**2)):
         if path.is_symlink() or not path.is_file() or not 0 < path.stat().st_size <= maximum:
             raise ValueError('Bounded regular Omarchy remote client input required')
     receipt = json.loads(provenance.read_text())
     key = root / 'third_party/omarchy-remote-signing-key.asc'
-    base_receipt = root / BUNDLE / 'receipt.json'; base_manifest = root / BUNDLE / 'manifest.json'
     if receipt.get('schema') != 1 or receipt.get('archive_sha256') != digest_file(archive) \
             or receipt.get('archive_bytes') != archive.stat().st_size \
-            or receipt.get('base_archive_sha256') != json.loads(base_receipt.read_text())['archive_sha256'] \
-            or receipt.get('base_manifest_sha256') != digest_file(base_manifest) \
-            or receipt.get('base_transaction_sha256') != digest_file(root / TRANSACTION) \
             or receipt.get('signing_key_sha256') != digest_file(key) \
             or receipt.get('signing_key_fingerprint') != SIGNER or receipt.get('package_scripts_executed') is not False \
             or receipt.get('selected_plugins') != ['RDP', 'VNC']:
@@ -53,11 +49,6 @@ def checked_inputs(root):
             or {p['name']: p['sha256'] for p in packages} != {p['name']: p['sha256'] for p in signatures} \
             or any(p['signer'] != SIGNER for p in signatures):
         raise ValueError('Complete officially signed remote package transaction required')
-    manifest = root / 'build/omarchy-remote/client-bundle/manifest.json'
-    if digest_file(manifest) != receipt['manifest_sha256']:
-        raise ValueError('Remote inventory manifest identity differs')
-    files = json.loads(manifest.read_text())['files']
-    base_files = json.loads(base_manifest.read_text())['files']
     icons = receipt.get('trusted_icons', {})
     if set(icons.get('themes', {})) != {'Adwaita', 'hicolor'} \
             or icons.get('producer_sha256') != digest_file(root / 'tools/omarchy_remote_icons.py') \
@@ -65,6 +56,40 @@ def checked_inputs(root):
             or icons.get('base_archive_sha256') != receipt['base_archive_sha256'] \
             or icons.get('base_manifest_sha256') != receipt['base_manifest_sha256']:
         raise ValueError('Source-bound trusted icon caches required')
+    files = {}
+    materialized = 0
+    with tarfile.open(archive, 'r|gz') as reader:
+        for member in reader:
+            if member.name in files or not (member.isfile() or member.isdir() or member.issym()):
+                raise ValueError('Remote client archive entry identity differs')
+            if member.isfile():
+                materialized += member.size
+                files[member.name] = {'kind': 'file', 'mode': member.mode,
+                                      'sha256': hashlib.file_digest(reader.extractfile(member), 'sha256').hexdigest()}
+            elif member.isdir(): files[member.name] = {'kind': 'directory'}
+            else: files[member.name] = {'kind': 'symlink', 'link': member.linkname}
+    if len(files) != receipt['entries'] or materialized != receipt['materialized_bytes'] \
+            or inventory.read_bytes() != inventory_text(receipt, files):
+        raise ValueError('Remote client inventory differs')
+    return receipt
+
+
+def checked_inputs(root):
+    root = Path(root); paths = checked_sources(root)
+    archive, provenance, inventory = root / ASSET, root / PROVENANCE, root / INVENTORY
+    receipt = checked_provenance(root)
+    key = root / 'third_party/omarchy-remote-signing-key.asc'
+    base_receipt = root / BUNDLE / 'receipt.json'; base_manifest = root / BUNDLE / 'manifest.json'
+    if receipt.get('base_archive_sha256') != json.loads(base_receipt.read_text())['archive_sha256'] \
+            or receipt.get('base_manifest_sha256') != digest_file(base_manifest) \
+            or receipt.get('base_transaction_sha256') != digest_file(root / TRANSACTION):
+        raise ValueError('Omarchy remote client provenance differs')
+    manifest = root / 'build/omarchy-remote/client-bundle/manifest.json'
+    if digest_file(manifest) != receipt['manifest_sha256']:
+        raise ValueError('Remote inventory manifest identity differs')
+    files = json.loads(manifest.read_text())['files']
+    base_files = json.loads(base_manifest.read_text())['files']
+    icons = receipt.get('trusted_icons', {})
     expected_sources = set(icon_files(base_files, PREFIXES['Adwaita']))
     expected_sources.update(remote_icon_files(files))
     if checked_icons(icons, files, base_files) != expected_sources:

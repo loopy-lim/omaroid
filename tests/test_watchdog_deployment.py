@@ -1,6 +1,7 @@
 """Pinned ARM watchdog evidence and asset publication reject drift and redirects."""
 import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
 import tempfile
@@ -17,9 +18,14 @@ class WatchdogDeploymentTests(unittest.TestCase):
         module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
         return module
 
+    def candidate_inputs(self, gate):
+        if not os.path.lexists(ROOT / gate.CANDIDATE / 'build-receipt.json'):
+            self.skipTest('requires the frozen ARM watchdog build evidence')
+        return gate.candidate_inputs(ROOT)
+
     def test_pinned_candidate_closure_rejects_binary_source_receipt_and_extra_input(self):
         gate = self.module('omarchy_watchdog_inputs')
-        inputs = gate.candidate_inputs(ROOT)
+        inputs = self.candidate_inputs(gate)
         self.assertGreater(len(inputs), 1265)
         with tempfile.TemporaryDirectory(prefix='loopy-watchdog-inputs-') as folder:
             root = Path(folder)
@@ -44,7 +50,7 @@ class WatchdogDeploymentTests(unittest.TestCase):
 
     def test_asset_publisher_and_consumer_preserve_existing_destinations(self):
         gate = self.module('omarchy_watchdog_inputs'); publisher = self.module('publish_omarchy_watchdog')
-        inputs = gate.candidate_inputs(ROOT)
+        inputs = self.candidate_inputs(gate)
         with tempfile.TemporaryDirectory(prefix='loopy-watchdog-publish-') as folder:
             root = Path(folder)
             for source in inputs:

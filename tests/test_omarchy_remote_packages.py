@@ -1,6 +1,7 @@
 """A remote extension must add clients without replacing the installed Arch transaction."""
 import importlib
 import json
+import os
 from pathlib import Path
 import unittest
 
@@ -11,6 +12,11 @@ class OmarchyRemotePackagesTests(unittest.TestCase):
     def test_complete_remote_closure_preserves_all_installed_package_identities(self):
         self.assertTrue((ROOT / 'tools/prepare_omarchy_remote.py').is_file(), 'verified Omarchy remote extension is missing')
         tool = importlib.import_module('tools.prepare_omarchy_remote')
+        lock = tool.load_lock(ROOT / 'third_party/omarchy.lock.json')
+        required = [ROOT / 'build/omarchy-sources' / repo['database_file'] for repo in lock['repositories']]
+        required += [ROOT / tool.BUNDLE / name for name in ('receipt.json', 'manifest.json')]
+        if not all(os.path.lexists(path) for path in required):
+            self.skipTest('requires the locked repository databases and verified base rootfs bundle')
         plan = tool.plan(ROOT)
         self.assertEqual([p['name'] for p in plan['added_packages']], [
             'freerdp', 'libappindicator', 'libcbor', 'libfido2', 'libvncserver',

@@ -25,6 +25,8 @@ EXPECTED = {'lazygit': '0.66.0-1', 'lua-luarocks': '3.13.0-5', 'lua51': '5.1.5-1
 class PayloadFixture:
     def setUp(self):
         self.assertTrue(SOURCE.is_file(), 'separate Neovim package worker is missing')
+        if not os.path.lexists(PACKAGES / 'nvim-tools-manifest.json'):
+            self.skipTest('requires the pinned Neovim tools package payload')
         spec = importlib.util.spec_from_file_location('tested_nvim_guest', SOURCE)
         self.worker = importlib.util.module_from_spec(spec); spec.loader.exec_module(self.worker)
         self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)

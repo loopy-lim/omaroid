@@ -3,6 +3,7 @@
 The hl boundary records registrations; Android execution separately checks real dispatch.
 """
 from pathlib import Path
+import os
 import shutil
 import subprocess
 import tempfile
@@ -10,6 +11,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 LUA = shutil.which('lua')
+ORIGINAL = ROOT / 'build/omarchy-sources/omarchy/default/hypr/bindings/tiling.lua'
 
 HARNESS = r'''
 local binds = {}
@@ -51,19 +53,18 @@ print('20 unique original keycode bindings; silent moves; unrelated upstream bin
 
 
 @unittest.skipUnless(LUA, 'real Lua interpreter required')
+@unittest.skipUnless(os.path.lexists(ORIGINAL), 'pinned original Omarchy bindings required')
 class OmarchyInputProfileTests(unittest.TestCase):
     def test_original_code_bindings_are_replaced_instead_of_duplicated(self):
-        original = ROOT / 'build/omarchy-sources/omarchy/default/hypr/bindings/tiling.lua'
-        self.assertTrue(original.is_file(), 'pinned original Omarchy bindings required')
-        before = original.read_bytes()
+        before = ORIGINAL.read_bytes()
         with tempfile.TemporaryDirectory(prefix='omaroid-input-') as directory:
             script = Path(directory) / 'verify.lua'
             script.write_text(HARNESS)
-            result = subprocess.run([LUA, str(script), str(original),
+            result = subprocess.run([LUA, str(script), str(ORIGINAL),
                                      str(ROOT / 'android/assets/omarchy-bridge/tablet-input.lua')],
                                     capture_output=True, text=True, timeout=10)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(original.read_bytes(), before)
+        self.assertEqual(ORIGINAL.read_bytes(), before)
         self.assertIn('20 unique original keycode bindings', result.stdout)
 
 

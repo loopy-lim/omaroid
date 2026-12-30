@@ -36,6 +36,25 @@ final class DesktopRuntime {
         }
     }
 
+    private static final String WELCOME=String.join("\n",
+            "Omaroid Lite 시작하기","",
+            "- Android 뒤로 가기: 키보드, 화면 모드, 앱, 종료 메뉴",
+            "- 메뉴 > 키보드 표시: 키보드 위에 Esc, Tab, Ctrl, Alt, 방향키 행이 함께 나타납니다.",
+            "  Ctrl이나 Alt를 먼저 누르면 다음 영문 글자나 Backspace, 행의 키에 조합됩니다. Enter, 한글, 숫자·기호에는 붙지 않습니다.",
+            "  예: Ctrl 뒤에 c는 Ctrl+C입니다. nano에서는 Ctrl 뒤에 o, Enter로 저장하고 다시 Ctrl 뒤에 x로 끝냅니다. 한글은 조합하지 않습니다.",
+            "- 메뉴 > 멀티터치: 켜면 손가락 드래그로 스크롤, 끄면 드래그로 글자를 선택합니다.",
+            "- 앱을 지우거나 데이터를 지우면 이 홈도 사라집니다. 중요한 파일은 다른 곳에도 보관하세요.","");
+
+    static void seed(File root, File home) throws IOException {
+        File[] skel=new File(root,"etc/skel").listFiles();
+        if (skel!=null) for (File file:skel) if (file.isFile()) {
+            try { Files.copy(file.toPath(),home.toPath().resolve(file.getName())); }
+            catch (FileAlreadyExistsException kept) {}
+        }
+        try { Files.write(home.toPath().resolve("시작하기.txt"),WELCOME.getBytes(java.nio.charset.StandardCharsets.UTF_8),StandardOpenOption.CREATE_NEW,StandardOpenOption.WRITE); }
+        catch (FileAlreadyExistsException kept) {}
+    }
+
     private static String zone(File root) {
         String id=java.util.TimeZone.getDefault().getID();
         return id.matches("[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_+-]+)*") && new File(root,"usr/share/zoneinfo/"+id).isFile() ? id : "UTC";
@@ -73,6 +92,7 @@ final class DesktopRuntime {
                 obsolete=images.obsolete(root,kit);
             }
             File home=ImageStore.directory(base,"home");
+            seed(root,home);
             File work=ImageStore.directory(base,"sessions");
             Path path=Files.createTempDirectory(work.toPath(),"s");
             try {
