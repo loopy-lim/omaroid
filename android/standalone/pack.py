@@ -173,7 +173,7 @@ def pack(component, out, factory=Image):
             image.add(backend,binary.read_bytes(),True)
             sound(image,out)
             for path in sorted((Path(__file__).parent/'guest').iterdir()):
-                image.add(path.name,path.read_bytes(),path.suffix=='.sh' or path.name=='omarchy-proot-audio')
+                image.add(path.name,path.read_bytes(),path.suffix=='.sh' or path.name in ('omarchy-proot-audio','code'))
         else:
             raise ValueError(component)
         image.finish()

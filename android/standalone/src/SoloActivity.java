@@ -48,7 +48,9 @@ public final class SoloActivity extends SurfaceActivity implements ServiceConnec
 
     private boolean isLite() { return RemoteImages.LITE.equals(getPackageName()); }
 
-    private void configure(boolean first) {
+    private void configure(boolean first) { configure(first,false); }
+
+    private void configure(boolean first,boolean development) {
         SharedPreferences prefs=RemoteImages.preferences(this);
         LinearLayout fields=new LinearLayout(this);
         fields.setOrientation(LinearLayout.VERTICAL);
@@ -62,7 +64,8 @@ public final class SoloActivity extends SurfaceActivity implements ServiceConnec
         String origin=prefs.getString("url",prefs.getString("activeUrl",RemoteImages.GITHUB));
         if (!repair && origin.equals(RemoteImages.LOCAL)) origin=RemoteImages.GITHUB;
         url.setText(origin);
-        if (origin.equals(RemoteImages.GITHUB)) {
+        if (development) url.setVisibility(View.GONE);
+        else if (origin.equals(RemoteImages.GITHUB)) {
             Button address=new Button(this);
             address.setText("설치 위치: GitHub Releases · 변경");
             url.setVisibility(View.GONE);
@@ -73,15 +76,31 @@ public final class SoloActivity extends SurfaceActivity implements ServiceConnec
         CheckBox tools=new CheckBox(this);
         tools.setText("개발 도구 포함 · 약 290 MB 추가");
         boolean installedRepair=repair && prefs.contains("active");
-        tools.setChecked(prefs.getBoolean(installedRepair ? "activeTools" : "tools",false));
-        if (!installedRepair) fields.addView(tools);
-        AlertDialog.Builder builder=new AlertDialog.Builder(this).setView(fields);
+        boolean active=installedRepair || (!first && !prefs.getBoolean("update",false));
+        tools.setChecked(prefs.getBoolean(active ? "activeTools" : "tools",false));
+        CheckBox editor=new CheckBox(this);
+        editor.setText("VS Code "+CodeEditor.VERSION+" · Microsoft에서 약 340 MB");
+        editor.setChecked(prefs.getBoolean(active ? "activeEditor" : "editor",false));
+        fields.addView(tools);
+        fields.addView(editor);
+        Button offline=new Button(this);
+        if (installedRepair && (tools.isChecked() || editor.isChecked())) {
+            offline.setText("선택 도구 끄고 오프라인 시작");
+            fields.addView(offline);
+        }
+        ScrollView scroll=new ScrollView(this);
+        scroll.addView(fields);
+        AlertDialog.Builder builder=new AlertDialog.Builder(this).setView(scroll);
         if (installedRepair) {
             builder.setTitle("시스템 파일 복구").setPositiveButton("업데이트",null).setNeutralButton("전체 복구",null)
-                    .setMessage("업데이트는 바뀌었거나 필수 파일이 빠진 구성 요소만 받습니다. 문제가 계속되면 전체 복구로 설치한 버전을 다시 받아 비교하세요(약 1.5 GB). 홈 폴더는 유지됩니다.");
+                    .setMessage("업데이트는 바뀌었거나 빠진 구성 요소만 받습니다. 전체 복구는 설치한 버전을 다시 받습니다(최대 약 1.82 GB). 오프라인 시작은 설치된 기본 시스템만 사용하며 홈과 도구 파일을 지우지 않습니다.");
         } else if (repair) {
             builder.setTitle("시스템 파일 복구").setPositiveButton("복구",null)
-                    .setMessage("설치 파일을 다시 받아 비교합니다(약 1.5 GB). 변경된 시스템 이미지는 별도로 보관하고 교체합니다. 홈 폴더는 유지됩니다.");
+                    .setMessage("설치 파일을 다시 받습니다(최대 약 1.82 GB). 변경된 시스템 이미지는 별도로 보관하고 교체합니다. 홈 폴더는 유지됩니다.");
+        } else if (development) {
+            String current="현재: 개발 도구 "+(prefs.getBoolean("activeTools",false) ? "사용 중" : "꺼짐")+" · VS Code "+(prefs.getBoolean("activeEditor",false) ? "사용 중" : "꺼짐");
+            builder.setTitle("개발 환경").setPositiveButton("변경 예약",null)
+                    .setMessage(current+"\n다음 시작 때 시스템 업데이트와 함께 적용합니다. 해제한 도구는 연결하지 않으며, 나중에 이전 이미지 정리로 삭제할 수 있습니다.");
         } else if (first) {
             builder.setTitle("Arch Linux 설치").setPositiveButton("설치",null)
                     .setMessage("기본 다운로드는 약 1.19 GB입니다. 내부 공간을 6 GB 이상 확보하세요. Wi-Fi 연결을 권장합니다.");
@@ -97,15 +116,29 @@ public final class SoloActivity extends SurfaceActivity implements ServiceConnec
             }
             if (first) finish();
         }).show();
-        View.OnClickListener confirm=v->{
+        offline.setOnClickListener(v->{
+            RemoteImages.useBase(prefs);
+            dialog.dismiss();
+            startDesktop();
+        });
+        View.OnClickListener save=v->{
             String endpoint;
             try { endpoint=RemoteImages.endpoint(url.getText().toString()); }
             catch (IllegalArgumentException invalid) { url.setError("HTTPS 배포 주소를 확인하세요."); return; }
-            SharedPreferences.Editor request=prefs.edit().putString("url",endpoint).putBoolean("tools",tools.isChecked()).putBoolean("update",true);
+            SharedPreferences.Editor request=prefs.edit().putString("url",endpoint).putBoolean("tools",tools.isChecked()).putBoolean("editor",editor.isChecked()).putBoolean("update",true);
             if (installedRepair && v==dialog.getButton(AlertDialog.BUTTON_POSITIVE)) request.remove("repair");
             request.apply();
             dialog.dismiss();
             if (first) startDesktop(); else notice("다음 시작 때 업데이트합니다.");
+        };
+        View.OnClickListener confirm=v->{
+            if (!editor.isChecked() || prefs.getBoolean("activeEditor",false)) { save.onClick(v); return; }
+            new AlertDialog.Builder(this).setTitle("VS Code를 설치할까요?")
+                    .setMessage("Microsoft 사용 조건(code.visualstudio.com/license)이 적용됩니다. 설치 중 약 2.1 GB의 추가 여유 공간이 필요합니다. PRoot에서는 Electron 샌드박스 없이 실행하므로 신뢰하는 프로젝트와 확장만 여세요.")
+                    .setNeutralButton("사용 조건",(d,n)->{
+                        try { startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://code.visualstudio.com/license"))); }
+                        catch (ActivityNotFoundException error) { notice("https://code.visualstudio.com/license"); }
+                    }).setNegativeButton("취소",null).setPositiveButton("동의하고 계속",(d,n)->save.onClick(v)).show();
         };
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(confirm);
         if (installedRepair) dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(confirm);
@@ -129,8 +162,8 @@ public final class SoloActivity extends SurfaceActivity implements ServiceConnec
     @Override String displayTitle() { return "Omaroid"; }
     @Override String closeLabel() { return "데스크톱 종료"; }
     @Override String[] extraActions() {
-        String[] items={"웹 브라우저", "터미널", "텍스트 편집기", "Photon Relay", "현재 창 닫기", "클립보드…", "파일 전송·홈 백업…", "이전 이미지 정리…", "시스템 업데이트…"};
-        return isLite() ? items : java.util.Arrays.copyOf(items,items.length-1);
+        String[] items={"웹 브라우저", "터미널", "텍스트 편집기", "Photon Relay", "현재 창 닫기", "클립보드…", "파일 전송·홈 백업…", "이전 이미지 정리…", "시스템 업데이트…", "개발 환경…", "VS Code"};
+        return isLite() ? items : java.util.Arrays.copyOf(items,8);
     }
     @Override void extraAction(int index) {
         switch (index) {
@@ -155,11 +188,16 @@ public final class SoloActivity extends SurfaceActivity implements ServiceConnec
                         .setNegativeButton("취소",null).show();
                 break;
             case 8: configure(false); break;
+            case 9: configure(false,true); break;
+            case 10:
+                if (RemoteImages.preferences(this).getBoolean("activeEditor",false)) shortcut(Controls.scan('e'));
+                else configure(false,true);
+                break;
             case 7:
                 if (session==null || session.obsolete().isEmpty()) { notice("정리할 이전 이미지가 없습니다."); break; }
                 java.util.Set<String> versions=session.obsolete();
                 new AlertDialog.Builder(this).setTitle("이전 시스템 이미지 "+versions.size()+"개를 지울까요?")
-                        .setMessage("다음 실행 때 이전 버전의 Linux 시스템과 그 안의 변경 내용을 삭제합니다. 현재 이미지와 홈 폴더는 유지합니다.")
+                        .setMessage("다음 실행 때 이전 시스템 이미지와 해제한 개발 도구·VS Code의 설치 파일을 삭제합니다. 현재 이미지와 홈 폴더는 유지합니다.")
                         .setPositiveButton("정리 예약",(d,n)->getSharedPreferences("images",MODE_PRIVATE).edit().putStringSet("approved",versions).apply())
                         .setNegativeButton("취소",null).show();
                 break;
@@ -280,10 +318,11 @@ public final class SoloActivity extends SurfaceActivity implements ServiceConnec
         if (step.equals("prune")) { notice("이전 이미지 "+value+"개를 정리했습니다."); return; }
         boolean download=step.startsWith("download-");
         String layer=download ? step.substring(9) : step;
-        String label=layer.equals("arch") ? "Arch Linux" : layer.equals("tools") ? "개발 도구" : layer.equals("desktop") || layer.equals("surface") ? "데스크톱" : null;
+        String label=layer.equals("editor") ? "VS Code" : layer.equals("arch") ? "Arch Linux" : layer.equals("tools") ? "개발 도구" : layer.equals("desktop") || layer.equals("surface") ? "데스크톱" : null;
         progress.setIndeterminate(label==null);
         if (label!=null) progress.setProgress(value);
         if (label!=null) status.setText(label+(download ? " 다운로드 중 · " : " 설치 중 · ")+value+"%");
+        else if (step.equals("unpack-editor")) status.setText("VS Code 압축을 푸는 중…");
         else status.setText(step.equals("verify") || step.equals("channel") ? "설치 파일 확인 중…" : "데스크톱 준비 중…");
     }
     @Override public void onDestroy() {

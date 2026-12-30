@@ -7,6 +7,37 @@ import java.nio.file.*;
 import java.security.SignatureException;
 
 final class RemoteCheck {
+    static void offline(Context app,Bundle result) throws Exception {
+        Path scratch=Files.createTempDirectory(app.getCacheDir().toPath(),"damaged-editor-");
+        Context isolated=new ContextWrapper(app) {
+            @Override public File getFilesDir() { return scratch.toFile(); }
+            @Override public SharedPreferences getSharedPreferences(String name,int mode) {
+                return super.getSharedPreferences("editor-check",mode);
+            }
+        };
+        SharedPreferences prefs=RemoteImages.preferences(isolated);
+        try {
+            SharedPreferences active=RemoteImages.preferences(app);
+            String original=RemoteImages.active(active);
+            prefs.edit().clear().putString("active",active.getString("active",null)).putString("activeUrl",RemoteImages.LOCAL)
+                    .putBoolean("activeTools",true).putBoolean("activeEditor",true).apply();
+            ImageStore.Progress noNetwork=(s,n)->{ throw new AssertionError("Unexpected download"); };
+            RemoteImages remote=new RemoteImages(isolated,noNetwork,()->false);
+            Path broken=Files.createDirectory(scratch.resolve("editor-"+CodeEditor.SHA));
+            Files.write(broken.resolve(".ready"),CodeEditor.SHA.getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+            try { CodeEditor.install(scratch.toFile(),scratch.toFile(),"",remote,noNetwork,()->false); throw new AssertionError("Damaged editor accepted"); }
+            catch (java.io.IOException expected) { if (!"VS Code installation required".equals(expected.getMessage())) throw expected; }
+            prefs.edit().remove("url").putBoolean("repair",true).putBoolean("update",true).apply();
+            RemoteImages.useBase(prefs);
+            RemoteImages base=new RemoteImages(isolated,noNetwork,()->false);
+            if (base.requested || base.editor || base.tools || !original.equals(RemoteImages.active(prefs)) || !Files.exists(broken)) throw new AssertionError("Offline recovery");
+            result.putBoolean("damagedEditorBypassed",true);
+        } finally {
+            prefs.edit().clear().apply();
+            ImageStore.remove(scratch);
+        }
+    }
+
     static void run(Context app, String task, Bundle result) throws Exception {
         Path scratch=Files.createTempDirectory(app.getCacheDir().toPath(),"fresh-");
         Context context=new ContextWrapper(app) {

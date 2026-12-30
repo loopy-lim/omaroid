@@ -2,11 +2,11 @@
 
 **처음 설치한다면 [Omaroid Lite 사용 안내](desktop-quickstart-ko.md)에서 시작하세요.** 아래의 Termux 명령이나 이전 APK는 필요 없습니다.
 
-## Omaroid Lite · v0.1.4
+## Omaroid Lite · v0.1.5
 
 | 찾는 내용 | 문서 |
 | --- | --- |
-| 설치, 단축키, 클립보드, 파일 전송과 백업, 업데이트 | [사용 안내](desktop-quickstart-ko.md) |
+| 설치, VS Code와 개발 도구, 브라우저, 클립보드, 파일 전송과 백업, 업데이트 | [사용 안내](desktop-quickstart-ko.md) |
 | 배포 파일, 체크섬, APK 서명, 소스 빌드 | [공개판 빌드 안내](../android/standalone/PUBLIC.md) |
 | 설치 목록, 이미지 저장소, Android와 Linux의 연결 | [구현과 테스트](../android/standalone/README.md) |
 | 다운로드와 버전별 변경 사항 | [GitHub Releases](https://github.com/loopy-lim/omaroid/releases) |

@@ -23,12 +23,18 @@ final class RemoteImages {
     private final BooleanSupplier cancelled;
     private final String origin;
     private final PublicKey key;
-    final boolean requested,tools,repair;
+    final boolean requested,tools,editor,repair;
     private Catalog catalog, installed;
     private final List<Path> upstream=new ArrayList<>();
 
     static SharedPreferences preferences(Context context) {
         return context.getSharedPreferences("channel",Context.MODE_PRIVATE);
+    }
+
+    static void useBase(SharedPreferences prefs) {
+        prefs.edit().putString("url",prefs.getString("activeUrl",GITHUB)).remove("update").remove("repair")
+                .putBoolean("activeTools",false).putBoolean("activeEditor",false)
+                .putBoolean("tools",false).putBoolean("editor",false).apply();
     }
 
     static String endpoint(String value) {
@@ -92,6 +98,7 @@ final class RemoteImages {
         repair=requested && settings.getBoolean("repair",false);
         origin=endpoint(settings.getString(requested ? "url" : "activeUrl",GITHUB));
         tools=settings.getBoolean(requested ? "tools" : "activeTools",false);
+        editor=settings.getBoolean(requested ? "editor" : "activeEditor",false);
         try (InputStream input=context.getAssets().open("channel.der")) {
             key=KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(small(input)));
         }
@@ -137,7 +144,7 @@ final class RemoteImages {
     void activate() throws IOException {
         if (requested && !settings.edit().putString("active","v1:"+Base64.getEncoder().encodeToString(catalog.signed.getBytes(StandardCharsets.US_ASCII))).putString("activeUrl",origin)
                 .putInt("floor",catalog.number).putString("floorDigest",catalog.digest)
-                .putBoolean("activeTools",tools).putBoolean("update",false).remove("repair").commit()) throw new IOException("Cannot activate image");
+                .putBoolean("activeTools",tools).putBoolean("activeEditor",editor).putBoolean("update",false).remove("repair").commit()) throw new IOException("Cannot activate image");
     }
 
     private static byte[] small(InputStream input) throws IOException {
@@ -197,13 +204,19 @@ final class RemoteImages {
         return fetch(part,layerOrigin()+sha+".gz",partial(part),sha,catalog.sizes.get(part));
     }
 
+    Path editorArchive() throws Exception {
+        Path path=cache.toPath().resolve(CodeEditor.SHA+".part");
+        try (InputStream verified=fetch("editor",CodeEditor.URL,path,CodeEditor.SHA,CodeEditor.SIZE)) { return path; }
+    }
+
     private InputStream fetch(String part,String address,Path path,String sha,long size) throws Exception {
         if (cancelled.getAsBoolean()) throw new InterruptedException();
         if (!Files.exists(path,LinkOption.NOFOLLOW_LINKS)) Files.createFile(path);
         if (!Files.isRegularFile(path,LinkOption.NOFOLLOW_LINKS)) throw new IOException("Not a download file");
         long start=Files.size(path);
         if (start>size) { Files.delete(path); throw new IOException("Invalid partial download"); }
-        if (cache.getUsableSpace()<size-start+Long.parseLong(pin(part).split(" ")[2])+768L*1024*1024) throw new IOException("Insufficient disk space");
+        long expanded=part.equals("editor") ? CodeEditor.EXPANDED : Long.parseLong(pin(part).split(" ")[2]);
+        if (cache.getUsableSpace()<size-start+expanded+768L*1024*1024) throw new IOException("Insufficient disk space");
         if (start<size) {
             HttpURLConnection c=open(address,start);
             try {

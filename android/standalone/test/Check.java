@@ -27,7 +27,7 @@ public final class Check extends Instrumentation {
 
     @Override public void onStart() {
         try {
-            if (!Arrays.asList("probe","game","audio","build","session","ime","activity","web","reconnect","install","upgrade","motion","input","provision","tools","refresh","fresh","incremental","reject","shape","visual","repair","rollback","corrupt","fallback","github","restore","keys","files","clipboard","manage").contains(task)) throw new IllegalArgumentException(task);
+            if (!Arrays.asList("probe","game","audio","build","session","ime","activity","web","reconnect","install","upgrade","motion","input","provision","tools","refresh","fresh","incremental","reject","shape","visual","repair","rollback","corrupt","fallback","github","restore","keys","files","clipboard","manage","enable","disable","editor","browser","browser-ui","offline").contains(task)) throw new IllegalArgumentException(task);
             System.loadLibrary("surface");
             result.putInt("uid",Process.myUid());
             result.putString("package",getTargetContext().getPackageName());
@@ -39,6 +39,20 @@ public final class Check extends Instrumentation {
             }
             else if (task.equals("motion") || task.equals("input")) Performance.run(getTargetContext(),task,result);
             else if (task.equals("fresh") || task.equals("incremental") || task.equals("reject") || task.equals("repair") || task.equals("rollback") || task.equals("corrupt") || task.equals("restore")) RemoteCheck.run(getTargetContext(),task,result);
+            else if (task.equals("offline")) {
+                RemoteCheck.offline(getTargetContext(),result);
+                RemoteImages.useBase(RemoteImages.preferences(getTargetContext()));
+                new LauncherCheck().run(this,result);
+            }
+            else if (task.equals("enable") || task.equals("disable")) {
+                boolean enable=task.equals("enable");
+                android.content.SharedPreferences prefs=RemoteImages.preferences(getTargetContext());
+                prefs.edit().putString("url",RemoteImages.LOCAL).putBoolean("tools",enable).putBoolean("editor",enable).putBoolean("update",true).commit();
+                new LauncherCheck().run(this,result);
+                if (prefs.getBoolean("activeEditor",!enable)!=enable || prefs.getBoolean("activeTools",!enable)!=enable) throw new AssertionError("Development selection");
+                result.putBoolean("editor",enable);
+                result.putString("version",RemoteImages.active(prefs).split("\n")[2]);
+            }
             else if (task.equals("provision") || task.equals("tools") || task.equals("refresh") || task.equals("github")) {
                 if (!RemoteImages.LITE.equals(getTargetContext().getPackageName())) throw new AssertionError("Not Lite");
                 RemoteImages.preferences(getTargetContext()).edit().putString("url",task.equals("github") ? RemoteImages.GITHUB : RemoteImages.LOCAL)
@@ -63,6 +77,7 @@ public final class Check extends Instrumentation {
             else if (task.equals("upgrade")) LauncherCheck.upgrade(this,result);
             else if (task.equals("activity") || task.equals("manage")) new LauncherCheck().run(this,result,task.equals("manage"));
             else if (task.equals("web")) LauncherCheck.web(this,result);
+            else if (task.equals("browser") || task.equals("browser-ui")) BrowserCheck.run(this,result,task.equals("browser-ui"));
             else exercise();
             result.putString("passed",task);
             finish(Activity.RESULT_OK,result);
@@ -131,6 +146,19 @@ public final class Check extends Instrumentation {
                         runtime.stop();
                     }
                     int color=Probe.pixel(image,1);
+                    if (task.equals("editor") && stage==0 && runtime.testRuntime!=null && new java.io.File(runtime.testRuntime,"editor-ready").isFile()) {
+                        Thread.sleep(1800);
+                        for (char c : "omaroid".toCharArray()) {
+                            host.send(3,Controls.scan(c),1);
+                            host.send(3,Controls.scan(c),0);
+                            Thread.sleep(75);
+                        }
+                        host.send(3,Controls.CTRL,1);
+                        host.send(3,Controls.scan('s'),1);
+                        host.send(3,Controls.scan('s'),0);
+                        host.send(3,Controls.CTRL,0);
+                        stage=1;
+                    }
                     if (task.equals("visual") && stage==0 && Probe.near(color,0x00aa77)) {
                         Image.Plane plane=image.getPlanes()[0];
                         android.graphics.Bitmap bmp=android.graphics.Bitmap.createBitmap(plane.getRowStride()/4,image.getHeight(),android.graphics.Bitmap.Config.ARGB_8888);

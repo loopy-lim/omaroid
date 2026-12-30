@@ -17,7 +17,8 @@ final class DesktopRuntime {
     private volatile java.lang.Process child;
     private volatile boolean stopping;
     private RemoteImages channel;
-    private File devkit;
+    private File devkit,editor;
+    volatile File testRuntime;
     volatile WaylandClipboard clipboard;
     String measurement;
     volatile Set<String> obsolete=Collections.emptySet();
@@ -83,6 +84,7 @@ final class DesktopRuntime {
             File root=channel==null ? images.install("arch","arch","tools") : images.install("arch","arch");
             if (channel!=null && channel.tools) devkit=new File(images.install("tools","tools"),"opt/omaroid-devkit");
             File kit=images.install("desktop","surface");
+            if (channel!=null && channel.editor) editor=images.installEditor(root,context.getApplicationInfo().nativeLibraryDir);
             android.content.SharedPreferences prefs=context.getSharedPreferences("images",Context.MODE_PRIVATE);
             if (task.isEmpty()) {
                 Set<String> approved=prefs.getStringSet("approved",Collections.emptySet());
@@ -123,6 +125,8 @@ final class DesktopRuntime {
                 "PATH=/usr/local/bin:/usr/bin:/bin","TERM=xterm-256color","SHELL=/bin/bash","LANG=C.UTF-8","TZ="+zone(root),"TMPDIR=/tmp",
                 "XDG_RUNTIME_DIR=/run/user/1000","AQ_ANDROID_FD=30","AQ_ANDROID_RESCUE_FD=31","AQ_ANDROID_EXT_FD=32",
                 "OMAROID_CHECK="+task,"/bin/bash","/run/ao/start.sh"));
+        if (task.equals("editor")) testRuntime=rt;
+        if (editor!=null) args.addAll(args.indexOf("/usr/bin/env"),Arrays.asList("-b",editor+":/opt/omaroid-vscode"));
         if (devkit!=null) args.addAll(args.indexOf("/usr/bin/env"),Arrays.asList("-b",devkit+":/opt/omaroid-devkit"));
         ProcessBuilder cmd=new ProcessBuilder(args).directory(base);
         cmd.environment().clear();

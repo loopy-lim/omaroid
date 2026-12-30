@@ -32,7 +32,28 @@ grep -F omarchy-bar layers
 grep -F omarchy-background layers
 test -S ao-ime
 echo OMAROID_SHELL_OK
-if [[ $OMAROID_CHECK == build ]]; then
+if [[ $OMAROID_CHECK == editor ]]; then
+    mkdir -p "$HOME/.config/Code/User"
+    printf '%s\n' '{"workbench.startupEditor":"none","telemetry.telemetryLevel":"off","workbench.welcomePage.walkthroughs.openOnInstall":false}' > "$HOME/.config/Code/User/settings.json"
+    touch "$HOME/omaroid-test.txt"
+    code --disable-extensions --skip-welcome --skip-release-notes "$HOME/omaroid-test.txt" >editor.log 2>&1 &
+    for ((n=0;n<160;n++)); do
+        if hyprctl -j activewindow | grep -Fq 'omaroid-test.txt'; then
+            touch editor-ready
+            break
+        fi
+        sleep .25
+    done
+    tail -12 editor.log
+    hyprctl -j activewindow | grep -E '"(class|title)"'
+    test -f editor-ready
+    for ((n=0;n<80;n++)); do
+        if grep -Fxq omaroid "$HOME/omaroid-test.txt"; then break; fi
+        sleep .25
+    done
+    grep -Fx omaroid "$HOME/omaroid-test.txt"
+    echo EDITOR_SAVE_OK
+elif [[ $OMAROID_CHECK == build ]]; then
     python3 -c 'import subprocess,time; t=time.monotonic_ns(); subprocess.run(["omaroid-dev"],check=True); print("BUILD_NS",time.monotonic_ns()-t)' >build.log 2>&1 || { tail -18 build.log; exit 1; }
     grep '^BUILD_NS ' build.log
     grep -F '4 fixtures passed' build.log

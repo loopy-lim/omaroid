@@ -1,0 +1,8 @@
+#!/bin/bash
+set -eu
+if [[ ! -x /opt/omaroid-vscode/bin/code ]]; then
+    echo 'Omaroid Lite → 개발 환경에서 VS Code를 먼저 설치하세요.' >&2
+    exit 1
+fi
+unset ELECTRON_RUN_AS_NODE VSCODE_IPC_HOOK_CLI
+exec /opt/omaroid-vscode/bin/code --no-sandbox --disable-dev-shm-usage --disable-gpu --ozone-platform=wayland --disable-updates "$@"
