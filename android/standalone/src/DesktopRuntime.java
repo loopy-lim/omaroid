@@ -20,6 +20,7 @@ final class DesktopRuntime {
     private File devkit,editor;
     volatile File testRuntime;
     volatile WaylandClipboard clipboard;
+    volatile boolean fileBrowser;
     String measurement;
     volatile Set<String> obsolete=Collections.emptySet();
 
@@ -125,7 +126,9 @@ final class DesktopRuntime {
                 "PATH=/usr/local/bin:/usr/bin:/bin","TERM=xterm-256color","SHELL=/bin/bash","LANG=C.UTF-8","TZ="+zone(root),"TMPDIR=/tmp",
                 "XDG_RUNTIME_DIR=/run/user/1000","AQ_ANDROID_FD=30","AQ_ANDROID_RESCUE_FD=31","AQ_ANDROID_EXT_FD=32",
                 "OMAROID_CHECK="+task,"/bin/bash","/run/ao/start.sh"));
-        if (task.equals("editor")) testRuntime=rt;
+        if (task.equals("editor") || task.equals("apps") || task.equals("project") || task.equals("inkscape") || task.equals("soak")) testRuntime=rt;
+        File extras=ImageStore.directory(base,"extras");
+        args.addAll(args.indexOf("/usr/bin/env"),Arrays.asList("-b",extras+":/opt/omaroid-extras"));
         if (editor!=null) args.addAll(args.indexOf("/usr/bin/env"),Arrays.asList("-b",editor+":/opt/omaroid-vscode"));
         if (devkit!=null) args.addAll(args.indexOf("/usr/bin/env"),Arrays.asList("-b",devkit+":/opt/omaroid-devkit"));
         ProcessBuilder cmd=new ProcessBuilder(args).directory(base);
@@ -148,6 +151,7 @@ final class DesktopRuntime {
                 if (!ready && line.equals("OMAROID_READY") && new File(rt,"ready").isFile()) {
                     if (channel!=null && !stopping) channel.activate();
                     ready=true;
+                    fileBrowser=new File(kit,"omaroid-open").canExecute();
                     clipboard=bridge;
                     progress.update("ready",100);
                 }
@@ -158,6 +162,8 @@ final class DesktopRuntime {
             if (task.isEmpty() && !ready && !stopping) throw new IOException("Desktop exited before startup: "+exit);
             if (!task.isEmpty() && (exit!=0 || !task.equals(new String(Files.readAllBytes(new File(rt,"passed").toPath()),java.nio.charset.StandardCharsets.UTF_8))))
                 throw new IOException("Guest check failed: "+task+" exit="+exit);
+            if (task.equals("workloads") && !new File(rt,"workloads.log").isFile())
+                throw new IOException("Desktop image does not support workload checks");
             if (task.equals("motion") || task.equals("input")) {
                 Path report=new File(rt,"motion.log").toPath();
                 if (Files.size(report)>32768) throw new IOException("Oversized timing log");

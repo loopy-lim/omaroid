@@ -13,6 +13,7 @@ hl.bind('SUPER + Return', hl.dsp.exec_cmd('foot /bin/bash'))
 hl.bind('SUPER + G', hl.dsp.exec_cmd('/run/ao/game'))
 hl.bind('SUPER + C', hl.dsp.exec_cmd('foot /usr/bin/nano'))
 hl.bind('SUPER + E', hl.dsp.exec_cmd('/run/ao/code'))
+hl.bind('SUPER + F', hl.dsp.exec_cmd('/run/ao/omaroid-open'))
 hl.bind('SUPER + Q', hl.dsp.window.close())
 hl.bind('SUPER + M', hl.dsp.exec_cmd("hyprctl dispatch 'hl.dsp.exit()'"))
 for i = 1, 9 do

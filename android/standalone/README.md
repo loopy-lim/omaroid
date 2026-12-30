@@ -25,13 +25,54 @@
 
 [WaylandClipboard](src/WaylandClipboard.java)는 메뉴를 누를 때만 현재 런타임의 Wayland 소켓에 `wl-copy` 또는 `wl-paste`로 접근합니다. 텍스트는 인자가 아닌 표준 입출력으로 전달합니다. `Check`의 `files`, `manage`, `clipboard` 검사는 각각 임시 홈 전송과 복원, 데스크톱에서 파일 관리로 전환, Wayland 텍스트 왕복을 검사합니다. Android의 실제 클립보드 내용은 바꾸지 않습니다.
 
+## 개발판의 Linux 앱과 작업 검사
+
+[omaroid-open](guest/omaroid-open)은 로컬 경로를 받아 폴더는 Nautilus, 일반 텍스트는 nano, PDF는 Evince, 이미지와 미디어는 imv와 mpv로 엽니다. [세션](guest/start.sh)의 `XDG_DATA_DIRS`에 [파일 연결](guest/applications/mimeapps.list)을 추가합니다. 사용자의 홈 설정은 덮어쓰지 않습니다. `Super+F`와 Android의 **Linux 파일 관리자**가 같은 명령을 사용합니다. 새 실행 파일이 있는 Lite 세션에서만 메뉴가 표시됩니다.
+
+Y900의 PRoot에서는 GTK 3이 아이콘을 읽을 때 glycin의 별도 프로세스를 시작하지 못해 Evince가 종료됐습니다. [pdf-icons.py](guest/pdf-icons.py)는 첫 PDF를 열 때 시스템 Adwaita SVG만 librsvg로 읽고 [기존 GTK 캐시 작성기](../../tools/omarchy_remote_icons.py)로 세션 임시 경로에 저장합니다. Evince와 선택한 GTK 앱의 프로세스에서만 이 경로를 사용합니다. GIMP는 설치 중 전용 묶음 안의 Default SVG도 캐시로 만듭니다. 시스템 아이콘, 이미지 로더의 샌드박스 설정과 사용자 PDF는 바꾸지 않습니다.
+
+격리된 시험 패키지에서 `Check`의 `apps`는 `Super+F`를 보내고 GIO로 PNG·PDF·MP4·텍스트 예제를 열어 활성 창의 클래스와 제목을 확인합니다. `workloads`는 [omaroid-check](guest/omaroid-check)를 실행합니다. 개발 도구 비활성·활성 상태에서 각각 실행해 `SKIP`과 실제 빌드를 구분하세요. 두 검사 모두 새 데스크톱 이미지가 필요합니다. [확인한 작업과 한계](../../docs/desktop-quickstart-ko.md#개발판에서-확인한-작업)
+
+### 추가 도구와 실기기 검사
+
+[omaroid-extra](guest/omaroid-extra)는 서명된 데스크톱 이미지에 든 [목록](guest/extras.json)의 크기와 SHA-256을 대조한 뒤 묶음별 임시 경로에 풀고 이름을 바꿉니다. APK가 `files/extras`를 `/opt/omaroid-extras`로 연결하므로 `/usr`를 덮어쓰지 않습니다. 설치된 묶음의 라이브러리 경로는 실행할 때만 설정합니다. 목록 갱신 시 Arch Linux ARM 원본은 `tools/prepare_omarchy_remote.py`의 `verify_signatures`로 서명과 해시를 먼저 확인하세요. npm은 레지스트리의 `dist.integrity`를 검증한 별도 tarball입니다. 기기에서는 다시 서명을 받는 대신 이미지에 고정된 해시를 검사합니다. 미러의 파일 보존은 보장되지 않습니다.
+
+`Check`의 다음 작업은 **격리한 시험 패키지 전용**입니다. `extras`, `project`, `productivity`, `inkscape`는 설치된 묶음을 사용하고 새 임시 홈에서 실행합니다. 검사를 위해 개발 환경을 켜고 `omaroid-extra install web bun go java x11 x86 office inkscape gimp`를 한 번 실행합니다.
+
+- `project`: 인터넷과 VS Code가 필요합니다. 고정한 Git 리비전의 `site`에서 실제 편집·저장, 잠금 파일 기반 설치, 빌드 후 WebView에서 수정된 메타데이터와 React 제목을 확인합니다.
+- `extras`: npm·pnpm·Bun 빌드 스크립트, Java, Go, x86-64 정적 실행 파일, XWayland 창을 확인합니다. `productivity`: Writer PDF 본문, SVG 변환 크기, GIMP의 파일 창을 확인합니다.
+- `inkscape`: 선택 설치한 Inkscape에서 새 SVG를 열고 `Ctrl+A`, 오른쪽 화살표, `Ctrl+S`를 보냅니다. 저장 파일을 별도 CLI로 읽어 사각형의 x 좌표가 이동했는지 확인합니다. [inkscape-ui.c](inkscape-ui.c)는 에디터가 읽는 고정 UI PNG 11개만 상대 경로와 SHA-256을 모두 대조해 Cairo에 전달합니다. 다른 파일은 기존 GTK 로더에 맡기며 자식 프로세스에는 이 라이브러리를 전달하지 않습니다. 게스트용 라이브러리를 만들려면 `pack.py`와 `recipes.py`의 `surface` 빌드에도 [NDK](PUBLIC.md)가 필요합니다.
+- `browser`: 직접 입력한 IPv4·IPv6 루프백 URL로 연결해 스크립트 결과를 확인합니다. WebView의 요청 필터는 완전한 네트워크 격리를 제공하지 않습니다.
+- `linux-firefox`, `linux-chromium`: `omaroid-extra install browsers`가 필요합니다. [검사 페이지](guest/check-browser.py)의 JavaScript가 그린 녹색 화면, `k` 입력 후 주황색 화면과 브라우저별 HTTP 콜백을 확인합니다. `requestMs`는 실행부터 첫 페이지 요청까지, `inputMs`는 같은 시작점부터 클릭·키 입력 콜백까지의 시간입니다. 후자는 자동 입력 전 대기 시간도 포함하며 순수 키 입력 지연이 아닙니다. Android WebView의 `browser` 검사와 별개입니다.
+- `profile-firefox`, `profile-chromium`: [프로필 검사](guest/check-profile.py)는 검사 전용 임시 디스크에 영속 쿠키와 localStorage 값을 기록합니다. 브라우저 종료 후 같은 출처에 새 VM으로 접속해 두 값과 화면 전환을 확인합니다. 외부 시간 제한은 14분 이상으로 설정하세요.
+- `media`: 선택기와 녹음 시작 조건만 확인하며 마이크를 열지 않습니다. `CHECK_VIDEO=1`로 빌드하면 호스트 FFmpeg로 만든 무음 영상을 **검사 APK에만** 추가합니다. `decode`는 1080p H.264 하드웨어 디코더와 ImageReader 출력을 확인합니다. 시스템 플레이어 시험과는 별개입니다.
+- `dual`: 두 번째 ImageReader에서 녹색 화면을 확인하고 출력 연결을 끊은 뒤 기본 화면의 주황색 전환을 확인합니다. 실제 USB-C 디스플레이 시험은 아닙니다.
+
+### 지속 동작과 배터리 검사
+
+격리한 검사 APK에서 `am instrument`에 `-e task soak -e minutes 30` 또는 `-e task battery -e minutes 30`을 넘깁니다. 1~240분을 지정할 수 있으며 기본값은 30분입니다. 실행 명령의 외부 타임아웃은 지정한 시간보다 2분 이상 길게 잡으세요. 한 세션에서 녹색→주황색 그리기를 반복하고 화면·입력·오디오 소켓과 배터리·발열 상태를 확인합니다. 마지막 색 전환 이후 45초간 전환이 없거나 Android 발열 제한이 심함 이상, 배터리 온도 43°C 이상, 잔량 15% 미만이면 중단합니다. 배터리 잔량·온도 정보가 없어도 중단합니다.
+
+Y900(TB522FU, Android 16)에서 로컬 페이지를 여는 데 걸린 시간입니다. 각 칸은 5회 중앙값(최소–최대), 단위는 초입니다.
+
+| 브라우저 | 첫 요청 전 → 후 | 클릭·키 입력 확인 전 → 후 |
+|---|---|---|
+| Firefox 162.0.2 | 101.6 (100.0–118.8) → 52.4 (45.2–54.8) | 245.8 (221.5–267.6) → 68.6 (59.3–71.6) |
+| Chromium 159.0.8154.112 | 27.1 (26.4–29.6) → 22.6 (19.8–25.4) | 35.6 (34.0–38.3) → 29.6 (26.5–35.3) |
+
+충전 중인 같은 기기에서 기존 설정과 후보 설정을 번갈아 실행했습니다. 매번 새 VM과 일회용 프로필을 사용했고 Android 파일 캐시는 비우지 않았습니다. 일부 측정 중 별도 시험 앱도 실행되어 기기 부하는 일정하지 않았습니다. 두 설정 모두 검사 제한을 355초로 늘려 측정했고 20회 모두 본문 응답(200), 입력 콜백(204)과 화면 전환을 확인했습니다. 별도로 파비콘 404가 10건, 요청을 읽던 중 연결 시간 초과가 12건 있었습니다. Firefox는 1 vCPU를 유지하고 소프트웨어 WebRender와 동작 줄이기를 설정한 뒤 새 탭·콘텐츠 프로세스 미리 시작을 껐습니다. Chromium은 TCG 가상 CPU를 4개에서 2개로 줄였습니다. 이 결과는 외부 사이트나 장시간 사용 성능을 나타내지 않습니다.
+
+[Linux 브라우저 실행기](guest/browser-vm.py)는 [읽기 전용 디스크](guest/browser-disk.sh)와 실행마다 새로 만든 인증 정보를 사용합니다. [게스트](guest/browser-init)는 일반 사용자로 브라우저를 실행합니다. 홈은 메모리에만 두고 `--persist`일 때만 `files/extras/profiles`의 브라우저별·네트워크별 ext4 디스크를 `/tmp/profile`에 `nodev,nosuid,noexec`로 연결합니다. 같은 디스크의 실행과 삭제는 배타 잠금으로 직렬화합니다. 설치된 브라우저를 갱신하거나 제거해도 프로필은 남습니다. [사용 및 삭제 방법](../../docs/desktop-quickstart-ko.md#linux용-브라우저-실험판)을 참고하세요. QEMU의 `restrict=on`을 두 모드 모두 유지합니다. XWayland 외에는 사용자가 지정한 루프백 포트 하나 또는 [CONNECT 프록시](guest/browser-connect.py) 중 하나만 전달합니다. 프록시는 DNS 결과를 확인한 뒤 같은 숫자 주소로 연결하며 TLS는 브라우저에서 처리합니다.
+
+`soak`는 충전 중에도 실행하는 동작 검사입니다. `battery`는 시작할 때와 이후 10초 간격의 표본에서 외부 전력이 감지되면 실패합니다. `observedMs`, `cycles`, `batteryOnly`, `startPercent`, `endPercent`, `peakBatteryTenthsC`, `peakThermal`을 함께 확인하세요. 실제 패널 밝기·키보드·앱 사용을 재현하지 않는 ImageReader 검사이므로 사용자 작업 시간이나 완전 방전 시간을 나타내지 않습니다.
+
 ## 호스트 검사
 
-저장소 루트에서 Python 3.11 이상과 OpenSSL로 실행합니다. 첫 두 검사는 실제 태블릿이나 배포 키가 필요 없습니다.
+저장소 루트에서 Python 3.11 이상과 OpenSSL로 실행합니다. 세 검사 모두 실제 태블릿이나 배포 키가 필요 없습니다. `test_extras.py`의 추출과 Inkscape 이미지 검사를 모두 실행하려면 Linux에서 `bsdtar`, `cc`, GLib가 필요합니다.
 
 ```sh
 python3 -B android/standalone/test_pack.py
 python3 -B android/standalone/test_release.py
+python3 -B android/standalone/test_extras.py
 ```
 
 실제 채널을 확인하려면 한 릴리스의 `channel.txt`와 해시 이름 `.gz` 세 개만 `channel/`에 넣고 같은 버전의 APK를 준비하세요.

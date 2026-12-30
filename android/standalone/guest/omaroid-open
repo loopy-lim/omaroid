@@ -1,0 +1,27 @@
+#!/bin/bash
+set -eu
+if (( $# > 1 )); then
+    echo '사용법: omaroid-open [파일 또는 폴더]' >&2
+    exit 2
+fi
+path=${1-"$HOME"}
+[[ -n $path ]] || exit 2
+if [[ $path != /* ]]; then path=$PWD/$path; fi
+if [[ -d $path ]]; then exec nautilus --new-window "$path"; fi
+if [[ ! -f $path || ! -r $path ]]; then
+    echo '읽을 수 있는 파일이나 폴더를 지정하세요.' >&2
+    exit 1
+fi
+type=$(file -Lb --mime-type -- "$path")
+case $type in
+    application/pdf)
+        if [[ ! -f $XDG_RUNTIME_DIR/pdf/icons/Adwaita/icon-theme.cache ]]; then
+            python3 -IB /run/ao/pdf-icons.py
+        fi
+        export XDG_DATA_DIRS="$XDG_RUNTIME_DIR/pdf:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+        exec evince "$path" ;;
+    image/*) exec imv-wayland "$path" ;;
+    video/*|audio/*) exec mpv --no-config --no-ytdl --force-window=yes -- "$path" ;;
+    text/*|application/json|inode/x-empty) exec foot --title="${path##*/}" /usr/bin/nano -- "$path" ;;
+    *) echo "지원하지 않는 파일 형식: $type" >&2; exit 1 ;;
+esac

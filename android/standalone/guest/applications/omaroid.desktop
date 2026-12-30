@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Omaroid
+Exec=/run/ao/omaroid-open %f
+NoDisplay=true
+MimeType=application/pdf;text/plain;application/json;image/png;image/jpeg;video/mp4;

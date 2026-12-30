@@ -5,23 +5,95 @@ import android.content.*;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.*;
+import android.view.inputmethod.EditorInfo;
 import android.webkit.*;
+import android.widget.EditText;
+import java.io.*;
+import java.net.*;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.*;
 
 final class BrowserCheck {
-    private static WebView find(View view) {
-        if (view instanceof WebView) return (WebView)view;
+    private static <T extends View> T find(View view,Class<T> type) {
+        if (type.isInstance(view)) return type.cast(view);
         if (view instanceof ViewGroup) {
             ViewGroup group=(ViewGroup)view;
             for (int i=0;i<group.getChildCount();i++) {
-                WebView child=find(group.getChildAt(i));
+                T child=find(group.getChildAt(i),type);
                 if (child!=null) return child;
             }
         }
         return null;
     }
 
+    static void project(Instrumentation check,int port) throws Exception {
+        Intent launch=new Intent(check.getTargetContext(),BrowserActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        BrowserActivity browser=(BrowserActivity)check.startActivitySync(launch);
+        try {
+            String url="http://localhost:"+port+"/";
+            check.runOnMainSync(()->{
+                EditText address=find(browser.getWindow().getDecorView(),EditText.class);
+                address.setText(url);
+                address.onEditorAction(EditorInfo.IME_ACTION_GO);
+            });
+            CountDownLatch rendered=new CountDownLatch(1);
+            for (int i=0;i<80;i++) {
+                check.runOnMainSync(()->{
+                    WebView web=find(browser.getWindow().getDecorView(),WebView.class);
+                    if (!BrowserActivity.previewUrl(url).equals(web.getUrl())) return;
+                    web.evaluateJavascript("document.querySelector('meta[property=\"og:title\"]')?.content.startsWith('omaroidOmaroid') && !!document.querySelector('#root h1')",value->{
+                        if ("true".equals(value)) rendered.countDown();
+                    });
+                });
+                if (rendered.await(150,TimeUnit.MILLISECONDS)) return;
+            }
+            throw new AssertionError("Edited site not rendered");
+        } finally { check.runOnMainSync(browser::finish); }
+    }
+
+    private static void preview(Instrumentation check,BrowserActivity browser,boolean ipv6) throws Exception {
+        try (ServerSocket server=new ServerSocket(0,1,InetAddress.getByName(ipv6 ? "::1" : "127.0.0.1"))) {
+            server.setSoTimeout(10000);
+            String url="http://"+(ipv6 ? "[::1]" : "localhost")+":"+server.getLocalPort()+"/preview";
+            check.runOnMainSync(()->{
+                EditText address=find(browser.getWindow().getDecorView(),EditText.class);
+                address.setText(url);
+                address.onEditorAction(EditorInfo.IME_ACTION_GO);
+            });
+            try (Socket client=server.accept()) {
+                client.setSoTimeout(5000);
+                BufferedReader in=new BufferedReader(new InputStreamReader(client.getInputStream(),StandardCharsets.US_ASCII));
+                if (!"GET /preview HTTP/1.1".equals(in.readLine())) throw new AssertionError("Preview request");
+                String line;
+                do {
+                    line=in.readLine();
+                    if (line==null) throw new EOFException();
+                } while (!line.isEmpty());
+                String body="<script>document.title='Omaroid preview '+(6*7)</script>";
+                String response="HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nCache-Control: no-store\r\nConnection: close\r\nContent-Length: "+body.length()+"\r\n\r\n"+body;
+                client.getOutputStream().write(response.getBytes(StandardCharsets.US_ASCII));
+            }
+            for (int i=0;i<100;i++) {
+                FutureTask<Boolean> rendered=new FutureTask<>(()->{
+                    WebView web=find(browser.getWindow().getDecorView(),WebView.class);
+                    return "Omaroid preview 42".equals(web.getTitle()) && BrowserActivity.previewUrl(url).equals(web.getUrl());
+                });
+                check.runOnMainSync(rendered);
+                if (rendered.get()) return;
+                Thread.sleep(100);
+            }
+            throw new AssertionError("Preview not rendered");
+        }
+    }
+
     static void run(Instrumentation check,Bundle result,boolean interactive) throws Exception {
+        for (String host : new String[]{"localhost","localhost:80","localhost:18972","localhost:65536","localhost:08080",
+                "user@localhost:8080","localhost:8080@example.org","127.1:8080","127.0.0.1.example.org:8080",
+                "localhost:8080\\@example.org","localhost:8080%2f.example.org","[::1]:18972","[::2]:8080","[::1]:8080@example.org","example.org:8080"}) {
+            if (BrowserActivity.previewUrl("http://"+host+"/")!=null) throw new AssertionError(host);
+        }
+        String literal="http://127.0.0.1:1024/path?q=1#test";
+        if (!literal.equals(BrowserActivity.previewUrl(literal)) || BrowserActivity.allowed(Uri.parse(literal))) throw new AssertionError(literal);
         for (String address : new String[]{"file:///tmp/test","content://docs/item","http://localhost/","javascript:alert(1)","https://user@example.org","https://evil\\@example.org"}) {
             if (BrowserActivity.allowed(Uri.parse(address))) throw new AssertionError(address);
         }
@@ -32,7 +104,7 @@ final class BrowserCheck {
         try {
             CountDownLatch hidden=new CountDownLatch(1);
             FutureTask<WebView> exercise=new FutureTask<>(()->{
-                WebView web=find(browser.getWindow().getDecorView());
+                WebView web=find(browser.getWindow().getDecorView(),WebView.class);
                 View page=(View)web.getParent();
                 if (web.getSettings().getAllowFileAccess() || web.getSettings().getAllowContentAccess()) throw new AssertionError("Local browsing");
                 WebChromeClient chrome=web.getWebChromeClient();
@@ -61,6 +133,10 @@ final class BrowserCheck {
                 }
                 throw new AssertionError("Browser test timeout");
             }
+            preview(check,browser,false);
+            result.putBoolean("loopbackPreview",true);
+            preview(check,browser,true);
+            result.putBoolean("ipv6Preview",true);
         } finally { check.runOnMainSync(browser::finish); }
     }
 }

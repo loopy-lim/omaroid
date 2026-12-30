@@ -1,0 +1,201 @@
+#!/usr/bin/python3 -I
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path('/opt/omaroid-extras')
+KIT = Path('/opt/omaroid-devkit/usr')
+GUEST = Path('/run/ao')
+MIRROR = 'https://ca.us.mirror.archlinuxarm.org/aarch64/'
+CATALOG = json.loads((GUEST/'extras.json').read_text())
+PACKAGES = CATALOG['packages']
+PROFILES = CATALOG['profiles']
+COMMANDS = {
+    'web': ('npm', 'npx', 'pnpm'), 'bun': ('bun',), 'go': ('go', 'gofmt'),
+    'java': ('java', 'javac', 'jar'),
+    'office': ('libreoffice',), 'inkscape': ('inkscape',), 'gimp': ('gimp',),
+    'browsers': ('firefox', 'chromium'),
+    'x11': ('omaroid-x11', 'xeyes'), 'x86': ('qemu-x86_64', 'qemu-i386'),
+}
+
+
+def location(profile):
+    pins = [PACKAGES[name] for name in PROFILES[profile]]
+    if profile == 'browsers':
+        pins.extend(hashlib.sha256((GUEST/name).read_bytes()).hexdigest() for name in ('browser-init', 'browser-disk.sh'))
+    version = hashlib.sha256(json.dumps(pins).encode()).hexdigest()[:16]
+    return ROOT/(profile+'-'+version)
+
+
+def unpack(name, stage):
+    source, size, digest = PACKAGES[name]
+    url = source if source.startswith('https://') else MIRROR+source
+    archive = stage/'download.part'
+    print(f'{name} · {size:,} bytes', flush=True)
+    subprocess.run(['curl', '-q', '-fsSL', '--proto', '=https', '--max-filesize', str(size),
+                    '--connect-timeout', '15', '--max-time', '600', '--retry', '2', '-o', archive, url], check=True)
+    with archive.open('rb') as stream:
+        if archive.stat().st_size != size or hashlib.file_digest(stream, 'sha256').hexdigest() != digest:
+            raise ValueError('패키지 검증 실패: '+name)
+    subprocess.run(['bsdtar', '--no-same-owner', '--no-same-permissions', '-xf', archive, '-C', stage], check=True)
+    archive.unlink()
+
+
+def relocate(profile, stage):
+    if profile == 'browsers':
+        subprocess.run(['/bin/bash', GUEST/'browser-disk.sh'], cwd=stage, check=True)
+        return
+    if profile == 'java':
+        link = stage/'usr/lib/jvm/java-21-openjdk/conf'
+        link.unlink()
+        link.symlink_to('../../../../etc/java21-openjdk')
+    if profile == 'office':
+        registry = stage/'usr/lib/libreoffice/share/registry/main.xcd'
+        source = 'file:///usr/share/libexttextcat'
+        settings = registry.read_text()
+        if settings.count(source) != 1 or not (stage/'usr/share/libexttextcat/fpdb.conf').is_file():
+            raise ValueError('LibreOffice 언어 감지 데이터 경로를 확인하세요.')
+        registry.write_text(settings.replace(source, (location(profile)/'usr/share/libexttextcat').as_uri()))
+        for name in ('bootstraprc', 'sofficerc'):
+            link = stage/'usr/lib/libreoffice/program'/name
+            link.unlink()
+            shutil.copyfile(stage/'etc/libreoffice'/name, link)
+    if profile == 'gimp':
+        subprocess.run(['/usr/bin/python3', '-IB', GUEST/'pdf-icons.py', stage], check=True)
+    schemas = stage/'usr/share/glib-2.0/schemas'
+    if schemas.is_dir():
+        subprocess.run(['glib-compile-schemas', schemas], check=True)
+
+
+def install(profile):
+    target = location(profile)
+    with (ROOT/'install.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        for partial in ROOT.glob('.install-*'):
+            if partial.is_dir() and not partial.is_symlink():
+                shutil.rmtree(partial)
+        if not target.exists():
+            with tempfile.TemporaryDirectory(dir=ROOT, prefix='.install-') as temp:
+                stage = Path(temp)/'image'
+                stage.mkdir()
+                for name in PROFILES[profile]:
+                    unpack(name, stage)
+                relocate(profile, stage)
+                stage.rename(target)
+        commands = ROOT/'bin'
+        commands.mkdir(exist_ok=True)
+        for command in COMMANDS[profile]:
+            link = commands/command
+            if not link.is_symlink() or link.readlink() != GUEST/'omaroid-extra':
+                link.symlink_to(GUEST/'omaroid-extra')
+        print(f'{profile}: '+', '.join(COMMANDS[profile]), flush=True)
+
+
+def remove(profile):
+    with (ROOT/'install.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        for command in COMMANDS[profile]:
+            link = ROOT/'bin'/command
+            if link.is_symlink() and link.readlink() == GUEST/'omaroid-extra':
+                link.unlink()
+        for path in ROOT.glob(profile+'-'+'[0-9a-f]'*16):
+            if path.is_dir() and not path.is_symlink():
+                shutil.rmtree(path)
+
+
+def prepend(key, directory):
+    value = os.environ.get(key)
+    os.environ[key] = str(directory)+(':'+value if value else '')
+
+
+def run(profile, command, args):
+    prefix = location(profile)/'usr'
+    if profile == 'browsers' and args[:1] == ['--clear-profile']:
+        return os.execv('/usr/bin/python3', ['python3', '-IB', GUEST/'browser-vm.py', prefix.parent, command, *args])
+    if not prefix.is_dir():
+        sys.exit('먼저 설치하세요: omaroid-extra install '+profile)
+    lib = prefix/'lib'
+    exe = prefix/'bin'/command
+    prepend('LD_LIBRARY_PATH', lib)
+    prepend('XDG_DATA_DIRS', prefix/'share')
+    if profile == 'web':
+        if not (KIT/'bin/node').is_file():
+            sys.exit('개발 환경에서 개발 도구를 먼저 설치하세요.')
+        prepend('PATH', KIT/'bin')
+        prepend('LD_LIBRARY_PATH', KIT/'lib')
+        os.environ.setdefault('npm_config_prefix', str(Path.home()/'.local'))
+        if command != 'pnpm':
+            exe = KIT/'bin/node'
+            args = [prefix.parent/'package/bin'/(command+'-cli.js'), *args]
+    elif profile == 'go':
+        os.environ['GOROOT'] = str(lib/'go')
+        exe = lib/'go/bin'/command
+    elif profile == 'java':
+        home = lib/'jvm/java-21-openjdk'
+        os.environ['JAVA_HOME'] = str(home)
+        exe = home/'bin'/command
+    elif profile in ('office', 'inkscape', 'gimp'):
+        subprocess.run(['/usr/bin/python3', '-IB', GUEST/'pdf-icons.py'], check=True)
+        prepend('XDG_DATA_DIRS', Path(os.environ['XDG_RUNTIME_DIR'])/'pdf')
+        if profile == 'office':
+            exe = lib/'libreoffice/program/soffice.bin'
+            os.environ['SAL_USE_VCLPLUGIN'] = 'svp' if '--headless' in args or '--convert-to' in args else 'gtk3'
+            status = subprocess.run([exe, *args]).returncode
+            if status != 81:
+                sys.exit(status)
+        elif profile == 'inkscape':
+            prepend('LD_LIBRARY_PATH', lib/'inkscape')
+            os.environ['INKSCAPE_DATADIR'] = str(prefix/'share')
+            os.environ['OMAROID_INKSCAPE_UI'] = str(prefix/'share/inkscape/ui')+'/'
+            os.environ['LD_PRELOAD'] = str(GUEST/'inkscape-ui.so')
+        else:
+            prepend('PYTHONPATH', lib/'python3.14/site-packages')
+            prepend('GI_TYPELIB_PATH', lib/'girepository-1.0')
+            os.environ.update(GIMP3_DATADIR=str(prefix/'share/gimp/3.0'), GIMP3_PLUGINDIR=str(lib/'gimp/3.0'),
+                              GIMP3_SYSCONFDIR=str(prefix.parent/'etc/gimp/3.0'), GEGL_PATH=str(lib/'gegl-0.4'),
+                              BABL_PATH=str(lib/'babl-0.1'))
+    elif profile in ('x11', 'browsers') and command != 'xeyes':
+        exe = GUEST/'x11.sh'
+        prepend('PATH', prefix/'bin')
+        if profile == 'browsers':
+            args = ['/usr/bin/python3', '-IB', GUEST/'browser-vm.py', prefix.parent, command, *args]
+    os.execv(exe, [str(exe), *args])
+
+
+def main():
+    os.umask(0o077)
+    command = Path(sys.argv[0]).name
+    if command != 'omaroid-extra':
+        for profile, commands in COMMANDS.items():
+            if command in commands:
+                run(profile, command, sys.argv[1:])
+        sys.exit('알 수 없는 명령: '+command)
+    if not ROOT.is_dir():
+        sys.exit('추가 패키지를 지원하는 Omaroid Lite APK로 업데이트하세요.')
+    args = sys.argv[1:]
+    if not args or args == ['list']:
+        for profile, packages in PROFILES.items():
+            size = sum(PACKAGES[name][1] for name in packages)
+            state = '설치됨' if location(profile).is_dir() else f'{size/1e6:.1f} MB'
+            print(f'{profile:10} {state:12} '+', '.join(COMMANDS[profile]))
+        return
+    if len(args) == 3 and args[0] == 'clear-profile' and args[1] in COMMANDS['browsers'] and args[2] in ('web', 'local'):
+        return run('browsers', args[1], ['--clear-profile', args[2]])
+    if args[0] not in ('install', 'remove') or len(args) < 2 or not all(name in PROFILES for name in args[1:]):
+        sys.exit('사용법: omaroid-extra list | install 항목 ... | remove 항목 ... | clear-profile firefox|chromium web|local')
+    action = install if args[0] == 'install' else remove
+    for profile in args[1:]:
+        action(profile)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        sys.exit(str(error))

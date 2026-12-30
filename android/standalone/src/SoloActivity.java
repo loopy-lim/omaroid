@@ -162,8 +162,24 @@ public final class SoloActivity extends SurfaceActivity implements ServiceConnec
     @Override String displayTitle() { return "Omaroid"; }
     @Override String closeLabel() { return "데스크톱 종료"; }
     @Override String[] extraActions() {
-        String[] items={"웹 브라우저", "터미널", "텍스트 편집기", "Photon Relay", "현재 창 닫기", "클립보드…", "파일 전송·홈 백업…", "이전 이미지 정리…", "시스템 업데이트…", "개발 환경…", "VS Code"};
-        return isLite() ? items : java.util.Arrays.copyOf(items,8);
+        String[] items={"웹 브라우저", "터미널", "텍스트 편집기", "Photon Relay", "현재 창 닫기", "클립보드…", "파일 전송·홈 백업…", "이전 이미지 정리…", "시스템 업데이트…", "개발 환경…", "VS Code", "동영상·녹음", "배터리·발열·외부 화면", "Linux 파일 관리자"};
+        int count=!isLite() ? 8 : session!=null && session.hasFileBrowser() ? items.length : 13;
+        return java.util.Arrays.copyOf(items,count);
+    }
+    private void deviceStatus() {
+        BatteryManager battery=getSystemService(BatteryManager.class);
+        int percent=battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
+        String power=percent<0 ? "알 수 없음" : percent+"%"+(battery.isCharging() ? " · 충전 중" : "");
+        Intent state=registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        if (state!=null && state.hasExtra(BatteryManager.EXTRA_TEMPERATURE)) power+=" · "+state.getIntExtra(BatteryManager.EXTRA_TEMPERATURE,0)/10.0+" °C";
+        int level=getSystemService(PowerManager.class).getCurrentThermalStatus();
+        String[] levels={"없음","약함","보통","심함","위험","긴급","종료 임박"};
+        String heat=level>=0 && level<levels.length ? levels[level] : "알 수 없음";
+        Display[] screens=getSystemService(android.hardware.display.DisplayManager.class).getDisplays(android.hardware.display.DisplayManager.DISPLAY_CATEGORY_PRESENTATION);
+        StringBuilder outputs=new StringBuilder(screens.length==0 ? "연결 안 됨" : "");
+        for (Display screen:screens) outputs.append("\n").append(screen.getName()).append(" · ").append(screen.getMode().getPhysicalWidth()).append("×").append(screen.getMode().getPhysicalHeight());
+        new AlertDialog.Builder(this).setTitle("기기 상태").setMessage("배터리: "+power+"\nAndroid 발열 제한: "+heat+"\n외부 화면: "+outputs)
+                .setPositiveButton("닫기",null).show();
     }
     @Override void extraAction(int index) {
         switch (index) {
@@ -187,6 +203,9 @@ public final class SoloActivity extends SurfaceActivity implements ServiceConnec
                         .setPositiveButton("종료 후 열기",(d,n)->endForFiles())
                         .setNegativeButton("취소",null).show();
                 break;
+            case 11: startActivity(new Intent(this,MediaActivity.class)); break;
+            case 12: deviceStatus(); break;
+            case 13: shortcut(Controls.scan('f')); break;
             case 8: configure(false); break;
             case 9: configure(false,true); break;
             case 10:

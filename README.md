@@ -21,6 +21,8 @@ Lenovo Y900에서 Android를 종료하지 않고 **Arch Linux ARM64 데스크톱
 - [웹 브라우저](docs/desktop-quickstart-ko.md#웹-브라우저)에서 Android 파일을 선택해 올리고, 공개 HTTPS 링크를 다운로드하거나 전체 화면으로 전환할 수 있습니다.
 - 기본 출력 요청은 1920×1280, 120 Hz입니다. 실제 화면 주사율과 앱별 성능은 다릅니다. Linux용 Chromium과 마이크 입력은 이 시험판에 포함되지 않습니다.
 
+**개발판에서 추가한 기능** · [Y900에서 확인한 작업과 한계](docs/desktop-quickstart-ko.md#개발판에서-확인한-작업)에는 Linux 파일 관리자, 선택형 개발 도구·업무 앱, 로컬 웹 미리보기, 실험용 Linux Firefox·Chromium, Android 동영상·녹음 사용법이 있습니다. 새 명령과 메뉴는 공개판 v0.1.5에 포함되지 않습니다.
+
 ## 문서와 소스
 
 | 목적 | 시작점 |

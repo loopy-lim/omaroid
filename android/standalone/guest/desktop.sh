@@ -53,6 +53,77 @@ if [[ $OMAROID_CHECK == editor ]]; then
     done
     grep -Fx omaroid "$HOME/omaroid-test.txt"
     echo EDITOR_SAVE_OK
+elif [[ $OMAROID_CHECK == dual ]]; then
+    for ((n=0;n<70;n++)); do
+        hyprctl -j monitors >dual.json
+        grep -q ANDROID-2 dual.json && break
+        sleep .1
+    done
+    grep -q ANDROID-2 dual.json
+    hyprctl dispatch "hl.dsp.focus({ monitor = 'ANDROID-2' })"
+    hyprctl dispatch 'hl.dsp.cursor.move({ x = 1600, y = 350 })'
+    hyprctl eval "hl.window_rule({ match = { class = 'org.omaroid.callbackcheck' }, workspace = '2' })"
+    SURFACE_RESIZE=1 /run/ao/guest & probe=$!
+    for ((n=0;n<80;n++)); do
+        hyprctl -j monitors >after.json
+        if ! grep -q ANDROID-2 after.json; then break; fi
+        sleep .1
+    done
+    grep -q ANDROID-1 after.json
+    if grep -q ANDROID-2 after.json; then exit 1; fi
+    hyprctl dispatch "hl.dsp.focus({ monitor = 'ANDROID-1' })"
+    hyprctl dispatch "hl.dsp.focus({ workspace = '2' })"
+    wait "$probe"
+elif [[ $OMAROID_CHECK == soak ]]; then
+    hyprctl dispatch "hl.dsp.focus({ workspace = '3' })"
+    for ((n=0;n<1800;n++)); do
+        timeout 25 /run/ao/guest >soak.log
+        for ((s=0;s<10;s++)); do
+            [[ ! -f soak-stop ]] || break 2
+            sleep 1
+        done
+        hyprctl -j monitors | grep -q ANDROID-1
+        test -S ao-ime
+        test -S "$PULSE_RUNTIME_PATH/native"
+    done
+    test -f soak-stop
+elif [[ $OMAROID_CHECK == profile-firefox || $OMAROID_CHECK == profile-chromium ]]; then
+    hyprctl dispatch "hl.dsp.focus({ workspace = '3' })"
+    python3 -IB /run/ao/check-profile.py "${OMAROID_CHECK#profile-}"
+elif [[ $OMAROID_CHECK == linux-firefox || $OMAROID_CHECK == linux-chromium ]]; then
+    hyprctl dispatch "hl.dsp.focus({ workspace = '3' })"
+    python3 -IB /run/ao/check-browser.py "${OMAROID_CHECK#linux-}"
+elif [[ $OMAROID_CHECK == inkscape ]]; then
+    svg=$HOME/ink-test.svg
+    printf '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="150"><rect id="box" x="20" y="20" width="200" height="100" fill="teal"/></svg>' > "$svg"
+    inkscape "$svg" >inkscape.log 2>&1 & editor=$!
+    for ((n=0;n<120;n++)); do
+        if hyprctl -j activewindow | jq -e '.class=="org.inkscape.Inkscape" and (.title | contains("ink-test.svg"))' >/dev/null; then
+            sleep 1
+            touch inkscape-ready
+            break
+        fi
+        kill -0 "$editor" || break
+        sleep .25
+    done
+    test -e inkscape-ready || { tail -10 inkscape.log; exit 1; }
+    for ((n=0;n<60;n++)); do
+        grep -q 'inkscape:version' "$svg" && break
+        sleep .2
+    done
+    grep -q 'inkscape:version' "$svg"
+    x=$(inkscape --query-id=box --query-x "$svg")
+    python3 -c 'import sys; assert 20 < float(sys.argv[1]) < 100' "$x"
+    echo "INKSCAPE_SAVE_OK x=$x"
+elif [[ $OMAROID_CHECK == extras || $OMAROID_CHECK == productivity ]]; then
+    bash /run/ao/check-extras.sh
+elif [[ $OMAROID_CHECK == project ]]; then
+    bash /run/ao/check-project.sh
+elif [[ $OMAROID_CHECK == workloads ]]; then
+    omaroid-check >workloads.log 2>&1 || { tail -25 workloads.log; exit 1; }
+    grep -E '^(OK:|SKIP:|DEVKIT08_OK)' workloads.log
+elif [[ $OMAROID_CHECK == apps ]]; then
+    bash /run/ao/check-apps.sh
 elif [[ $OMAROID_CHECK == build ]]; then
     python3 -c 'import subprocess,time; t=time.monotonic_ns(); subprocess.run(["omaroid-dev"],check=True); print("BUILD_NS",time.monotonic_ns()-t)' >build.log 2>&1 || { tail -18 build.log; exit 1; }
     grep '^BUILD_NS ' build.log
@@ -80,8 +151,10 @@ elif [[ $OMAROID_CHECK == ime ]]; then
     /run/ao/ime-check
 elif [[ $OMAROID_CHECK == game ]]; then
     /run/ao/game --test
-else
+elif [[ $OMAROID_CHECK == probe || $OMAROID_CHECK == reconnect || $OMAROID_CHECK == visual ]]; then
     hyprctl dispatch "hl.dsp.focus({ workspace = '3' })"
     OMAROID_PROBE_PARTIAL=1 /run/ao/guest
+else
+    exit 1
 fi
 printf '%s' "$OMAROID_CHECK" >passed

@@ -16,18 +16,19 @@ import java.util.*;
 import java.util.concurrent.*;
 
 public final class Check extends Instrumentation {
-    private String task;
+    private String task,minutes;
     private final Bundle result=new Bundle();
 
     @Override public void onCreate(Bundle args) {
         super.onCreate(args);
         task=args.getString("task","probe");
+        minutes=args.getString("minutes","30");
         start();
     }
 
     @Override public void onStart() {
         try {
-            if (!Arrays.asList("probe","game","audio","build","session","ime","activity","web","reconnect","install","upgrade","motion","input","provision","tools","refresh","fresh","incremental","reject","shape","visual","repair","rollback","corrupt","fallback","github","restore","keys","files","clipboard","manage","enable","disable","editor","browser","browser-ui","offline").contains(task)) throw new IllegalArgumentException(task);
+            if (!Arrays.asList("probe","game","audio","build","workloads","apps","session","ime","activity","web","reconnect","install","upgrade","motion","input","provision","tools","refresh","fresh","incremental","reject","shape","visual","repair","rollback","corrupt","fallback","github","restore","keys","files","clipboard","manage","enable","disable","editor","browser","browser-ui","linux-firefox","linux-chromium","profile-firefox","profile-chromium","offline","media","decode","project","extras","productivity","inkscape","dual","soak","battery").contains(task)) throw new IllegalArgumentException(task);
             System.loadLibrary("surface");
             result.putInt("uid",Process.myUid());
             result.putString("package",getTargetContext().getPackageName());
@@ -77,6 +78,8 @@ public final class Check extends Instrumentation {
             else if (task.equals("upgrade")) LauncherCheck.upgrade(this,result);
             else if (task.equals("activity") || task.equals("manage")) new LauncherCheck().run(this,result,task.equals("manage"));
             else if (task.equals("web")) LauncherCheck.web(this,result);
+            else if (task.equals("media")) MediaCheck.run(this,result);
+            else if (task.equals("decode")) DecodeCheck.run(getContext(),result);
             else if (task.equals("browser") || task.equals("browser-ui")) BrowserCheck.run(this,result,task.equals("browser-ui"));
             else exercise();
             result.putString("passed",task);
@@ -114,25 +117,86 @@ public final class Check extends Instrumentation {
         result.putInt("entries",plain.length()*2+letters.length()*2);
     }
 
+    private static boolean quitDialog(Image image) {
+        Image.Plane plane=image.getPlanes()[0];
+        int offset=image.getHeight()/4*plane.getRowStride()+image.getWidth()/2*plane.getPixelStride();
+        java.nio.ByteBuffer pixels=plane.getBuffer();
+        for (int channel=0;channel<3;channel++) if ((pixels.get(offset+channel)&255)<230) return false;
+        return true;
+    }
+
+    private static void press(Host host,int key) throws InterruptedException {
+        host.send(3,key,1);
+        host.send(3,key,0);
+        Thread.sleep(160);
+    }
+
     private void exercise() throws Exception {
         boolean normal=task.equals("session") || task.equals("clipboard");
+        boolean linuxBrowser=task.equals("linux-firefox") || task.equals("linux-chromium");
+        boolean profile=task.startsWith("profile-");
+        boolean battery=task.equals("battery");
+        SoakCheck soak=task.equals("soak") || battery ? new SoakCheck(getTargetContext(),result,minutes,battery) : null;
         CountDownLatch ready=new CountDownLatch(1);
         DesktopRuntime runtime = new DesktopRuntime(getTargetContext(),(label,percent)->{
             if (label.equals("ready")) ready.countDown();
             if (percent%10==0) android.util.Log.i("OmaroidCheck",label+" "+percent);
         });
-        FutureTask<Integer> run=new FutureTask<>(()->runtime.run(normal ? "" : task));
+        FutureTask<Integer> run=new FutureTask<>(()->runtime.run(normal ? "" : battery ? "soak" : task));
         Host host=Mode.BALANCED.start(0,Process.myUid(),()->{});
-        try (ImageReader reader=ImageReader.newInstance(1920,1280,PixelFormat.RGBA_8888,4)) {
+        boolean dual=task.equals("dual");
+        try (ImageReader reader=ImageReader.newInstance(1920,1280,PixelFormat.RGBA_8888,4);
+             ImageReader second=dual ? ImageReader.newInstance(1280,800,PixelFormat.RGBA_8888,4) : null;
+             Host external=dual ? new Host(1,Process.myUid(),1280,800,60000,()->{}) : null) {
             host.attach(reader.getSurface());
+            if (dual) external.attach(second.getSurface());
             new Thread(run,"StandaloneCheck").start();
             int frames=0, stage=0;
-            long deadline=SystemClock.elapsedRealtime()+300000;
+            boolean confirmQuit=false;
+            long deadline=SystemClock.elapsedRealtime()+(profile ? 800000 : soak==null ? 300000 : soak.timeout());
             while (!run.isDone() && SystemClock.elapsedRealtime()<deadline) {
+                if (soak!=null) soak.tick(runtime.testRuntime);
+                if (dual && stage==0) {
+                    try (Image image=second.acquireNextImage()) {
+                        if (image!=null && Probe.near(Probe.pixel(image,1),0x00aa77)) {
+                            external.close();
+                            external.join();
+                            if (external.alive() || !external.success) throw new AssertionError("Secondary output disconnect");
+                            result.putBoolean("secondaryFrame",true);
+                            stage=1;
+                        }
+                    }
+                }
+                if (task.equals("apps") && stage==0 && runtime.testRuntime!=null && new java.io.File(runtime.testRuntime,"apps-ready").isFile()) {
+                    host.send(3,125,1);
+                    host.send(3,Controls.scan('f'),1);
+                    host.send(3,Controls.scan('f'),0);
+                    host.send(3,125,0);
+                    stage=1;
+                }
+                if (task.equals("inkscape") && stage==0 && runtime.testRuntime!=null && new java.io.File(runtime.testRuntime,"inkscape-ready").isFile()) {
+                    host.send(3,Controls.CTRL,1);
+                    press(host,Controls.scan('a'));
+                    host.send(3,Controls.CTRL,0);
+                    press(host,106);
+                    host.send(3,Controls.CTRL,1);
+                    press(host,Controls.scan('s'));
+                    host.send(3,Controls.CTRL,0);
+                    stage=1;
+                }
+                if (task.equals("project") && stage==1 && runtime.testRuntime!=null) {
+                    Path rt=runtime.testRuntime.toPath();
+                    if (Files.isRegularFile(rt.resolve("preview-port"))) {
+                        int port=Integer.parseInt(new String(Files.readAllBytes(rt.resolve("preview-port")),StandardCharsets.US_ASCII));
+                        BrowserCheck.project(this,port);
+                        Files.createFile(rt.resolve("preview-ok"));
+                        result.putBoolean("projectPreview",true);
+                        stage=2;
+                    }
+                }
                 try (Image image=reader.acquireNextImage()) {
-                    if (image==null) { Thread.sleep(5); continue; }
-                    frames++;
-                    if (normal && ready.getCount()==0 && stage==0) {
+                    if (image!=null) frames++;
+                    if (normal && frames>0 && ready.getCount()==0 && stage==0) {
                         if (task.equals("clipboard")) {
                             for (String value : new String[]{"한글 👋\nnext line\n","second ' $HOME ; $(echo test)","가".repeat(21000)}) {
                                 runtime.clipboard.write(value);
@@ -145,8 +209,7 @@ public final class Check extends Instrumentation {
                         stage=1;
                         runtime.stop();
                     }
-                    int color=Probe.pixel(image,1);
-                    if (task.equals("editor") && stage==0 && runtime.testRuntime!=null && new java.io.File(runtime.testRuntime,"editor-ready").isFile()) {
+                    if ((task.equals("editor") || task.equals("project")) && stage==0 && runtime.testRuntime!=null && new java.io.File(runtime.testRuntime,"editor-ready").isFile()) {
                         Thread.sleep(1800);
                         for (char c : "omaroid".toCharArray()) {
                             host.send(3,Controls.scan(c),1);
@@ -159,6 +222,33 @@ public final class Check extends Instrumentation {
                         host.send(3,Controls.CTRL,0);
                         stage=1;
                     }
+                    if (image==null) { Thread.sleep(5); continue; }
+                    int color=Probe.pixel(image,1);
+                    if (soak!=null) soak.frame(color);
+                    if (confirmQuit && quitDialog(image)) {
+                        Thread.sleep(600);
+                        press(host,Controls.ENTER);
+                        confirmQuit=false;
+                    }
+                    if (profile && stage<2 && Probe.near(color,stage==0 ? 0x00aa77 : 0xed7733)) {
+                        Thread.sleep(2000);
+                        host.send(3,Controls.CTRL,1);
+                        boolean firefox=task.equals("profile-firefox");
+                        press(host,Controls.scan(firefox ? 'q' : 'w'));
+                        host.send(3,Controls.CTRL,0);
+                        confirmQuit=firefox;
+                        stage++;
+                    }
+                    if (linuxBrowser && stage==0 && Probe.near(color,0x00aa77)) {
+                        host.send(1,36044,39321);
+                        Thread.sleep(250);
+                        host.send(2,272,1);
+                        host.send(2,272,0);
+                        Thread.sleep(1600);
+                        press(host,Controls.scan('k'));
+                        stage=1;
+                    }
+                    if (linuxBrowser && stage==1 && Probe.near(color,0xed7733)) stage=2;
                     if (task.equals("visual") && stage==0 && Probe.near(color,0x00aa77)) {
                         Image.Plane plane=image.getPlanes()[0];
                         android.graphics.Bitmap bmp=android.graphics.Bitmap.createBitmap(plane.getRowStride()/4,image.getHeight(),android.graphics.Bitmap.Config.ARGB_8888);
@@ -175,6 +265,7 @@ public final class Check extends Instrumentation {
                         if (!host.text('P',"하") || !host.text('C',"한글")) throw new AssertionError("IME input");
                         stage=1;
                     }
+                    if (dual && stage==1 && Probe.near(color,0xed7733)) stage=2;
                     if (task.equals("probe") || task.equals("reconnect")) {
                         boolean split=Probe.near(Probe.pixel(image,2),0x3344cc);
                         if (split && Probe.near(color,0x00aa77)) {
@@ -194,13 +285,17 @@ public final class Check extends Instrumentation {
             result.putInt("frames",frames);
             result.putInt("stage",stage);
             int code=run.get(2,TimeUnit.SECONDS);
+            if (soak!=null) soak.verify();
             result.putInt("exit",code);
-            if (code!=0 || frames<1 || (task.equals("probe") || task.equals("reconnect")) && stage!=2 || (normal || task.equals("ime")) && stage!=1) throw new AssertionError("guest or pixel check");
+            if (code!=0 || frames<1 || (dual || linuxBrowser || profile || task.equals("project") || task.equals("probe") || task.equals("reconnect")) && stage!=2 || (normal || task.equals("ime") || task.equals("apps") || task.equals("editor") || task.equals("inkscape")) && stage!=1) throw new AssertionError("guest or pixel check");
         } finally {
             runtime.stop();
             host.close();
             host.join();
-            if (!run.isDone()) run.get(15,TimeUnit.SECONDS);
+            if (!run.isDone()) {
+                try { run.get(15,TimeUnit.SECONDS); }
+                catch (ExecutionException stopped) { android.util.Log.w("OmaroidCheck","Stopped check",stopped); }
+            }
         }
     }
 }

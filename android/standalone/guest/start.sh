@@ -8,8 +8,8 @@ export QT_QPA_PLATFORM=wayland GDK_BACKEND=wayland MOZ_ENABLE_WAYLAND=1
 stack=/opt/omarchy-android
 mkdir -m700 "$XDG_RUNTIME_DIR/bin"
 install -m711 /usr/bin/hyprland-dialog "$XDG_RUNTIME_DIR/bin/hyprland-dialog"
-export PATH="$XDG_RUNTIME_DIR/bin:$stack/hyprland/bin:/usr/local/bin:/usr/bin:/bin:/run/ao"
-export XDG_DATA_DIRS="$stack/hyprland/share:/usr/local/share:/usr/share"
+export PATH="$XDG_RUNTIME_DIR/bin:$stack/hyprland/bin:/usr/local/bin:/usr/bin:/bin:/run/ao:/opt/omaroid-extras/bin"
+export XDG_DATA_DIRS="/run/ao/share:$stack/hyprland/share:/usr/local/share:/usr/share"
 export LD_LIBRARY_PATH="/run/ao:$stack/mesa/root/usr/lib:$stack/aquamarine/lib"
 export MESA_LOADER_DRIVER_OVERRIDE=kgsl LIBGL_DRIVERS_PATH="$stack/mesa/root/usr/lib/dri"
 export VK_ICD_FILENAMES="$stack/mesa/freedreno_icd.json" FD_KGSL_ENABLE_DMABUF=1

@@ -1,0 +1,7 @@
+[Default Applications]
+application/pdf=omaroid.desktop
+text/plain=omaroid.desktop
+application/json=omaroid.desktop
+image/png=omaroid.desktop
+image/jpeg=omaroid.desktop
+video/mp4=omaroid.desktop

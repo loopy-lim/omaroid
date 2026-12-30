@@ -1,0 +1,71 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+work=$(mktemp -d /tmp/omaroid-check.XXXXXXXX)
+trap 'rm -rf -- "$work"' EXIT
+cd "$work"
+export HOME=$work XDG_CONFIG_HOME=$work/config XDG_CACHE_HOME=$work/cache CARGO_HOME=$work/cargo
+step=Git
+trap 'echo "FAIL: $step" >&2' ERR
+git_test() { env -i PATH=/usr/bin HOME="$work" GIT_CONFIG_NOSYSTEM=1 git "$@"; }
+git_test init -q --template= project
+cd project
+printf 'Omaroid\n' > sample.txt
+git_test add sample.txt
+git_test -c user.name=Omaroid -c user.email=test@example.invalid commit -qm sample
+[[ $(git_test show HEAD:sample.txt) == Omaroid ]]
+echo 'OK: Git commit'
+step=Python
+python3 -I -m venv env
+env/bin/python -I -m pip --version
+env/bin/python -I - <<'PY'
+import sqlite3
+with sqlite3.connect('sample.db') as db:
+    db.execute('CREATE TABLE test (value TEXT)')
+    db.execute('INSERT INTO test VALUES (?)', ('한글',))
+PY
+[[ $(sqlite3 sample.db 'SELECT value FROM test') == 한글 ]]
+echo 'OK: Python venv, pip, SQLite'
+step=ImageMagick
+magick -size 320x180 xc:navy sample.png
+[[ $(magick identify -format '%wx%h' sample.png) == 320x180 ]]
+echo 'OK: PNG'
+step=PDF
+printf '%%!PS\n/Helvetica findfont 24 scalefont setfont 50 600 moveto (Omaroid) show showpage\n' | ps2pdf - sample.pdf
+pdftotext sample.pdf - | grep -Fxq Omaroid
+echo 'OK: PDF'
+step=FFmpeg
+ffmpeg -nostdin -v error -f lavfi -i testsrc2=size=320x180:rate=12 -frames:v 12 -c:v libx264 -threads 2 sample.mp4
+[[ $(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 sample.mp4) == 12 ]]
+echo 'OK: H.264 encode/decode'
+if [[ ! -f /opt/omaroid-devkit/run.sh ]]; then
+    echo 'SKIP: 개발 도구가 꺼져 있습니다.'
+    exit 0
+fi
+step=devkit
+omaroid-dev sh -ec 'command -v omaroid-dev; command -v code'
+omaroid-dev
+step=C++
+printf '%s\n' '#include <iostream>' 'int main() { std::cout << 42; }' > main.cpp
+omaroid-dev g++ main.cpp -o cpp
+[[ $(./cpp) == 42 ]]
+echo 'OK: C++'
+step=Cargo
+omaroid-dev cargo new --quiet --vcs none sample
+printf '%s\n' 'fn main() { println!("42"); }' > sample/src/main.rs
+[[ $(omaroid-dev cargo run --quiet --offline --manifest-path sample/Cargo.toml) == 42 ]]
+echo 'OK: Cargo offline'
+step=Node.js
+omaroid-dev node <<'JS'
+const http = require('node:http');
+const server = http.createServer((req, res) => res.end('Omaroid'));
+server.listen(0, '127.0.0.1', async () => {
+    try {
+        const response = await fetch(`http://127.0.0.1:${server.address().port}/`, {signal: AbortSignal.timeout(5000)});
+        if (await response.text() !== 'Omaroid') throw Error('HTTP response');
+    } finally {
+        server.close();
+    }
+});
+JS
+echo 'OK: Node.js HTTP loopback'

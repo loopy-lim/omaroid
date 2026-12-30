@@ -12,9 +12,12 @@ import android.view.inputmethod.InputMethodManager;
 import android.webkit.*;
 import android.widget.*;
 import java.util.*;
+import java.util.regex.*;
 
 public final class BrowserActivity extends Activity {
     private static final int UPLOAD=1;
+    private static final Pattern LOCAL=Pattern.compile("http://(?:localhost|127\\.0\\.0\\.1|\\[::1\\]):([1-9][0-9]{3,4})(?=[/?#]|$)");
+    private String preview;
     private WebView web;
     private EditText address;
     private LinearLayout page;
@@ -29,7 +32,20 @@ public final class BrowserActivity extends Activity {
                 && uri.getUserInfo()==null && !uri.toString().contains("\\");
     }
 
+    static String previewUrl(String text) {
+        Matcher match=LOCAL.matcher(text);
+        if (!match.lookingAt() || text.contains("\\") || text.chars().anyMatch(Character::isISOControl)) return null;
+        int port=Integer.parseInt(match.group(1));
+        if (port<1024 || port>65535 || port==18972) return null;
+        String host=text.startsWith("http://[::1]:") ? "[::1]" : "127.0.0.1";
+        return "http://"+host+":"+port+text.substring(match.end());
+    }
+
     static void configure(WebView web, EditText address) {
+        configure(web,address,null);
+    }
+
+    private static void configure(WebView web,EditText address,String origin) {
         WebSettings prefs=web.getSettings();
         prefs.setAllowFileAccess(false);
         prefs.setAllowContentAccess(false);
@@ -39,11 +55,21 @@ public final class BrowserActivity extends Activity {
         prefs.setSupportMultipleWindows(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
         web.setWebViewClient(new WebViewClient() {
+            private boolean accepts(Uri uri) {
+                if (origin==null) return allowed(uri);
+                return "http".equals(uri.getScheme()) && origin.equals(uri.getEncodedAuthority());
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return !allowed(request.getUrl());
+                return !accepts(request.getUrl());
+            }
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request) {
+                Uri uri=request.getUrl();
+                if (("http".equalsIgnoreCase(uri.getScheme()) || "https".equalsIgnoreCase(uri.getScheme())) && !accepts(uri))
+                    return new WebResourceResponse("text/plain","UTF-8",403,"Forbidden",Collections.emptyMap(),null);
+                return null;
             }
             @Override public void doUpdateVisitedHistory(WebView view,String url,boolean reload) {
-                if (allowed(Uri.parse(url))) address.setText(url);
+                if (accepts(Uri.parse(url))) address.setText(url);
             }
         });
     }
@@ -131,10 +157,23 @@ public final class BrowserActivity extends Activity {
         finishUpload(files.isEmpty() ? null : files.toArray(new Uri[0]));
     }
 
-    private void go() {
+    private void go(boolean external) {
         String text=address.getText().toString().trim();
-        Uri uri=Uri.parse(text.contains("://") ? text : "https://"+text);
-        if (!allowed(uri)) { address.setError("HTTPS 주소를 입력하세요."); return; }
+        String local=previewUrl(text);
+        Uri uri=Uri.parse(local!=null ? local : text.contains("://") ? text : "https://"+text);
+        if (local==null && !allowed(uri)) { address.setError("HTTPS 또는 http://localhost:포트 주소를 입력하세요."); return; }
+        if (external) {
+            Intent intent=new Intent(Intent.ACTION_VIEW,uri).addCategory(Intent.CATEGORY_BROWSABLE);
+            try { startActivity(Intent.createChooser(intent,"Android 브라우저로 열기")); }
+            catch (ActivityNotFoundException e) { address.setError("설치된 브라우저가 없습니다."); }
+            return;
+        }
+        String origin=local==null ? null : uri.getEncodedAuthority();
+        if (!Objects.equals(origin,preview)) {
+            page.removeView(web);
+            web.destroy();
+            openBrowser(origin);
+        }
         getSystemService(InputMethodManager.class).hideSoftInputFromWindow(address.getWindowToken(),0);
         web.requestFocus();
         web.loadUrl(uri.toString());
@@ -162,22 +201,28 @@ public final class BrowserActivity extends Activity {
         button(bar,"데스크톱",v->finish());
         address=new EditText(this);
         address.setSingleLine();
-        address.setHint("HTTPS 주소 입력");
+        address.setHint("HTTPS 또는 http://localhost:포트");
         address.setSelectAllOnFocus(true);
         address.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         address.setImeOptions(EditorInfo.IME_ACTION_GO);
         bar.addView(address,new LinearLayout.LayoutParams(0,-2,1));
-        button(bar,"이동",v->go());
+        button(bar,"이동",v->go(false));
+        button(bar,"다른 앱",v->go(true));
         button(bar,"새로고침",v->web.reload());
         page.addView(bar);
+        openBrowser(null);
+        address.setOnEditorActionListener((v,id,event)->{ go(false); return true; });
+        setContentView(root);
+        address.requestFocus();
+    }
+
+    private void openBrowser(String origin) {
+        preview=origin;
         web=new WebView(this);
-        configure(web,address);
+        configure(web,address,origin);
         web.setWebChromeClient(new Chrome());
         web.setDownloadListener(this::offerDownload);
         page.addView(web,new LinearLayout.LayoutParams(-1,0,1));
-        address.setOnEditorActionListener((v,id,event)->{ go(); return true; });
-        setContentView(root);
-        address.requestFocus();
     }
 
     @Override public void onBackPressed() {

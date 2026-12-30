@@ -107,4 +107,9 @@ javac --release 11 -cp "$api:$work/classes" -d "$work/test" "$here"/test/*.java 
 "$tools/d8" --lib "$api" --min-api 30 --classpath "$work/classes" --output "$work/test" "$work"/test/org/omaroid/surface/*.class
 "$tools/aapt2" link --manifest "$check" -I "$api" -o "$work/test.apk"
 (cd "$work/test" && zip -q ../test.apk classes.dex)
+if [[ ${CHECK_VIDEO:-0} == 1 ]]; then
+    mkdir -p "$work/test/assets"
+    ffmpeg -nostdin -v error -f lavfi -i testsrc2=size=1920x1080:rate=24 -frames:v 60 -an -c:v libx264 -preset ultrafast -pix_fmt yuv420p "$work/test/assets/pattern.mp4"
+    (cd "$work/test" && zip -0q ../test.apk assets/pattern.mp4)
+fi
 sign "$work/test.apk" Check

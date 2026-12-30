@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+kit=/opt/omaroid-devkit
+if [ ! -f "$kit/run.sh" ]; then
+    echo 'Omaroid Lite → 개발 환경에서 개발 도구를 먼저 설치하세요.' >&2
+    exit 1
+fi
+if [ "$#" -eq 0 ]; then exec /bin/sh "$kit/run.sh"; fi
+export PATH="$kit/usr/bin:$PATH"
+export LD_LIBRARY_PATH="$kit/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export CARGO_NET_OFFLINE="${CARGO_NET_OFFLINE:-true}"
+exec "$@"

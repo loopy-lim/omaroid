@@ -3,6 +3,7 @@ import gzip
 import hashlib
 import json
 import lzma
+import os
 import sys
 from pathlib import Path, PurePosixPath
 import shutil
@@ -147,6 +148,17 @@ def sound(image, out):
         raise ValueError('incomplete audio runtime')
 
 
+def inkscape_ui(out):
+    sdk = Path(os.environ.get('ANDROID_HOME', Path.home()/'Android/Sdk'))
+    ndk = Path(os.environ.get('ANDROID_NDK_HOME', sdk/'ndk/29.0.14206865'))
+    clang = ndk/'toolchains/llvm/prebuilt/linux-x86_64/bin/clang'
+    library = out/'inkscape-ui.so'
+    subprocess.run([clang, '--target=aarch64-linux-gnu', '-ffreestanding', '-nostdlib', '-fuse-ld=lld', '-shared', '-fPIC',
+                    '-Wall', '-Werror', '-O2', '-Wl,-z,relro,-z,now', Path(__file__).with_name('inkscape-ui.c'),
+                    '-o', library], check=True)
+    return library.read_bytes()
+
+
 def pack(component, out, factory=Image):
     assets = out/'assets'
     assets.mkdir(exist_ok=True,parents=True)
@@ -164,7 +176,7 @@ def pack(component, out, factory=Image):
             overlay = checked(ROOT/'build/solo-browser/firefox.tar','0529f951322974128cd40eeea9198f008d6d59e017af7635431cae066af04c3d')
             image.tree(overlay,lambda n: n if n.startswith('usr/') else None)
         elif component=='surface':
-            wanted = {'Hyprland','guest','ime','ime-check','game','omaroid-dev','bus.conf'}
+            wanted = {'Hyprland','guest','ime','ime-check','game','bus.conf'}
             image.tree(checked(LAB/'Omaroid-Surface-Lab-arm64.tar.gz',SURFACE),lambda n:Path(n).name if Path(n).name in wanted else None)
             if image.names != wanted:
                 raise ValueError('incomplete desktop')
@@ -172,8 +184,15 @@ def pack(component, out, factory=Image):
             binary = checked(out/'backend'/backend,'cd1391bfd39138086a40d5cd123bd200e64f34e40169fbb03f31b14c893f8666')
             image.add(backend,binary.read_bytes(),True)
             sound(image,out)
-            for path in sorted((Path(__file__).parent/'guest').iterdir()):
-                image.add(path.name,path.read_bytes(),path.suffix=='.sh' or path.name in ('omarchy-proot-audio','code'))
+            image.add('inkscape-ui.so',inkscape_ui(out),True)
+            image.add('omarchy_remote_icons.py',(ROOT/'tools/omarchy_remote_icons.py').read_bytes())
+            guest = Path(__file__).parent/'guest'
+            for path in sorted(guest.iterdir()):
+                if path.is_file():
+                    executable = path.suffix=='.sh' or path.name.startswith('omaroid-') or path.name in ('omarchy-proot-audio','code')
+                    image.add(path.name,path.read_bytes(),executable)
+            for path in sorted((guest/'applications').iterdir()):
+                image.add('share/applications/'+path.name,path.read_bytes())
         else:
             raise ValueError(component)
         image.finish()

@@ -1,0 +1,69 @@
+#!/bin/busybox sh
+set -eu
+bb=/bin/busybox
+trap '/bin/busybox sync; /bin/busybox poweroff -f' EXIT
+[ -c /dev/null ] || $bb mount -t devtmpfs dev /dev
+$bb mount -t proc proc /proc
+$bb mount -t sysfs sys /sys
+$bb mount -t tmpfs tmpfs /tmp
+$bb mount -t tmpfs tmpfs /run
+$bb mkdir -p /dev/shm /dev/pts /run/bin /tmp/user /tmp/home /tmp/profile
+$bb mount -t tmpfs tmpfs /dev/shm
+$bb mount -t devpts devpts /dev/pts
+$bb --install -s /run/bin
+export PATH=/run/bin:/bin
+for mod in failover net_failover virtio_net; do insmod /$mod.ko; done
+ip link set lo up
+ip addr add 10.0.2.15/24 dev eth0
+ip link set eth0 up
+tr -d '-' </proc/sys/kernel/random/uuid >/run/machine-id
+export HOME=/tmp/home USER=browser LOGNAME=browser LANG=C.UTF-8 XDG_RUNTIME_DIR=/tmp/user
+export DISPLAY=10.0.2.42:0 XAUTHORITY=/tmp/home/.Xauthority GDK_BACKEND=x11
+export XDG_SESSION_TYPE=x11 XDG_DATA_DIRS=/usr/share NO_AT_BRIDGE=1
+cd "$HOME"
+head -c 45 /dev/vdb >.Xauthority
+dd if=/dev/vdb bs=512 skip=1 of=/run/request 2>/dev/null
+{
+    IFS= read -r browser
+    IFS= read -r port
+    IFS= read -r url
+} </run/request
+if grep -qw 'persist=1' /proc/cmdline; then
+    mount -t ext4 -o nodev,nosuid,noexec,noatime /dev/vdc /tmp/profile || { echo PROFILE_MOUNT_FAILED; exit 1; }
+    persistent=1
+fi
+cat >/run/browser-prefs <<'PREFS'
+user_pref("browser.shell.checkDefaultBrowser", false);
+user_pref("browser.startup.homepage_override.mstone", "ignore");
+user_pref("browser.startup.firstrunSkipsHomepage", false);
+user_pref("network.http.speculative-parallel-limit", 0);
+user_pref("ui.prefersReducedMotion", 1);
+user_pref("gfx.webrender.software", true);
+user_pref("browser.newtab.preload", false);
+user_pref("dom.ipc.processPrelaunch.enabled", false);
+PREFS
+chown 1001:1001 /tmp/home /tmp/home/.Xauthority /tmp/user /tmp/profile
+chmod 700 /tmp/user /tmp/home /tmp/profile
+as_user() { /usr/bin/setpriv --reuid=1001 --regid=1001 --clear-groups --no-new-privs "$@"; }
+set --
+if [ "$port" != 0 ]; then
+    as_user /usr/bin/socat "TCP4-LISTEN:$port,bind=127.0.0.1,fork,reuseaddr" "TCP4:10.0.2.43:$port" &
+else
+    set -- --proxy-server=http://10.0.2.43:8443
+    printf '%s\n' 'user_pref("network.proxy.type", 1);' 'user_pref("network.proxy.ssl", "10.0.2.43");' 'user_pref("network.proxy.ssl_port", 8443);' >>/run/browser-prefs
+fi
+as_user /usr/bin/herbstluftwm --autostart /run/bin/true &
+if [ "${persistent:-}" = 1 ]; then export XDG_CACHE_HOME=/tmp/profile/.cache; fi
+case "$browser" in
+    chromium) as_user /usr/lib/chromium/chromium --ozone-platform=x11 --no-first-run --disable-background-networking --disable-gpu --user-data-dir=/tmp/profile/chromium "$@" "$url" ;;
+    firefox)
+        as_user /bin/sh -ec 'rm -f /tmp/profile/user.js; cp /run/browser-prefs /tmp/profile/user.js'
+        as_user /usr/bin/dbus-run-session -- /usr/lib/firefox/firefox --no-remote --profile /tmp/profile "$url"
+        ;;
+    *) exit 1 ;;
+esac
+if [ "${persistent:-}" = 1 ]; then
+    sync
+    umount /tmp/profile
+    echo OMAROID_BROWSER_CLOSED
+fi
