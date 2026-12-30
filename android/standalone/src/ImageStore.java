@@ -159,7 +159,7 @@ final class ImageStore {
         boolean replacing=Files.exists(dest.toPath(),LinkOption.NOFOLLOW_LINKS);
         if (replacing && (remote==null || (!remote.repair && !remote.changed(parts[0])))) {
             if (owned(dest,key) && complete(dest,label)) return dest;
-            throw new IOException("Invalid installed image: "+label);
+            if (remote==null || !remote.requested) throw new IOException("Invalid installed image: "+label);
         }
         File stage = new File(base,".pending-"+label);
         remove(stage.toPath());

@@ -17,7 +17,7 @@ final class RemoteCheck {
         };
         SharedPreferences prefs=RemoteImages.preferences(context);
         try {
-            prefs.edit().clear().putString("url",RemoteImages.LOCAL).apply();
+            prefs.edit().clear().putString("url",RemoteImages.LOCAL).putBoolean("tools",task.equals("incremental")).apply();
             ImageStore.Progress listener=(step,n)->{
                 if (n==0 || n==100) result.putLong(step+n,SystemClock.elapsedRealtimeNanos());
             };
@@ -78,6 +78,7 @@ final class RemoteCheck {
                 Path sentinel=Files.write(home.resolve("keep"),new byte[]{9});
                 String active=RemoteImages.active(prefs);
                 Files.delete(marker);
+                images.source(new RemoteImages(context,listener,()->false));
                 try { images.install("desktop","surface"); throw new AssertionError("Missing receipt accepted"); }
                 catch (java.io.IOException expected) { if (!expected.getMessage().startsWith("Invalid installed image")) throw expected; }
                 prefs.edit().putBoolean("repair",true).putBoolean("update",true).apply();
@@ -104,6 +105,30 @@ final class RemoteCheck {
             result.putLong("installNs",SystemClock.elapsedRealtimeNanos()-started);
             if (!new File(root,"usr/bin/bash").canExecute() || !new File(kit,"Hyprland").canExecute()) throw new AssertionError("Incomplete install");
             if (!root.equals(images.install("arch","arch")) || !kit.equals(images.install("desktop","surface"))) throw new AssertionError("Image lost");
+            if (task.equals("incremental")) {
+                File tools=images.install("tools","tools");
+                remote.activate();
+                Path file=kit.toPath().resolve("start.sh");
+                byte[] original=Files.readAllBytes(file);
+                Files.delete(file);
+                Path home=Files.createDirectory(scratch.resolve("home"));
+                Path sentinel=Files.write(home.resolve("keep"),new byte[]{9});
+                images.source(new RemoteImages(context,listener,()->false));
+                try { images.install("desktop","surface"); throw new AssertionError("Missing file accepted offline"); }
+                catch (java.io.IOException expected) { if (!expected.getMessage().startsWith("Invalid installed image")) throw expected; }
+                prefs.edit().putBoolean("update",true).apply();
+                result.remove("download-surface100");
+                ImageStore.Progress selective=(step,n)->{
+                    if (step.equals("download-arch") || step.equals("download-tools")) throw new AssertionError("Unneeded download");
+                    listener.update(step,n);
+                };
+                images.source(new RemoteImages(context,selective,()->false));
+                if (!root.equals(images.install("arch","arch")) || !tools.equals(images.install("tools","tools"))
+                        || !kit.equals(images.install("desktop","surface")) || !result.containsKey("download-surface100") || !java.util.Arrays.equals(Files.readAllBytes(file),original)
+                        || !java.util.Arrays.equals(Files.readAllBytes(sentinel),new byte[]{9})
+                        || scratch.toFile().listFiles(f->f.getName().startsWith(".damaged-desktop-")).length!=1)
+                    throw new AssertionError("Selective update failed");
+            }
         } finally {
             prefs.edit().clear().apply();
             ImageStore.remove(scratch);

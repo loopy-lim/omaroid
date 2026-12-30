@@ -23,8 +23,7 @@ final class RemoteImages {
     private final BooleanSupplier cancelled;
     private final String origin;
     private final PublicKey key;
-    private final boolean requested;
-    final boolean tools,repair;
+    final boolean requested,tools,repair;
     private Catalog catalog, installed;
     private final List<Path> upstream=new ArrayList<>();
 

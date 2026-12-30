@@ -27,7 +27,7 @@ public final class Check extends Instrumentation {
 
     @Override public void onStart() {
         try {
-            if (!Arrays.asList("probe","game","audio","build","session","ime","activity","web","reconnect","install","upgrade","motion","input","provision","tools","refresh","fresh","reject","shape","visual","repair","rollback","corrupt","fallback","github","restore","keys").contains(task)) throw new IllegalArgumentException(task);
+            if (!Arrays.asList("probe","game","audio","build","session","ime","activity","web","reconnect","install","upgrade","motion","input","provision","tools","refresh","fresh","incremental","reject","shape","visual","repair","rollback","corrupt","fallback","github","restore","keys").contains(task)) throw new IllegalArgumentException(task);
             System.loadLibrary("surface");
             result.putInt("uid",Process.myUid());
             result.putString("package",getTargetContext().getPackageName());
@@ -38,7 +38,7 @@ public final class Check extends Instrumentation {
                 result.putBoolean("newline",value.endsWith("\n"));
             }
             else if (task.equals("motion") || task.equals("input")) Performance.run(getTargetContext(),task,result);
-            else if (task.equals("fresh") || task.equals("reject") || task.equals("repair") || task.equals("rollback") || task.equals("corrupt") || task.equals("restore")) RemoteCheck.run(getTargetContext(),task,result);
+            else if (task.equals("fresh") || task.equals("incremental") || task.equals("reject") || task.equals("repair") || task.equals("rollback") || task.equals("corrupt") || task.equals("restore")) RemoteCheck.run(getTargetContext(),task,result);
             else if (task.equals("provision") || task.equals("tools") || task.equals("refresh") || task.equals("github")) {
                 if (!RemoteImages.LITE.equals(getTargetContext().getPackageName())) throw new AssertionError("Not Lite");
                 RemoteImages.preferences(getTargetContext()).edit().putString("url",task.equals("github") ? RemoteImages.GITHUB : RemoteImages.LOCAL)

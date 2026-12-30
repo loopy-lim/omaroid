@@ -71,29 +71,43 @@ public final class SoloActivity extends SurfaceActivity implements ServiceConnec
         fields.addView(url);
         CheckBox tools=new CheckBox(this);
         tools.setText("개발 도구 포함 · 약 290 MB 추가");
-        tools.setChecked(prefs.getBoolean(repair && prefs.contains("active") ? "activeTools" : "tools",false));
-        tools.setEnabled(!repair || !prefs.contains("active"));
-        fields.addView(tools);
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(repair ? "시스템 파일 복구" : first ? "Arch Linux 설치" : "시스템 업데이트")
-                .setMessage(repair ? "설치 파일을 다시 받아 비교합니다(약 1.5 GB). 변경된 시스템 이미지는 별도로 보관하고 교체합니다. 홈 폴더는 유지됩니다." : first ? "기본 다운로드는 약 1.19 GB입니다. 내부 공간을 6 GB 이상 확보하세요. Wi-Fi 연결을 권장합니다."
-                        : "다음 실행 때 서명을 확인하고 바뀐 구성 요소만 받습니다. 개발 도구를 해제하면 다음 세션에서 연결하지 않습니다.")
-                .setView(fields).setPositiveButton(repair ? "복구" : first ? "설치" : "업데이트 예약",null)
-                .setNegativeButton("취소",(d,n)->d.cancel()).setOnCancelListener(d->{
-                    if (repair) {
-                        SharedPreferences.Editor reset=prefs.edit().remove("repair").remove("update");
-                        if (prefs.contains("active")) reset.putString("url",prefs.getString("activeUrl",""));
-                        reset.apply();
-                    }
-                    if (first) finish();
-                }).show();
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+        boolean installedRepair=repair && prefs.contains("active");
+        tools.setChecked(prefs.getBoolean(installedRepair ? "activeTools" : "tools",false));
+        if (!installedRepair) fields.addView(tools);
+        AlertDialog.Builder builder=new AlertDialog.Builder(this).setView(fields);
+        if (installedRepair) {
+            builder.setTitle("시스템 파일 복구").setPositiveButton("업데이트",null).setNeutralButton("전체 복구",null)
+                    .setMessage("업데이트는 바뀌었거나 필수 파일이 빠진 구성 요소만 받습니다. 문제가 계속되면 전체 복구로 설치한 버전을 다시 받아 비교하세요(약 1.5 GB). 홈 폴더는 유지됩니다.");
+        } else if (repair) {
+            builder.setTitle("시스템 파일 복구").setPositiveButton("복구",null)
+                    .setMessage("설치 파일을 다시 받아 비교합니다(약 1.5 GB). 변경된 시스템 이미지는 별도로 보관하고 교체합니다. 홈 폴더는 유지됩니다.");
+        } else if (first) {
+            builder.setTitle("Arch Linux 설치").setPositiveButton("설치",null)
+                    .setMessage("기본 다운로드는 약 1.19 GB입니다. 내부 공간을 6 GB 이상 확보하세요. Wi-Fi 연결을 권장합니다.");
+        } else {
+            builder.setTitle("시스템 업데이트").setPositiveButton("업데이트 예약",null)
+                    .setMessage("다음 실행 때 서명을 확인하고 바뀌었거나 필수 파일이 빠진 구성 요소만 받습니다. 개발 도구를 해제하면 다음 세션에서 연결하지 않습니다.");
+        }
+        AlertDialog dialog=builder.setNegativeButton("취소",(d,n)->d.cancel()).setOnCancelListener(d->{
+            if (repair) {
+                SharedPreferences.Editor reset=prefs.edit().remove("repair").remove("update");
+                if (prefs.contains("active")) reset.putString("url",prefs.getString("activeUrl",""));
+                reset.apply();
+            }
+            if (first) finish();
+        }).show();
+        View.OnClickListener confirm=v->{
             String endpoint;
             try { endpoint=RemoteImages.endpoint(url.getText().toString()); }
             catch (IllegalArgumentException invalid) { url.setError("HTTPS 배포 주소를 확인하세요."); return; }
-            prefs.edit().putString("url",endpoint).putBoolean("tools",tools.isChecked()).putBoolean("update",true).apply();
+            SharedPreferences.Editor request=prefs.edit().putString("url",endpoint).putBoolean("tools",tools.isChecked()).putBoolean("update",true);
+            if (installedRepair && v==dialog.getButton(AlertDialog.BUTTON_POSITIVE)) request.remove("repair");
+            request.apply();
             dialog.dismiss();
             if (first) startDesktop(); else notice("다음 시작 때 업데이트합니다.");
-        });
+        };
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(confirm);
+        if (installedRepair) dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(confirm);
     }
 
     private void startDesktop() {
