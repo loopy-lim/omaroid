@@ -27,7 +27,7 @@ public final class Check extends Instrumentation {
 
     @Override public void onStart() {
         try {
-            if (!Arrays.asList("probe","game","audio","build","session","ime","activity","web","reconnect","install","upgrade","motion","input","provision","tools","refresh","fresh","incremental","reject","shape","visual","repair","rollback","corrupt","fallback","github","restore","keys").contains(task)) throw new IllegalArgumentException(task);
+            if (!Arrays.asList("probe","game","audio","build","session","ime","activity","web","reconnect","install","upgrade","motion","input","provision","tools","refresh","fresh","incremental","reject","shape","visual","repair","rollback","corrupt","fallback","github","restore","keys","files","clipboard","manage").contains(task)) throw new IllegalArgumentException(task);
             System.loadLibrary("surface");
             result.putInt("uid",Process.myUid());
             result.putString("package",getTargetContext().getPackageName());
@@ -59,8 +59,9 @@ public final class Check extends Instrumentation {
             }
             else if (task.equals("install")) InstallCheck.run(getTargetContext(),result);
             else if (task.equals("keys")) keys(getTargetContext(),result);
+            else if (task.equals("files")) HomeCheck.run(getTargetContext(),result);
             else if (task.equals("upgrade")) LauncherCheck.upgrade(this,result);
-            else if (task.equals("activity")) new LauncherCheck().run(this,result);
+            else if (task.equals("activity") || task.equals("manage")) new LauncherCheck().run(this,result,task.equals("manage"));
             else if (task.equals("web")) LauncherCheck.web(this,result);
             else exercise();
             result.putString("passed",task);
@@ -99,7 +100,7 @@ public final class Check extends Instrumentation {
     }
 
     private void exercise() throws Exception {
-        boolean normal=task.equals("session");
+        boolean normal=task.equals("session") || task.equals("clipboard");
         CountDownLatch ready=new CountDownLatch(1);
         DesktopRuntime runtime = new DesktopRuntime(getTargetContext(),(label,percent)->{
             if (label.equals("ready")) ready.countDown();
@@ -117,6 +118,15 @@ public final class Check extends Instrumentation {
                     if (image==null) { Thread.sleep(5); continue; }
                     frames++;
                     if (normal && ready.getCount()==0 && stage==0) {
+                        if (task.equals("clipboard")) {
+                            for (String value : new String[]{"한글 👋\nnext line\n","second ' $HOME ; $(echo test)","가".repeat(21000)}) {
+                                runtime.clipboard.write(value);
+                                if (!value.equals(runtime.clipboard.read())) throw new AssertionError("Wayland clipboard mismatch");
+                            }
+                            try { runtime.clipboard.write("가".repeat(22000)); throw new AssertionError("Oversized clipboard"); }
+                            catch (java.io.IOException expected) { if (!"Text too long".equals(expected.getMessage())) throw expected; }
+                            result.putString("clipboard","Wayland UTF-8 round trip");
+                        }
                         stage=1;
                         runtime.stop();
                     }

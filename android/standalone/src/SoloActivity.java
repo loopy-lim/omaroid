@@ -8,8 +8,9 @@ import android.widget.*;
 
 public final class SoloActivity extends SurfaceActivity implements ServiceConnection, ImageStore.Progress {
     private DesktopService.Session session;
-    private boolean bound, ending;
+    private boolean bound, ending, openingFiles, copying;
     private int retries;
+    private int clipboardAction=-1;
     private LinearLayout overlay;
     private ProgressBar progress;
     private TextView status;
@@ -128,8 +129,8 @@ public final class SoloActivity extends SurfaceActivity implements ServiceConnec
     @Override String displayTitle() { return "Omaroid"; }
     @Override String closeLabel() { return "데스크톱 종료"; }
     @Override String[] extraActions() {
-        String[] items={"웹 브라우저", "터미널", "텍스트 편집기", "Photon Relay", "현재 창 닫기", "이전 이미지 정리…", "시스템 업데이트…"};
-        return isLite() ? items : java.util.Arrays.copyOf(items,6);
+        String[] items={"웹 브라우저", "터미널", "텍스트 편집기", "Photon Relay", "현재 창 닫기", "클립보드…", "파일 전송·홈 백업…", "이전 이미지 정리…", "시스템 업데이트…"};
+        return isLite() ? items : java.util.Arrays.copyOf(items,items.length-1);
     }
     @Override void extraAction(int index) {
         switch (index) {
@@ -138,8 +139,23 @@ public final class SoloActivity extends SurfaceActivity implements ServiceConnec
             case 2: shortcut(46); break;
             case 3: shortcut(34); break;
             case 4: shortcut(16); break;
-            case 6: configure(false); break;
             case 5:
+                new AlertDialog.Builder(this).setTitle("텍스트 클립보드 · 최대 64 KiB")
+                        .setItems(new String[]{"Android에서 Linux로 복사", "Linux에서 Android로 복사",
+                                "터미널 선택 복사 · Ctrl+Shift+C", "터미널에 붙여넣기 · Ctrl+Shift+V"},(d,n)->{
+                            clipboardAction=n;
+                            overlay.post(this::runClipboardAction);
+                        }).show();
+                break;
+            case 6:
+                if (session==null || ending) return;
+                new AlertDialog.Builder(this).setTitle("파일 관리를 위해 데스크톱을 종료할까요?")
+                        .setMessage("먼저 작업을 저장하세요. 종료 후 파일을 주고받거나 홈을 백업하고 복원할 수 있습니다.")
+                        .setPositiveButton("종료 후 열기",(d,n)->endForFiles())
+                        .setNegativeButton("취소",null).show();
+                break;
+            case 8: configure(false); break;
+            case 7:
                 if (session==null || session.obsolete().isEmpty()) { notice("정리할 이전 이미지가 없습니다."); break; }
                 java.util.Set<String> versions=session.obsolete();
                 new AlertDialog.Builder(this).setTitle("이전 시스템 이미지 "+versions.size()+"개를 지울까요?")
@@ -149,6 +165,68 @@ public final class SoloActivity extends SurfaceActivity implements ServiceConnec
                 break;
         }
     }
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (focused) runClipboardAction();
+    }
+
+    @Override protected void onPause() {
+        clipboardAction=-1;
+        super.onPause();
+    }
+
+    private void runClipboardAction() {
+        if (clipboardAction<0 || !hasWindowFocus() || ending || isFinishing() || isDestroyed()) return;
+        int action=clipboardAction;
+        clipboardAction=-1;
+        if (action<2) copyText(action==0);
+        else terminalClipboard(action==3);
+    }
+
+    private void copyText(boolean toLinux) {
+        if (copying) { notice("클립보드를 복사 중입니다."); return; }
+        WaylandClipboard bridge=session==null ? null : session.clipboard();
+        if (bridge==null || ending) { notice("데스크톱 준비 후 다시 시도하세요."); return; }
+        ClipboardManager manager=getSystemService(ClipboardManager.class);
+        ClipData clip;
+        try { clip=toLinux ? manager.getPrimaryClip() : null; }
+        catch (SecurityException denied) { notice("Android 클립보드에 접근할 수 없습니다."); return; }
+        CharSequence source=clip==null || clip.getItemCount()==0 ? null : clip.getItemAt(0).getText();
+        if (toLinux && (source==null || source.length()==0)) { notice("Android에서 먼저 텍스트를 복사하세요."); return; }
+        copying=true;
+        new Thread(()->{
+            String result;
+            try {
+                if (toLinux) { bridge.write(source.toString()); result=""; }
+                else result=bridge.read();
+            } catch (Exception unavailable) {
+                result=null;
+            }
+            String text=result;
+            runOnUiThread(()->{
+                copying=false;
+                if (ending || isFinishing() || isDestroyed()) return;
+                if (text==null) { notice("복사 실패 · 텍스트와 크기(최대 64 KiB)를 확인하세요."); return; }
+                if (!toLinux) {
+                    if (!hasWindowFocus()) { notice("앱으로 돌아와 다시 복사하세요."); return; }
+                    try { manager.setPrimaryClip(ClipData.newPlainText("Omaroid",text)); }
+                    catch (SecurityException denied) { notice("Android 클립보드에 접근할 수 없습니다."); return; }
+                }
+                notice(toLinux ? "Linux에 복사했습니다. 터미널에서 Ctrl+Shift+V로 붙여넣으세요." : "Android에 복사했습니다.");
+            });
+        },"Clipboard").start();
+    }
+
+    void endForFiles() {
+        openingFiles=true;
+        endSession();
+    }
+
+    private void openFiles() {
+        startActivity(new Intent(this,HomeActivity.class));
+        finish();
+    }
+
     @Override public boolean dispatchKeyEvent(KeyEvent event) {
         if (event.isMetaPressed() && event.getKeyCode()==KeyEvent.KEYCODE_B) {
             if (event.getAction()==KeyEvent.ACTION_DOWN && event.getRepeatCount()==0) extraAction(0);
@@ -175,7 +253,11 @@ public final class SoloActivity extends SurfaceActivity implements ServiceConnec
     @Override public void update(String step, int value) {
         if (isFinishing() || isDestroyed()) return;
         if (step.equals("ready")) { overlay.setVisibility(View.GONE); return; }
-        if (step.equals("done")) { ending=true; finish(); return; }
+        if (step.equals("done")) {
+            ending=true;
+            if (openingFiles) openFiles(); else finish();
+            return;
+        }
         if (step.equals("failed")) {
             ending=true;
             String reason=value==-2 ? "저장 공간을 6 GB 이상 확보해 주세요." : "데스크톱을 시작하지 못했습니다. 오류 코드: "+value;
@@ -184,7 +266,8 @@ public final class SoloActivity extends SurfaceActivity implements ServiceConnec
                 if (value==-1) reason="서버 주소·연결·이미지 서명을 확인하세요. 다시 시작하면 이전 설치본 또는 중단된 다운로드로 돌아갑니다.";
             }
             AlertDialog.Builder error=new AlertDialog.Builder(this).setTitle("Omaroid").setMessage(reason+"\n홈 파일은 지우지 않았습니다. 앱을 다시 열어 재시도하세요.")
-                    .setCancelable(false).setPositiveButton("닫기",(d,n)->finish());
+                    .setCancelable(false).setPositiveButton("닫기",(d,n)->finish())
+                    .setNegativeButton("파일 관리",(d,n)->openFiles());
             if (isLite()) {
                 error.setNeutralButton("다음 실행에 복구…",(d,n)->{
                     RemoteImages.preferences(this).edit().remove("url").putBoolean("repair",true).apply();

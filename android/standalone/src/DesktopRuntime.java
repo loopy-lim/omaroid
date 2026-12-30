@@ -18,6 +18,7 @@ final class DesktopRuntime {
     private volatile boolean stopping;
     private RemoteImages channel;
     private File devkit;
+    volatile WaylandClipboard clipboard;
     String measurement;
     volatile Set<String> obsolete=Collections.emptySet();
 
@@ -126,14 +127,16 @@ final class DesktopRuntime {
         ProcessBuilder cmd=new ProcessBuilder(args).directory(base);
         cmd.environment().clear();
         cmd.environment().put("PROOT_LOADER",lib+"/libloader.so");
-        cmd.environment().put("PROOT_TMP_DIR",ImageStore.directory(work,"trace").getPath());
+        File trace=ImageStore.directory(work,"trace");
+        cmd.environment().put("PROOT_TMP_DIR",trace.getPath());
         cmd.environment().put("PATH","/system/bin");
         cmd.redirectErrorStream(true);
         progress.update("launch",100);
         child=cmd.start();
         if (stopping) stop();
         boolean ready=false;
-        try (Speaker speaker=new Speaker(rt,task.equals("audio"));
+        try (WaylandClipboard bridge=new WaylandClipboard(lib,root,rt,tmp,trace);
+             Speaker speaker=new Speaker(rt,task.equals("audio"));
              BufferedReader log=new BufferedReader(new InputStreamReader(child.getInputStream()))) {
             speaker.start();
             String line;
@@ -141,6 +144,7 @@ final class DesktopRuntime {
                 if (!ready && line.equals("OMAROID_READY") && new File(rt,"ready").isFile()) {
                     if (channel!=null && !stopping) channel.activate();
                     ready=true;
+                    clipboard=bridge;
                     progress.update("ready",100);
                 }
                 if (line.equals("OMAROID_TIMEOUT")) throw new IOException("Desktop startup timeout");
@@ -157,6 +161,7 @@ final class DesktopRuntime {
             }
             return exit;
         } finally {
+            clipboard=null;
             stop();
             if (!child.waitFor(10,java.util.concurrent.TimeUnit.SECONDS)) {
                 child.destroyForcibly();

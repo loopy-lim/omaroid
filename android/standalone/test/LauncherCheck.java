@@ -12,9 +12,12 @@ import java.io.File;
 final class LauncherCheck implements Application.ActivityLifecycleCallbacks {
     private final CountDownLatch opened=new CountDownLatch(1), closed=new CountDownLatch(1);
     private SoloActivity desktop;
+    private final CountDownLatch homeOpened=new CountDownLatch(1);
+    private HomeActivity home;
 
     @Override public void onActivityCreated(Activity a,Bundle b) {
         if (a instanceof SoloActivity) { desktop=(SoloActivity)a; opened.countDown(); }
+        if (a instanceof HomeActivity) { home=(HomeActivity)a; homeOpened.countDown(); }
     }
     @Override public void onActivityDestroyed(Activity a) { if (desktop==a) closed.countDown(); }
     @Override public void onActivityStarted(Activity a) {}
@@ -24,6 +27,10 @@ final class LauncherCheck implements Application.ActivityLifecycleCallbacks {
     @Override public void onActivitySaveInstanceState(Activity a,Bundle b) {}
 
     void run(Instrumentation check, Bundle result) throws Exception {
+        run(check,result,false);
+    }
+
+    void run(Instrumentation check,Bundle result,boolean manage) throws Exception {
         Application app=(Application)check.getTargetContext().getApplicationContext();
         app.registerActivityLifecycleCallbacks(this);
         try {
@@ -46,8 +53,15 @@ final class LauncherCheck implements Application.ActivityLifecycleCallbacks {
             result.putBoolean("persistentTheme",Files.isSymbolicLink(new File(base,"home/.local/state/omarchy/current/background").toPath()));
             result.putString("launcher",state[0]);
             result.putBoolean("windowFocus",desktop.hasWindowFocus());
+            if (manage) {
+                check.runOnMainSync(desktop::endForFiles);
+                if (!homeOpened.await(20,TimeUnit.SECONDS)) throw new AssertionError("File manager not opened");
+                check.waitForIdleSync();
+                result.putBoolean("filesOpened",true);
+            }
         } finally {
-            if (desktop!=null) check.runOnMainSync(()->{
+            if (home!=null) check.runOnMainSync(home::finish);
+            if (desktop!=null && closed.getCount()!=0) check.runOnMainSync(()->{
                 if (desktop.sessionStage().equals("failed")) desktop.finish();
                 else desktop.endSession();
             });

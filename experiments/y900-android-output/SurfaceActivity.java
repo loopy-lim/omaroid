@@ -172,6 +172,18 @@ public abstract class SurfaceActivity extends Activity implements SurfaceHolder.
         },150);
     }
 
+    final void terminalClipboard(boolean paste) {
+        view.postDelayed(()->{
+            if (isFinishing() || isDestroyed() || !hasWindowFocus() || host==null) return;
+            clearLatch();
+            press(Controls.CTRL,true);
+            press(Controls.SHIFT,true);
+            key(Controls.scan(paste ? 'v' : 'c'));
+            press(Controls.SHIFT,false);
+            press(Controls.CTRL,false);
+        },150);
+    }
+
     String[] extraActions() { return new String[0]; }
     void extraAction(int index) {}
 

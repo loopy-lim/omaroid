@@ -70,7 +70,7 @@ for name,source in zip(('main','check'),sys.argv[1:3]):
     text=Path(source).read_text().replace('org.omaroid.desktop','org.omaroid.desktop.lite')
     text=text.replace('android:label="Omaroid"','android:label="Omaroid Lite" android:networkSecurityConfig="@xml/network"')
     if sys.argv[4]=='--github':
-        text=text.replace('android:versionCode="1" android:versionName="0.1-local"','android:versionCode="5" android:versionName="0.1.3"')
+        text=text.replace('android:versionCode="1" android:versionName="0.1-local"','android:versionCode="6" android:versionName="0.1.4"')
     (Path(sys.argv[3])/(name+'.xml')).write_text(text)
 PY
     manifest=$work/main.xml
@@ -82,7 +82,7 @@ if [[ ${1:-} == --github ]]; then
     (cd "$work" && zip -q base.apk NOTICE.txt)
     if [[ ${CLIENT_ONLY:-0} != 1 ]]; then
         python3 -B "$here/recipes.py" "$out" arch tools surface
-        python3 -B "$here/release.py" "$out" "${RELEASE:?set RELEASE to the new sequence}" "$out/channel.pem" "$out/releases/$RELEASE" --tag v0.1.3
+        python3 -B "$here/release.py" "$out" "${RELEASE:?set RELEASE to the new sequence}" "$out/channel.pem" "$out/releases/$RELEASE" --tag v0.1.4
     fi
 else
     python3 -B "$here/pack.py" --out "$out" surface

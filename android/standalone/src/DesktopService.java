@@ -12,6 +12,7 @@ public final class DesktopService extends Service {
         }
         void detach(ImageStore.Progress client) { if (observer==client) observer=null; }
         String stage() { return stage; }
+        WaylandClipboard clipboard() { return runtime==null ? null : runtime.clipboard; }
         java.util.Set<String> obsolete() { return runtime==null ? java.util.Collections.emptySet() : runtime.obsolete; }
         void end() { if (runtime!=null) runtime.stop(); }
     }
