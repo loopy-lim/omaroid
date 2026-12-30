@@ -28,7 +28,7 @@ public final class Check extends Instrumentation {
 
     @Override public void onStart() {
         try {
-            if (!Arrays.asList("probe","game","audio","build","workloads","apps","session","ime","activity","web","reconnect","install","upgrade","motion","input","provision","tools","refresh","fresh","incremental","reject","shape","visual","repair","rollback","corrupt","fallback","github","restore","keys","files","clipboard","manage","enable","disable","editor","browser","browser-ui","linux-firefox","linux-chromium","profile-firefox","profile-chromium","offline","media","decode","project","extras","productivity","inkscape","dual","soak","battery").contains(task)) throw new IllegalArgumentException(task);
+            if (!Arrays.asList("probe","game","audio","build","workloads","apps","session","ime","activity","web","reconnect","install","upgrade","motion","input","provision","tools","refresh","fresh","incremental","reject","shape","visual","repair","rollback","corrupt","fallback","github","restore","keys","files","clipboard","manage","enable","disable","editor","browser","browser-ui","linux-firefox","linux-chromium","reuse-firefox","reuse-chromium","profile-firefox","profile-chromium","offline","media","decode","project","extras","productivity","inkscape","dual","soak","battery").contains(task)) throw new IllegalArgumentException(task);
             System.loadLibrary("surface");
             result.putInt("uid",Process.myUid());
             result.putString("package",getTargetContext().getPackageName());
@@ -133,7 +133,8 @@ public final class Check extends Instrumentation {
 
     private void exercise() throws Exception {
         boolean normal=task.equals("session") || task.equals("clipboard");
-        boolean linuxBrowser=task.equals("linux-firefox") || task.equals("linux-chromium");
+        boolean reuse=task.startsWith("reuse-");
+        boolean linuxBrowser=reuse || task.equals("linux-firefox") || task.equals("linux-chromium");
         boolean profile=task.startsWith("profile-");
         boolean battery=task.equals("battery");
         SoakCheck soak=task.equals("soak") || battery ? new SoakCheck(getTargetContext(),result,minutes,battery) : null;
@@ -239,16 +240,16 @@ public final class Check extends Instrumentation {
                         confirmQuit=firefox;
                         stage++;
                     }
-                    if (linuxBrowser && stage==0 && Probe.near(color,0x00aa77)) {
+                    if (linuxBrowser && (stage==0 || reuse && stage==2) && Probe.near(color,0x00aa77)) {
                         host.send(1,36044,39321);
                         Thread.sleep(250);
                         host.send(2,272,1);
                         host.send(2,272,0);
                         Thread.sleep(1600);
                         press(host,Controls.scan('k'));
-                        stage=1;
+                        stage++;
                     }
-                    if (linuxBrowser && stage==1 && Probe.near(color,0xed7733)) stage=2;
+                    if (linuxBrowser && (stage==1 || stage==3) && Probe.near(color,0xed7733)) stage++;
                     if (task.equals("visual") && stage==0 && Probe.near(color,0x00aa77)) {
                         Image.Plane plane=image.getPlanes()[0];
                         android.graphics.Bitmap bmp=android.graphics.Bitmap.createBitmap(plane.getRowStride()/4,image.getHeight(),android.graphics.Bitmap.Config.ARGB_8888);
@@ -287,7 +288,7 @@ public final class Check extends Instrumentation {
             int code=run.get(2,TimeUnit.SECONDS);
             if (soak!=null) soak.verify();
             result.putInt("exit",code);
-            if (code!=0 || frames<1 || (dual || linuxBrowser || profile || task.equals("project") || task.equals("probe") || task.equals("reconnect")) && stage!=2 || (normal || task.equals("ime") || task.equals("apps") || task.equals("editor") || task.equals("inkscape")) && stage!=1) throw new AssertionError("guest or pixel check");
+            if (code!=0 || frames<1 || (dual || linuxBrowser || profile || task.equals("project") || task.equals("probe") || task.equals("reconnect")) && stage!=(reuse ? 4 : 2) || (normal || task.equals("ime") || task.equals("apps") || task.equals("editor") || task.equals("inkscape")) && stage!=1) throw new AssertionError("guest or pixel check");
         } finally {
             runtime.stop();
             host.close();

@@ -1,4 +1,5 @@
 import ctypes.util
+import fcntl
 import hashlib
 import io
 import os
@@ -9,6 +10,7 @@ import runpy
 import shutil
 import tarfile
 import tempfile
+import threading
 import unittest
 from unittest.mock import patch
 
@@ -73,6 +75,10 @@ for name in ('resources/remove-color.png', 'resources/foreign.png', 'user.png'):
             launcher = GUEST.resolve()/'x11.sh'
             execute.assert_called_once_with(launcher, [str(launcher), '/usr/bin/python3', '-IB',
                                                      GUEST.resolve()/'browser-vm.py', root, browser, 'https://example.org/'])
+            with patch.dict(os.environ), patch('os.execv') as execute:
+                self.extra['run']('browsers', browser, ['--reuse', '--persist', 'https://example.org/'])
+            execute.assert_called_once_with('/usr/bin/python3', ['python3', '-IB', GUEST.resolve()/'browser-vm.py',
+                                                               '--session', root, browser, '--persist', 'https://example.org/'])
 
     @unittest.skipUnless(sys.platform.startswith('linux') and shutil.which('bash'), 'requires Linux and Bash')
     def test_x11_termination_reaps_server_and_client(self):
@@ -164,6 +170,89 @@ for name in ('resources/remove-color.png', 'resources/foreign.png', 'user.png'):
                     main(root, 'chromium', *args)
             self.assertEqual(execute.call_count, 3)
 
+    def test_reuse_only_with_matching_running_vm(self):
+        main = runpy.run_path(str(GUEST/'browser-vm.py'))['main']
+        root = self.root/'browsers-01'
+        url = 'http://127.0.0.1:5173/a'
+        work = self.root/'x11.abcd1234'
+        work.mkdir()
+        owner = self.root/'browsers-01-firefox-5173-0'
+        with patch.dict(os.environ, XDG_RUNTIME_DIR=str(self.root)), patch('os.execv') as start, \
+                patch.dict(main.__globals__, request=unittest.mock.Mock()):
+            send = main.__globals__['request']
+            with owner.open('w') as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                with self.assertRaises(SystemExit):
+                    main(root, 'firefox', url, reuse=True)
+                lock.write(work.name)
+                lock.flush()
+                main(root, 'firefox', url, reuse=True)
+                send.assert_called_once_with(work, url)
+                with (work/'send.lock').open('a') as pending:
+                    fcntl.flock(pending, fcntl.LOCK_EX)
+                    with self.assertRaisesRegex(SystemExit, '다른 탭'):
+                        main(root, 'firefox', url, reuse=True)
+                start.assert_not_called()
+                for folder, browser, args in [(root, 'chromium', [url]), (root, 'firefox', ['--persist', url]),
+                                              (root, 'firefox', ['https://example.org']), (root, 'firefox', [url.replace('5173','5174')]),
+                                              (self.root/'browsers-02', 'firefox', [url])]:
+                    main(folder, browser, *args, reuse=True)
+                self.assertEqual(start.call_count, 5)
+                for invalid in ['--no-sandbox', 'http://localhost:18972/', url+'\nhttps://example.org']:
+                    with self.assertRaises(SystemExit):
+                        main(root, 'firefox', invalid, reuse=True)
+                send.assert_called_once()
+            main(root, 'firefox', url, reuse=True)
+            self.assertEqual(start.call_count, 6)
+            self.assertEqual(owner.read_text(), '')
+
+    def test_reuse_never_retargets_a_replaced_session(self):
+        vm = runpy.run_path(str(GUEST/'browser-vm.py'))
+        root = self.root/'browsers-01'
+        old = self.root/'x11.abcdefgh'
+        old.mkdir()
+        owner = self.root/'browsers-01-chromium-0-0'
+        owner.write_text(old.name)
+        flock = fcntl.flock
+        def restart(fd, mode):
+            if Path(fd.name).name == 'send.lock':
+                owner.write_text('x11.ijklmnop')
+            return flock(fd, mode)
+        with owner.open() as lock, patch('fcntl.flock', side_effect=restart), \
+                patch.dict(os.environ, XDG_RUNTIME_DIR=str(self.root)), \
+                patch.dict(vm['main'].__globals__, request=unittest.mock.Mock()) as namespace:
+            flock(lock, fcntl.LOCK_EX)
+            vm['main'](root, 'chromium', 'HTTPS://example.org/', reuse=True)
+            namespace['request'].assert_called_once_with(old, 'https://example.org/')
+            self.assertEqual(owner.read_text(), 'x11.ijklmnop')
+
+    def test_reuse_requires_matching_acknowledgement(self):
+        request = runpy.run_path(str(GUEST/'browser-vm.py'))['request']
+        url = 'https://example.org/path?q=%20&lang=한글'
+        for name in ('url.in', 'url.out'):
+            os.mkfifo(self.root/name)
+        with self.assertRaises(OSError):
+            request(self.root, url)
+        with (self.root/'url.in').open('r+b', buffering=0) as incoming, (self.root/'url.out').open('r+b', buffering=0) as outgoing:
+            received = []
+            def answer(result):
+                token, address = incoming.readline().split(b' ', 1)
+                received.append(address)
+                outgoing.write(b'stale OK\n'+token+b' '+result+b'\n')
+            for result in (b'OK', b'ERROR', b'BUSY'):
+                responder = threading.Thread(target=answer, args=(result,), daemon=True)
+                responder.start()
+                if result == b'OK':
+                    request(self.root, url)
+                else:
+                    with self.assertRaises(OSError):
+                        request(self.root, url)
+                responder.join(1)
+                self.assertFalse(responder.is_alive())
+            self.assertEqual(received, [(url+'\n').encode()]*3)
+            with self.assertRaises(ValueError):
+                request(self.root, url+'x'*4096)
+
     def test_browser_profile_lifetime(self):
         vm = runpy.run_path(str(GUEST/'browser-vm.py'))
         profile = vm['profile']
@@ -213,6 +302,19 @@ for name in ('resources/remove-color.png', 'resources/foreign.png', 'user.png'):
             self.assertEqual('TCP4:127.0.0.1:5173' in net, mode == 'local')
             self.assertEqual('browser-connect.py' in net, mode == 'remote')
             self.assertEqual(net.count('guestfwd='), 2)
+            self.assertNotIn('-chardev', args)
+            work = runtime/'x11.12345678'
+            work.mkdir()
+            with patch.dict(os.environ, DISPLAY=':17', XAUTHORITY=str(work/'authority')), \
+                    patch('subprocess.check_output', return_value=':17 MIT-MAGIC-COOKIE-1 '+('ab'*16)), \
+                    patch('os.chdir'), patch('os.execv') as execute:
+                launch(self.root, 'firefox', url, owner=runtime/'owner')
+            reused = execute.call_args.args[1]
+            self.assertEqual(reused[reused.index('-netdev')+1], net)
+            self.assertEqual(reused.count('-drive'), 2)
+            self.assertIn('reuse=1', reused[reused.index('-append')+1])
+            self.assertEqual((runtime/'owner').read_text(), work.name)
+            self.assertTrue(all((work/name).is_fifo() for name in ('url.in', 'url.out')))
 
     @unittest.skipUnless(sys.platform.startswith('linux'), 'requires Linux process groups')
     def test_profile_check_reaps_unresponsive_launcher(self):
@@ -245,6 +347,8 @@ signal.pause()
 import sys, http.client, urllib.parse
 url = urllib.parse.urlsplit(sys.argv[1])
 conn = http.client.HTTPConnection(url.hostname, url.port)
+conn.request('GET', url.path)
+assert conn.getresponse().read()
 conn.request('GET', url.path+'/chromium42')
 assert conn.getresponse().status == 204
 sys.exit(42)

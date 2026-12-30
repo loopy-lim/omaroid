@@ -7,7 +7,7 @@ cd rootfs
 mkdir -p usr/{bin,lib/locale,share/fonts} etc/ssl/certs dev sys proc tmp run var home
 ln -s usr/bin bin
 ln -s usr/lib lib
-cp "$stage/usr/bin/"{busybox,firefox,herbstluftwm} usr/bin/
+cp "$stage/usr/bin/"{busybox,firefox,herbstluftwm,herbstclient} usr/bin/
 ln -s busybox usr/bin/sh
 cp /usr/bin/{setpriv,socat,dbus-daemon,dbus-run-session} usr/bin/
 cp -a /usr/lib/*.so* /usr/lib/{pulseaudio,gtk-3.0,pkcs11} usr/lib/

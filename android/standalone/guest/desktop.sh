@@ -90,9 +90,9 @@ elif [[ $OMAROID_CHECK == soak ]]; then
 elif [[ $OMAROID_CHECK == profile-firefox || $OMAROID_CHECK == profile-chromium ]]; then
     hyprctl dispatch "hl.dsp.focus({ workspace = '3' })"
     python3 -IB /run/ao/check-profile.py "${OMAROID_CHECK#profile-}"
-elif [[ $OMAROID_CHECK == linux-firefox || $OMAROID_CHECK == linux-chromium ]]; then
+elif [[ $OMAROID_CHECK == linux-firefox || $OMAROID_CHECK == linux-chromium || $OMAROID_CHECK == reuse-firefox || $OMAROID_CHECK == reuse-chromium ]]; then
     hyprctl dispatch "hl.dsp.focus({ workspace = '3' })"
-    python3 -IB /run/ao/check-browser.py "${OMAROID_CHECK#linux-}"
+    python3 -IB /run/ao/check-browser.py "${OMAROID_CHECK#*-}" "${OMAROID_CHECK%%-*}"
 elif [[ $OMAROID_CHECK == inkscape ]]; then
     svg=$HOME/ink-test.svg
     printf '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="150"><rect id="box" x="20" y="20" width="200" height="100" fill="teal"/></svg>' > "$svg"

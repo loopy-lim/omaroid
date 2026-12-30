@@ -1,6 +1,31 @@
 #!/bin/busybox sh
 set -eu
 bb=/bin/busybox
+if [ "${1:-}" = session ]; then
+    shift
+    url=$1
+    shift
+    listen() {
+        exec 4<>/dev/vport0p1
+        while IFS=' ' read -r token next <&4; do
+            case "$next" in
+                https://*|http://localhost:*|http://127.0.0.1:*|about:blank) ;;
+                *) echo "$token ERROR" >&4; continue ;;
+            esac
+            if [ -z "$(/usr/bin/herbstclient list_clients 4>&-)" ]; then
+                echo "$token BUSY" >&4
+            elif "$@" "$next" 4>&-; then
+                echo "$token OK" >&4
+            else
+                echo "$token ERROR" >&4
+            fi
+        done
+    }
+    listen "$@" & listener=$!
+    trap 'kill "$listener" 2>/dev/null || :; wait "$listener" || :' EXIT
+    "$@" "$url"
+    exit
+fi
 trap '/bin/busybox sync; /bin/busybox poweroff -f' EXIT
 [ -c /dev/null ] || $bb mount -t devtmpfs dev /dev
 $bb mount -t proc proc /proc
@@ -38,6 +63,8 @@ user_pref("browser.startup.homepage_override.mstone", "ignore");
 user_pref("browser.startup.firstrunSkipsHomepage", false);
 user_pref("network.http.speculative-parallel-limit", 0);
 user_pref("ui.prefersReducedMotion", 1);
+user_pref("general.smoothScroll", false);
+user_pref("toolkit.cosmeticAnimations.enabled", false);
 user_pref("gfx.webrender.software", true);
 user_pref("browser.newtab.preload", false);
 user_pref("dom.ipc.processPrelaunch.enabled", false);
@@ -55,13 +82,22 @@ fi
 as_user /usr/bin/herbstluftwm --autostart /run/bin/true &
 if [ "${persistent:-}" = 1 ]; then export XDG_CACHE_HOME=/tmp/profile/.cache; fi
 case "$browser" in
-    chromium) as_user /usr/lib/chromium/chromium --ozone-platform=x11 --no-first-run --disable-background-networking --disable-gpu --user-data-dir=/tmp/profile/chromium "$@" "$url" ;;
+    chromium) set -- /usr/lib/chromium/chromium --ozone-platform=x11 --no-first-run --disable-background-networking --disable-gpu --force-prefers-reduced-motion --disable-smooth-scrolling --user-data-dir=/tmp/profile/chromium "$@" ;;
     firefox)
         as_user /bin/sh -ec 'rm -f /tmp/profile/user.js; cp /run/browser-prefs /tmp/profile/user.js'
-        as_user /usr/bin/dbus-run-session -- /usr/lib/firefox/firefox --no-remote --profile /tmp/profile "$url"
+        set -- /usr/lib/firefox/firefox --profile /tmp/profile
         ;;
     *) exit 1 ;;
 esac
+if grep -qw 'reuse=1' /proc/cmdline; then
+    test -c /dev/vport0p1
+    chown 1001:1001 /dev/vport0p1
+    as_user /usr/bin/dbus-run-session -- /bin/sh /init session "$url" "$@"
+elif [ "$browser" = firefox ]; then
+    as_user /usr/bin/dbus-run-session -- "$@" --no-remote "$url"
+else
+    as_user "$@" "$url"
+fi
 if [ "${persistent:-}" = 1 ]; then
     sync
     umount /tmp/profile

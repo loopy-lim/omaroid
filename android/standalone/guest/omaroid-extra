@@ -164,6 +164,8 @@ def run(profile, command, args):
         exe = GUEST/'x11.sh'
         prepend('PATH', prefix/'bin')
         if profile == 'browsers':
+            if args[:1] == ['--reuse']:
+                return os.execv('/usr/bin/python3', ['python3', '-IB', GUEST/'browser-vm.py', '--session', prefix.parent, command, *args[1:]])
             args = ['/usr/bin/python3', '-IB', GUEST/'browser-vm.py', prefix.parent, command, *args]
     os.execv(exe, [str(exe), *args])
 
