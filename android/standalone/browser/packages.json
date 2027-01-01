@@ -1,0 +1,32 @@
+[
+  {
+    "name": "firefox",
+    "repo": "extra",
+    "filename": "firefox-162.0.2-1-aarch64.pkg.tar.xz",
+    "sha256": "2d04749580c266c08efb42115e98394bc23f4af70a17f6c9a8376bfeb94718b6",
+    "size_bytes": 74408588,
+    "signature": [
+      "iQIzBAABCgAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmspuwAACgkQdxk/FSvb5qbYow//RD98VYY6/SFLStzsTC/THAjMWMKivT/G20qhOJG5L30YQk+ZLXOyOQ0CpKtuVJbmtFT1/tZOcsygcrhjAoiaQ2akqaCVtfs3WRRc677xquvCA/+MNseb0FBh9l+LP0xtI5gvO56nSLW5fF1tp/yvlOvDehDKfJN/VUErAe3B3lPxiokuKYyzBxK+rgp9CGHMDKbcrvGYQ/d5V39ctyV+HOnXNR5AFUmI5jmiwi2dF8SObhdA954Jvq9bbGh5GrCXx6wsX6zDyhgxqqLSIKa2YEU1Ns4eE7Y0NAP0w5ADgCQq+cWSGjhK1OUpOnAJzG057pFpnE9hq64oTZ6IxyKApcTlXVrlNJ9yIixmWvNd3rtllpliHltQQYWHf8Llt4u1nV5SMH5wx2h2tR5qeim1JP/OrjhSkilEF7lH9R+Nz8+X3+S2yBN09YNSIQHEZaIUxe57u/OactS/u5zrivBH7vLutLv95HP10bBkagUpvhO1qz89cWMpQjD+1uR70DIKpC03nKCGvbq7EzEOOYMQoX9Mkgxu5H73Z9SO0qMpwVjb4HU0b/AcluTE4x5q8xfNWX9qadx9aNrfBL1l8nWpLRFNLCrfDe17Wvd1dtUaJ0WKM9mCqK00RHJHLQhQ2MkCUlxN2EgK/rZJ5toYW1HKcIXXt/kEG12643hg+QssSE0="
+    ]
+  },
+  {
+    "name": "nss",
+    "repo": "core",
+    "filename": "nss-3.135-1-aarch64.pkg.tar.xz",
+    "sha256": "9fd11676c234ae8ce1af4b54aa1dad6f312f37ff1635c68968d1b064bc0309aa",
+    "size_bytes": 1545560,
+    "signature": [
+      "iQIzBAABCgAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmsUIzcACgkQdxk/FSvb5qZt7A/+IhX2SI7jKPyFsRooPaJEOThLlma2m7EDcuCKnsyihg1ZU+ndbmUlJDINmrGrVay5zmOfIlBt0nc0lfKUAZykfJCAqcFQi3uwLxvoDINywdJDCfgBIDzBd/5qihp0Il/kOj+S6K4AcUVrsN2t2zWCctQu8VazH2knDLWbS/WQxEvtHTnCihTAHuoi+PH/ANjn9jV2/iZS4tdOjWX9qD6FUhOSmOy3ie1q+JvhuDl3DpO5QdPilQ4871f1DgPxNz9YmDK2ldadvpf2n+aTkCCOI426YM74GVjUqNzDUsNASLe4Bier4CRb5i6RK62v1/I4KUpix6kd7TnfbhoXgTACXH8e+dF4ZR3EMvck5KTAJFecYDQnLjTZUrF7/nQ+cny018BFjKYdJw+GYqCcJ7MWQVMZk9hWVPlKqg6A+/88oMFd06UPckXWkcIHIZO0OdusZcoJAV9soLWqBdDt98QqlHe7NKfW4NV4ENevfzjAhwSZg8irGy1PQdCtht0DlxknYuOiJyiJzAbVE75fpPPaODnOifO1uzRG47Nz0ryHTJve8fyOzeiElwwswsRi9WrmFMbk4uCx2sEC/fBFoEr6PU74hZWmjNa0NSEaKqG07k+AK3kW9zIhEz0ucUuagjLCbw1JW5sh6ClyQc+KXV42hVyfJzcXPnEABwbjbwNkZXs="
+    ]
+  },
+  {
+    "name": "nspr",
+    "repo": "core",
+    "filename": "nspr-4.41-1-aarch64.pkg.tar.xz",
+    "sha256": "34fca580a43d4c89b7e5c800428aa3d798234a089e118c357931ddd18aa9b9f5",
+    "size_bytes": 188072,
+    "signature": [
+      "iQIzBAABCgAdFiEEaLNTfzmjE7PldNBndxk/FSvb5qYFAmr/BfIACgkQdxk/FSvb5qYfFA//SVdwLk64vUlp1ct2bWMSUow4LDfwoZ4Y8KQ5DzHBwb1lZ722Ic8FE3n1BFL3Y1iNhP3nDQgC8Af109oRL9e5yIQpoTDPdUpeIwxB132g1701bX2urwIvZ5MEj/LJBTWZKHZXmaxhL0NRgMkHgBv7Ek/j1YD1wSZubn+geDlreFAFkTfWXPpkmqzYCk5QDffnPHuWZz+A+lxmVGfKvBG44uCeY/GZkuZtgUrrSiSE++TyunwWDwhP17U7dBsYf3gq+nF3+ws5uO7GAy0GP1gOlb3/qtiCffSoA5tgVPJE9jSSOUxKWJD6XPES9d/b1y7xhD1LhYwFD1/JGCIAmr9o/qM9k8ZNM4uSm2d+x8DCPIGb85pNeMRtBL7sNdyranQBGbEsX2NAA0GhBt8hNraSMensjtaLRVKwx3djGKKshU26RzIVGIX0ovzzNjbyKY51+eXmSmaSVU3Grml6+svhcJTja7gVOM6pcvaTG7W8H2f1o317wSuFj/CCTDHCdElhptac7UiGIPWEHj0x5oPelsHHcoB+Q85orFgX1K3GT0G4c+F5wgBU5eSXK4uFeta8Yezv6D0M1zuyjKTddTrRyh/cCYPfr3XFZTzzhVixZwYqIq2w2VghgsCHht/9CfoTr9Odb0lkKnn4zaILbt1QwmOPewzq8yj5RDYhFnBJfX8="
+    ]
+  }
+]

@@ -229,12 +229,13 @@ class VSCodeTests(unittest.TestCase):
         wrapper = self.folder / 'launch'; text = (TERMUX / 'omaroid-vscode').read_text()
         text = text.replace('/opt/omaroid-vscode/1.141.0/bin/code', str(code)); wrapper.write_text(text); wrapper.chmod(0o700)
         args = ['file with spaces', ';touch public-marker', '']
-        result = subprocess.run([str(wrapper), *args], text=True, capture_output=True)
+        result = subprocess.run([str(wrapper), *args], text=True, capture_output=True,
+                                env=dict(os.environ, TMPDIR='/run/omaroid-tmp'))
         self.assertEqual(result.returncode, 17, result.stderr)
         got = json.loads(result.stdout); self.assertEqual(got['args'][-3:], args)
         self.assertIn('--no-sandbox', got['args']); self.assertIn('--ozone-platform=wayland', got['args'])
         self.assertEqual(got['pulse'], 'unix:/run/user/1000/pulse/native')
-        self.assertEqual(got['tmp'], '/run/user/1000')
+        self.assertEqual(got['tmp'], '/run/omaroid-tmp')
 
 
 if __name__ == '__main__': unittest.main()

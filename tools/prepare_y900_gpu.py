@@ -44,7 +44,7 @@ def apply_patch(source, patch):
                    cwd=source, check=True, timeout=30)
 
 
-def prepare(cache, output, fetch=False, damage=False):
+def prepare(cache, output, fetch=False, damage=False, idle=False):
     if output.exists() or output.is_symlink():
         raise ValueError('Refusing to replace GPU sources')
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -57,11 +57,15 @@ def prepare(cache, output, fetch=False, damage=False):
             patch = artifact(cache / name, url, length, patch_sha, fetch)
             apply_patch(stage / project, patch)
         patches = {}
-        if damage:
-            for project, name, digest in (
+        if damage or idle:
+            changes = [
                 ('aquamarine', 'presentation.patch', '9aa822c549ebe612ea1c514a762c31a1c717fcb4485c2837f450d93df0f868be'),
                 ('Hyprland', 'render-failure.patch', '4e4cdea0a6e669b766509f2013f292cb6ae0e3a44dff4b272a48875b3d7207de'),
-            ):
+                ('Hyprland', 'rendered-buffer.patch', '8bc86ff7aeaec34db346afeb0b6a1dfb3417ce03d1aede77a3da790ab6d98d48'),
+            ]
+            if idle:
+                changes.append(('aquamarine', 'idle-callback.patch', '5641c756340a02284da95957bce16d8523567a774b688ac3c6ea5f71f9bcba75'))
+            for project, name, digest in changes:
                 patch = ROOT / 'native/omarchy/y900' / name
                 verify_file(patch, digest)
                 apply_patch(stage / project, patch)
@@ -89,5 +93,6 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--fetch', action='store_true')
     parser.add_argument('--damage', action='store_true', help='Apply experimental GPU buffer age and partial damage')
+    parser.add_argument('--idle', action='store_true', help='Include --damage and omit unchanged GPU buffer attachments')
     args = parser.parse_args()
-    prepare(args.cache, args.output, args.fetch, args.damage)
+    prepare(args.cache, args.output, args.fetch, args.damage, args.idle)

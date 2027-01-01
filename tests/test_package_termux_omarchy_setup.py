@@ -179,7 +179,7 @@ class PackagingTests(unittest.TestCase):
         self.assertFalse(result['fullDesktopConfigured'])
         self.assertFalse(result['freshDeviceInstallVerified'])
         manifest=json.loads((self.output/'manifest.json').read_bytes())
-        self.assertEqual(manifest['componentCounts'],{'sourceFiles':23,'runtimeFiles':11,'privateProotFiles':3,
+        self.assertEqual(manifest['componentCounts'],{'sourceFiles':24,'runtimeFiles':12,'privateProotFiles':3,
             'westonFiles':87,'guestFiles':11,'workflowFiles':15,'developerPackages':29,'inputPackages':7,'inputConfigFiles':5})
         self.assertNotIn('omarchy_runtime_update.py',manifest['files'])
         self.assertEqual(set(p.name for p in (self.output/'proot-guard').iterdir()),{'proot','loader','libandroid-shmem.so'})

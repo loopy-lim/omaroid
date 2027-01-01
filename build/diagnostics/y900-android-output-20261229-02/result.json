@@ -1,0 +1,2340 @@
+{
+  "device": "Lenovo TB522FU Y900, Adreno 830, 8 cores, secure keyguard, AC",
+  "build": "Surface Lab 02, isolated Arch/Omarchy; no APK installation or change of product profile",
+  "files": {
+    "Omaroid-Surface-Lab-arm64.tar.gz": "6222de2d6066465ecd8fedc1713177d095b900374816a1cee0e2ce767ec0e9ab",
+    "Omaroid-Surface-debug.apk": "1a5fcb4e21e66acf26630953e2b710c4e37a1d73407e83448c207b5e53a4e21c"
+  },
+  "packed": {
+    "Hyprland": "220f5134a698f32fb0508227c145cdb5e09cd44fae0c4c47ba3e3925c4dccd5d",
+    "browser02.py": "d0a4b74348e1acbe6ac8079b16818aa73e4480e7a6829d5089c9a4cfafa7af61",
+    "bus.conf": "ce6267dd19d9e39e4fd1b2733b042c6357b840d988f90ae711d701cfb6ae3ab8",
+    "check-browser.sh": "e37ba4d69f5fb6021f87d46d74bda06f6d8251fb0f8d7673846d5549104b5a1e",
+    "check-display.sh": "5e149de6732a7be6fea5c362477a896f2610c27c5ef9e9af6f91d07c3ab0f3d7",
+    "desktop.lua": "f600ae83637a712a6182b35472730258cd5b08e58c05154d3d47bdf74fb37339",
+    "guest": "64395804e64719a439f3b5a88a9e943e5b4e43a3aafe97df3b4102ef9bff0755",
+    "launch.py": "35e10b3ae10b93bbf02459806044fd531d4dd93163a41fad9f8c17a0b2d10abd",
+    "libaquamarine-y900-surf-01.so.13": "5ef3f0ebbf6719f7c3eb7a58479e2012c66969e2451f32936c5c637435c58eb0",
+    "libsurface.so": "ad5257ac672a7614f89df40aa9f7d1df88041fa0f0af1e2de0780e1d2502b3b5",
+    "libvideo02.so": "07f32c0b5470b85fcbb09ef6eeddeb7276567e1bc4218f12952eec43be9f5a75",
+    "motion.py": "86c293b0a6d7894d3b81d4c32c1014b17ed3c003ea4eaf7cc46e0c787bdddfff",
+    "probe.jar": "392c411d30b4ff90f2083ec90bb33408dcfc1b34de7ab0dbe82e768415ded459",
+    "video02.jar": "21d0a7a37c461165c99600ae16ba657f0b76fcae41214c9c4f7210c3cdb9fb87",
+    "video02.mp4": "61dd0f75d073264759652dc7a8aa5d3fb86683e9e5fa43f67d35b11c957f0431"
+  },
+  "logSha256": {
+    "exitcheck.log": "a252a224a5b6ed9025c05d78a512119cca3cd5e00240b65110610bb5044e0b26",
+    "last-regression.log": "a589ae336261558a71ba9cfa47823c89ad4626de1c5f0d77fdd25f9943b039d2",
+    "incomplete/kit2.log": "afbe87772629db20c4f1de0044885c8808f717c46dd0dcf4cce66a16f7b6babf",
+    "incomplete/kit.log": "1b49a3506dde807b16ec5c4aa047767d9c1faa45233ce354eb270ec1475c47d2",
+    "incomplete/round4.log": "9c42f4386dc1b385fe1646d41a6e250de19979deb9c7499aa881793d8717ae04",
+    "guest-final.log": "b2211c334fde2bf3f39e16e05cb99edea7aa112734c3f9aedc829906babb7768",
+    "hup-before.log": "ff31e0fb9d02360b8d139c4042b214ec35b0bfcb658d6d4aa6792f1fab50d44d",
+    "kit-benchmark.log": "74e77abb3932513bc238a26e43fd940f66dd0df59143c59b3689984c1612dba2",
+    "regression.log": "d7bda2b38aa01457bfb503d5b107c8924d2fe0e249dd45b787757e622ed61488",
+    "host8.log": "f7f8df5260517662c6da227072017a986f76e936347693b9bfd3e6281fb5afd9",
+    "guest2.log": "83583c4130317c8393bc7b13f559aa08b29282e04bb0ac11109be74c5f6f4a69",
+    "video-final.log": "1c66e9c4b84ea009de5fcb3d3bdfe383ed2ac1c154653b9b58cf6c74a292ff22",
+    "doctor.log": "26fb7d132f763253fb38fb4a93fbba00078999cb9cfee44f77694c7a40e39780",
+    "kit.log": "ab58be29df492accc9b0fc2866a20042d858de7e9ba82f092bce8b206118109b",
+    "prof.log": "7d895462be4975d7187b7e042f088e682cb73b7eb525e20c77a8eef6b5db0a91",
+    "suspend.log": "b3dd3586c22a23a383455260ad4ef0007d875ebb8854386f99866cb819f8d2d6",
+    "soak.log": "50ebadf22a3119417ed68ff4ab491e4beae4a0f2b1644f537c248f560cb35eaa",
+    "balanced/post1": "649272222144af838672ac723ad94776c0617a817ee05d4699e4cc0e0e2560b9",
+    "balanced/post2": "2cefa0b23095ea883974c077d36be8b5c132c952a3009cad11f2194edd9e569d",
+    "balanced/post3": "fd56784ea85fa46cddb7fb5a6622d0aa98f49e51023b22b63c7d1e92c5671830",
+    "balanced/post4": "98676e96cf48f8fe1ef2d4e4b7c8f8ad476c336f1b566feeb533925edadc2d19",
+    "balanced/post5": "7cf7b587945482710d6cd12f1c7e7f55b2c868862ad4104563a711f8aae010bb",
+    "balanced/pre1": "51808746bb2bca3f5ad92d9a6d16708ea548dace04d12989bd0d7767227220c3",
+    "balanced/pre2": "8b379612f2123ed5ba7b69fc674ed0b9d9a486fabac9867f0754d495c9b20174",
+    "balanced/pre3": "3827f992114593124e2efa628987a6d20e6d634ff30a1234579f6592e6b55c94",
+    "balanced/pre4": "55d375d84b1658a8212a7d8e955fa9bbdd8121b57ef6c361c8dc977ab3439664",
+    "balanced/pre5": "fbfd59ea60dcdc345af6f7f4db814aca43ad0e8d3df3114ddb102b5e580ea95c",
+    "balanced/round1.log": "bbd377820d6e3c183be9760df6d8690c60be7ed2173ee4cbda6435a7d2df2143",
+    "balanced/round2.log": "865616d32bf3e4cc4778edfc82702ebf376245ccf4c360b7cff3e31326b0e046",
+    "balanced/round3.log": "73c3ba392719aac280f01c8233b771eb3d0091b7334148de40af7676a4273b5d",
+    "balanced/round4.log": "ccf26237c380bccd7900d8bbd34b15f6312dfbf35eb5d5611044e53c9816b027",
+    "balanced/round5.log": "a6a747bd077f279078e183034891b35ea539b97e25cec5c14c93b7d6faff8468"
+  },
+  "samplesSHA256": "a09f2cf0b4cf948f072c485df500d1f400d1a5b440ca255686555aeebdf18af8",
+  "measurement": {
+    "builds": {
+      "X": {
+        "libsurface.so": "ad5257ac672a7614f89df40aa9f7d1df88041fa0f0af1e2de0780e1d2502b3b5",
+        "Hyprland": "220f5134a698f32fb0508227c145cdb5e09cd44fae0c4c47ba3e3925c4dccd5d",
+        "libaquamarine-y900-surf-01.so.13": "7093a7ec92085692e2bcd8348a158edb57ca4d5f8b89433e83829e1dbc5f09bb",
+        "guest": "64395804e64719a439f3b5a88a9e943e5b4e43a3aafe97df3b4102ef9bff0755",
+        "probe.jar": "392c411d30b4ff90f2083ec90bb33408dcfc1b34de7ab0dbe82e768415ded459",
+        "launch.py": "b9453912b816710f878406d4c253987fce6672b04dbf6f23b2eec3f7e42c024d",
+        "desktop.lua": "f600ae83637a712a6182b35472730258cd5b08e58c05154d3d47bdf74fb37339",
+        "check-display.sh": "5e149de6732a7be6fea5c362477a896f2610c27c5ef9e9af6f91d07c3ab0f3d7",
+        "bus.conf": "ce6267dd19d9e39e4fd1b2733b042c6357b840d988f90ae711d701cfb6ae3ab8",
+        "motion.py": "86c293b0a6d7894d3b81d4c32c1014b17ed3c003ea4eaf7cc46e0c787bdddfff"
+      },
+      "A": {
+        "libsurface.so": "adedbc30cd4d95fc34faa4d40d776a26054058295595b7c50b5bdb07d48438df",
+        "Hyprland": "220f5134a698f32fb0508227c145cdb5e09cd44fae0c4c47ba3e3925c4dccd5d",
+        "libaquamarine-y900-surf-01.so.13": "7579250167dd87e0bafefd3ebe60cc1ddb79c5931a3a1e2e5c0c9c2955a5b330",
+        "guest": "64395804e64719a439f3b5a88a9e943e5b4e43a3aafe97df3b4102ef9bff0755",
+        "probe.jar": "392c411d30b4ff90f2083ec90bb33408dcfc1b34de7ab0dbe82e768415ded459",
+        "launch.py": "b9453912b816710f878406d4c253987fce6672b04dbf6f23b2eec3f7e42c024d",
+        "desktop.lua": "f600ae83637a712a6182b35472730258cd5b08e58c05154d3d47bdf74fb37339",
+        "check-display.sh": "5e149de6732a7be6fea5c362477a896f2610c27c5ef9e9af6f91d07c3ab0f3d7",
+        "bus.conf": "ce6267dd19d9e39e4fd1b2733b042c6357b840d988f90ae711d701cfb6ae3ab8",
+        "motion.py": "86c293b0a6d7894d3b81d4c32c1014b17ed3c003ea4eaf7cc46e0c787bdddfff"
+      },
+      "B": {
+        "libsurface.so": "ad5257ac672a7614f89df40aa9f7d1df88041fa0f0af1e2de0780e1d2502b3b5",
+        "Hyprland": "220f5134a698f32fb0508227c145cdb5e09cd44fae0c4c47ba3e3925c4dccd5d",
+        "libaquamarine-y900-surf-01.so.13": "7093a7ec92085692e2bcd8348a158edb57ca4d5f8b89433e83829e1dbc5f09bb",
+        "guest": "64395804e64719a439f3b5a88a9e943e5b4e43a3aafe97df3b4102ef9bff0755",
+        "probe.jar": "392c411d30b4ff90f2083ec90bb33408dcfc1b34de7ab0dbe82e768415ded459",
+        "launch.py": "b9453912b816710f878406d4c253987fce6672b04dbf6f23b2eec3f7e42c024d",
+        "desktop.lua": "f600ae83637a712a6182b35472730258cd5b08e58c05154d3d47bdf74fb37339",
+        "check-display.sh": "5e149de6732a7be6fea5c362477a896f2610c27c5ef9e9af6f91d07c3ab0f3d7",
+        "bus.conf": "ce6267dd19d9e39e4fd1b2733b042c6357b840d988f90ae711d701cfb6ae3ab8",
+        "motion.py": "86c293b0a6d7894d3b81d4c32c1014b17ed3c003ea4eaf7cc46e0c787bdddfff"
+      }
+    },
+    "summary": {
+      "X-benchmark": {
+        "clientRate": [
+          111.74,
+          108.791,
+          112.874
+        ],
+        "activeSum": [
+          95.316,
+          92.611,
+          99.219
+        ],
+        "guest": [
+          37.938,
+          37.867,
+          40.182
+        ],
+        "generatorCorePercent": [
+          4.975,
+          4.728,
+          5.047
+        ],
+        "idleSum": [
+          2.0,
+          1.5,
+          2.5
+        ]
+      },
+      "A-benchmark": {
+        "clientRate": [
+          118.312,
+          117.82,
+          118.381
+        ],
+        "observedHz": [
+          118.386,
+          117.775,
+          118.489
+        ],
+        "medianMs": [
+          11.749,
+          11.636,
+          11.787
+        ],
+        "p95Ms": [
+          13.736,
+          13.137,
+          15.933
+        ],
+        "activeSum": [
+          93.007,
+          87.8,
+          93.992
+        ],
+        "guest": [
+          33.055,
+          31.24,
+          33.193
+        ],
+        "longestObservedIntervalMs": [
+          14.556,
+          14.06,
+          16.364
+        ],
+        "observerCorePercent": [
+          55.908,
+          53.007,
+          56.649
+        ],
+        "generatorCorePercent": [
+          4.38,
+          4.299,
+          4.474
+        ],
+        "idleSum": [
+          0.0,
+          0.0,
+          0.5
+        ],
+        "duplicates": [
+          0,
+          0,
+          0
+        ]
+      },
+      "B-benchmark": {
+        "clientRate": [
+          118.614,
+          118.393,
+          118.865
+        ],
+        "observedHz": [
+          118.714,
+          118.433,
+          118.933
+        ],
+        "medianMs": [
+          11.403,
+          11.32,
+          11.557
+        ],
+        "p95Ms": [
+          12.772,
+          12.274,
+          12.953
+        ],
+        "activeSum": [
+          86.493,
+          85.186,
+          92.489
+        ],
+        "guest": [
+          28.336,
+          27.735,
+          29.623
+        ],
+        "longestObservedIntervalMs": [
+          13.799,
+          12.538,
+          14.336
+        ],
+        "observerCorePercent": [
+          54.11,
+          52.992,
+          58.442
+        ],
+        "generatorCorePercent": [
+          4.241,
+          4.161,
+          4.476
+        ],
+        "idleSum": [
+          0.0,
+          0.0,
+          0.5
+        ],
+        "imports": [
+          442,
+          440,
+          446
+        ],
+        "partial": [
+          427,
+          425,
+          431
+        ],
+        "duplicates": [
+          0,
+          0,
+          0
+        ]
+      },
+      "A-partial": {
+        "clientRate": [
+          118.381,
+          118.231,
+          118.754
+        ],
+        "observedHz": [
+          118.365,
+          118.32,
+          118.624
+        ],
+        "medianMs": [
+          11.761,
+          11.417,
+          11.872
+        ],
+        "p95Ms": [
+          14.859,
+          14.23,
+          15.617
+        ],
+        "activeSum": [
+          91.346,
+          81.148,
+          91.629
+        ],
+        "guest": [
+          30.887,
+          28.039,
+          31.2
+        ],
+        "longestObservedIntervalMs": [
+          15.781,
+          14.309,
+          17.018
+        ],
+        "observerCorePercent": [
+          56.599,
+          49.604,
+          56.75
+        ],
+        "generatorCorePercent": [
+          3.109,
+          2.865,
+          3.134
+        ],
+        "idleSum": [
+          0.0,
+          0.0,
+          0.5
+        ],
+        "duplicates": [
+          0,
+          0,
+          0
+        ]
+      },
+      "B-partial": {
+        "clientRate": [
+          118.825,
+          118.694,
+          118.965
+        ],
+        "observedHz": [
+          118.829,
+          118.683,
+          119.041
+        ],
+        "medianMs": [
+          11.218,
+          11.204,
+          11.44
+        ],
+        "p95Ms": [
+          12.574,
+          12.294,
+          12.848
+        ],
+        "activeSum": [
+          84.476,
+          80.963,
+          89.35
+        ],
+        "guest": [
+          25.415,
+          24.454,
+          26.706
+        ],
+        "longestObservedIntervalMs": [
+          13.808,
+          13.571,
+          14.274
+        ],
+        "observerCorePercent": [
+          54.716,
+          52.568,
+          58.278
+        ],
+        "generatorCorePercent": [
+          3.005,
+          2.916,
+          3.196
+        ],
+        "idleSum": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imports": [
+          445,
+          442,
+          445
+        ],
+        "partial": [
+          430,
+          426,
+          430
+        ],
+        "duplicates": [
+          0,
+          0,
+          0
+        ]
+      },
+      "A-input-test": {
+        "clientRate": [
+          102.842,
+          86.538,
+          107.031
+        ],
+        "observedHz": [
+          102.803,
+          86.391,
+          106.81
+        ],
+        "medianMs": [
+          7.561,
+          7.344,
+          7.959
+        ],
+        "p95Ms": [
+          14.71,
+          13.396,
+          17.275
+        ],
+        "keyMedianMs": [
+          8.533,
+          8.437,
+          8.949
+        ],
+        "keyP95Ms": [
+          17.029,
+          15.326,
+          19.926
+        ],
+        "activeSum": [
+          66.134,
+          65.528,
+          67.419
+        ],
+        "guest": [
+          25.866,
+          25.24,
+          26.568
+        ],
+        "longestObservedIntervalMs": [
+          22.32,
+          18.763,
+          24.869
+        ],
+        "observerCorePercent": [
+          37.897,
+          37.645,
+          38.427
+        ],
+        "generatorCorePercent": [
+          3.469,
+          3.425,
+          3.545
+        ],
+        "idleSum": [
+          0.0,
+          0.0,
+          0.5
+        ],
+        "duplicates": [
+          0,
+          0,
+          0
+        ]
+      },
+      "B-input-test": {
+        "clientRate": [
+          116.489,
+          115.1,
+          118.354
+        ],
+        "observedHz": [
+          116.701,
+          115.054,
+          118.369
+        ],
+        "medianMs": [
+          7.132,
+          7.099,
+          7.197
+        ],
+        "p95Ms": [
+          9.118,
+          8.626,
+          9.46
+        ],
+        "keyMedianMs": [
+          8.417,
+          8.408,
+          8.433
+        ],
+        "keyP95Ms": [
+          10.06,
+          9.9,
+          10.88
+        ],
+        "activeSum": [
+          65.863,
+          64.996,
+          68.709
+        ],
+        "guest": [
+          23.929,
+          23.659,
+          24.632
+        ],
+        "longestObservedIntervalMs": [
+          17.181,
+          16.371,
+          17.73
+        ],
+        "observerCorePercent": [
+          39.2,
+          38.321,
+          40.685
+        ],
+        "generatorCorePercent": [
+          3.616,
+          3.566,
+          3.709
+        ],
+        "idleSum": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imports": [
+          443,
+          438,
+          446
+        ],
+        "partial": [
+          428,
+          424,
+          431
+        ],
+        "duplicates": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "rows": [
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "clockTicks": 100,
+        "seconds": 3.217763436,
+        "ticks": [
+          122,
+          131,
+          45
+        ],
+        "idleTicks": [
+          0,
+          3,
+          0
+        ],
+        "idleNs": 2000200155,
+        "generatorCorePercent": 4.727949460110653,
+        "corePercent": [
+          37.91453362763614,
+          40.7115074198388,
+          13.98486896101333
+        ],
+        "finalPixel": true,
+        "round": 1,
+        "tag": "X",
+        "mode": "benchmark",
+        "clientRate": 111.87895168810664,
+        "guest": 37.91453362763614,
+        "activeSum": 92.61091000848828,
+        "idleSum": 1.4998498987717557
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.042793801,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 118.48864853469459,
+        "medianMs": 11.748855,
+        "p95Ms": 13.723125,
+        "ticks": [
+          101,
+          182
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000087238,
+        "idleTicks": [
+          0,
+          0
+        ],
+        "corePercent": [
+          33.19317923114173,
+          59.813451683839546
+        ],
+        "generatorCorePercent": 4.380397677824768,
+        "observerCorePercent": 55.9081004582341,
+        "longestObservedIntervalMs": 14.416407,
+        "round": 1,
+        "tag": "A",
+        "mode": "benchmark",
+        "clientRate": 118.31232201199032,
+        "guest": 33.19317923114173,
+        "activeSum": 93.00663091498127,
+        "idleSum": 0.0
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.033040624,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 118.80750683687451,
+        "medianMs": 11.412032,
+        "p95Ms": 12.787709,
+        "ticks": [
+          86,
+          178
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000205312,
+        "idleTicks": [
+          0,
+          0
+        ],
+        "corePercent": [
+          28.354384481201727,
+          58.68698183318497
+        ],
+        "generatorCorePercent": 4.315505468811684,
+        "observerCorePercent": 54.71973859721044,
+        "draws": 443,
+        "imports": 442,
+        "fallback": 1,
+        "partial": 427,
+        "longestObservedIntervalMs": 14.113073,
+        "round": 1,
+        "tag": "B",
+        "mode": "benchmark",
+        "clientRate": 118.69277224689095,
+        "guest": 28.354384481201727,
+        "activeSum": 87.04136631438669,
+        "idleSum": 0.0
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.041020416,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 118.36543302608797,
+        "medianMs": 11.87177,
+        "p95Ms": 14.229635,
+        "ticks": [
+          94,
+          184
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000170988,
+        "idleTicks": [
+          0,
+          0
+        ],
+        "corePercent": [
+          30.910677056105634,
+          60.50600615237698
+        ],
+        "generatorCorePercent": 3.108642595841093,
+        "observerCorePercent": 56.626292672676364,
+        "longestObservedIntervalMs": 16.819062,
+        "round": 1,
+        "tag": "A",
+        "mode": "partial",
+        "clientRate": 118.3813163850854,
+        "guest": 30.910677056105634,
+        "activeSum": 91.41668320848262,
+        "idleSum": 0.0
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.029657915,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 118.82853020250295,
+        "medianMs": 11.216718,
+        "p95Ms": 12.778594,
+        "ticks": [
+          77,
+          177
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000233957,
+        "idleTicks": [
+          0,
+          0
+        ],
+        "corePercent": [
+          25.415410637210506,
+          58.42243743878259
+        ],
+        "generatorCorePercent": 3.0050763668478395,
+        "observerCorePercent": 54.59678209247594,
+        "draws": 445,
+        "imports": 444,
+        "fallback": 1,
+        "partial": 429,
+        "longestObservedIntervalMs": 14.274375,
+        "round": 1,
+        "tag": "B",
+        "mode": "partial",
+        "clientRate": 118.8252964856595,
+        "guest": 25.415410637210506,
+        "activeSum": 83.8378480759931,
+        "idleSum": 0.0
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 4.160041248,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 86.39096462472716,
+        "medianMs": 7.958594,
+        "p95Ms": 17.274532,
+        "ticks": [
+          105,
+          169
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000202968,
+        "idleTicks": [
+          0,
+          1
+        ],
+        "corePercent": [
+          25.240134349744796,
+          40.624597191494004
+        ],
+        "generatorCorePercent": 3.497320923679457,
+        "observerCorePercent": 38.194217106954994,
+        "keyMedianMs": 8.949062,
+        "keyP95Ms": 19.926198,
+        "longestObservedIntervalMs": 24.869063,
+        "round": 1,
+        "tag": "A",
+        "mode": "input-test",
+        "clientRate": 86.5376034848393,
+        "guest": 25.240134349744796,
+        "activeSum": 65.8647315412388,
+        "idleSum": 0.4999492631489786
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.090428281,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 116.75647083593758,
+        "medianMs": 7.121927,
+        "p95Ms": 9.118438,
+        "ticks": [
+          75,
+          133
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000210780,
+        "idleTicks": [
+          0,
+          0
+        ],
+        "corePercent": [
+          24.2684809937513,
+          43.03610629558564
+        ],
+        "generatorCorePercent": 3.6643692298646813,
+        "observerCorePercent": 39.99083300519408,
+        "keyMedianMs": 8.416979,
+        "keyP95Ms": 9.960625,
+        "draws": 444,
+        "imports": 443,
+        "fallback": 1,
+        "partial": 428,
+        "longestObservedIntervalMs": 16.978593,
+        "round": 1,
+        "tag": "B",
+        "mode": "input-test",
+        "clientRate": 116.48870877000624,
+        "guest": 24.2684809937513,
+        "activeSum": 67.30458728933694,
+        "idleSum": 0.0
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "clockTicks": 100,
+        "seconds": 3.221765467,
+        "ticks": [
+          122,
+          134,
+          44
+        ],
+        "idleTicks": [
+          1,
+          3,
+          1
+        ],
+        "idleNs": 2000202499,
+        "generatorCorePercent": 4.848609794848235,
+        "corePercent": [
+          37.86743673604594,
+          41.592102644509474,
+          13.657108331032962
+        ],
+        "finalPixel": true,
+        "round": 2,
+        "tag": "X",
+        "mode": "benchmark",
+        "clientRate": 111.73997725390605,
+        "guest": 37.86743673604594,
+        "activeSum": 93.11664771158837,
+        "idleSum": 2.4997469018760583
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.127719217,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 115.05362881024477,
+        "medianMs": 7.17125,
+        "p95Ms": 9.46,
+        "ticks": [
+          74,
+          132
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000201040,
+        "idleTicks": [
+          0,
+          0
+        ],
+        "corePercent": [
+          23.65941277522291,
+          42.20327684228952
+        ],
+        "generatorCorePercent": 3.6163460385197355,
+        "observerCorePercent": 39.1999006603923,
+        "keyMedianMs": 8.417813,
+        "keyP95Ms": 10.880156,
+        "draws": 447,
+        "imports": 446,
+        "fallback": 1,
+        "partial": 431,
+        "longestObservedIntervalMs": 17.518125,
+        "round": 2,
+        "tag": "B",
+        "mode": "input-test",
+        "clientRate": 115.09984593351686,
+        "guest": 23.65941277522291,
+        "activeSum": 65.86268961751243,
+        "idleSum": 0.0
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.50050052,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 102.80263455052966,
+        "medianMs": 7.56125,
+        "p95Ms": 14.71,
+        "ticks": [
+          93,
+          143
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000204843,
+        "idleTicks": [
+          0,
+          0
+        ],
+        "corePercent": [
+          26.567629248630993,
+          40.85130088767991
+        ],
+        "generatorCorePercent": 3.5452298404457885,
+        "observerCorePercent": 38.42697052363243,
+        "keyMedianMs": 8.532865,
+        "keyP95Ms": 17.02875,
+        "longestObservedIntervalMs": 23.020573,
+        "round": 2,
+        "tag": "A",
+        "mode": "input-test",
+        "clientRate": 102.84243580115222,
+        "guest": 26.567629248630993,
+        "activeSum": 67.4189301363109,
+        "idleSum": 0.0
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.02608927,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 119.0414374745613,
+        "medianMs": 11.204427,
+        "p95Ms": 12.847812,
+        "ticks": [
+          74,
+          171
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000182760,
+        "idleTicks": [
+          0,
+          0
+        ],
+        "corePercent": [
+          24.454004293138386,
+          56.508577488198156
+        ],
+        "generatorCorePercent": 2.916096986127577,
+        "observerCorePercent": 52.56783432565425,
+        "draws": 446,
+        "imports": 445,
+        "fallback": 1,
+        "partial": 430,
+        "longestObservedIntervalMs": 13.589532,
+        "round": 2,
+        "tag": "B",
+        "mode": "partial",
+        "clientRate": 118.9654262909435,
+        "guest": 24.454004293138386,
+        "activeSum": 80.96258178133654,
+        "idleSum": 0.0
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.031483384,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 118.52516630731954,
+        "medianMs": 11.416719,
+        "p95Ms": 15.319688,
+        "ticks": [
+          85,
+          161
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000081614,
+        "idleTicks": [
+          0,
+          0
+        ],
+        "corePercent": [
+          28.039078310184795,
+          53.10931303458531
+        ],
+        "generatorCorePercent": 2.86526584504611,
+        "observerCorePercent": 49.603794859526765,
+        "longestObservedIntervalMs": 15.781407,
+        "round": 2,
+        "tag": "A",
+        "mode": "partial",
+        "clientRate": 118.75374343137089,
+        "guest": 28.039078310184795,
+        "activeSum": 81.1483913447701,
+        "idleSum": 0.0
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.038203749,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 118.48591259964857,
+        "medianMs": 11.557031,
+        "p95Ms": 12.274219,
+        "ticks": [
+          90,
+          191
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000066406,
+        "idleTicks": [
+          1,
+          0
+        ],
+        "corePercent": [
+          29.62276642230554,
+          62.86609318511508
+        ],
+        "generatorCorePercent": 4.476310189688993,
+        "observerCorePercent": 58.44248887469857,
+        "draws": 441,
+        "imports": 440,
+        "fallback": 1,
+        "partial": 425,
+        "longestObservedIntervalMs": 12.537968,
+        "round": 2,
+        "tag": "B",
+        "mode": "benchmark",
+        "clientRate": 118.49106568922215,
+        "guest": 29.62276642230554,
+        "activeSum": 92.48885960742062,
+        "idleSum": 0.4999833990512013
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.052681613,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 117.90759465013247,
+        "medianMs": 11.737032,
+        "p95Ms": 13.137188000000002,
+        "ticks": [
+          98,
+          178
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000204686,
+        "idleTicks": [
+          1,
+          0
+        ],
+        "corePercent": [
+          32.102922094024485,
+          58.30938910955468
+        ],
+        "generatorCorePercent": 4.32003457020855,
+        "observerCorePercent": 54.57662498784802,
+        "longestObservedIntervalMs": 16.363854,
+        "round": 2,
+        "tag": "A",
+        "mode": "benchmark",
+        "clientRate": 117.92910156988587,
+        "guest": 32.102922094024485,
+        "activeSum": 90.41231120357916,
+        "idleSum": 0.4999488337365089
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "clockTicks": 100,
+        "seconds": 3.189395468,
+        "ticks": [
+          121,
+          137,
+          46
+        ],
+        "idleTicks": [
+          0,
+          4,
+          0
+        ],
+        "idleNs": 2000200103,
+        "generatorCorePercent": 4.99697257988328,
+        "corePercent": [
+          37.938224097332295,
+          42.95484877135971,
+          14.422795937828806
+        ],
+        "finalPixel": true,
+        "round": 3,
+        "tag": "X",
+        "mode": "benchmark",
+        "clientRate": 112.87405516561674,
+        "guest": 37.938224097332295,
+        "activeSum": 95.31586880652081,
+        "idleSum": 1.9997999170186025
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.042810936,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 118.385596612705,
+        "medianMs": 11.7875,
+        "p95Ms": 13.735781999999999,
+        "ticks": [
+          101,
+          185
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000206249,
+        "idleTicks": [
+          0,
+          0
+        ],
+        "corePercent": [
+          33.1929923101867,
+          60.79904532063901
+        ],
+        "generatorCorePercent": 4.474400048626617,
+        "observerCorePercent": 56.61748203339572,
+        "longestObservedIntervalMs": 14.555573,
+        "round": 3,
+        "tag": "A",
+        "mode": "benchmark",
+        "clientRate": 118.31165575908132,
+        "guest": 33.1929923101867,
+        "activeSum": 93.9920376308257,
+        "idleSum": 0.0
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.03505203,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 118.71398137219809,
+        "medianMs": 11.374948,
+        "p95Ms": 12.771875,
+        "ticks": [
+          86,
+          176
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000104478,
+        "idleTicks": [
+          1,
+          0
+        ],
+        "corePercent": [
+          28.335593311064258,
+          57.98912119473616
+        ],
+        "generatorCorePercent": 4.240696723739527,
+        "observerCorePercent": 54.109591327170754,
+        "draws": 445,
+        "imports": 444,
+        "fallback": 1,
+        "partial": 428,
+        "longestObservedIntervalMs": 13.798906,
+        "round": 3,
+        "tag": "B",
+        "mode": "benchmark",
+        "clientRate": 118.6141115346876,
+        "guest": 28.335593311064258,
+        "activeSum": 86.32471450580042,
+        "idleSum": 0.4999738818643853
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.043369686,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 118.32010717048796,
+        "medianMs": 11.750625,
+        "p95Ms": 14.586614000000003,
+        "ticks": [
+          94,
+          184
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000068749,
+        "idleTicks": [
+          0,
+          0
+        ],
+        "corePercent": [
+          30.886816160526084,
+          60.45929971847659
+        ],
+        "generatorCorePercent": 3.1268703712783186,
+        "observerCorePercent": 56.59868762982743,
+        "longestObservedIntervalMs": 17.018385,
+        "round": 3,
+        "tag": "A",
+        "mode": "partial",
+        "clientRate": 118.28993423180202,
+        "guest": 30.886816160526084,
+        "activeSum": 91.34611587900268,
+        "idleSum": 0.0
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.030449322,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 118.79199270337608,
+        "medianMs": 11.266458,
+        "p95Ms": 12.423907,
+        "ticks": [
+          77,
+          179
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000207395,
+        "idleTicks": [
+          0,
+          0
+        ],
+        "corePercent": [
+          25.40877335945102,
+          59.06714845898354
+        ],
+        "generatorCorePercent": 3.047219774625883,
+        "observerCorePercent": 55.09145287069744,
+        "draws": 446,
+        "imports": 445,
+        "fallback": 1,
+        "partial": 430,
+        "longestObservedIntervalMs": 13.807969,
+        "round": 3,
+        "tag": "B",
+        "mode": "partial",
+        "clientRate": 118.79426505717359,
+        "guest": 25.40877335945102,
+        "activeSum": 84.47592181843456,
+        "idleSum": 0.0
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.371965155,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 106.72226276777208,
+        "medianMs": 7.443959,
+        "p95Ms": 13.395729,
+        "ticks": [
+          88,
+          135
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000206145,
+        "idleTicks": [
+          0,
+          0
+        ],
+        "corePercent": [
+          26.097541331206315,
+          40.03600090582787
+        ],
+        "generatorCorePercent": 3.4693170190840834,
+        "observerCorePercent": 37.67304184968661,
+        "keyMedianMs": 8.436719,
+        "keyP95Ms": 15.326354000000002,
+        "longestObservedIntervalMs": 22.319843,
+        "round": 3,
+        "tag": "A",
+        "mode": "input-test",
+        "clientRate": 106.76266908220765,
+        "guest": 26.097541331206315,
+        "activeSum": 66.13354223703419,
+        "idleSum": 0.0
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.085478593,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 116.70115818022165,
+        "medianMs": 7.196718,
+        "p95Ms": 8.813802,
+        "ticks": [
+          76,
+          136
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000305156,
+        "idleTicks": [
+          0,
+          0
+        ],
+        "corePercent": [
+          24.63151103119645,
+          44.07744079266733
+        ],
+        "generatorCorePercent": 3.708776274112364,
+        "observerCorePercent": 40.684689171006674,
+        "keyMedianMs": 8.417188,
+        "keyP95Ms": 10.099687,
+        "draws": 446,
+        "imports": 445,
+        "fallback": 1,
+        "partial": 429,
+        "longestObservedIntervalMs": 17.180833,
+        "round": 3,
+        "tag": "B",
+        "mode": "input-test",
+        "clientRate": 116.67557856882529,
+        "guest": 24.63151103119645,
+        "activeSum": 68.70895182386379,
+        "idleSum": 0.0
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "clockTicks": 100,
+        "seconds": 3.235267238,
+        "ticks": [
+          130,
+          144,
+          47
+        ],
+        "idleTicks": [
+          1,
+          3,
+          0
+        ],
+        "idleNs": 2000109999,
+        "generatorCorePercent": 5.046819628443935,
+        "corePercent": [
+          40.18215202536539,
+          44.509460705020125,
+          14.52739342455518
+        ],
+        "finalPixel": true,
+        "round": 4,
+        "tag": "X",
+        "mode": "benchmark",
+        "clientRate": 111.27365176255032,
+        "guest": 40.18215202536539,
+        "activeSum": 99.2190061549407,
+        "idleSum": 1.9998900070495573
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.092508593,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 116.4408500367323,
+        "medianMs": 7.099271,
+        "p95Ms": 9.127864,
+        "ticks": [
+          74,
+          127
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000223437,
+        "idleTicks": [
+          0,
+          0
+        ],
+        "corePercent": [
+          23.928793655578374,
+          41.066983706195316
+        ],
+        "generatorCorePercent": 3.5661246099567427,
+        "observerCorePercent": 38.32112773049294,
+        "keyMedianMs": 8.432969,
+        "keyP95Ms": 10.06,
+        "draws": 439,
+        "imports": 438,
+        "fallback": 1,
+        "partial": 424,
+        "longestObservedIntervalMs": 17.729896,
+        "round": 4,
+        "tag": "B",
+        "mode": "input-test",
+        "clientRate": 116.41034751362453,
+        "guest": 23.928793655578374,
+        "activeSum": 64.99577736177369,
+        "idleSum": 0.0
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.738885259,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 95.96791477834199,
+        "medianMs": 7.710573,
+        "p95Ms": 15.481562000000002,
+        "ticks": [
+          96,
+          149
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000208958,
+        "idleTicks": [
+          0,
+          0
+        ],
+        "corePercent": [
+          25.67610219353886,
+          39.8514502795551
+        ],
+        "generatorCorePercent": 3.4308882223978405,
+        "observerCorePercent": 37.644867587523905,
+        "keyMedianMs": 8.621094,
+        "keyP95Ms": 17.576875,
+        "longestObservedIntervalMs": 21.70276,
+        "round": 4,
+        "tag": "A",
+        "mode": "input-test",
+        "clientRate": 96.28538322577072,
+        "guest": 25.67610219353886,
+        "activeSum": 65.52755247309396,
+        "idleSum": 0.0
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.033000467,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 118.68268407995184,
+        "medianMs": 11.439948,
+        "p95Ms": 12.293906,
+        "ticks": [
+          81,
+          190
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000204530,
+        "idleTicks": [
+          0,
+          0
+        ],
+        "corePercent": [
+          26.70622734196895,
+          62.6442369749889
+        ],
+        "generatorCorePercent": 3.1957193233099495,
+        "observerCorePercent": 58.278318853948264,
+        "draws": 443,
+        "imports": 442,
+        "fallback": 1,
+        "partial": 426,
+        "longestObservedIntervalMs": 13.570521,
+        "round": 4,
+        "tag": "B",
+        "mode": "partial",
+        "clientRate": 118.69434374208423,
+        "guest": 26.70622734196895,
+        "activeSum": 89.35046431695785,
+        "idleSum": 0.0
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.044876249,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 118.36250411276413,
+        "medianMs": 11.839323,
+        "p95Ms": 15.617188,
+        "ticks": [
+          95,
+          184
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000204062,
+        "idleTicks": [
+          0,
+          0
+        ],
+        "corePercent": [
+          31.199954359787185,
+          60.42938528632465
+        ],
+        "generatorCorePercent": 3.1338498249752678,
+        "observerCorePercent": 56.74993588220537,
+        "longestObservedIntervalMs": 14.309375,
+        "round": 4,
+        "tag": "A",
+        "mode": "partial",
+        "clientRate": 118.231405994983,
+        "guest": 31.199954359787185,
+        "activeSum": 91.62933964611184,
+        "idleSum": 0.0
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.040709894,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 118.43326368543957,
+        "medianMs": 11.403073,
+        "p95Ms": 12.953334,
+        "ticks": [
+          86,
+          177
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000255937,
+        "idleTicks": [
+          0,
+          0
+        ],
+        "corePercent": [
+          28.282869131875163,
+          58.210091120254695
+        ],
+        "generatorCorePercent": 4.161341838288504,
+        "observerCorePercent": 53.85430988438781,
+        "draws": 442,
+        "imports": 441,
+        "fallback": 1,
+        "partial": 425,
+        "longestObservedIntervalMs": 14.335729,
+        "round": 4,
+        "tag": "B",
+        "mode": "benchmark",
+        "clientRate": 118.39340566831464,
+        "guest": 28.282869131875163,
+        "activeSum": 86.49296025212986,
+        "idleSum": 0.0
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.055515416,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 117.77477251672646,
+        "medianMs": 11.776823,
+        "p95Ms": 15.933125,
+        "ticks": [
+          101,
+          184
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000103593,
+        "idleTicks": [
+          0,
+          0
+        ],
+        "corePercent": [
+          33.054979683990574,
+          60.21897288964619
+        ],
+        "generatorCorePercent": 4.429560076551091,
+        "observerCorePercent": 56.64881384450524,
+        "longestObservedIntervalMs": 15.252031,
+        "round": 4,
+        "tag": "A",
+        "mode": "benchmark",
+        "clientRate": 117.81972956669907,
+        "guest": 33.054979683990574,
+        "activeSum": 93.27395257363676,
+        "idleSum": 0.0
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "clockTicks": 100,
+        "seconds": 3.309086718,
+        "ticks": [
+          129,
+          141,
+          47
+        ],
+        "idleTicks": [
+          0,
+          4,
+          0
+        ],
+        "idleNs": 2000082655,
+        "generatorCorePercent": 4.974890960231402,
+        "corePercent": [
+          38.98356585770201,
+          42.60994407702313,
+          14.203314692341042
+        ],
+        "finalPixel": true,
+        "round": 5,
+        "tag": "X",
+        "mode": "benchmark",
+        "clientRate": 108.79134657963351,
+        "guest": 38.98356585770201,
+        "activeSum": 95.79682462706619,
+        "idleSum": 1.9999173484157833
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.04101828,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 118.41056231267659,
+        "medianMs": 11.635781,
+        "p95Ms": 14.421979,
+        "ticks": [
+          95,
+          172
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000206406,
+        "idleTicks": [
+          0,
+          0
+        ],
+        "corePercent": [
+          31.239535988583405,
+          56.56000200038258
+        ],
+        "generatorCorePercent": 4.29884814766717,
+        "observerCorePercent": 53.00674953522476,
+        "longestObservedIntervalMs": 14.059635,
+        "round": 5,
+        "tag": "A",
+        "mode": "benchmark",
+        "clientRate": 118.38139953568448,
+        "guest": 31.239535988583405,
+        "activeSum": 87.799537988966,
+        "idleSum": 0.0
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.028652968,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 118.93310196633888,
+        "medianMs": 11.319531,
+        "p95Ms": 12.518385,
+        "ticks": [
+          84,
+          174
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000204218,
+        "idleTicks": [
+          0,
+          0
+        ],
+        "corePercent": [
+          27.73510233345427,
+          57.45128340501242
+        ],
+        "generatorCorePercent": 4.169846408101254,
+        "observerCorePercent": 52.99224886302655,
+        "draws": 447,
+        "imports": 446,
+        "fallback": 1,
+        "partial": 431,
+        "longestObservedIntervalMs": 12.99,
+        "round": 5,
+        "tag": "B",
+        "mode": "benchmark",
+        "clientRate": 118.86472428623259,
+        "guest": 27.73510233345427,
+        "activeSum": 85.1863857384667,
+        "idleSum": 0.0
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.035106093,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 118.62442015230137,
+        "medianMs": 11.761406,
+        "p95Ms": 14.859166,
+        "ticks": [
+          90,
+          175
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000246874,
+        "idleTicks": [
+          1,
+          0
+        ],
+        "corePercent": [
+          29.65299967851898,
+          57.65861048600913
+        ],
+        "generatorCorePercent": 3.0417263242599937,
+        "observerCorePercent": 54.311652755790504,
+        "longestObservedIntervalMs": 14.504218,
+        "round": 5,
+        "tag": "A",
+        "mode": "partial",
+        "clientRate": 118.61199871407592,
+        "guest": 29.65299967851898,
+        "activeSum": 87.3116101645281,
+        "idleSum": 0.49993828911740623
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.028929635,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 118.91983017336533,
+        "medianMs": 11.217552,
+        "p95Ms": 12.573698,
+        "ticks": [
+          77,
+          179
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000245624,
+        "idleTicks": [
+          0,
+          0
+        ],
+        "corePercent": [
+          25.421521553438136,
+          59.09678387097956
+        ],
+        "generatorCorePercent": 3.0034631028990546,
+        "observerCorePercent": 54.715935287813316,
+        "draws": 446,
+        "imports": 445,
+        "fallback": 1,
+        "partial": 430,
+        "longestObservedIntervalMs": 13.822553,
+        "round": 5,
+        "tag": "B",
+        "mode": "partial",
+        "clientRate": 118.85386700308739,
+        "guest": 25.421521553438136,
+        "activeSum": 84.51830542441769,
+        "idleSum": 0.0
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.363514894,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 106.81006416227419,
+        "medianMs": 7.344323,
+        "p95Ms": 14.354687000000002,
+        "ticks": [
+          87,
+          136
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000108750,
+        "idleTicks": [
+          0,
+          0
+        ],
+        "corePercent": [
+          25.865798945976064,
+          40.433892605203965
+        ],
+        "generatorCorePercent": 3.424535244528636,
+        "observerCorePercent": 37.89680296269263,
+        "keyMedianMs": 8.508229,
+        "keyP95Ms": 16.794063,
+        "longestObservedIntervalMs": 18.762657,
+        "round": 5,
+        "tag": "A",
+        "mode": "input-test",
+        "clientRate": 107.03089219024578,
+        "guest": 25.865798945976064,
+        "activeSum": 66.29969155118003,
+        "idleSum": 0.0
+      },
+      {
+        "size": [
+          1128,
+          718
+        ],
+        "seconds": 3.041714009,
+        "frames": 361,
+        "missing": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "observedHz": 118.3690836588285,
+        "medianMs": 7.132187,
+        "p95Ms": 8.626197,
+        "ticks": [
+          72,
+          126
+        ],
+        "clockTicks": 100,
+        "idleNs": 2000204479,
+        "idleTicks": [
+          0,
+          0
+        ],
+        "corePercent": [
+          23.67086444911067,
+          41.424012785943674
+        ],
+        "generatorCorePercent": 3.5882484243113466,
+        "observerCorePercent": 38.52103608469129,
+        "keyMedianMs": 8.408333,
+        "keyP95Ms": 9.900313,
+        "draws": 443,
+        "imports": 442,
+        "fallback": 1,
+        "partial": 427,
+        "longestObservedIntervalMs": 16.370782,
+        "round": 5,
+        "tag": "B",
+        "mode": "input-test",
+        "clientRate": 118.35432224555336,
+        "guest": 23.67086444911067,
+        "activeSum": 65.09487723505434,
+        "idleSum": 0.0
+      }
+    ],
+    "temperatures": [
+      {
+        "phase": "pre",
+        "round": 1,
+        "battery": 28.0,
+        "skin": 28.847,
+        "maxCPU": 39.2,
+        "maxGPU": 36.3,
+        "charging": true,
+        "load": [
+          "10.55",
+          "12.54",
+          "11.44"
+        ]
+      },
+      {
+        "phase": "post",
+        "round": 1,
+        "battery": 28.0,
+        "skin": 29.148,
+        "maxCPU": 46.9,
+        "maxGPU": 42.0,
+        "charging": true,
+        "load": [
+          "11.38",
+          "12.29",
+          "11.44"
+        ]
+      },
+      {
+        "phase": "pre",
+        "round": 2,
+        "battery": 28.0,
+        "skin": 29.148,
+        "maxCPU": 47.6,
+        "maxGPU": 42.4,
+        "charging": true,
+        "load": [
+          "11.38",
+          "12.29",
+          "11.44"
+        ]
+      },
+      {
+        "phase": "post",
+        "round": 2,
+        "battery": 29.0,
+        "skin": 29.467,
+        "maxCPU": 46.9,
+        "maxGPU": 42.0,
+        "charging": true,
+        "load": [
+          "11.32",
+          "12.05",
+          "11.42"
+        ]
+      },
+      {
+        "phase": "pre",
+        "round": 3,
+        "battery": 29.0,
+        "skin": 29.473,
+        "maxCPU": 48.8,
+        "maxGPU": 42.4,
+        "charging": true,
+        "load": [
+          "11.32",
+          "12.05",
+          "11.42"
+        ]
+      },
+      {
+        "phase": "post",
+        "round": 3,
+        "battery": 29.0,
+        "skin": 29.692,
+        "maxCPU": 45.3,
+        "maxGPU": 42.4,
+        "charging": true,
+        "load": [
+          "10.90",
+          "11.78",
+          "11.38"
+        ]
+      },
+      {
+        "phase": "pre",
+        "round": 4,
+        "battery": 29.0,
+        "skin": 29.559,
+        "maxCPU": 38.0,
+        "maxGPU": 37.0,
+        "charging": true,
+        "load": [
+          "9.71",
+          "11.02",
+          "11.15"
+        ]
+      },
+      {
+        "phase": "post",
+        "round": 4,
+        "battery": 29.0,
+        "skin": 29.748,
+        "maxCPU": 47.3,
+        "maxGPU": 42.8,
+        "charging": true,
+        "load": [
+          "10.56",
+          "10.98",
+          "11.12"
+        ]
+      },
+      {
+        "phase": "pre",
+        "round": 5,
+        "battery": 29.0,
+        "skin": 29.748,
+        "maxCPU": 48.4,
+        "maxGPU": 42.4,
+        "charging": true,
+        "load": [
+          "10.56",
+          "10.98",
+          "11.12"
+        ]
+      },
+      {
+        "phase": "post",
+        "round": 5,
+        "battery": 29.0,
+        "skin": 29.954,
+        "maxCPU": 48.4,
+        "maxGPU": 42.8,
+        "charging": true,
+        "load": [
+          "10.55",
+          "10.91",
+          "11.08"
+        ]
+      }
+    ]
+  },
+  "sensitivityIncludingAllSixCompletedKeyPairs": {
+    "B": {
+      "keyMedianMs": [
+        8.418,
+        8.408,
+        8.527
+      ],
+      "keyP95Ms": [
+        10.08,
+        9.9,
+        17.74
+      ]
+    },
+    "A": {
+      "keyMedianMs": [
+        8.521,
+        8.437,
+        8.949
+      ],
+      "keyP95Ms": [
+        16.914,
+        15.326,
+        19.926
+      ]
+    }
+  },
+  "interruptedBlockOrder": [
+    "B input",
+    "A input",
+    "B partial"
+  ],
+  "interruptedSurfaceResults": [
+    {
+      "size": [
+        1128,
+        718
+      ],
+      "seconds": 3.49049203,
+      "frames": 361,
+      "missing": 0,
+      "duplicates": 0,
+      "invalid": 0,
+      "observedHz": 103.1072116350641,
+      "medianMs": 7.44875,
+      "p95Ms": 15.737656,
+      "ticks": [
+        83,
+        152
+      ],
+      "clockTicks": 100,
+      "idleNs": 2000105572,
+      "idleTicks": [
+        0,
+        0
+      ],
+      "corePercent": [
+        23.778882543387443,
+        43.546869236083026
+      ],
+      "generatorCorePercent": 3.681972509761038,
+      "observerCorePercent": 40.479731649752544,
+      "keyMedianMs": 8.527135,
+      "keyP95Ms": 17.739688
+    },
+    {
+      "size": [
+        1128,
+        718
+      ],
+      "seconds": 3.43694828,
+      "frames": 361,
+      "missing": 0,
+      "duplicates": 0,
+      "invalid": 0,
+      "observedHz": 104.76741774260624,
+      "medianMs": 7.502136,
+      "p95Ms": 14.344219,
+      "ticks": [
+        90,
+        138
+      ],
+      "clockTicks": 100,
+      "idleNs": 2000202343,
+      "idleTicks": [
+        0,
+        0
+      ],
+      "corePercent": [
+        26.18602104771853,
+        40.15189893983508
+      ],
+      "generatorCorePercent": 3.4226581378757315,
+      "observerCorePercent": 37.68711238796995,
+      "keyMedianMs": 8.478594,
+      "keyP95Ms": 16.798542
+    },
+    {
+      "size": [
+        1128,
+        718
+      ],
+      "seconds": 3.030245885,
+      "frames": 361,
+      "missing": 0,
+      "duplicates": 0,
+      "invalid": 0,
+      "observedHz": 118.83516170224773,
+      "medianMs": 11.365,
+      "p95Ms": 12.122812,
+      "ticks": [
+        78,
+        181
+      ],
+      "clockTicks": 100,
+      "idleNs": 2000205729,
+      "idleTicks": [
+        0,
+        0
+      ],
+      "corePercent": [
+        25.740485412786892,
+        59.73112640659522
+      ],
+      "generatorCorePercent": 3.0560212112952017,
+      "observerCorePercent": 55.80540643156422
+    }
+  ],
+  "excluded": "First attempt at round 4 interrupted during A partial: compositor exit=4, cause unknown. The entire incomplete block, including a B input p95 of 17.740 ms, was discarded and repeated. Do not infer reliable input-tail improvement.",
+  "failedKitAttempt": "Two earlier archive trials stopped on outer PRoot return codes 120 (browser) and 4 (reconnect). The inner statuses were not available, no success credited. The launcher now records and checks separate Hyprland, D-Bus and PRoot exit codes. No evidence assigning either earlier code specifically to Hyprland.",
+  "afterMeasurement": "Two files changed: launcher exit-status capture and guest Aquamarine fix for losing the launcher rescue channel while already disconnected. This channel was disabled in all measurement modes. Retested archive including reconnect and benchmark; 5-round comparisons are for the measured hashes, not a new 5-round run on this final build.",
+  "method": {
+    "rounds": 5,
+    "order": "X then A/B full, partial, input on odd rounds. X then B/A input, partial, full on even rounds.",
+    "A": "Lab 01 production-flag lab binaries",
+    "B": "Lab 02 release-optimized lab binaries; same Motion observer and guest workload as A",
+    "X": "Running apps-09 y900-idle reference; only client commit cadence and last X11 pixel verified. Not an equivalent output sink.",
+    "geometry": "1920x1280 requested 120 Hz, 1128x718 SHM client; lab scale 5/3. Whole client, upper half, or key-paced whole client.",
+    "samples": "ID 0..59 warmup, ID 60..420 paired commit and sampled color. 360 intervals, monotonic ns; archived deltas rounded to microseconds. Inclusive p95. Summary arrays: median, min, max across five runs.",
+    "input": "Synthetic scan 30 press + release sent via Java host after previous pixel; guest wl_keyboard handler gates next SHM submission. Excludes Android input dispatch and panel.",
+    "cpu": "100% = one core. ticks are Hyprland then host (includes observer); X uses Hyprland, Termux:X11, Weston. Separate generator, observer thread CPU. No observer subtraction or whole-session or power comparison.",
+    "thermal": "Current HAL snapshots before/after each mixed round, not cached temperatures, not isolated per configuration. Thermal status 0. Not sustained peak or energy measurement.",
+    "profile": "Separate Lab 01 instrumentation, different client size 1158x732. Cumulative averages at 400: guest glFinish 851us, host glFinish 825us, swap 95us. Excluded from trials.",
+    "limits": "Color ID checks at two points, not full image integrity, vblank deadline or scanout. Observer reads CPU pixels and materially affects workload. No physical input, battery, foreground APK or production release claim."
+  },
+  "functional": {
+    "exitStatusCheck": "Final archive: all three exit codes 0 for 12 functional and 3 measurement-mode runs. Separate synthetic child-last-exit experiment on device produced 4 and 120 with --no-kill-on-exit but both 0 with the default policy; the origin of earlier failures remains unconfirmed.",
+    "kitModes": [
+      "self-test",
+      "disconnect-test",
+      "reconnect-test",
+      "browser-test",
+      "reconnect-test",
+      "browser-test",
+      "reconnect-test",
+      "browser-test",
+      "reconnect-test",
+      "browser-test",
+      "reconnect-test",
+      "browser-test"
+    ],
+    "reconnect": 5,
+    "browserCanvasAndFinalSurface": 5,
+    "decoderOnly": 5,
+    "decode": "QTI hardware AVC 320x192 50 frames, PRIVATE AHB -> system EGL external texture -> 600 samples + EOS per run; browser test uses RGBA readback and localhost Canvas, not native HTML video.",
+    "soak": {
+      "seconds": 176.50383605399838,
+      "fdCountsCycleGuestHost": [
+        [
+          1,
+          62,
+          94
+        ],
+        [
+          2,
+          60,
+          95
+        ],
+        [
+          3,
+          60,
+          95
+        ],
+        [
+          4,
+          60,
+          95
+        ],
+        [
+          5,
+          60,
+          95
+        ],
+        [
+          6,
+          60,
+          95
+        ],
+        [
+          7,
+          60,
+          95
+        ],
+        [
+          8,
+          60,
+          95
+        ],
+        [
+          9,
+          60,
+          95
+        ],
+        [
+          10,
+          60,
+          95
+        ],
+        [
+          11,
+          60,
+          95
+        ],
+        [
+          12,
+          60,
+          95
+        ],
+        [
+          13,
+          60,
+          95
+        ],
+        [
+          14,
+          60,
+          95
+        ],
+        [
+          15,
+          60,
+          95
+        ],
+        [
+          16,
+          60,
+          100
+        ],
+        [
+          17,
+          60,
+          95
+        ],
+        [
+          18,
+          60,
+          95
+        ],
+        [
+          19,
+          60,
+          95
+        ],
+        [
+          20,
+          60,
+          95
+        ]
+      ],
+      "estimatedSuspendSeconds": [
+        18.225968196755275,
+        18.800263519980945
+      ],
+      "binaries": {
+        "libsurface.so": "ad5257ac672a7614f89df40aa9f7d1df88041fa0f0af1e2de0780e1d2502b3b5",
+        "Hyprland": "220f5134a698f32fb0508227c145cdb5e09cd44fae0c4c47ba3e3925c4dccd5d",
+        "libaquamarine-y900-surf-01.so.13": "d4a874c93b7dff9e37fc54afaa31e2898d57cd78ab29efe33db52f997e549d73",
+        "guest": "7384ca440ff74d5568147a5a90ec57bf320ec45c170d3591b13849cf38afacd0",
+        "probe.jar": "ea9fca3911b785b4607e2e35ee5bf003e318d7dd249d86973bb60b3db64151e2",
+        "launch.py": "ef31f0d686b4cf6896b9682f11bb88f532da1da4b6181de777d2035e59ee1575",
+        "desktop.lua": "f600ae83637a712a6182b35472730258cd5b08e58c05154d3d47bdf74fb37339",
+        "check-display.sh": "660689ceb12fcb3a3a25f9e7c87f271e408ab5a2c270a957ed7e82615979a7f8",
+        "bus.conf": "ce6267dd19d9e39e4fd1b2733b042c6357b840d988f90ae711d701cfb6ae3ab8",
+        "motion.py": "9410db1dd1e3c4e41c01c48d7db83d1afcf5a467276017060d41664ea3ad596e"
+      },
+      "scope": "Earlier build of the same rendering source, before adding the synthetic key benchmark. 20 clients, one compositor and presenter."
+    },
+    "apps09": "Same authenticated session and process identities, ready, no remaining test processes or temporary session directories",
+    "qemu": "memfd only; validation, ring, input, ACK, invalid replacement, reconnection, SCM_RIGHTS",
+    "regressionTests": 385
+  }
+}

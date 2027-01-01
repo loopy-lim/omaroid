@@ -8,12 +8,24 @@ export QT_QPA_PLATFORM=wayland GDK_BACKEND=wayland MOZ_ENABLE_WAYLAND=1
 stack=/opt/omarchy-android
 mkdir -m700 "$XDG_RUNTIME_DIR/bin"
 install -m711 /usr/bin/hyprland-dialog "$XDG_RUNTIME_DIR/bin/hyprland-dialog"
+if [[ -d /opt/omaroid-packages ]]; then
+    for tool in pacman sudo; do ln -sf /run/ao/omaroid-packages "$XDG_RUNTIME_DIR/bin/$tool"; done
+    ln -sf /run/ao/x11.sh "$XDG_RUNTIME_DIR/bin/omaroid-x11"
+    python3 -I /run/ao/omaroid-packages session
+fi
 export PATH="$XDG_RUNTIME_DIR/bin:$stack/hyprland/bin:/usr/local/bin:/usr/bin:/bin:/run/ao:/opt/omaroid-extras/bin"
 export XDG_DATA_DIRS="/run/ao/share:$stack/hyprland/share:/usr/local/share:/usr/share"
 export LD_LIBRARY_PATH="/run/ao:$stack/mesa/root/usr/lib:$stack/aquamarine/lib"
+source /run/ao/user-env.sh
 export MESA_LOADER_DRIVER_OVERRIDE=kgsl LIBGL_DRIVERS_PATH="$stack/mesa/root/usr/lib/dri"
 export VK_ICD_FILENAMES="$stack/mesa/freedreno_icd.json" FD_KGSL_ENABLE_DMABUF=1
 umask 077
+display=$HOME/.local/state/omaroid/display
+if [[ -f $display && ! -L $display ]] && read -r scale font < "$display"; then
+    if [[ $scale =~ ^(1|1\.25|1\.6|2)$ && $font =~ ^(9|1[0-8])$ ]]; then
+        export OMAROID_SCALE=$scale OMAROID_FONT=$font
+    fi
+fi
 current=$HOME/.local/state/omarchy/current
 if [[ ! -e $current && ! -L $current ]]; then
     mkdir -p "$current/theme"

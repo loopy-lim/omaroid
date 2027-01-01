@@ -1,0 +1,316 @@
+{
+  "device": "TB522FU",
+  "date": "2026-12-29",
+  "scope": "Empty workspace, awake, Termux:X11 foreground. One warm session per build; within each build alternate debug:vfr false then true five times. Not an interleaved comparison between builds.",
+  "screen": {
+    "width": 1920,
+    "height": 1280,
+    "scale": 1.67,
+    "requestedMhz": 120000,
+    "damageTracking": 2
+  },
+  "cpu": "One core = 100%. Sum of utime+stime deltas at CLK_TCK=100 for 17 persistent processes divided by elapsed seconds from /proc/uptime. Sequential snapshots. Not system total. No transient processes, kernel workers or SurfaceFlinger.",
+  "procedure": "Verify no windows, switch workspace 1 -> 2 -> 1 and require layer presents for both changes, settle 2 s, check monitor state, VFR, unchanged PID start times + executable/library mappings, sample 6 s without profiler, recheck. Layer history limited to most recent ~127 records. periodNs is the SF latency header, NOT measured physical refresh rate.",
+  "limits": [
+    "The initial unprimed toggle experiment was invalid: false did not consistently restart the render loop until damage arrived. Excluded.",
+    "No power, sustained thermal, suspend/resume, input latency or active-workload throughput conclusion. Android display period differed by mode. Audio status probe was unreliable after idle on both builds.",
+    "The idle-only patch without VFR was not sufficient. Stock VFR failed the final pixel check despite callbacks; do not roll it out. No attribution to a single patch."
+  ],
+  "probe": {
+    "source": "native/omarchy/y900/probe_last_frame.c",
+    "sourceSHA256": "2adfa780be039ecd6de109ec128d72638f1819519decd786167706e23955b78a",
+    "elfSHA256": "f07009948ee50fd1ddafa4378c7ff4ea5b77ae0a1a05ee1667c46dbce113b073",
+    "procedure": "Separate tests with VFR true. Green x2 (settle resize), 3 s idle, 120 callback-only commits, final orange 1128x718. Check frame.done=123 and Android screenshot resized to 600x400 at (280,180) ~450ms after green and final markers, +/-11 per RGB channel. Candidate first, stock second; five trials each. Not a timing benchmark."
+  },
+  "builds": {
+    "stock": {
+      "hyprlandSHA256": "c1f642c12b11e503eb3ab9e39468b1e017d36c91c736171ef04567740ca514b9",
+      "aquamarineSHA256": "8a2a2cbe95a56b16ec986acf8ba4e8d6b5c737f607ff3482c62c759983ee135e",
+      "measurements": [
+        {
+          "vfr": false,
+          "ms": 6120,
+          "ticks": [63, 63, 270, 0, 2, 35, 62, 0, 0, 47, 0, 0, 0, 0, 0, 0, 2],
+          "oneCorePct": 88.89,
+          "batteryC": 31.0,
+          "periodNs": 16666666,
+          "newLayerTimestampsInHistory": 126
+        },
+        {
+          "vfr": true,
+          "ms": 6130,
+          "ticks": [70, 7, 25, 0, 2, 0, 27, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3],
+          "oneCorePct": 21.86,
+          "batteryC": 31.0,
+          "periodNs": 8333333,
+          "newLayerTimestampsInHistory": 0
+        },
+        {
+          "vfr": false,
+          "ms": 6110,
+          "ticks": [66, 64, 272, 0, 4, 35, 62, 0, 0, 47, 0, 0, 0, 0, 0, 0, 2],
+          "oneCorePct": 90.34,
+          "batteryC": 31.0,
+          "periodNs": 16666666,
+          "newLayerTimestampsInHistory": 126
+        },
+        {
+          "vfr": true,
+          "ms": 6120,
+          "ticks": [75, 7, 21, 0, 2, 0, 29, 0, 0, 1, 0, 0, 0, 0, 0, 0, 4],
+          "oneCorePct": 22.71,
+          "batteryC": 31.0,
+          "periodNs": 8333333,
+          "newLayerTimestampsInHistory": 1
+        },
+        {
+          "vfr": false,
+          "ms": 6110,
+          "ticks": [71, 60, 268, 0, 2, 34, 61, 0, 0, 48, 0, 0, 0, 0, 0, 0, 3],
+          "oneCorePct": 89.53,
+          "batteryC": 31.0,
+          "periodNs": 16666666,
+          "newLayerTimestampsInHistory": 126
+        },
+        {
+          "vfr": true,
+          "ms": 6130,
+          "ticks": [74, 7, 24, 0, 3, 0, 26, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3],
+          "oneCorePct": 22.35,
+          "batteryC": 31.0,
+          "periodNs": 8333333,
+          "newLayerTimestampsInHistory": 0
+        },
+        {
+          "vfr": false,
+          "ms": 6120,
+          "ticks": [72, 60, 268, 0, 1, 35, 63, 0, 0, 48, 0, 0, 0, 0, 0, 0, 1],
+          "oneCorePct": 89.54,
+          "batteryC": 31.0,
+          "periodNs": 16666666,
+          "newLayerTimestampsInHistory": 126
+        },
+        {
+          "vfr": true,
+          "ms": 6120,
+          "ticks": [70, 7, 25, 0, 3, 0, 25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3],
+          "oneCorePct": 21.73,
+          "batteryC": 31.0,
+          "periodNs": 8333333,
+          "newLayerTimestampsInHistory": 0
+        },
+        {
+          "vfr": false,
+          "ms": 6090,
+          "ticks": [68, 61, 268, 0, 1, 34, 62, 0, 0, 48, 0, 0, 0, 0, 0, 0, 3],
+          "oneCorePct": 89.49,
+          "batteryC": 31.0,
+          "periodNs": 16666666,
+          "newLayerTimestampsInHistory": 126
+        },
+        {
+          "vfr": true,
+          "ms": 6110,
+          "ticks": [74, 6, 26, 0, 2, 0, 26, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3],
+          "oneCorePct": 22.42,
+          "batteryC": 31.0,
+          "periodNs": 8333333,
+          "newLayerTimestampsInHistory": 0
+        }
+      ],
+      "summary": {
+        "false": {
+          "median": 89.53,
+          "minimum": 88.89,
+          "maximum": 90.34
+        },
+        "true": {
+          "median": 22.35,
+          "minimum": 21.73,
+          "maximum": 22.71
+        }
+      },
+      "probe": [
+        {
+          "initial": [4, 169, 119],
+          "final": [4, 169, 119],
+          "passPixels": false
+        },
+        {
+          "initial": [4, 169, 119],
+          "final": [4, 169, 119],
+          "passPixels": false
+        },
+        {
+          "initial": [4, 169, 119],
+          "final": [4, 169, 119],
+          "passPixels": false
+        },
+        {
+          "initial": [4, 169, 119],
+          "final": [4, 169, 119],
+          "passPixels": false
+        },
+        {
+          "initial": [4, 169, 119],
+          "final": [4, 169, 119],
+          "passPixels": false
+        }
+      ]
+    },
+    "idle": {
+      "hyprlandSHA256": "74314f93afaedcbb7f01225521ae5b1b5d941c563089b23288b8708495066602",
+      "aquamarineSHA256": "ff0759ce2033c1513983840e806331e7ca10c6103b8ad0901f5365075a3f2689",
+      "measurements": [
+        {
+          "vfr": false,
+          "ms": 6110,
+          "ticks": [78, 61, 284, 0, 2, 33, 76, 0, 0, 58, 0, 0, 0, 0, 0, 0, 4],
+          "oneCorePct": 97.55,
+          "batteryC": 32.0,
+          "periodNs": 16666666,
+          "newLayerTimestampsInHistory": 126
+        },
+        {
+          "vfr": true,
+          "ms": 6080,
+          "ticks": [67, 7, 25, 0, 3, 0, 25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2],
+          "oneCorePct": 21.22,
+          "batteryC": 32.0,
+          "periodNs": 8333333,
+          "newLayerTimestampsInHistory": 0
+        },
+        {
+          "vfr": false,
+          "ms": 6120,
+          "ticks": [68, 59, 267, 0, 2, 31, 67, 0, 0, 55, 0, 0, 0, 0, 0, 0, 2],
+          "oneCorePct": 90.03,
+          "batteryC": 32.0,
+          "periodNs": 16666666,
+          "newLayerTimestampsInHistory": 126
+        },
+        {
+          "vfr": true,
+          "ms": 6120,
+          "ticks": [76, 7, 24, 0, 3, 0, 25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3],
+          "oneCorePct": 22.55,
+          "batteryC": 32.0,
+          "periodNs": 8333333,
+          "newLayerTimestampsInHistory": 0
+        },
+        {
+          "vfr": false,
+          "ms": 6110,
+          "ticks": [70, 61, 279, 0, 1, 32, 71, 0, 0, 58, 0, 0, 0, 0, 0, 0, 2],
+          "oneCorePct": 93.94,
+          "batteryC": 32.0,
+          "periodNs": 16666666,
+          "newLayerTimestampsInHistory": 126
+        },
+        {
+          "vfr": true,
+          "ms": 6140,
+          "ticks": [71, 10, 20, 0, 3, 1, 26, 0, 0, 1, 0, 0, 0, 0, 0, 0, 4],
+          "oneCorePct": 22.15,
+          "batteryC": 32.0,
+          "periodNs": 8333333,
+          "newLayerTimestampsInHistory": 1
+        },
+        {
+          "vfr": false,
+          "ms": 6100,
+          "ticks": [69, 60, 285, 0, 2, 33, 67, 0, 0, 57, 0, 0, 0, 0, 0, 0, 2],
+          "oneCorePct": 94.26,
+          "batteryC": 32.0,
+          "periodNs": 16666666,
+          "newLayerTimestampsInHistory": 126
+        },
+        {
+          "vfr": true,
+          "ms": 6120,
+          "ticks": [74, 6, 23, 0, 3, 0, 25, 0, 0, 1, 0, 0, 0, 0, 0, 0, 3],
+          "oneCorePct": 22.06,
+          "batteryC": 32.0,
+          "periodNs": 8333333,
+          "newLayerTimestampsInHistory": 0
+        },
+        {
+          "vfr": false,
+          "ms": 6120,
+          "ticks": [73, 59, 276, 0, 2, 33, 68, 0, 0, 55, 0, 0, 0, 0, 0, 0, 2],
+          "oneCorePct": 92.81,
+          "batteryC": 32.0,
+          "periodNs": 16666666,
+          "newLayerTimestampsInHistory": 126
+        },
+        {
+          "vfr": true,
+          "ms": 6140,
+          "ticks": [71, 7, 24, 0, 3, 0, 26, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3],
+          "oneCorePct": 21.82,
+          "batteryC": 32.0,
+          "periodNs": 8333333,
+          "newLayerTimestampsInHistory": 0
+        }
+      ],
+      "summary": {
+        "false": {
+          "median": 93.94,
+          "minimum": 90.03,
+          "maximum": 97.55
+        },
+        "true": {
+          "median": 22.06,
+          "minimum": 21.22,
+          "maximum": 22.55
+        }
+      },
+      "probe": [
+        {
+          "initial": [4, 169, 119],
+          "final": [237, 119, 52],
+          "passPixels": true
+        },
+        {
+          "initial": [4, 169, 119],
+          "final": [237, 119, 52],
+          "passPixels": true
+        },
+        {
+          "initial": [4, 169, 119],
+          "final": [237, 119, 52],
+          "passPixels": true
+        },
+        {
+          "initial": [4, 169, 119],
+          "final": [237, 119, 52],
+          "passPixels": true
+        },
+        {
+          "initial": [4, 169, 119],
+          "final": [237, 119, 52],
+          "passPixels": true
+        }
+      ]
+    }
+  },
+  "tickOrder": [
+    "supervisor",
+    "termux",
+    "termux-x11",
+    "pulseaudio",
+    "bridge",
+    "weston",
+    "proot",
+    "dbus-run-session",
+    "dbus-daemon",
+    "Hyprland",
+    "bash",
+    "dconf-service",
+    "Xwayland",
+    "flock",
+    "fcitx5",
+    "bash2",
+    "quickshell"
+  ]
+}

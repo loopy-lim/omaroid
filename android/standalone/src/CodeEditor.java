@@ -36,12 +36,10 @@ final class CodeEditor {
         File tmp=ImageStore.directory(base,"editor-tmp");
         Files.createDirectory(stage);
         try {
-            ProcessBuilder command=new ProcessBuilder(lib+"/libproot.so","-r",root.getPath(),"--kill-on-exit","-i","1000:1000","-w","/",
+            ProcessBuilder command=new ProcessBuilder(RuntimeBinary.path(base,lib),"-r",root.getPath(),"--kill-on-exit","-i","1000:1000","-w","/",
                     "-b","/dev","-b","/proc","-b",stage+":/tmp","/usr/bin/bsdtar","-x","-f","-","-C","/tmp","--strip-components","1","--no-same-owner");
             command.environment().clear();
-            command.environment().put("PROOT_LOADER",lib+"/libloader.so");
-            command.environment().put("PROOT_TMP_DIR",tmp.getPath());
-            command.environment().put("PROOT_EXITKILL","1");
+            RuntimeBinary.configureEnvironment(command.environment(),base,lib,tmp,true);
             command.redirectInput(archive.toFile()).redirectOutput(new File("/dev/null")).redirectError(new File("/dev/null"));
             Process unpack=command.start();
             try {

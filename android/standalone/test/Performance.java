@@ -9,13 +9,22 @@ import java.util.concurrent.*;
 
 final class Performance {
     static void run(Context context, String task, Bundle result) throws Exception {
+        int width=Mode.BALANCED.width, height=Mode.BALANCED.height;
+        if (task.equals("input-display")) {
+            android.view.Display.Mode mode=context.getSystemService(android.hardware.display.DisplayManager.class)
+                    .getDisplay(android.view.Display.DEFAULT_DISPLAY).getMode();
+            width=Math.max(mode.getPhysicalWidth(),mode.getPhysicalHeight());
+            height=Math.min(mode.getPhysicalWidth(),mode.getPhysicalHeight());
+            if ((long)width*height>11000000L) throw new IllegalArgumentException("Display too large for probe");
+        }
+        result.putString("sinkSize",width+"x"+height);
         Motion sink=new Motion();
-        sink.interactive=task.equals("input");
+        sink.interactive=!task.equals("motion");
         DesktopRuntime runtime=new DesktopRuntime(context,(s,n)->{});
-        FutureTask<Integer> job=new FutureTask<>(()->runtime.run(task));
+        FutureTask<Integer> job=new FutureTask<>(()->runtime.run(sink.interactive ? "input" : "motion"));
         HandlerThread thread=new HandlerThread("pixel-check");
         thread.start();
-        try (ImageReader reader=ImageReader.newInstance(1920,1280,PixelFormat.RGBA_8888,4);
+        try (ImageReader reader=ImageReader.newInstance(width,height,PixelFormat.RGBA_8888,4);
              Host host=Mode.BALANCED.start(0,android.os.Process.myUid(),()->{})) {
             reader.setOnImageAvailableListener(r->sink.sample(r,host),new Handler(thread.getLooper()));
             host.attach(reader.getSurface());

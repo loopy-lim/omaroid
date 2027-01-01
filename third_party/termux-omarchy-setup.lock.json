@@ -5,8 +5,8 @@
     "inputConfigFiles": 5,
     "inputPackages": 7,
     "privateProotFiles": 3,
-    "runtimeFiles": 11,
-    "sourceFiles": 23,
+    "runtimeFiles": 12,
+    "sourceFiles": 24,
     "westonFiles": 87,
     "workflowFiles": 15
   },
@@ -306,15 +306,15 @@
       "source": "build/diagnostics/termux-omarchy-tools-payload-20261009-01/neovim-0.12.5-1-aarch64.pkg.tar.xz.sig"
     },
     "omarchy.py": {
-      "bytes": 5291,
+      "bytes": 5770,
       "mode": 384,
-      "sha256": "ac702d2681dcdd7c297bffdb5039ec857ae7a5382baf193b953de307701183b3",
+      "sha256": "9016e4b01f8ded099c6465a051c954cd9238aec8feed5c29f74598f0831c3d1e",
       "source": "termux/omarchy.py"
     },
     "omarchy_android.py": {
-      "bytes": 24635,
+      "bytes": 27752,
       "mode": 384,
-      "sha256": "5361d7f38cdfb0dd7045630a73543e765f316e73bf54f00f3539120bedb279cf",
+      "sha256": "1038f3456e6cb01611e46567105a6c6eae67e48e0cf14d98342ff324ff3e85d4",
       "source": "termux/omarchy_android.py"
     },
     "omarchy_android_client.py": {
@@ -324,21 +324,27 @@
       "source": "termux/omarchy_android_client.py"
     },
     "omarchy_audio.py": {
-      "bytes": 4564,
+      "bytes": 4829,
       "mode": 384,
-      "sha256": "eac4f59d05d203e86c34668f1393d0053e2a8888f6f994d539fca29c43a8b48d",
+      "sha256": "445eb4279e9781771dd0034d10f5b3872eb3bf1c76519bbc8c45565378b1420c",
       "source": "termux/omarchy_audio.py"
     },
-    "omarchy_boot.py": {
-      "bytes": 8464,
+    "omarchy_audio_guest.py": {
+      "bytes": 2385,
       "mode": 384,
-      "sha256": "754b33f660546726c72c34490dc0f62c35ef9079c7af8ea5ef2d27c749742193",
+      "sha256": "cba63c1b7cf1975c179a94ff4037fb8507016553e3a312c15383f8566bc0d5c4",
+      "source": "termux/omarchy_audio_guest.py"
+    },
+    "omarchy_boot.py": {
+      "bytes": 11478,
+      "mode": 384,
+      "sha256": "fcdcf8d728f4048099e564103326c0578f60ec468bdd4a7c8f3ac79b8e85473d",
       "source": "termux/omarchy_boot.py"
     },
     "omarchy_commands.py": {
-      "bytes": 9444,
+      "bytes": 14564,
       "mode": 384,
-      "sha256": "c723fe64b053b963fe9df983441beb702f4423dbb0dacc1603749821773a7335",
+      "sha256": "4c67afa4d52ab2a0f3e77ff9376a6fe6289127ecec8e4ba316e0fff5fed8e1c4",
       "source": "termux/omarchy_commands.py"
     },
     "omarchy_guest_install.py": {
@@ -366,9 +372,9 @@
       "source": "termux/omarchy_input_install.py"
     },
     "omarchy_install.py": {
-      "bytes": 23003,
+      "bytes": 23595,
       "mode": 384,
-      "sha256": "76db515f91c968f4b198f4e01886e36fa948f79ccb9266c1e905d49a077350c0",
+      "sha256": "3ff77370b342a2ba70c5cf054cbeff7404c807df033fe8d72efd4537185b221e",
       "source": "termux/omarchy_install.py"
     },
     "omarchy_machine_id.py": {
@@ -378,9 +384,9 @@
       "source": "termux/omarchy_machine_id.py"
     },
     "omarchy_proot.py": {
-      "bytes": 5718,
+      "bytes": 6396,
       "mode": 384,
-      "sha256": "afc958c73a4cdf9298b270f18639dcd298a9c46ce4fbe04250706b7d151ad19d",
+      "sha256": "76283e13c38a70a53a43f82a2b17dcaa385beda7e56c0a5f4f85c887c1fc00b6",
       "source": "termux/omarchy_proot.py"
     },
     "omarchy_proot_install.py": {
@@ -390,15 +396,15 @@
       "source": "termux/omarchy_proot_install.py"
     },
     "omarchy_resources.py": {
-      "bytes": 18785,
+      "bytes": 20388,
       "mode": 384,
-      "sha256": "e8f6715c3ef8c16afe9e275576d385ca0274b932641173c4e48ab95320791231",
+      "sha256": "2cf9901b13d426a52e934f142655440ce9084eb13bc37798b6b005c36dc74e1f",
       "source": "termux/omarchy_resources.py"
     },
     "omarchy_runtime.py": {
-      "bytes": 30646,
+      "bytes": 37971,
       "mode": 384,
-      "sha256": "69aca5d37cf5e9a4e959ae0d01df521f3b6cb8b98f1930f129431430bffc90d6",
+      "sha256": "9b6adbc6917fa265b056bca31c42dbe89e5dfa977038cf2252038467809ae52e",
       "source": "termux/omarchy_runtime.py"
     },
     "omarchy_setup.py": {
@@ -408,15 +414,15 @@
       "source": "termux/omarchy_setup.py"
     },
     "omarchy_terminal.py": {
-      "bytes": 10580,
+      "bytes": 14510,
       "mode": 448,
-      "sha256": "78614c9dffd6003fcb4ecfcb7667ed8f8e25f3b3243ee09def79dbefe1259604",
+      "sha256": "697341a37cd56fcf2aeb5825e04316ca8c233ce4749499b04aee9362bce487b7",
       "source": "termux/omarchy_terminal.py"
     },
     "omarchy_terminal_install.py": {
-      "bytes": 12887,
+      "bytes": 14245,
       "mode": 384,
-      "sha256": "36290993808dfd3d48fc621fbc13a048b8e394fafa015db5e65a3bb5684de831",
+      "sha256": "2a86483c2d36233158af0e313b33cd4da370560c586778e0d9c475ecfb3adab8",
       "source": "termux/omarchy_terminal_install.py"
     },
     "omarchy_tools_guest.py": {
@@ -450,9 +456,9 @@
       "source": "build/diagnostics/termux-omarchy-weston-host-20261009-01/payload.tar"
     },
     "processes.py": {
-      "bytes": 17136,
+      "bytes": 17794,
       "mode": 384,
-      "sha256": "cb5ad9c6cafecf96c3fab666efc70accc16831f3c7da25dd3f16870f6a9f9131",
+      "sha256": "2f0c16fc456f7dbcc2a81729909a65a84dfada1b80fb66bac93e443b06a1118b",
       "source": "termux/processes.py"
     },
     "proot-exitkill.patch": {
@@ -727,6 +733,7 @@
     "omarchy_android.py",
     "omarchy_android_client.py",
     "omarchy_audio.py",
+    "omarchy_audio_guest.py",
     "omarchy_boot.py",
     "omarchy_commands.py",
     "omarchy_guest_install.py",

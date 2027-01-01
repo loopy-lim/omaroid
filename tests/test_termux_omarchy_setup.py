@@ -24,7 +24,7 @@ PROOT_INPUTS = REPO / 'build/diagnostics/termux-omarchy-proot-private-runpath-bu
 IME_INPUTS = REPO / 'build/deliverables/Omarchy-Hangul-input-packages-20261009-01'
 IME_CONFIG = REPO / 'build/deliverables/Omarchy-Hangul-input-config-20261009-01'
 FILES = ('omarchy.py', 'processes.py', 'omarchy_runtime.py', 'omarchy_resources.py',
-         'omarchy_boot.py', 'omarchy_input.py', 'omarchy_audio.py', 'omarchy_android.py',
+         'omarchy_boot.py', 'omarchy_input.py', 'omarchy_audio.py', 'omarchy_audio_guest.py', 'omarchy_android.py',
          'omarchy_android_client.py', 'omarchy_commands.py', 'omarchy_proot.py')
 
 

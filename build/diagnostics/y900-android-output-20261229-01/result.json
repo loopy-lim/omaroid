@@ -1,0 +1,173 @@
+{
+  "experiment": "y900-android-output-01",
+  "date": "2026-12-29",
+  "device": "TB522FU",
+  "installedSession": "apps-09; y900-idle; untouched; six original process identities and empty client list checked around tests; doctor ready",
+  "path": "Isolated Arch PRoot, Hyprland 0.56.1, Aquamarine Android, gralloc AHB -> EGLImage -> Android ImageReader Surface",
+  "host": "Adreno (TM) 830; app_process under Termux UID; locked screen",
+  "guest": {
+    "monitor": "ANDROID-1",
+    "size": [
+      1920,
+      1280
+    ],
+    "scale": 1.6,
+    "requestedMilliHz": 120000,
+    "kgsl": true,
+    "dmaBufFDs": 9,
+    "shellLayers": [
+      "omarchy-bar",
+      "omarchy-background"
+    ],
+    "clientSize": [
+      1158,
+      732
+    ],
+    "callbackOnly": 120
+  },
+  "sink": {
+    "initial": [
+      1920,
+      1280
+    ],
+    "detachedThenRecreated": [
+      960,
+      640
+    ],
+    "acquiredImages": "ImageReader.acquireLatestImage samples, not presentation count or frame rate",
+    "damage": "top half only changed to orange; bottom remained blue"
+  },
+  "runs": [
+    {
+      "exit": "host disconnect",
+      "acquiredImages": 22,
+      "callbackCount": 123,
+      "initial": [
+        "00aa77",
+        "3344cc"
+      ],
+      "restoredUpper": "00aa77",
+      "final": [
+        "ed7733",
+        "3344cc"
+      ],
+      "syntheticF8": true,
+      "syntheticCursor": [
+        300,
+        200
+      ]
+    },
+    {
+      "exit": "hyprctl exit",
+      "acquiredImages": 20,
+      "callbackCount": 123,
+      "initial": [
+        "00aa77",
+        "3344cc"
+      ],
+      "restoredUpper": "00aa77",
+      "final": [
+        "ed7733",
+        "3344cc"
+      ],
+      "syntheticF8": true,
+      "syntheticCursor": [
+        300,
+        200
+      ]
+    },
+    {
+      "exit": "host disconnect",
+      "acquiredImages": 21,
+      "callbackCount": 123,
+      "initial": [
+        "00aa77",
+        "3344cc"
+      ],
+      "restoredUpper": "00aa77",
+      "final": [
+        "ed7733",
+        "3344cc"
+      ],
+      "syntheticF8": true,
+      "syntheticCursor": [
+        300,
+        200
+      ]
+    },
+    {
+      "exit": "hyprctl exit",
+      "acquiredImages": 22,
+      "callbackCount": 123,
+      "initial": [
+        "00aa77",
+        "3344cc"
+      ],
+      "restoredUpper": "00aa77",
+      "final": [
+        "ed7733",
+        "3344cc"
+      ],
+      "syntheticF8": true,
+      "syntheticCursor": [
+        300,
+        200
+      ]
+    },
+    {
+      "exit": "host disconnect",
+      "acquiredImages": 21,
+      "callbackCount": 123,
+      "initial": [
+        "00aa77",
+        "3344cc"
+      ],
+      "restoredUpper": "00aa77",
+      "final": [
+        "ed7733",
+        "3344cc"
+      ],
+      "syntheticF8": true,
+      "syntheticCursor": [
+        300,
+        200
+      ]
+    }
+  ],
+  "additionalArchiveSelfTest": "PASS with Termux tar preserving modes; Python tarfile data-filter extraction failed to start the host",
+  "arm64Qemu": "passed",
+  "regressionTests": 385,
+  "apk": "v3 debug signature verified; not installed",
+  "notVerified": [
+    "separate-UID APK connection",
+    "foreground SurfaceView and panel",
+    "physical input and IME",
+    "performance relative to installed session",
+    "suspend and long-duration stability of new backend"
+  ],
+  "warnings": [
+    "MESA-LOADER: failed to retrieve device information"
+  ],
+  "bundleFilesSHA256": {
+    "guest": "96cb84bbf7ee8b0e6f4f581810bec9e30830769a0d5100e1a09c71cf3c132066",
+    "probe.jar": "8fe0bb26c0a0e695e6e9f63817faab6336c0efb601ba297f24c0ba2ef9e16ad9",
+    "libsurface.so": "adedbc30cd4d95fc34faa4d40d776a26054058295595b7c50b5bdb07d48438df",
+    "Hyprland": "220f5134a698f32fb0508227c145cdb5e09cd44fae0c4c47ba3e3925c4dccd5d",
+    "libaquamarine-y900-surf-01.so.13": "7579250167dd87e0bafefd3ebe60cc1ddb79c5931a3a1e2e5c0c9c2955a5b330",
+    "launch.py": "6d47b3fe1ded3ad4ff8777908fd30d6f65f1f9cad8f094707ebacfe99a2c283b",
+    "desktop.lua": "6bcd255a560302e4a8ca4d0d6f287f79fc0dab8f6f56db50b19c7f662815fd98",
+    "check-display.sh": "8026663dbaa2eac54f283b59306d60f954d799d42ea4082f481df986e6ed17bc",
+    "bus.conf": "ce6267dd19d9e39e4fd1b2733b042c6357b840d988f90ae711d701cfb6ae3ab8"
+  },
+  "artifactSHA256": {
+    "Omaroid-Surface-Lab-arm64.tar.gz": "8040c2e65eb37a67709c3b65000d98b8d216b01282b2d1f50f31a7d5c7a45fdf",
+    "Omaroid-Surface-debug.apk": "20cf79b44a3342d9b078ace0b20de7280b53bb6fc10c1bd67f459e64b6efed86"
+  },
+  "evidenceSHA256": {
+    "final.log": "17e6a8d3279db698b42195701460f56504835d6a99d504fae4ad97ebe53bd9bc",
+    "tar.log": "b2b89e82c532c981f62dc48ce5a42b79cb2ad8aeb624beb62f6b56e2c22a506a",
+    "guest3.log": "83583c4130317c8393bc7b13f559aa08b29282e04bb0ac11109be74c5f6f4a69",
+    "host4.log": "f7f8df5260517662c6da227072017a986f76e936347693b9bfd3e6281fb5afd9",
+    "regression.log": "b055d1313d7fafbb62db87619dcc32a9a77766d0c449b32027719df068df9772"
+  }
+}

@@ -15,7 +15,6 @@ import tarfile
 ROOT = Path(__file__).resolve().parents[2]
 LAB = ROOT/'build/deliverables/surface-lab-09'
 ARCH = 'bf780a350d83ea16a9dacc97a4623021b91f13073f59f627be793fcc1b29f3c2'
-TOOLS = 'a606471db8d344def903949c1dab84966dbbca4d27cfe4e91b3fc429c556ff7d'
 SURFACE = '4c260a89f79171fc01af550b7173801a6663bd7672d6ea8d627f15f70e262348'
 
 
@@ -148,17 +147,6 @@ def sound(image, out):
         raise ValueError('incomplete audio runtime')
 
 
-def inkscape_ui(out):
-    sdk = Path(os.environ.get('ANDROID_HOME', Path.home()/'Android/Sdk'))
-    ndk = Path(os.environ.get('ANDROID_NDK_HOME', sdk/'ndk/29.0.14206865'))
-    clang = ndk/'toolchains/llvm/prebuilt/linux-x86_64/bin/clang'
-    library = out/'inkscape-ui.so'
-    subprocess.run([clang, '--target=aarch64-linux-gnu', '-ffreestanding', '-nostdlib', '-fuse-ld=lld', '-shared', '-fPIC',
-                    '-Wall', '-Werror', '-O2', '-Wl,-z,relro,-z,now', Path(__file__).with_name('inkscape-ui.c'),
-                    '-o', library], check=True)
-    return library.read_bytes()
-
-
 def pack(component, out, factory=Image):
     assets = out/'assets'
     assets.mkdir(exist_ok=True,parents=True)
@@ -168,10 +156,6 @@ def pack(component, out, factory=Image):
         image = factory(stream)
         if component=='arch':
             image.tree(base_tar(out), lambda n: n if keep(n) else None)
-        elif component=='tools':
-            tools = checked(LAB/'devkit08.tar.zst',TOOLS)
-            subprocess.run(['zstd','-qdf',tools,'-o',out/'tools.tar'],check=True)
-            image.tree(out/'tools.tar',lambda n:n.replace('devkit08','opt/omaroid-devkit',1))
         elif component=='firefox':
             overlay = checked(ROOT/'build/solo-browser/firefox.tar','0529f951322974128cd40eeea9198f008d6d59e017af7635431cae066af04c3d')
             image.tree(overlay,lambda n: n if n.startswith('usr/') else None)
@@ -184,8 +168,9 @@ def pack(component, out, factory=Image):
             binary = checked(out/'backend'/backend,'cd1391bfd39138086a40d5cd123bd200e64f34e40169fbb03f31b14c893f8666')
             image.add(backend,binary.read_bytes(),True)
             sound(image,out)
-            image.add('inkscape-ui.so',inkscape_ui(out),True)
             image.add('omarchy_remote_icons.py',(ROOT/'tools/omarchy_remote_icons.py').read_bytes())
+            image.add('archlinuxarm.asc', checked(ROOT/'third_party/omarchy-remote-signing-key.asc',
+                      '50a08f82ce3cd524a552da4bfa37f3e04b2c9da468e2fce5783474b58a34c518').read_bytes())
             guest = Path(__file__).parent/'guest'
             for path in sorted(guest.iterdir()):
                 if path.is_file():

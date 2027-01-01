@@ -6,14 +6,16 @@ No signal, service configuration, guest command, or container removal is used.
 Unrecorded leftovers from guest apps are moved to an owned quarantine directory
 before cleanup — recorded-but-replaced inodes still refuse (user-data preserve).
 """
+import errno
+import json
 import os
 from pathlib import Path
-import shutil
 import stat
 import uuid
 
 from processes import identity, same_identity
-from omarchy_resources import ResourceFailure, inventory, location
+from omarchy_resources import (MAX_RUNTIME_BYTES, ResourceFailure, control_entry, inventory, location,
+                               parents, row, same_runtime_entry, scan_inventory)
 
 BOOT_ID = Path('/proc/sys/kernel/random/boot_id')
 
@@ -53,18 +55,44 @@ def owned_relatives(value):
     return owned
 
 
-def quarantine_unrecorded(runtime, value):
-    """Move entries absent from every ledger into root/.boot-quarantine-*; never delete."""
+def quarantine_unrecorded(runtime, value, *, retired=False):
     short = Path(runtime.short)
     owned = owned_relatives(value)
-    found = inventory(short, value['runtime'])
-    movers = [relative for relative in found
-              if relative not in owned and relative != 'owner.json']
+    found, size = scan_inventory(short, value['runtime'], isolate_apps=value.get('appStorage') == 'session')
+    regulars = value.get('regularResources', {})
+    fifos = value.get('fifoResources', {})
+    movers = []
+    for relative, entry in found.items():
+        if relative == 'owner.json':
+            continue
+        expected = value.get('resources', {}).get('runtime:' + relative)
+        parent = value.get('directories', {}).get(relative)
+        if expected is not None and not same_runtime_entry(expected, entry):
+            raise ResourceFailure('resource-replaced')
+        if parent is not None and (parent != entry[:3] or not stat.S_ISDIR(entry[3])):
+            raise ResourceFailure('runtime-parent-changed')
+        saved = regulars.get(relative) or fifos.get(relative)
+        if relative not in owned or size > MAX_RUNTIME_BYTES and regulars.get(relative) == entry:
+            movers.append(relative)
+        elif retired and saved and saved != entry and not control_entry(relative) \
+                and (stat.S_ISREG(entry[3]) or stat.S_ISFIFO(entry[3])):
+            movers.append(relative)
+    if 'app-tmp' in movers and found['app-tmp'][:3] == value.get('appTemp') and stat.S_ISDIR(found['app-tmp'][3]):
+        path = short / 'app-tmp'
+        if row(short)[:3] != value['runtime'] or row(path) != found['app-tmp']:
+            raise BootFailure('boot-witness-changed')
+        try:
+            path.rmdir()
+            movers.remove('app-tmp')
+        except OSError as error:
+            if error.errno not in (errno.ENOTEMPTY, errno.EEXIST):
+                raise
     if not movers:
         return None
     # Shallowest first: moving an unrecorded top-level tree takes its children with it.
     movers.sort(key=lambda relative: (relative.count('/'), relative))
-    quarantine = Path(runtime.root) / ('.boot-quarantine-' + uuid.uuid4().hex)
+    prefix = '.exit-quarantine-' if retired else '.boot-quarantine-'
+    quarantine = Path(runtime.root) / (prefix + uuid.uuid4().hex)
     quarantine.mkdir(mode=0o700)
     moved = []
     for relative in movers:
@@ -77,11 +105,17 @@ def quarantine_unrecorded(runtime, value):
         destination.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
         if os.path.lexists(destination):
             raise BootFailure('boot-quarantine-collision')
-        shutil.move(str(source), str(destination))
+        if source.parent != short:
+            parents(short, runtime.prefix, value, source)
+        if row(short)[:3] != value['runtime'] or row(source) != found[relative]:
+            raise BootFailure('boot-witness-changed')
+        source.rename(destination)
         moved.append(relative)
     if not moved:
         quarantine.rmdir()
         return None
+    if retired or len(json.dumps(moved)) > 8192:
+        return {'directory': quarantine.name, 'movedCount': len(moved)}
     return {'directory': quarantine.name, 'moved': moved}
 
 
@@ -120,6 +154,31 @@ def current_boot_id(path=BOOT_ID):
     finally:
         if descriptor is not None:
             os.close(descriptor)
+
+
+def remounted_state(value, root):
+    previous = value.get('root')
+    if not isinstance(previous, list) or len(previous) != 3 or previous[1:] != root[1:] \
+            or previous[0] == root[0] or 'bootId' not in value:
+        return value
+    if canonical(value['bootId']) == current_boot_id():
+        return value
+
+    def mapped(entry, length):
+        if not isinstance(entry, list) or len(entry) != length or entry[0] != previous[0] \
+                or entry[2] != os.getuid() or any(type(n) is not int or n < 0 for n in entry):
+            raise BootFailure('boot-device-witness')
+        return [root[0], *entry[1:]]
+
+    result = dict(value, markerDevice=value.get('markerDevice', previous[0]))
+    for key in ('root', 'runtime', 'session', 'appTemp'):
+        if key in value:
+            result[key] = mapped(value[key], 3)
+    for key in ('directories', 'x_directories', 'resources', 'regularResources', 'fifoResources'):
+        if key in value:
+            length = 3 if key in ('directories', 'x_directories') else 4
+            result[key] = {k: mapped(v, length) for k, v in value[key].items()}
+    return result
 
 
 def process_collision(value):

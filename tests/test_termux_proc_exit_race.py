@@ -67,14 +67,24 @@ class ProcessExitRaceTests(unittest.TestCase):
                 self.fail(f'Vanished Android PID must count as exit: {error}')
         self.assertIsNone(value)
 
+    def test_snapshot_rejects_esrch_while_the_pid_still_exists(self):
+        with patch('builtins.open', side_effect=ProcessLookupError(3, 'No such process')):
+            with self.assertRaisesRegex(ValueError, 'identity.*verified'):
+                self.module.snapshot(self.proc)
+
+    def test_snapshot_drops_a_pid_that_changed_uid_during_enumeration(self):
+        record = self.module.identity(100001, self.proc, strict=True)
+        with patch.object(self.module, 'identity', return_value=dict(record, uid=os.getuid() + 1)):
+            self.assertEqual(self.module.snapshot(self.proc), {})
+
     def test_esrch_during_snapshot_enumeration_skips_only_a_disappeared_pid(self):
-        original = Path.read_text
+        original = open
         def exited(path, *args, **kwargs):
-            if path == self.pid / 'status':
+            if Path(path) == self.pid / 'status':
                 shutil.rmtree(self.pid)
                 raise ProcessLookupError(3, 'No such process')
             return original(path, *args, **kwargs)
-        with patch.object(Path, 'read_text', exited):
+        with patch('builtins.open', exited):
             try: result = self.module.snapshot(self.proc)
             except OSError as error: self.fail(f'An exited enumeration entry is normal: {error}')
         self.assertEqual(result, {})

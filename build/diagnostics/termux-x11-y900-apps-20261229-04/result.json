@@ -1,0 +1,211 @@
+{
+  "device": "TB522FU",
+  "date": "2026-12-29",
+  "updates": [
+    "profile-09 -> daily-09",
+    "daily-09 -> apps-09"
+  ],
+  "updatesReplayed": true,
+  "oldBackupsVerified": true,
+  "kitSHA256": "eaf86cd6ba4f0ab65b3f2c0f963cbb8c010f15972c504a77b831560e7becea9a",
+  "updaterSHA256": "7eee8d612b0e4521bbae421b18bbb82eba5b52e8ee425eb90f63c651cb6e2668",
+  "tests": 385,
+  "final": {
+    "status": "ready",
+    "xReady": true,
+    "hyprlandReady": true,
+    "audioReady": true,
+    "androidSettingsReady": true,
+    "resourcePressure": null,
+    "shellReady": true,
+    "graphicsProfile": "y900-idle",
+    "width": 1920,
+    "height": 1280,
+    "requestedScale": "1.75",
+    "desktopScale": 1.67,
+    "requestedRefreshMhz": 120000
+  },
+  "appProbes": {
+    "earlyFailures": {
+      "code": "exit 133 without installed Electron policy",
+      "web": "exit 1 X11 unavailable with isolated HOME"
+    },
+    "tests": [
+      {
+        "app": "code",
+        "mapped": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "app": "web",
+        "mapped": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "app": "code",
+        "mapped": [
+          false,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "app": "web",
+        "mapped": [
+          false,
+          true,
+          true,
+          true,
+          true
+        ]
+      }
+    ],
+    "method": "Separate temporary homes, loopback closed port for webapp. j/clients samples at 2.7s intervals. Deliberate timeout after 16s (124), no user windows. Same session and six PIDs after each test.",
+    "tmuxStartStopCycles": 3,
+    "concurrentDoctorStatusPairs": 10
+  },
+  "resume": {
+    "boottimeDelta": 46.18395309103653,
+    "monotonicDelta": 18.164911138941534,
+    "sameSessionAndSixPids": true,
+    "x11": "green -> orange",
+    "silentPCM": [
+      "SUSPENDED",
+      "RUNNING",
+      "IDLE"
+    ]
+  },
+  "codec": {
+    "sourceSHA256": "4ffe88b80985371ee3045c6e58cfab851f3b266fedf21cb5f9ea825d2c620ad5",
+    "api": "Android app_process, Termux UID",
+    "decoder": "c2.qti.avc.decoder",
+    "repetitions": 5,
+    "frame": "H264 176x144",
+    "yuvSamplesPerFrame": 9,
+    "lastYUV": [
+      81,
+      90,
+      240
+    ],
+    "separateSurfaceAHB": [
+      176,
+      144,
+      2141391878
+    ]
+  },
+  "supervisor": {
+    "method": "isolated temporary Y900 fixture, host peer doubles, initial pair warmup, 100 ticks per second. daily prototype before reserved app-tmp hardening.",
+    "samples": [
+      {
+        "version": "profile",
+        "round": 0,
+        "ticks": 12,
+        "seconds": 4.102
+      },
+      {
+        "version": "daily",
+        "round": 0,
+        "ticks": 10,
+        "seconds": 4.101
+      },
+      {
+        "version": "profile",
+        "round": 1,
+        "ticks": 19,
+        "seconds": 4.101
+      },
+      {
+        "version": "daily",
+        "round": 1,
+        "ticks": 11,
+        "seconds": 4.101
+      },
+      {
+        "version": "profile",
+        "round": 2,
+        "ticks": 22,
+        "seconds": 4.101
+      },
+      {
+        "version": "daily",
+        "round": 2,
+        "ticks": 9,
+        "seconds": 4.101
+      },
+      {
+        "version": "profile",
+        "round": 3,
+        "ticks": 22,
+        "seconds": 4.1
+      },
+      {
+        "version": "daily",
+        "round": 3,
+        "ticks": 13,
+        "seconds": 4.101
+      },
+      {
+        "version": "profile",
+        "round": 4,
+        "ticks": 21,
+        "seconds": 4.101
+      },
+      {
+        "version": "daily",
+        "round": 4,
+        "ticks": 14,
+        "seconds": 4.101
+      },
+      {
+        "version": "profile",
+        "round": 5,
+        "ticks": 8,
+        "seconds": 4.101
+      },
+      {
+        "version": "daily",
+        "round": 5,
+        "ticks": 9,
+        "seconds": 4.101
+      }
+    ],
+    "verdict": "inconclusive: overlapping ranges; no energy or thermal claim"
+  },
+  "limits": [
+    "Cold remount simulated on Linux only; no device reboot or clean install.",
+    "Android locked, no physical panel, keyboard, actual site login or speaker acceptance.",
+    "Codec test not Chromium integration or zero-copy playback.",
+    "Previous profile observation intentionally ended at migration after 9 ready samples spanning 40 minutes, not a 2h run."
+  ],
+  "setupToolsSHA256": {
+    "omarchy_install.py": "3ff77370b342a2ba70c5cf054cbeff7404c807df033fe8d72efd4537185b221e",
+    "omarchy_terminal.py": "697341a37cd56fcf2aeb5825e04316ca8c233ce4749499b04aee9362bce487b7",
+    "omarchy_terminal_install.py": "2a86483c2d36233158af0e313b33cd4da370560c586778e0d9c475ecfb3adab8"
+  },
+  "runtimeSHA256": {
+    "omarchy_proot.py": "76283e13c38a70a53a43f82a2b17dcaa385beda7e56c0a5f4f85c887c1fc00b6",
+    "omarchy_commands.py": "4c67afa4d52ab2a0f3e77ff9376a6fe6289127ecec8e4ba316e0fff5fed8e1c4",
+    "omarchy.py": "9016e4b01f8ded099c6465a051c954cd9238aec8feed5c29f74598f0831c3d1e",
+    "processes.py": "2f0c16fc456f7dbcc2a81729909a65a84dfada1b80fb66bac93e443b06a1118b",
+    "omarchy_runtime.py": "9b6adbc6917fa265b056bca31c42dbe89e5dfa977038cf2252038467809ae52e",
+    "omarchy_resources.py": "2cf9901b13d426a52e934f142655440ce9084eb13bc37798b6b005c36dc74e1f",
+    "omarchy_boot.py": "fcdcf8d728f4048099e564103326c0578f60ec468bdd4a7c8f3ac79b8e85473d",
+    "omarchy_input.py": "9f05c692f2c387809d854bc3da0036b2c4c85e661e410be996b0a58328fb5fca",
+    "omarchy_audio.py": "445eb4279e9781771dd0034d10f5b3872eb3bf1c76519bbc8c45565378b1420c",
+    "omarchy_audio_guest.py": "cba63c1b7cf1975c179a94ff4037fb8507016553e3a312c15383f8566bc0d5c4",
+    "omarchy_android.py": "1038f3456e6cb01611e46567105a6c6eae67e48e0cf14d98342ff324ff3e85d4",
+    "omarchy_android_client.py": "e0daa3e8cb5114403641ee6e23087b41655c6ecf9365247f21d84313a0d17cd0"
+  }
+}

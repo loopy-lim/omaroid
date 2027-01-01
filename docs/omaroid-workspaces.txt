@@ -1,0 +1,9 @@
+linux
+com.android.chrome
+com.t3tools.t3code
+com.discord
+linux
+com.google.android.apps.bard
+linux
+linux
+linux

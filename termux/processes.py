@@ -28,12 +28,12 @@ def private_directory(home, relative):
     return path
 
 
-def atomic_json(path, value):
+def atomic_json(path, value, *, maximum=16384):
     path = Path(path)
     if path.is_symlink():
         raise ValueError('unsafe native state symlink')
     data = json.dumps(value, separators=(',', ':')).encode()
-    if len(data) > 16384:
+    if len(data) > maximum:
         raise ValueError('native state too large')
     fd, name = tempfile.mkstemp(prefix='.loopy-', dir=path.parent)
     try:
@@ -45,14 +45,18 @@ def atomic_json(path, value):
             os.unlink(name)
 
 
-def read_json(path):
+def read_json(path, *, maximum=16384):
     path = Path(path)
     if not path.exists():
         return None
     if path.is_symlink() or not path.is_file() or path.stat().st_uid != os.getuid() \
-            or path.stat().st_size > 16384:
+            or path.stat().st_size > maximum:
         raise ValueError('unsafe native state')
-    return json.loads(path.read_text())
+    with path.open('rb') as stream:
+        data = stream.read(maximum + 1)
+    if len(data) > maximum:
+        raise ValueError('unsafe native state')
+    return json.loads(data)
 
 
 def parse_stat(text):
@@ -85,23 +89,25 @@ def identity(pid, proc=Path('/proc'), strict=False):
 def snapshot(proc=Path('/proc')):
     """Only same-UID metadata. A known live process read failure is never exit proof."""
     found = {}
-    for directory in Path(proc).iterdir():
-        if not directory.name.isdigit():
-            continue
-        try:
-            status = (directory / 'status').read_text()
-            uid = next(line for line in status.splitlines() if line.startswith('Uid:'))
-            if int(uid.split()[1]) != os.getuid():
+    owner = os.getuid()
+    with os.scandir(proc) as entries:
+        for directory in entries:
+            if not directory.name.isdigit():
                 continue
-        except (FileNotFoundError, PermissionError):
-            continue  # Other UIDs may be hidden by Android /proc policy.
-        except ProcessLookupError as error:
-            if directory.exists():
-                raise ValueError('native process identity cannot be verified') from error
-            continue  # ESRCH is an exit only after this PID directory disappeared.
-        current = identity(int(directory.name), proc, strict=True)
-        if current is not None:
-            found[current['pid']] = current
+            try:
+                with open(directory.path + '/status', 'rb') as status:
+                    uid = next(line for line in status if line.startswith(b'Uid:'))
+                if int(uid.split()[1]) != owner:
+                    continue
+            except (FileNotFoundError, PermissionError):
+                continue
+            except ProcessLookupError as error:
+                if os.path.exists(directory.path):
+                    raise ValueError('native process identity cannot be verified') from error
+                continue
+            current = identity(int(directory.name), proc, strict=True)
+            if current is not None and current['uid'] == owner:
+                found[current['pid']] = current
     return found
 
 
@@ -265,22 +271,32 @@ class OwnedProcesses:
         long-running subreaper otherwise retains a PID for every closed app.
         Never use waitpid(-1) here, which could steal a supervised child's exit.
         """
+        if proc == Path('/proc') and hasattr(os, 'waitid') and hasattr(os, 'WNOWAIT'):
+            try:
+                if os.waitid(os.P_ALL, 0, os.WEXITED | os.WNOHANG | os.WNOWAIT | 0x40000000) is None:
+                    return
+            except ChildProcessError:
+                return
+            except OSError:
+                pass
         if not proc.exists():
             return  # Host checks on platforms without procfs.
-        for directory in proc.iterdir():
-            if not directory.name.isdigit() or int(directory.name) in self.spawned:
-                continue
-            try:
-                if directory.stat().st_uid != self.owner['uid']:
+        with os.scandir(proc) as entries:
+            for directory in entries:
+                if not directory.name.isdigit() or int(directory.name) in self.spawned:
                     continue
-                raw = (directory / 'stat').read_text()
-                fields = raw[raw.rfind(')') + 2:].split()
-                if fields[0] != 'Z' or int(fields[1]) != self.owner['pid']:
+                try:
+                    if directory.stat().st_uid != self.owner['uid']:
+                        continue
+                    with open(directory.path + '/stat', 'rb') as status:
+                        raw = status.read()
+                    fields = raw[raw.rfind(b')') + 2:].split()
+                    if fields[0] != b'Z' or int(fields[1]) != self.owner['pid']:
+                        continue
+                    options = os.WNOHANG | (0x40000000 if sys.platform in ('linux', 'android') else 0)
+                    os.waitpid(int(directory.name), options)
+                except (FileNotFoundError, ProcessLookupError, PermissionError, ChildProcessError):
                     continue
-                options = os.WNOHANG | (0x40000000 if sys.platform in ('linux', 'android') else 0)
-                os.waitpid(int(directory.name), options)
-            except (FileNotFoundError, ProcessLookupError, PermissionError, ChildProcessError):
-                continue  # A concurrently reaped child or a hidden other UID.
 
     def terminate(self):
         # Never signal this process group: it contains the ownership anchor.

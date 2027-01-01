@@ -86,6 +86,11 @@ final class BrowserCheck {
         }
     }
 
+    private static void shortcut(BrowserActivity browser,int code) {
+        if (!browser.dispatchKeyEvent(new KeyEvent(0,0,KeyEvent.ACTION_DOWN,code,0,KeyEvent.META_CTRL_ON)))
+            throw new AssertionError("Shortcut "+code);
+    }
+
     static void run(Instrumentation check,Bundle result,boolean interactive) throws Exception {
         for (String host : new String[]{"localhost","localhost:80","localhost:18972","localhost:65536","localhost:08080",
                 "user@localhost:8080","localhost:8080@example.org","127.1:8080","127.0.0.1.example.org:8080",
@@ -135,6 +140,30 @@ final class BrowserCheck {
             }
             preview(check,browser,false);
             result.putBoolean("loopbackPreview",true);
+            FutureTask<WebView> second=new FutureTask<>(()->{
+                View root=browser.getWindow().getDecorView();
+                WebView first=find(root,WebView.class);
+                first.requestFocus();
+                shortcut(browser,KeyEvent.KEYCODE_T);
+                WebView tab=find(root,WebView.class);
+                if (tab==first || tab.getUrl()!=null) throw new AssertionError("New tab");
+                shortcut(browser,KeyEvent.KEYCODE_TAB);
+                if (find(root,WebView.class)!=first || !"Omaroid preview 42".equals(first.getTitle())) throw new AssertionError("Lost first tab");
+                shortcut(browser,KeyEvent.KEYCODE_W);
+                if (find(root,WebView.class)!=tab) throw new AssertionError("Close tab");
+                for (int i=1;i<5;i++) {
+                    WebView before=find(root,WebView.class);
+                    shortcut(browser,KeyEvent.KEYCODE_T);
+                    if (find(root,WebView.class)==before) throw new AssertionError("Tab missing");
+                }
+                WebView fifth=find(root,WebView.class);
+                shortcut(browser,KeyEvent.KEYCODE_T);
+                if (find(root,WebView.class)!=fifth) throw new AssertionError("Tab limit");
+                return fifth;
+            });
+            check.runOnMainSync(second);
+            second.get();
+            result.putBoolean("tabs",true);
             preview(check,browser,true);
             result.putBoolean("ipv6Preview",true);
         } finally { check.runOnMainSync(browser::finish); }

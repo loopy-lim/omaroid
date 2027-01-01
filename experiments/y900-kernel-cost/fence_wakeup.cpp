@@ -1,30 +1,17 @@
-#ifdef NDEBUG
-#error This probe needs assertions enabled
-#endif
+#include "../../native/omarchy/y900/wayland_fixture.hpp"
 #include <aquamarine/backend/Wayland.hpp>
 #include <aquamarine/allocator/SHM.hpp>
-#include <wayland-server.h>
 namespace wire {
 using ::wl_client;
 using ::wl_resource;
-#include "xdg-shell.h"
-#include "linux-dmabuf.h"
 #include "explicit-sync.h"
 }
-using wire::xdg_surface_send_configure;
-using wire::xdg_toplevel_send_configure;
-using wire::zwp_linux_dmabuf_v1_send_modifier;
-#include <cassert>
-#include <atomic>
 #include <cstdarg>
-#include <cstdio>
-#include <cstdlib>
 #include <fcntl.h>
 #include <sys/eventfd.h>
 #include <sys/epoll.h>
 #include <sys/ioctl.h>
 #include <linux/sync_file.h>
-#include <sys/socket.h>
 #include <sys/syscall.h>
 #include <string_view>
 #include <thread>
@@ -32,13 +19,8 @@ using wire::zwp_linux_dmabuf_v1_send_modifier;
 
 using namespace Aquamarine;
 using namespace Hyprutils::Memory;
-using R = wl_resource;
-using C = wl_client;
 
-static R *shell, *toplevel, *frame, *attached;
-static bool configured;
 static int injectedBadFence = -1;
-static std::atomic<int> attachments, presented;
 
 extern "C" int ioctl(int fd, unsigned long request, ...) noexcept {
     va_list args;
@@ -53,98 +35,6 @@ extern "C" int ioctl(int fd, unsigned long request, ...) noexcept {
     va_end(args);
     return syscall(SYS_ioctl, fd, request, arg);
 }
-static auto destroy = +[](C *, R *r) { wl_resource_destroy(r); };
-
-static const struct wl_region_interface regionImpl = {.destroy = destroy,
-                                                      .add = [](C *, R *, int32_t, int32_t, int32_t, int32_t) {}};
-static const struct wl_surface_interface surfaceImpl = {
-    .destroy = destroy,
-    .attach =
-        [](C *, R *, R *buffer, int32_t, int32_t) {
-            attached = buffer;
-            if (buffer)
-                ++attachments;
-        },
-    .frame = [](C *c, R *, uint32_t id) { frame = wl_resource_create(c, &wl_callback_interface, 1, id); },
-    .set_input_region = [](C *, R *, R *) {},
-    .commit =
-        [](C *, R *r) {
-            if (!configured) {
-                wl_array states;
-                wl_array_init(&states);
-                xdg_toplevel_send_configure(toplevel, 32, 32, &states);
-                wl_array_release(&states);
-                xdg_surface_send_configure(shell,
-                                           wl_display_next_serial(wl_client_get_display(wl_resource_get_client(r))));
-                configured = true;
-            }
-            if (attached) {
-                ++presented;
-                wl_buffer_send_release(attached);
-                attached = nullptr;
-            }
-            if (frame) {
-                wl_callback_send_done(frame, 1);
-                wl_resource_destroy(frame);
-                frame = nullptr;
-            }
-        },
-    .damage_buffer = [](C *, R *, int32_t, int32_t, int32_t, int32_t) {},
-};
-static const struct wl_compositor_interface compositorImpl = {
-    .create_surface =
-        [](C *c, R *r, uint32_t id) {
-            wl_resource_set_implementation(wl_resource_create(c, &wl_surface_interface, wl_resource_get_version(r), id),
-                                           &surfaceImpl, nullptr, nullptr);
-        },
-    .create_region =
-        [](C *c, R *, uint32_t id) {
-            wl_resource_set_implementation(wl_resource_create(c, &wl_region_interface, 1, id), &regionImpl, nullptr,
-                                           nullptr);
-        },
-};
-static const struct wire::xdg_toplevel_interface toplevelImpl = {
-    .destroy = destroy,
-    .set_title = [](C *, R *, const char *) {},
-    .set_app_id = [](C *, R *, const char *) {},
-};
-static const struct wire::xdg_surface_interface xdgSurfaceImpl = {
-    .destroy = destroy,
-    .get_toplevel =
-        [](C *c, R *r, uint32_t id) {
-            toplevel = wl_resource_create(c, &xdg_toplevel_interface, wl_resource_get_version(r), id);
-            wl_resource_set_implementation(toplevel, &toplevelImpl, nullptr, nullptr);
-        },
-    .ack_configure = [](C *, R *, uint32_t) {},
-};
-static const struct wire::xdg_wm_base_interface xdgImpl = {
-    .destroy = destroy,
-    .get_xdg_surface =
-        [](C *c, R *r, uint32_t id, R *) {
-            shell = wl_resource_create(c, &xdg_surface_interface, wl_resource_get_version(r), id);
-            wl_resource_set_implementation(shell, &xdgSurfaceImpl, nullptr, nullptr);
-        },
-};
-static const struct wl_buffer_interface bufferImpl = {.destroy = destroy};
-static const struct wire::zwp_linux_buffer_params_v1_interface paramsImpl = {
-    .destroy = destroy,
-    .add = [](C *, R *, int32_t fd, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t) { close(fd); },
-    .create_immed =
-        [](C *c, R *, uint32_t id, int32_t, int32_t, uint32_t, uint32_t) {
-            wl_resource_set_implementation(wl_resource_create(c, &wl_buffer_interface, 1, id), &bufferImpl, nullptr,
-                                           nullptr);
-        },
-};
-static const struct wire::zwp_linux_dmabuf_v1_interface dmabufImpl = {
-    .destroy = destroy,
-    .create_params =
-        [](C *c, R *r, uint32_t id) {
-            wl_resource_set_implementation(
-                wl_resource_create(c, &zwp_linux_buffer_params_v1_interface, wl_resource_get_version(r), id),
-                &paramsImpl, nullptr, nullptr);
-        },
-};
-
 static std::atomic<int> receivedFences;
 static const struct wire::zwp_linux_surface_synchronization_v1_interface syncSurfaceImpl = {
     .destroy = destroy,
@@ -172,31 +62,7 @@ int main(int argc, char **argv) {
     const std::string_view mode(argv[1]);
     const bool errorScenario = mode == "error", explicitSync = mode == "explicit";
     assert(errorScenario || explicitSync || mode == "late");
-    int socks[2];
-    assert(socketpair(AF_UNIX, SOCK_STREAM, 0, socks) == 0);
-    auto *server = wl_display_create();
-    assert(wl_client_create(server, socks[0]));
-    assert(
-        wl_global_create(server, &wl_compositor_interface, 6, nullptr, [](C *c, void *, uint32_t version, uint32_t id) {
-            wl_resource_set_implementation(wl_resource_create(c, &wl_compositor_interface, version, id),
-                                           &compositorImpl, nullptr, nullptr);
-        }));
-    assert(
-        wl_global_create(server, &xdg_wm_base_interface, 1, nullptr, [](C *c, void *, uint32_t version, uint32_t id) {
-            wl_resource_set_implementation(wl_resource_create(c, &xdg_wm_base_interface, version, id), &xdgImpl,
-                                           nullptr, nullptr);
-        }));
-    assert(wl_global_create(server, &wl_seat_interface, 1, nullptr, [](C *c, void *, uint32_t version, uint32_t id) {
-        auto *r = wl_resource_create(c, &wl_seat_interface, version, id);
-        wl_seat_send_capabilities(r, 0);
-    }));
-    assert(wl_display_init_shm(server) == 0);
-    assert(wl_global_create(server, &zwp_linux_dmabuf_v1_interface, 3, nullptr,
-                            [](C *c, void *, uint32_t version, uint32_t id) {
-                                auto *r = wl_resource_create(c, &zwp_linux_dmabuf_v1_interface, version, id);
-                                wl_resource_set_implementation(r, &dmabufImpl, nullptr, nullptr);
-                                zwp_linux_dmabuf_v1_send_modifier(r, DRM_FORMAT_XRGB8888, 0, 0);
-                            }));
+    auto *server = createServer();
     if (explicitSync)
         assert(wl_global_create(server, &zwp_linux_explicit_synchronization_v1_interface, 2, nullptr,
                                 [](C *c, void *, uint32_t version, uint32_t id) {
@@ -210,7 +76,6 @@ int main(int argc, char **argv) {
             wl_display_flush_clients(server);
         }
     });
-    setenv("WAYLAND_SOCKET", std::to_string(socks[1]).c_str(), 1);
     auto core = CBackend::create({SBackendImplementationOptions{}}, SBackendOptions{});
     core->primaryAllocator = CSHMAllocator::create(core);
     core->ready = true;

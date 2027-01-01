@@ -8,12 +8,14 @@ import java.util.concurrent.*;
 
 final class WaylandClipboard implements AutoCloseable {
     private static final int LIMIT=65536;
+    private final File base;
     private final String lib;
     private final File root,rt,tmp,trace;
     private Process owner;
     private boolean closed;
 
-    WaylandClipboard(String lib,File root,File rt,File tmp,File trace) {
+    WaylandClipboard(File base,String lib,File root,File rt,File tmp,File trace) {
+        this.base=base;
         this.lib=lib;
         this.root=root;
         this.rt=rt;
@@ -24,15 +26,13 @@ final class WaylandClipboard implements AutoCloseable {
     private Process start(String... command) throws IOException {
         String[] sockets=rt.list((dir,name)->name.matches("wayland-[0-9]+"));
         if (closed || sockets==null || sockets.length!=1) throw new IOException("Wayland unavailable");
-        List<String> args=new ArrayList<>(Arrays.asList(lib+"/libproot.so","-r",root.getPath(),"--kill-on-exit","-i","1000:1000","-w","/",
+        List<String> args=new ArrayList<>(Arrays.asList(RuntimeBinary.path(base,lib),"-r",root.getPath(),"--kill-on-exit","-i","1000:1000","-w","/",
                 "-b","/dev","-b","/proc","-b",tmp+":/tmp","-b",rt+":/run/user/1000","/usr/bin/env","-i","PATH=/usr/bin",
                 "LANG=C.UTF-8","XDG_RUNTIME_DIR=/run/user/1000","WAYLAND_DISPLAY="+sockets[0]));
         Collections.addAll(args,command);
         ProcessBuilder builder=new ProcessBuilder(args).directory(tmp).redirectError(new File("/dev/null"));
         builder.environment().clear();
-        builder.environment().put("PROOT_LOADER",lib+"/libloader.so");
-        builder.environment().put("PROOT_TMP_DIR",trace.getPath());
-        builder.environment().put("PROOT_EXITKILL","1");
+        RuntimeBinary.configureEnvironment(builder.environment(),base,lib,trace,true);
         return builder.start();
     }
 

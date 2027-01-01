@@ -44,7 +44,7 @@ if len(args)==3 and args[0].endswith('omarchy_input.py'):
     assert args[1]=='ensure' and str(uuid.UUID(args[2]))==args[2]
     failed=Path({str(self.fail)!r}).exists()
     print(json.dumps({{'schema':1,'uid':os.getuid(),'action':'ensure','request':args[2],
-                      'status':'failed' if failed else 'ensured','reason':'public-test'}}))
+                      'status':'failed' if failed else 'ensured','reason':Path({str(self.fail)!r}).read_text() if failed else 'public-test'}}))
 elif len(args)==3 and args[0].endswith('omarchy_runtime.py'):
     print(json.dumps({{'status':'ready','action':args[1]}}))
 '''
@@ -93,6 +93,15 @@ except m.Failure as e:
         result, events = self.run_launcher('start')
         self.assertNotEqual(result.returncode, 0, 'failed input was silently accepted')
         self.assertFalse(any(row[0].endswith('omarchy_runtime.py') for row in events))
+
+    def test_profile_drift_is_distinct_from_an_unknown_input_error(self):
+        self.fail.write_text('input-owned-profile-changed')
+        result, events = self.run_launcher('start')
+        self.assertEqual(json.loads(result.stdout)['reason'], 'input-owned-profile-changed')
+        self.assertEqual(len(events), 2)
+        self.fail.write_text('/private/path')
+        result, _ = self.run_launcher('start')
+        self.assertEqual(json.loads(result.stdout)['reason'], 'launcher-input-unconfirmed')
 
     def test_start_retries_one_transient_activity_refusal_then_opens(self):
         (self.base / 'am-fail-once').touch()

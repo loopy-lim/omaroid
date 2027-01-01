@@ -12,8 +12,8 @@ import sys
 import threading
 import time
 
-from processes import atomic_json, identity, read_json, run_bounded, same_identity
-from omarchy_resources import StartupLog, live_peer
+from processes import atomic_json, identity, read_json, run_bounded, same_identity, snapshot
+from omarchy_resources import StartupLog, live_peer, location, row, x_family
 from omarchy_android_client import ACTIONS, call, decode, encode, identifier, private_file, receive
 
 
@@ -153,6 +153,52 @@ def start(runtime, value, owned, logs, stopping):
     raise AndroidFailure('android-startup-unconfirmed')
 
 
+def density_args(runtime, state):
+    path = runtime.rootfs / 'home/omarchy/.config/chromium-flags.conf'
+    try:
+        flags = path.read_text()
+    except FileNotFoundError:
+        flags = ''
+    option = '--force-device-scale-factor'
+    scales = [line.strip() for line in flags.splitlines() if line.strip().startswith(option)]
+    if scales:
+        if len(scales) != 1 or not re.fullmatch(option + r'=[1-4](?:\.[0-9]{1,9})?', scales[0]):
+            raise AndroidFailure('browser-density-invalid')
+        scale = float(scales[0].split('=')[1])
+    elif 'desktopScale' in state:
+        scale = state['desktopScale']
+    else:
+        return []
+    if type(scale) not in (int, float) or not 1 <= scale <= 4:
+        raise AndroidFailure('browser-density-invalid')
+    return [option + '=' + str(scale)]
+
+
+def video_screen(runtime, state, owner):
+    display = state.get('display')
+    records = state.get('processes', [])
+    if not isinstance(display, str) or not re.fullmatch(r':[2-9][0-9]', display) \
+            or len(records) < 2 or not same_identity(owner, records[0]) or owner['command'][-1] != display:
+        raise AndroidFailure('video-display-invalid')
+    server = records[1]
+    processes = snapshot()
+    path = location(runtime.short, runtime.prefix, display, 'x-socket')
+    stamp = state.get('resources', {}).get('x-socket')
+    if not same_identity(server, processes.get(server['pid'])) or row(path) != stamp \
+            or not live_peer(path, x_family(processes.values(), server['pid'])):
+        raise AndroidFailure('video-x-server-invalid')
+    try:
+        geometry = runtime.screen(display)
+    except (OSError, ValueError):
+        raise AndroidFailure('video-geometry-invalid') from None
+    if not isinstance(geometry, tuple) or len(geometry) != 2 \
+            or any(type(n) is not int or not 320 <= n <= 8192 for n in geometry):
+        raise AndroidFailure('video-geometry-invalid')
+    if row(path) != stamp:
+        raise AndroidFailure('video-x-server-invalid')
+    return display, *geometry
+
+
 class NativeBrowser:
     """Fixed native executable/profile; descendants remain owned by the supervisor."""
     def __init__(self, prefix, token, owner):
@@ -179,7 +225,6 @@ class NativeBrowser:
         hypr = state.get('hyprland')
         if uid != os.getuid() or not record or not same_identity(hypr, record):
             raise AndroidFailure('browser-x-server-invalid')
-        from processes import snapshot
         candidates = [p for p in snapshot().values() if p.get('ppid') == pid and p.get('command')
                       and p['command'][0] == '/opt/loopy-xwayland-kgsl/bin/Xwayland'
                       and fields['display'] in p['command'] and '-rootless' in p['command']]
@@ -213,10 +258,7 @@ class NativeBrowser:
             self.links[link] = link.lstat()
         if not link.is_symlink() or os.readlink(link) != str(target):
             raise AndroidFailure('browser-x-link-collision')
-        flags = (runtime.rootfs / 'home/omarchy/.config/chromium-flags.conf').read_text()
-        scales = re.findall(r'^--force-device-scale-factor=(1\.25|2\.5)$', flags, re.M)
-        if len(scales) != 1:
-            raise AndroidFailure('browser-density-unavailable')
+        density = density_args(runtime, state)
         profile = runtime.home / '.config/omaroid-native-chromium'
         if profile.is_symlink():
             raise AndroidFailure('browser-profile-invalid')
@@ -249,7 +291,7 @@ class NativeBrowser:
                 '--class=LoopyNativeBrowser', '--no-sandbox', '--disable-gpu-sandbox',
                 '--disable-dev-shm-usage', '--password-store=basic', '--ozone-platform=x11', '--use-gl=angle',
                 '--use-angle=vulkan', '--enable-features=Vulkan,VulkanFromANGLE,DefaultANGLEVulkan',
-                '--force-device-scale-factor=' + scales[0], '--disable-gpu-memory-buffer-video-frames',
+                *density, '--disable-gpu-memory-buffer-video-frames',
                 '--ignore-gpu-blocklist', '--no-first-run', '--load-extension=' + str(extension)]
         from urllib.parse import urlsplit
         url = urlsplit(fields['url'])
@@ -321,19 +363,17 @@ class VideoDirect:
             pass
 
     def profile_owner(self):
-        best = None
-        for pid in os.listdir('/proc'):
-            if not pid.isdigit():
-                continue
-            try:
-                cmd = open(f'/proc/{pid}/cmdline', 'rb').read().decode(errors='replace')
-            except OSError:
-                continue
-            if 'loopy-video-chromium' in cmd and int(pid) != os.getpid():
-                pid = int(pid)
-                if best is None or pid < best:
-                    best = pid
-        return best
+        records = snapshot()
+        if not same_identity(self.owner, records.get(self.owner['pid'])):
+            return None
+        chrome = str(self.prefix / 'lib/chromium/chrome')
+        flag = '--user-data-dir=' + str(self.prefix.parent / 'home/.config/loopy-video-chromium')
+        for record in x_family(records.values(), self.owner['pid']):
+            cmd = record['command']
+            if record['uid'] == os.getuid() and cmd and cmd[0] == chrome and flag in cmd \
+                    and same_identity(record, identity(record['pid'], strict=True)):
+                return record['pid']
+        return None
 
     def running(self):
         if self.process is not None and self.process.poll() is None:
@@ -342,6 +382,8 @@ class VideoDirect:
 
     def open(self, url):
         from omarchy_runtime import Runtime
+        from omarchy_android_client import video_fields
+        url = video_fields(url)['url']
         if self.running():
             raise AndroidFailure('video-busy')
         runtime = Runtime('/data/data/com.termux/files/home', str(self.prefix))
@@ -349,6 +391,16 @@ class VideoDirect:
         if not state or state.get('token') != self.token or state.get('phase') != 'ready' \
                 or not same_identity(self.owner, identity(self.owner['pid'], strict=True)):
             raise AndroidFailure('video-session-unavailable')
+        display, width, height = video_screen(runtime, state, self.owner)
+        density = density_args(runtime, state)
+        profile = runtime.home / '.config/loopy-video-chromium'
+        if profile.is_symlink():
+            raise AndroidFailure('video-profile-invalid')
+        profile.mkdir(mode=0o700, parents=True, exist_ok=True)
+        records = snapshot()
+        if profile.stat().st_uid != os.getuid() or not browser_profile_available(profile, records) \
+                or any('--user-data-dir=' + str(profile) in p['command'] for p in records.values()):
+            raise AndroidFailure('video-profile-unavailable')
         extension = runtime.rootfs / 'home/omarchy/.local/share/omaroid-browser-performance'
         import hashlib
         expected = {'manifest.json': '4504d5e61c021b51fedc0361e9002f92246e114c4433e266cb850ab7c1ca0e84', 'prefer-h264.js': 'ffc68658e9dc5d2fa5ee526ca8ee00f484515f1055905e4eb31d9f1d48025684'}
@@ -359,7 +411,7 @@ class VideoDirect:
         futex = runtime.root / 'graphics-native-futex/libxshmfence.so'
         if futex.is_symlink() or hashlib.sha256(futex.read_bytes()).hexdigest() != 'ffd9e69982a4937fe6ce3c23379fb6fd3980660c2b63cfee2b57cc2d34f4e87c':
             raise AndroidFailure('browser-fence-integrity')
-        env = dict(runtime.env, DISPLAY=':20', XDG_RUNTIME_DIR=str(runtime.short),
+        env = dict(runtime.env, DISPLAY=display, XDG_RUNTIME_DIR=str(runtime.short),
                    PULSE_SERVER='unix:' + str(runtime.short / 'pulse/native'),
                    PULSE_COOKIE=str(runtime.short / 'pulse/cookie'),
                    VK_ICD_FILENAMES=str(self.prefix / 'share/vulkan/icd.d/freedreno_icd.aarch64.json'),
@@ -367,21 +419,52 @@ class VideoDirect:
                    MESA_LOADER_DRIVER_OVERRIDE='kgsl', MESA_VK_WSI_PRESENT_MODE='mailbox')
         for name in ('LD_PRELOAD', 'XAUTHORITY', 'WAYLAND_DISPLAY'):
             env.pop(name, None)
-        args = [str(self.prefix / 'lib/chromium/chrome'), '--user-data-dir=' + str(runtime.home / '.config/loopy-video-chromium'),
+        args = [str(self.prefix / 'lib/chromium/chrome'), '--user-data-dir=' + str(profile),
                 '--no-sandbox', '--disable-gpu-sandbox', '--disable-dev-shm-usage', '--password-store=basic',
                 '--ozone-platform=x11', '--use-gl=angle', '--use-angle=vulkan',
                 '--enable-features=Vulkan,VulkanFromANGLE,DefaultANGLEVulkan',
-                '--force-device-scale-factor=2.5', '--disable-gpu-memory-buffer-video-frames',
+                *density, '--disable-gpu-memory-buffer-video-frames',
                 '--ignore-gpu-blocklist', '--no-first-run', '--start-fullscreen',
-                '--window-position=0,0', '--window-size=3840,2560', '--load-extension=' + str(extension),
+                '--window-position=0,0', f'--window-size={width},{height}', '--load-extension=' + str(extension),
                 url]
         self.freeze()
-        with open(runtime.root / 'sessions' / self.token / 'video.log', 'ab') as log:
-            self.process = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=log, stderr=log, env=env)
+        try:
+            with open(runtime.root / 'sessions' / self.token / 'video.log', 'ab') as log:
+                self.process = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=log, stderr=log, env=env)
+        except (OSError, ValueError):
+            self.thaw()
+            raise
         time.sleep(.4)
         if self.process.poll() not in (None, 0):
             self.thaw()
             raise AndroidFailure('video-launch-failed')
+
+
+def launch_reply(request, browser, video):
+    is_video = request['action'] == 'video'
+    keys = {'schema', 'token', 'nonce', 'action', 'url'}
+    if not is_video:
+        keys.add('display')
+    if set(request) != keys:
+        raise AndroidFailure('android-request-invalid')
+    try:
+        if is_video:
+            video.open(request['url'])
+            reason = 'android-video-requested'
+        else:
+            browser.open({k: request[k] for k in ('url', 'display')})
+            reason = 'android-launch-requested'
+    except (OSError, ValueError) as error:
+        code = 'video-launch-unavailable' if is_video else 'browser-launch-unavailable'
+        if isinstance(error, AndroidFailure) and str(error) in {
+                'browser-density-invalid', 'browser-extension-integrity', 'browser-fence-integrity',
+                'browser-profile-invalid', 'browser-profile-already-owned', 'browser-x-server-invalid',
+                'video-display-invalid', 'video-x-server-invalid', 'video-geometry-invalid',
+                'video-profile-invalid', 'video-profile-unavailable', 'video-busy'}:
+            code = str(error)
+        print(code, file=sys.stderr, flush=True)
+        return dict(request, status='unavailable', reason='android-launch-unavailable')
+    return dict(request, status='accepted', reason=reason)
 
 
 def serve(token, display, owner_pid, birth):
@@ -421,8 +504,14 @@ def serve(token, display, owner_pid, birth):
             while not stopping.is_set() and parent_alive():
                 if read_json(short / 'owner.json') != marker:
                     raise AndroidFailure('android-session-changed')
-                if video.lease_active() and not video.running():
-                    video.thaw()  # The playback client is gone; unfreeze even without a close call.
+                if video.lease_active():
+                    try:
+                        running = video.running()
+                    except (OSError, ValueError):
+                        print('video-owner-unverified', file=sys.stderr, flush=True)
+                        running = False
+                    if not running:
+                        video.thaw()
                 try:
                     connection, _ = server.accept()
                 except socket.timeout:
@@ -437,22 +526,8 @@ def serve(token, display, owner_pid, birth):
                         used.accept(request['nonce'])
                         if not parent_alive() or read_json(short / 'owner.json') != marker:
                             raise AndroidFailure('android-owner-changed')
-                        if request.get('action') == 'browser':
-                            if set(request) != {'schema', 'token', 'nonce', 'action', 'url', 'display'}:
-                                raise AndroidFailure('browser-request-invalid')
-                            try:
-                                browser.open({k: request[k] for k in ('url', 'display')})
-                                reply = dict(request, status='accepted', reason='android-launch-requested')
-                            except (OSError, ValueError):
-                                reply = dict(request, status='unavailable', reason='android-launch-unavailable')
-                        elif request.get('action') == 'video':
-                            if set(request) != {'schema', 'token', 'nonce', 'action', 'url'}:
-                                raise AndroidFailure('video-request-invalid')
-                            try:
-                                video.open(request['url'])
-                                reply = dict(request, status='accepted', reason='android-video-requested')
-                            except (OSError, ValueError):
-                                reply = dict(request, status='unavailable', reason='android-launch-unavailable')
+                        if request.get('action') in ('browser', 'video'):
+                            reply = launch_reply(request, browser, video)
                         else:
                             reply = handle(request, prefix, os.environ.copy())
                         connection.sendall(encode(reply, key))

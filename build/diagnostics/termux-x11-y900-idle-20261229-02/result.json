@@ -1,0 +1,132 @@
+{
+  "device": "TB522FU",
+  "date": "2026-12-29",
+  "scope": "Existing Termux container, run-as com.termux. 1920x1280, scale 1.67, requested 120 Hz. Experimental --idle pair with VFR enabled via IPC; stock graphics files restored at startup. Not a clean installation.",
+  "hashes": {
+    "termux/processes.py": "2e5a8459fe88d652a5810b112cbe19679bee7551276a3b3d14dc5abb809f4dfd",
+    "termux/omarchy_audio.py": "445eb4279e9781771dd0034d10f5b3872eb3bf1c76519bbc8c45565378b1420c",
+    "termux/omarchy_audio_guest.py": "cba63c1b7cf1975c179a94ff4037fb8507016553e3a312c15383f8566bc0d5c4",
+    "termux/omarchy_runtime.py": "c0f476fe3e8b878cff7b419393a9f776854600b0d5b0d79e043724d74a5787d3",
+    "termux/omarchy_runtime_update.py": "67a812ca35e0ab6a0ae391212e6a9932b9d095fd167c9ba3fbddc81fd5c2091e",
+    "termux/omarchy_terminal.py": "a09016f077e666118ee79bfcf570cbf9c827d65abf55506d947bdc5e977fdf8d",
+    "termux/omarchy_terminal_install.py": "df34d858f23880fb72ac82e03dd6acc26b4a816b7c7519e9ee383bce4fa8a268",
+    "third_party/termux-omarchy-setup.lock.json": "090340b7b955c21ca8189ddc2540976d34ab0bd5fc582232d788550475b1eb1b",
+    "build/deliverables/scan-09/Omaroid-Termux-native-setup-09.tar.gz": "dd29d8d29cc5f42e80fc2cacfcf686b966be3c2b99de0e3856bb6288b0433a5d",
+    "build/deliverables/idle-09/Omaroid-Termux-native-setup-09/omarchy_runtime.py": "72a5ad427d7716dffcada8e72f712c65465f70ea78ae46ff8cf3c2ca67ae8058",
+    "build/cpu09/full/Hyprland": "74314f93afaedcbb7f01225521ae5b1b5d941c563089b23288b8708495066602",
+    "build/cpu09/full/libaquamarine-y900-idle-01.so.13": "ff0759ce2033c1513983840e806331e7ca10c6103b8ad0901f5365075a3f2689"
+  },
+  "migration": "SCALE to IDLE to SCAN; stop confirmed with zero clients, backups retained, repeat update unchanged. Host suite: 336 tests.",
+  "cpu": {
+    "unit": "Supervisor only. One core = 100%. CLK_TCK=100. utime + stime delta divided by seconds. Profiler not running. IDLE = faster process enumeration + OpenSL ES. SCAN also changes full refresh cadence from 250 ms to 1 s, preserving child polling and stop wakeups.",
+    "alternating": {
+      "method": "Real supervisors on the tablet in separate temporary roots using the HOST and PEER doubles from tests/test_omarchy_session_pressure.py, with a separate live session in the background. Check ready and fixed supervisor starttime, settle 400 ms, measure 4.1 s, require confirmed stop. Not desktop CPU.",
+      "order": ["runtime", "round", "ticks", "seconds"],
+      "samples": [
+        ["idle", 0, 48, 4.1],
+        ["scan", 0, 16, 4.1],
+        ["idle", 1, 59, 4.101],
+        ["scan", 1, 15, 4.1],
+        ["idle", 2, 25, 4.1],
+        ["scan", 2, 12, 4.101],
+        ["idle", 3, 31, 4.101],
+        ["scan", 3, 10, 4.101],
+        ["idle", 4, 29, 4.101],
+        ["scan", 4, 19, 4.101]
+      ],
+      "oneCorePct": {
+        "idle": {
+          "median": 7.56,
+          "min": 6.1,
+          "max": 14.39
+        },
+        "scan": {
+          "median": 3.66,
+          "min": 2.44,
+          "max": 4.63
+        }
+      }
+    },
+    "desktop": {
+      "method": "Separate live empty sessions behind Android secure lock, screen awake. Same GPU pair and VFR, suspended sink. Five contiguous intervals before and five after update, not interleaved. Descriptive only; speedup inconclusive. Not comparable to unlocked foreground tests.",
+      "order": ["elapsedMs", "userTicks", "systemTicks"],
+      "observations": {
+        "idle": {
+          "batteryC": [27.0, 27.0],
+          "samples": [
+            [6001, 57, 30],
+            [6001, 32, 28],
+            [6001, 27, 33],
+            [6000, 46, 41],
+            [6001, 45, 38]
+          ],
+          "median": 13.83
+        },
+        "scan": {
+          "batteryC": [27.0, 27.0],
+          "samples": [
+            [6002, 17, 12],
+            [6001, 9, 13],
+            [6000, 10, 6],
+            [6001, 15, 8],
+            [6001, 16, 17]
+          ],
+          "median": 3.83
+        }
+      }
+    }
+  },
+  "audio": {
+    "isolated": "12 cycles at shortened suspend timeout with 18 FDs and 6 threads after playback. AAudio no_close_hack=0 timed out; =1 accumulated FDs and threads.",
+    "idleSession": "35 s sampling interval. All 19 scheduled status checks ready, six key PIDs unchanged; one second of silent stereo s16le 48000 Hz on selected samples. First sample before sleep, remaining samples behind lock. One extra immediate wake status probe lacked a token; cause unknown. A separate mock-supervisor benchmark overlapped part of the soak; do not derive CPU from this log.",
+    "order": ["elapsedSeconds", "initial", "active", "final", "pulseFds", "pulseThreads"],
+    "samples": [
+      [0.43, "IDLE", null, "IDLE", 18, 8],
+      [35.5, "SUSPENDED", null, "SUSPENDED", 18, 8],
+      [71.8, "SUSPENDED", "RUNNING", "IDLE", 18, 8],
+      [105.47, "SUSPENDED", null, "SUSPENDED", 18, 8],
+      [140.64, "SUSPENDED", null, "SUSPENDED", 18, 8],
+      [175.59, "SUSPENDED", null, "SUSPENDED", 18, 8],
+      [211.87, "SUSPENDED", "RUNNING", "IDLE", 18, 8],
+      [245.48, "SUSPENDED", null, "SUSPENDED", 18, 8],
+      [280.48, "SUSPENDED", null, "SUSPENDED", 18, 8],
+      [315.67, "SUSPENDED", null, "SUSPENDED", 19, 8],
+      [351.73, "SUSPENDED", "RUNNING", "IDLE", 18, 8],
+      [385.43, "SUSPENDED", null, "SUSPENDED", 18, 8],
+      [420.59, "SUSPENDED", null, "SUSPENDED", 18, 8],
+      [455.62, "SUSPENDED", null, "SUSPENDED", 18, 8],
+      [491.88, "SUSPENDED", "RUNNING", "IDLE", 18, 8],
+      [525.46, "SUSPENDED", null, "SUSPENDED", 18, 8],
+      [560.7, "SUSPENDED", null, "SUSPENDED", 18, 8],
+      [595.6, "SUSPENDED", null, "SUSPENDED", 18, 8],
+      [631.84, "SUSPENDED", "RUNNING", "IDLE", 18, 8]
+    ],
+    "guestPanel": ["100 0 1", "81 0 1", "81 1 1", "81 0 1", "100 0 1", "100 0 1"]
+  },
+  "wake": {
+    "idleSession": "Awake -> Asleep -> Awake (2128 ms between Android power events). Secure lock appeared. Separate from SCAN test.",
+    "scanSession": {
+      "firstTrial": "The in-device sleep timer ran on the suspended device. ADB timed out after 60 seconds. Sent a separate wake event after verifying Asleep, session and device. Across the trial BOOTTIME advanced 74.906 s vs MONOTONIC 29.400 s. Same session and core PIDs, status and doctor ready, SUSPENDED to RUNNING to IDLE, panel status 100 0 1.",
+      "repeat": "Host timed KEYCODE_SLEEP then KEYCODE_WAKEUP. Check Android power state and device clocks before, 2 s after sleep, 38 s later and 3 s after wake. BOOTTIME includes suspended time and MONOTONIC excludes it.",
+      "power": ["Awake", "Asleep", "Asleep", "Awake"],
+      "clockOrder": ["boottimeElapsedMs", "monotonicElapsedMs"],
+      "clocks": [
+        [0.0, 0.0],
+        [2613.0, 1757.69],
+        [40920.29, 15464.18],
+        [44185.36, 18729.25]
+      ],
+      "secureLock": true,
+      "sameSessionAndCorePids": true,
+      "silentPlayback": true,
+      "guestStatus": true,
+      "postWakePanel": ["100 0 1", "81 0 1", "81 1 1", "81 0 1", "100 0 1", "100 0 1"],
+      "postWakeProbe": "probe_last_frame.c, frame.done=123 callback-only=120 size=1128x718, exit 0. Callback progress only, NOT pixel confirmation."
+    }
+  },
+  "limits": [
+    "No attribution to any specific SoC sleep state, audible speaker quality, hours of active use, battery savings or physical FPS.",
+    "No post-wake final pixel confirmation behind secure lock. The earlier foreground VFR measurements are separate.",
+    "GPU pair and VFR are not installed as defaults."
+  ]
+}

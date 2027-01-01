@@ -29,6 +29,10 @@ def prepare(runtime, value):
     except FileExistsError:
         raise AudioFailure('audio-directory-existing') from None
     (path / 'state').mkdir(mode=0o700)
+    panel = 'omarchy_audio_guest.py'
+    with (path / panel).open('xb') as output:
+        os.fchmod(output.fileno(), 0o600)
+        output.write(Path(__file__).with_name(panel).read_bytes())
     fd = os.open(path / 'cookie', os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
     with os.fdopen(fd, 'wb') as output:
         output.write(os.urandom(256))
@@ -41,7 +45,7 @@ def command(runtime, value):
     args = [str(runtime.prefix / 'bin/pulseaudio'), '-n', '--daemonize=no', '--use-pid-file=no',
             '--exit-idle-time=-1', '--disable-shm=yes', '--disallow-exit=yes',
             '--disallow-module-loading=yes', '--log-target=stderr',
-            '-L', 'module-aaudio-sink sink_name=loopy_output rate=48000',
+            '-L', 'module-sles-sink sink_name=loopy_output rate=48000 channels=2',
             '-L', 'module-suspend-on-idle timeout=30',
             '-L', f'module-native-protocol-unix socket={path}/native '
                   f'auth-cookie={path}/cookie auth-cookie-enabled=true']
@@ -54,7 +58,10 @@ def ready(runtime, value):
         return False
     if record.get('command') != command(runtime, value)[0]:
         raise AudioFailure('audio-process-command')
-    if not live_peer(runtime.short / 'pulse/native', [record]):
+    try:
+        if not live_peer(runtime.short / 'pulse/native', [record]):
+            return False
+    except BlockingIOError:
         return False
     cookie = (runtime.short / 'pulse/cookie').lstat()
     if not stat.S_ISREG(cookie.st_mode) or cookie.st_uid != os.getuid() \
@@ -67,7 +74,7 @@ def ready(runtime, value):
     except (OSError, ValueError):
         return False
     return isinstance(sinks, list) and len(sinks) == 1 and sinks[0].get('name') == 'loopy_output' \
-        and sinks[0].get('driver') == 'module-aaudio-sink.c'
+        and sinks[0].get('driver') == 'module-sles-sink.c'
 
 
 def start(runtime, value, owned, logs, stopping):

@@ -15,9 +15,9 @@ import tempfile
 
 REPO = Path(__file__).resolve().parents[1]
 CATALOG = REPO / 'third_party/termux-omarchy-setup.lock.json'
-CATALOG_SHA = 'a6ce3922c7156c29b9a03f86d907ef2a2e3bd19dfc26914e38916f715f4c24a9'
+CATALOG_SHA = 'c3ac7b1c8d451c11a737fc3a0be39fbf0d795ed997d3cb9ec2cb8d73e2933798'
 KIT = 'Omaroid-Termux-native-setup-09'
-SOURCES = frozenset(('omarchy.py omarchy_android.py omarchy_android_client.py omarchy_audio.py '
+SOURCES = frozenset(('omarchy.py omarchy_android.py omarchy_android_client.py omarchy_audio.py omarchy_audio_guest.py '
     'omarchy_boot.py omarchy_commands.py omarchy_guest_install.py omarchy_host_install.py '
     'omarchy_input.py omarchy_input_install.py omarchy_install.py omarchy_machine_id.py '
     'omarchy_proot.py omarchy_proot_install.py omarchy_resources.py omarchy_runtime.py '
@@ -31,6 +31,10 @@ README = '''Termux Omarchy fresh setup / setup09
 python ./omarchy_setup.py --bundle /absolute/path/to/owned/bundle.tar && python ./omarchy_terminal_install.py
 성공 후 기본 Termux 터미널에서 omaroid doctor, omaroid 순서로 실행합니다.
 omaroid graphics는 바이너리 해시와 DMA-BUF FD 수를 표시하며 실측 FPS가 아닙니다.
+omaroid refresh와 omaroid scale로 주사율·배율 요청을 확인합니다. 변경은 다음 세션부터 적용합니다.
+앱 임시 공간은 /run/omaroid-tmp입니다. 종료·부팅 시 보존한 항목은 status의 exitQuarantine과 bootQuarantine으로 확인합니다.
+omaroid status의 resourcePressure가 있으면 작업을 저장하고 사용 중인 앱을 닫은 뒤
+안내가 사라졌는지 확인하고 종료합니다. 임시 파일이나 세션 장부를 직접 지우지 마세요.
 omaroid recover는 종료 후 정리 단계에 멈춘 기존 감독 프로세스에만 재시도를 요청합니다.
 감독 프로세스가 사라지고 종료 확인이 없으면 태블릿을 재부팅한 뒤 omaroid를 실행합니다.
 
@@ -39,7 +43,7 @@ omaroid recover는 종료 후 정리 단계에 멈춘 기존 감독 프로세스
 Termux Python, proot-distro 5.8.x, Termux:X11, libc++와 native graphics/audio
 의존성은 별도 준비 조건입니다. 이 묶음은 Android 앱/권한을 설치하지 않습니다.
 
-런타임 11개와 설치 도구, omaroid 실행기를 포함합니다.
+런타임 12개와 설치 도구, omaroid 실행기를 포함합니다.
 개인 workflow 파일은 검증용으로만 포함하며 자동 설치하지 않습니다.
 추가 Neovim package, VS Code, Notion·Figma 설치 경로는 포함하지 않습니다.
 모든 payload와 package/signature bytes를 먼저 확인한 뒤 base → private
@@ -48,7 +52,7 @@ Fcitx7/config5 순서로 설치합니다. 실제 package 서명 신뢰는
 설치 시 기존 guest keyring의 GPG VALIDSIG와 FULLY/ULTIMATE trust로 확인합니다.
 포장 단계의 signature SHA 검증은 새 기기에서의 trusted GPG 검증이 아닙니다.
 
-기존 설치는 현재 runtime11과 같은 bytes이며 정상 종료가 확인돼야 합니다.
+기존 설치는 런타임 12개 파일이 모두 같고 정상 종료가 확인돼야 합니다.
 legacy runtime이나 누락 파일을 이 명령으로 자동 upgrade하지 않습니다.
 개인 GTK/Hyprland/셸 설정이 고정 원본과 다르면 보존하고 거절합니다.
 원본 bytes/mode/identity는 private backup과 component journal에 남습니다.
@@ -204,7 +208,7 @@ def validate(repo, payload_archive=None):
                 [node.module] if isinstance(node, ast.ImportFrom) and node.module else [])
             pending.extend(n + '.py' for n in imports if n.startswith('omarchy') or n == 'processes')
     runtime = assignment(data['omarchy_install.py'], 'RUNTIME_SHA')
-    require(len(runtime) == 11 and reached | set(runtime) == SOURCES)
+    require(len(runtime) == 12 and reached | set(runtime) == SOURCES)
     require(all(name in data and sha(data[name]) == pin for name, pin in runtime.items()))
     require(assignment(data['omarchy_terminal.py'], 'RUNTIME_SHA') == runtime
             and assignment(data['omarchy_terminal.py'], 'BUNDLE_SHA') == catalog['externalBundle']['sha256']

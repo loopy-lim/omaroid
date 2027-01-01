@@ -97,7 +97,14 @@ def main(argv=None):
             raise Failure('launcher-input-unavailable') from None
         if not isinstance(value, dict) or value.get('schema') != 1 \
                 or value.get('uid') != os.getuid() or value.get('action') != 'ensure' \
-                or value.get('request') != request or value.get('status') != 'ensured':
+                or value.get('request') != request:
+            raise Failure('launcher-input-unconfirmed')
+        if value.get('status') != 'ensured':
+            if value.get('status') == 'failed' and value.get('reason') in (
+                    'input-owned-profile-changed', 'input-separate-display-preferences', 'input-command-busy',
+                    'input-query-unavailable', 'input-owner-snapshot-invalid', 'input-write-unconfirmed',
+                    'input-snapshot-changed', 'input-apply-unconfirmed'):
+                raise Failure(value['reason'])
             raise Failure('launcher-input-unconfirmed')
         phases['ensureMs'] = round((time.monotonic() - phase_start) * 1000)
         phases['totalMs'] = round((time.monotonic() - entry_clock) * 1000)

@@ -1,0 +1,83 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+
+usage() {
+    printf '%s\n' 'omaroid-desk [dev | local | check | bench | {remote|files|to-mac|from-mac} [user@host]]'
+    exit 2
+}
+
+if (($# == 0)); then
+    printf '%s\n' '1  개발 셸 · Git, Python, 설치한 도구' '2  이 기기의 tmux 세션 열기' '3  SSH로 원격 tmux 세션 열기' '4  설치된 도구 확인' '5  SFTP 파일 전송' '6  Linux 클립보드 → Mac' '7  Mac 클립보드 → Linux' '8  개발 작업 측정' '9  Arch Linux ARM 저장소 검색' '10  패키지 설치' '11  설치 패키지 조회' '12  저장한 프로젝트로 돌아가기' 'Enter  일반 셸'
+    read -rp '선택: ' choice
+    case "$choice" in
+        1) set -- dev;; 2) set -- local;; 3) set -- remote;; 4) set -- check;;
+        5) set -- files;; 6) set -- to-mac;; 7) set -- from-mac;; 8) set -- bench;;
+        9) read -rp '패키지 검색어: ' query; [[ -n $query ]] && exec pacman -Ss "$query"; exit 2;;
+        10) read -ra packages -p '설치할 패키지 이름 (공백으로 구분): '; ((${#packages[@]})) || exit 2
+            exec pacman -S --needed "${packages[@]}";;
+        11) exec pacman -Q;; 12) exec omaroid-studio resume;;
+        '') exec /bin/bash;; *) usage;;
+    esac
+fi
+case "$1" in
+    dev)
+        mkdir -p "$HOME/Projects"
+        cd "$HOME/Projects"
+        printf '%s\n' '패키지 검색: pacman -Ss 검색어 · 설치: sudo pacman -S 이름 · 갱신: sudo pacman -Syu'
+        exec /bin/bash;;
+    local)
+        if ! command -v tmux >/dev/null; then
+            read -rp 'Arch Linux ARM에서 tmux를 설치할까요? [y/N] ' answer
+            [[ $answer == y || $answer == Y ]] || exit 0
+            sudo pacman -S --needed tmux
+        fi
+        if [[ -n ${TMUX:-} ]]; then
+            tmux has-session -t '=omaroid' 2>/dev/null || tmux new-session -d -s omaroid
+            exec tmux switch-client -t '=omaroid'
+        fi
+        exec tmux new-session -A -s omaroid;;
+    bench) exec /usr/bin/python3 -I /run/ao/desk-bench.py;;
+    remote|files|to-mac|from-mac)
+        (($# <= 2)) || usage
+        target=${2:-}
+        if [[ -z $target ]]; then read -rp 'SSH 대상 (user@host 또는 SSH 별칭): ' target; fi
+        [[ $target =~ ^([a-zA-Z0-9_][a-zA-Z0-9_.-]*@)?[a-zA-Z0-9][a-zA-Z0-9_.-]*$ ]] || usage
+        options=(-o ForwardAgent=no -o ConnectTimeout=12 -o ServerAliveInterval=30)
+        case "$1" in
+            remote)
+                while :; do
+                    status=0
+                    TERM=xterm-256color ssh -t "${options[@]}" -- "$target" 'PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"; if command -v tmux >/dev/null && tmux new-session -A -s omaroid; then exit 0; fi; printf "%s\n" "tmux unavailable; opening a login shell"; exec "$SHELL" -l' || status=$?
+                    [[ $status == 255 && -t 0 ]] || exit "$status"
+                    read -rp "$target 연결 종료 · 같은 대상으로 다시 연결할까요? [y/N] " retry
+                    [[ $retry == y || $retry == Y ]] || exit "$status"
+                done;;
+            files) exec sftp "${options[@]}" -- "$target";;
+        esac
+        clip=$(mktemp /tmp/desk-clip.XXXXXXXX)
+        trap 'rm -f -- "$clip"' EXIT
+        if [[ $1 == to-mac ]]; then
+            wl-paste --no-newline --type text | head -c 65537 > "$clip"
+        else
+            ssh -nT "${options[@]}" -- "$target" 'LC_CTYPE=UTF-8 /usr/bin/pbpaste' | head -c 65537 > "$clip"
+        fi
+        python3 -I -c 'import sys; data=sys.stdin.buffer.read(); sys.exit(0 if 0<len(data)<=65536 and b"\0" not in data and data.decode("utf-8") else "빈 내용 또는 64 KiB를 넘는 텍스트입니다.")' < "$clip"
+        if [[ $1 == to-mac ]]; then
+            ssh -T "${options[@]}" -- "$target" 'LC_CTYPE=UTF-8 /usr/bin/pbcopy' < "$clip"
+        else
+            wl-copy --type 'text/plain;charset=utf-8' < "$clip"
+        fi
+        printf '%s\n' '클립보드 복사 완료';;
+    check)
+        for tool in git python3 ssh tmux node cargo bun npm pnpm nvim pi codex code; do
+            printf '%-8s %s\n' "$tool" "$(command -v "$tool" || printf '설치 안 됨')"
+        done
+        git --version
+        python3 --version
+        ssh -V
+        if command -v tmux >/dev/null; then tmux -V; fi
+
+        if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then hyprctl -j monitors | jq -r '.[] | "\(.name)  \(.width)×\(.height)  \(.refreshRate) Hz  ×\(.scale)"'; fi;;
+    *) usage;;
+esac

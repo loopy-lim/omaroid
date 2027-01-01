@@ -33,6 +33,17 @@ class AdoptedReapingTests(unittest.TestCase):
         self.entry(501,500,'Z')
         with patch.object(module.os,'waitpid',side_effect=ChildProcessError):
             self.owner.reap_adopted_zombies(self.proc)
+    @unittest.skipUnless(hasattr(os, 'waitid') and hasattr(os, 'WNOWAIT'), 'waitid')
+    def test_idle_waitid_never_consumes_pending_child_status(self):
+        with patch.object(os, 'waitid', return_value=None) as peek, patch.object(os, 'scandir') as walk:
+            self.owner.reap_adopted_zombies()
+            self.assertTrue(peek.call_args.args[2] & os.WNOWAIT)
+            self.assertTrue(peek.call_args.args[2] & os.WNOHANG)
+            walk.assert_not_called()
+            peek.return_value = object()
+            self.owner.reap_adopted_zombies()
+            walk.assert_called_once()
+
     def test_missing_procfs_is_host_only_noop(self):
         with patch.object(module.os,'waitpid') as wait:
             self.owner.reap_adopted_zombies(self.proc/'absent')

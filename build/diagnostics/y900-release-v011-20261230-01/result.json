@@ -1,0 +1,37 @@
+{
+  "title": "Y900 · Omaroid Lite v0.1.1 수정 검증과 공개",
+  "date": "2026-12-30",
+  "timezone": "KST",
+  "device": {"model": "TB522FU", "android": "16", "user": 0, "selinux": "Enforcing", "keyguard_showing": false, "ac_powered": true},
+  "changes": [
+    {"id": "first-run-overlay-left-aligned", "fix": "android/standalone/src/SoloActivity.java: 제목·상태 TextView에 Gravity.CENTER_HORIZONTAL", "verified": "실행 오버레이와 첫 설치 진행 화면에서 제목·막대·상태가 가운데 정렬됨", "evidence": ["screens/d2-launch-2.png", "screens/d4-progress-1.png"]},
+    {"id": "guest-clock-utc", "fix": "android/standalone/src/DesktopRuntime.java: 게스트 환경에 TZ=<태블릿 시간대 ID> 전달, 이미지에 해당 zoneinfo 파일이 없으면 UTC", "verified": "패널 시계 Wednesday 00:14, 게스트 date 'Wed Dec 30 00:15:56 KST 2026'(호스트 00:15:54 KST)", "evidence": ["screens/d2-date-crop.png", "screens/d4-panel-clock.png"]}
+  ],
+  "build": {
+    "apk_sha256": "a3538d382b982ff542d8462a7a86291a883923707b649342a2c688c9cd3a7e65",
+    "apk_bytes": 1397946,
+    "version_code": 3, "version_name": "0.1.1",
+    "signer_cert_sha256": "951cf1a70aaeac15783f5e29b9c6ae03a56675458791291d9c2e897b000fd99f",
+    "runtime": {"proot": "3589db62a00bd8e3ea583be5b894aed74737eb1306bcb581821d2225f6338516", "loader": "9a1c8aae223f5e8de76b8d457086530ba2780261d3582cc2e1bbe4ccf19df5c9", "libandroid-shmem.so": "13d6b8009871402e7aa4cf9a80275a07552e21bcd553846a736f8f7579cc8312"},
+    "runtime_identical_to_v0_1_0": true,
+    "recipes_regenerated_identical_to_v0_1_0": true,
+    "catalog": {"sequence": 11, "tag": "v0.1.1", "pins": {"arch": "fd69a1d6e045d530e04a3e244466c0cb8664b00310e1db139a9040f59aad24d5", "surface": "16db28175bd2a732d932bba066d26a956035b894166f92cba404425be7e6457c", "tools": "86845435b5ea46a078347c056144c5650e5f5416de549e7b8522e8001c01a596"}},
+    "public_source_rebuild": "공개 소스 묶음에서 빈 디렉터리 재빌드한 APK의 15 항목 중 META-INF/LOCAL.RSA(서명)만 다름",
+    "host_checks": {"test_pack.py": "6 OK", "test_release.py": "check_recipes (11, arch 1182834560, surface 6693927, tools 285359643)"},
+    "repo_unittest_discover": "1267개 중 failures 6, errors 49 — 모두 Termux·native 준비 입력이 로컬에 없는 테스트, android/standalone을 참조하는 테스트 없음",
+    "distribution_scan": "9개 자산 471 항목 정규식 검사 통과, gitleaks는 InstallCheck.java:29 기존 오탐 1건만"
+  },
+  "device_checks": [
+    {"step": "v0.1.0 위에 v0.1.1 덮어설치 (adb install -r, 00:13:55)", "result": "Success, base.apk a3538d38…, firstInstallTime 23:43:03 유지, UID 10354 유지, 데스크톱 17 프로세스"},
+    {"step": "시스템 업데이트… 예약 → 종료 → 다시 열기 (GitHub Releases 원본 그대로, 00:29:56)", "result": "첫 프레임에 '설치 파일 확인 중…'(channel), 다음 프레임 '데스크톱 준비 중…', 약 2초 뒤 데스크톱, 다운로드·설치 상태 없음, 오류 대화상자 없음", "evidence": ["screens/d3-frames3-montage.png"]},
+    {"step": "v0.1.1 신규 설치 (GitHub 익명 다운로드 APK, 00:32:01, UID 10355) → 첫 실행 'Arch Linux 설치' → 설치 버튼 00:32:27", "result": "+31s Arch Linux 설치 0%, +109s 설치 60%, +147s 데스크톱 설치 88%, +159s 데스크톱, 패널 시계 Wednesday 00:35 (KST)", "evidence": ["screens/d4-dialog.png", "screens/d4-desktop.png"]}
+  ],
+  "publication": {
+    "commit": "66622ada4a1f3bbfa9ac6fb28bf4e79707144ecf", "tag": "v0.1.1",
+    "pushed": "main, v0.1.1 (atomic)",
+    "release_id": 502589110, "published_at": "2026-12-29T15:23:34Z",
+    "draft_assets_verified_before_publish": true,
+    "anonymous_verification": "latest → v0.1.1, 9 자산 바이트 일치, 레시피 Range 206, apksigner, check_recipes (11), 태그 문서 4개 일치"
+  },
+  "end_state": "태블릿에 GitHub에서 받은 v0.1.1 신규 설치본(UID 10355)이 데스크톱 실행 중, Termux·전체판·Surface Lab 변경 없음"
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Omarchy PRoot panel controls for the owned Android AAudio output."""
+"""Omarchy PRoot panel controls for the owned Android OpenSL ES output."""
 import json
 import os
 import re
@@ -13,7 +13,7 @@ def status_fields(sinks):
         return 0, 1, 0
     sink = sinks[0]
     if not isinstance(sink, dict) or sink.get('name') != 'loopy_output' \
-            or sink.get('driver') != 'module-aaudio-sink.c' or type(sink.get('mute')) is not bool:
+            or sink.get('driver') != 'module-sles-sink.c' or type(sink.get('mute')) is not bool:
         return 0, 1, 0
     try:
         values = [channel['value'] for channel in sink['volume'].values()]

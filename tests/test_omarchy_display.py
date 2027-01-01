@@ -19,6 +19,10 @@ class DisplayTests(unittest.TestCase):
         self.assertIn(flags, low[1])
         self.assertEqual(low[1].count('--force-device-scale-factor='), 1)
 
+    def test_current_environment_declaration_can_be_explicitly_overridden(self):
+        source = 'local omarchy_monitor_scale = tonumber(os.getenv("OMARCHY_SCALE")) or 2\n'
+        self.assertIn('local omarchy_monitor_scale = 1.25\n', display.transform(source, '', 1.25)[0])
+
     def test_ambiguous_custom_config_is_not_rewritten(self):
         for source in ('', 'local omarchy_monitor_scale = 1\nlocal omarchy_monitor_scale = 2\n'):
             with self.assertRaises(ValueError):

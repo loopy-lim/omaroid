@@ -77,7 +77,7 @@ class ProotSelectionTests(unittest.TestCase):
         args, _ = commands[2]
         extras = {args[i + 1].split('=', 1)[0]: args[i + 1].split('=', 1)[1]
                   for i, value in enumerate(args) if value == '-e'}
-        self.assertEqual(extras.get('TMPDIR'), '/run/user/1000')
+        self.assertEqual(extras.get('TMPDIR'), '/run/omaroid-tmp')
         self.assertEqual(commands[0][1]['TMPDIR'], str(self.runtime.prefix / 'tmp'))
 
     def test_recorded_guarded_session_never_falls_back_after_guard_removal(self):

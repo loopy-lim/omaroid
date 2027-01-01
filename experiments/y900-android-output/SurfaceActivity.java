@@ -34,13 +34,7 @@ public abstract class SurfaceActivity extends Activity implements SurfaceHolder.
     private boolean touch, pad, changing, invalidating, keyboardWanted;
     private int latch;
     private boolean composing;
-    private final java.util.Set<Long> shiftedKeys=new java.util.HashSet<>();
-    private final java.util.Map<Integer,Integer> shiftedDevices=new java.util.HashMap<>();
-
     private static final int ACCESSORY=-2;
-
-    private static int synthetic(int device) { return -1000-device; }
-    private static long key(int device, int scan) { return (long)device<<32|scan; }
 
     private void press(int code, boolean down) { controls.key(ACCESSORY,code,down); }
     private LinearLayout accessory;
@@ -53,8 +47,6 @@ public abstract class SurfaceActivity extends Activity implements SurfaceHolder.
         view.post(() -> {
             clearLatch();
             composing=false;
-            shiftedKeys.clear();
-            shiftedDevices.clear();
             controls.clear();
             view.cancel();
             invalidating = false;
@@ -69,7 +61,9 @@ public abstract class SurfaceActivity extends Activity implements SurfaceHolder.
         super.onCreate(state);
         System.loadLibrary("surface");
         if (!prepareDisplay()) return;
+        mode=Mode.saved(getSharedPreferences("ui",MODE_PRIVATE).getString("outputMode",null));
         view = new DesktopView(this);
+        view.getHolder().setFixedSize(mode.width,mode.height);
         view.setPointerIcon(PointerIcon.getSystemIcon(this, PointerIcon.TYPE_NULL));
         view.getHolder().addCallback(this);
         view.setOnTouchListener((v,e) -> motion(e, false));
@@ -110,14 +104,23 @@ public abstract class SurfaceActivity extends Activity implements SurfaceHolder.
             host = mode.start(0, android.os.Process.myUid(), () -> runOnUiThread(() -> {
                 if (generation != id || isDestroyed() || isFinishing()) return;
                 host = null;
-                if (changing) { changing = false; startHost(); }
+                if (changing) {
+                    changing = false;
+                    view.getHolder().setFixedSize(mode.width,mode.height);
+                    startHost();
+                }
                 else outputClosed();
             }));
-            if (view.getHolder().getSurface().isValid()) attach(host, view.getHolder(), mode);
+            attachPrimary(view.getHolder());
         } catch (IllegalStateException ex) {
             notice("Surface 연결을 열 수 없습니다");
             finish();
         }
+    }
+
+    private void attachPrimary(SurfaceHolder holder) {
+        android.graphics.Rect frame=holder.getSurfaceFrame();
+        if (host!=null && !changing && frame.width()==mode.width && frame.height()==mode.height) attach(host,holder,mode);
     }
 
     private static void attach(Host output, SurfaceHolder holder, Mode mode) {
@@ -127,10 +130,14 @@ public abstract class SurfaceActivity extends Activity implements SurfaceHolder.
         output.attach(s);
     }
 
-    private void select(Mode target) {
+    final Mode outputMode() { return mode; }
+    final String outputStatistics() { return host==null ? "출력 대기 중" : host.statistics(); }
+
+    final void select(Mode target) {
         if (changing || host == null || mode == target) return;
         reset();
         mode = target;
+        getSharedPreferences("ui",MODE_PRIVATE).edit().putString("outputMode",mode.name()).apply();
         changing = true;
         host.close();
         notice(mode.toString());
@@ -165,10 +172,8 @@ public abstract class SurfaceActivity extends Activity implements SurfaceHolder.
     final void shortcut(int scanCode) {
         view.postDelayed(()->{
             if (isFinishing() || isDestroyed() || !hasWindowFocus() || host==null) return;
-            send(3,125,1);
-            send(3,scanCode,1);
-            send(3,scanCode,0);
-            send(3,125,0);
+            controls.chord(ACCESSORY,scanCode,true,8);
+            controls.chord(ACCESSORY,scanCode,false,0);
         },150);
     }
 
@@ -323,6 +328,35 @@ public abstract class SurfaceActivity extends Activity implements SurfaceHolder.
         send(kind, e.getPointerId(i), (x << 16) | y);
     }
 
+    private boolean gesture(MotionEvent e, int action) {
+        Controls.Contact event;
+        switch (action) {
+            case MotionEvent.ACTION_DOWN: case MotionEvent.ACTION_POINTER_DOWN:
+                event=Controls.Contact.DOWN; break;
+            case MotionEvent.ACTION_MOVE:
+                event=Controls.Contact.MOVE; break;
+            case MotionEvent.ACTION_UP: case MotionEvent.ACTION_POINTER_UP:
+                if ((e.getFlags() & MotionEvent.FLAG_CANCELED)!=0) {
+                    controls.cancelPointer(e.getDeviceId());
+                    return true;
+                }
+                event=Controls.Contact.UP; break;
+            default: return false;
+        }
+        int count=e.getPointerCount();
+        float density=getResources().getDisplayMetrics().density;
+        float x=0, y=0;
+        for (int i=0;i<count;i++) { x+=e.getX(i); y+=e.getY(i); }
+        double span=count==2 ? Math.hypot(e.getX(1)-e.getX(0),e.getY(1)-e.getY(0))/density : 0;
+        controls.finger(e.getDeviceId(),event,count,e.getEventTime()-e.getDownTime(),
+                x/count/density,y/count/density,span,unit(e.getX(),view.getWidth()),unit(e.getY(),view.getHeight()));
+        if (count==2 && event==Controls.Contact.UP) {
+            int other=1-e.getActionIndex();
+            controls.remainingFinger(e.getDeviceId(),e.getX(other)/density,e.getY(other)/density);
+        }
+        return true;
+    }
+
     private boolean motion(MotionEvent e, boolean captured) {
         if (host == null || !hasWindowFocus() || (!captured && !e.isFromSource(InputDevice.SOURCE_CLASS_POINTER))) return false;
         int action = e.getActionMasked();
@@ -334,6 +368,7 @@ public abstract class SurfaceActivity extends Activity implements SurfaceHolder.
             if (action == MotionEvent.ACTION_MOVE) for (int i = 0; i < e.getPointerCount(); i++) point(8, e, i);
             return true;
         }
+        if (finger && !captured && e.getToolType(0)==MotionEvent.TOOL_TYPE_FINGER && gesture(e,action)) return true;
         if (captured && action == MotionEvent.ACTION_MOVE) {
             boolean padMotion = e.isFromSource(InputDevice.SOURCE_TOUCHPAD);
             int x = padMotion ? MotionEvent.AXIS_RELATIVE_X : MotionEvent.AXIS_X;
@@ -392,40 +427,30 @@ public abstract class SurfaceActivity extends Activity implements SurfaceHolder.
             return true;
         }
         int scan = e.getScanCode();
-        boolean shift=false, synthesized=scan<=0 && e.isFromSource(InputDevice.SOURCE_KEYBOARD);
+        boolean synthesized=scan<=0 && e.isFromSource(InputDevice.SOURCE_KEYBOARD);
         if (e.isFromSource(InputDevice.SOURCE_GAMEPAD) || e.isFromSource(InputDevice.SOURCE_DPAD)) scan = pad ? gameKey(code) : 0;
         else if (!e.isFromSource(InputDevice.SOURCE_KEYBOARD)) return super.dispatchKeyEvent(e);
-        else if (scan<=0 && (scan=scan(e))>0) shift=e.isShiftPressed();
+        else if (scan<=0) scan=scan(e);
         if (scan <= 0 || scan >= 768) return super.dispatchKeyEvent(e);
         if (e.getRepeatCount() == 0) {
-            int device=synthesized ? synthetic(e.getDeviceId()) : e.getDeviceId();
-            if (shift && down && shiftedKeys.add(key(device,scan)) && shiftedDevices.merge(device,1,Integer::sum)==1) controls.key(device,Controls.SHIFT,true);
-            controls.key(device, scan, down);
-            if (!down && shiftedKeys.remove(key(device,scan)) && shiftedDevices.merge(device,-1,Integer::sum)==0) {
-                shiftedDevices.remove(device);
-                controls.key(device,Controls.SHIFT,false);
-            }
+            if (synthesized) {
+                int mask=(e.isShiftPressed()?1:0) | (e.isCtrlPressed()?2:0) | (e.isAltPressed()?4:0) | (e.isMetaPressed()?8:0);
+                controls.chord(e.getDeviceId(),scan,down,mask);
+            } else controls.key(e.getDeviceId(),scan,down);
         }
         return true;
     }
 
     void clearLatch() { if (latch!=0) { latch=0; showLatch(); } }
 
-    private void reset() { clearLatch(); composing=false; shiftedKeys.clear(); shiftedDevices.clear(); controls.reset(); if (view != null) view.cancel(); }
+    private void reset() { clearLatch(); composing=false; controls.reset(); if (view != null) view.cancel(); }
     @Override public void onInputDeviceAdded(int id) {}
-    @Override public void onInputDeviceRemoved(int id) { forget(id); controls.remove(id); }
-    @Override public void onInputDeviceChanged(int id) { forget(id); controls.remove(id); }
-    private void forget(int device) {
-        for (int owner : new int[]{device,synthetic(device)}) {
-            shiftedKeys.removeIf(k -> (int)(k>>32)==owner);
-            shiftedDevices.remove(owner);
-            if (owner!=device) controls.forget(owner);
-        }
-    }
+    @Override public void onInputDeviceRemoved(int id) { controls.remove(id); }
+    @Override public void onInputDeviceChanged(int id) { controls.remove(id); }
     @Override public void onPointerCaptureChanged(boolean captured) { super.onPointerCaptureChanged(captured); controls.cancelPointers(); }
     @Override public void onWindowFocusChanged(boolean focused) { super.onWindowFocusChanged(focused); if (!focused) reset(); }
     @Override public void surfaceCreated(SurfaceHolder h) {}
-    @Override public void surfaceChanged(SurfaceHolder h, int f, int width, int height) { if (host != null) attach(host, h, mode); }
+    @Override public void surfaceChanged(SurfaceHolder h, int f, int width, int height) { attachPrimary(h); }
     @Override public void surfaceDestroyed(SurfaceHolder h) { reset(); if (host != null) host.attach(null); }
     @Override public void onDestroy() {
         getSystemService(InputManager.class).unregisterInputDeviceListener(this);

@@ -1,0 +1,135 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Player08 - loading</title>
+<style>
+* {box-sizing:border-box} body {margin:0;background:#101318;color:#f4f7fb;font:16px system-ui;height:100vh;display:grid;grid-template-rows:minmax(0,1fr) auto auto}
+canvas {width:100%;height:100%;object-fit:contain;background:black} footer {display:flex;gap:1em;align-items:center;padding:12px} input {flex:1;min-width:0;accent-color:#89ddcf} button {color:inherit;background:#303944;border:none;border-radius:6px;font:inherit;padding:.5em 1em}
+output {padding:0 12px 12px;color:#b2c2ce;font-size:14px}
+</style>
+<canvas></canvas>
+<footer><button id="toggle">Pause</button><input type="range" aria-label="Seek" id="seek" min="0" max="1" value="0" disabled><span id="clock"></span><button id="full">Fullscreen</button></footer>
+<output id="status">Opening Android hardware decoder…</output>
+<script>
+const trial = __TRIAL__, headers = {'X-Player08':'__SESSION__'};
+const canvas = document.querySelector('canvas'), ctx = canvas.getContext('2d', {alpha:false});
+const toggle = document.querySelector('#toggle'), seek = document.querySelector('#seek');
+const clock = document.querySelector('#clock'), label = document.querySelector('#status');
+const tick = () => new Promise(requestAnimationFrame);
+const markers = [];
+if (trial) {
+  const strip = document.createElement('div');
+  strip.style.cssText = 'position:fixed;top:40vh;left:0;width:100vw;height:20vh;display:flex;pointer-events:none';
+  for (let i=0; i<4; i++) {
+    const band = document.createElement('div');
+    band.style.flex = '1';
+    strip.append(band);
+    markers.push(band);
+  }
+  document.body.append(strip);
+}
+let generation = 0, active, paused = false, ended = false, dragging = false, origin;
+function time(us) {
+  const s = Math.floor(us / 1e6);
+  return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+}
+function readerFor(stream) {
+  const reader = stream.getReader();
+  let chunk = new Uint8Array(0);
+  return async target => {
+    let offset = 0;
+    while (offset < target.length) {
+      if (!chunk.length) {
+        const part = await reader.read();
+        if (part.done) throw Error('Incomplete decoder output');
+        chunk = part.value;
+      }
+      const n = Math.min(chunk.length, target.length - offset);
+      target.set(chunk.subarray(0,n),offset);
+      offset += n;
+      chunk = chunk.subarray(n);
+    }
+  };
+}
+async function play(start) {
+  active?.abort();
+  active = new AbortController();
+  const serial = ++generation, options = {headers,signal:active.signal,cache:'no-store'};
+  ended = paused = false;
+  toggle.textContent = 'Pause';
+  try {
+    const response = await fetch(`frames/${serial}/${start}`,options);
+    if (!response.ok) throw Error(`Decoder HTTP ${response.status}`);
+    const read = readerFor(response.body), byte = new Uint8Array(1), stamp = new Uint8Array(8);
+    let line = '';
+    while (true) {
+      await read(byte);
+      if (byte[0] === 10) break;
+      line += String.fromCharCode(byte[0]);
+    }
+    if (serial !== generation) return;
+    const [decoder,w,h,duration] = line.split(' ');
+    canvas.width = +w; canvas.height = +h;
+    seek.max = Math.max(0, duration - 100000);
+    seek.step = 1000;
+    seek.disabled = trial;
+    const pixels = new Uint8Array(w*h*3/2);
+    let displayed = 0, last = -1, firstStrip, motion = false;
+    const description = `${decoder} · ${w}×${h} · video only`;
+    while (true) {
+      await read(stamp);
+      const pts = Number(new DataView(stamp.buffer).getBigInt64(0));
+      if (pts === -1) break;
+      if (pts < last || (trial && pts !== displayed * 40000)) throw Error(`Unexpected timestamp ${pts}`);
+      last = pts;
+      await read(pixels);
+      if (displayed === 0) origin = performance.now() - pts/1000;
+      do {
+        await tick();
+        if (serial !== generation) return;
+        if (paused) origin = performance.now() - pts/1000;
+      } while (paused || performance.now() < origin + pts/1000);
+      const frame = new VideoFrame(pixels, {format:'I420',codedWidth:+w,codedHeight:+h,timestamp:pts});
+      try {ctx.drawImage(frame,0,0)} finally {frame.close()}
+      if (ctx.isContextLost()) throw Error('Canvas context lost');
+      if (trial) markers.forEach((band,i) => {
+        band.style.backgroundColor = ['#f00','#0f0','#00f'][(Math.floor(displayed / 3**i) + i) % 3];
+      });
+      if (trial && !motion) {
+        const strip = ctx.getImageData(0,h/2,+w,1).data;
+        if (!firstStrip) firstStrip = strip;
+        else motion = strip.some((v,i)=>Math.abs(v-firstStrip[i]) > 32);
+      }
+      displayed++;
+      if (!dragging) seek.value = pts;
+      clock.textContent = `${time(pts)} / ${time(duration)}`;
+      label.textContent = `${description} · ${displayed} displayed`;
+    }
+    await tick();
+    if (serial !== generation) return;
+    if (trial && (!motion || displayed !== 60)) throw Error('Motion or frame count check failed');
+    const ack = await fetch(`done/${serial}/${displayed}`,options);
+    if (!ack.ok) throw Error('Frame count rejected');
+    if (serial !== generation) return;
+    document.title = `Player08 - ${displayed} displayed`;
+    ended = true;
+    toggle.textContent = 'Replay';
+  } catch (error) {
+    if (serial !== generation) return;
+    active.abort();
+    label.textContent = String(error);
+    document.title = 'Player08 - failed';
+    ended = true;
+    toggle.textContent = 'Retry';
+  }
+}
+toggle.disabled = trial;
+toggle.onclick = () => {
+  if (ended) return play(0);
+  paused = !paused;
+  toggle.textContent = paused ? 'Play' : 'Pause';
+};
+seek.oninput = () => {dragging = true};
+seek.onchange = () => {dragging = false; play(+seek.value)};
+document.querySelector('#full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+play(0);
+</script>

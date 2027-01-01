@@ -33,6 +33,22 @@ final class HomeCheck {
             Files.write(home.resolve("report\ufffd.txt"),new byte[]{0});
             Files.write(home.resolve("a\\b"),new byte[]{0});
             byte[] bytes="hello 한글 👋\n".getBytes(StandardCharsets.UTF_8);
+            Path exchange=Files.createDirectory(base.resolve("exchange"));
+            Exchange.receive(exchange,"한글.txt",new ByteArrayInputStream(bytes));
+            reject(()->Exchange.receive(exchange,"한글.txt",new ByteArrayInputStream(new byte[0])));
+            reject(()->Exchange.receive(exchange,"../private",new ByteArrayInputStream(bytes)));
+            reject(()->Exchange.receive(exchange,"partial",new InputStream() {
+                @Override public int read() throws IOException { throw new IOException("interrupted"); }
+            }));
+            if (Files.exists(exchange.resolve("partial"))) throw new AssertionError("Incomplete exchange");
+            try (InputStream in=Exchange.open(exchange,"한글.txt")) {
+                for (byte b:bytes) if (in.read()!=(b&255)) throw new AssertionError("Exchange mismatch");
+                if (in.read()!=-1) throw new AssertionError("Exchange length");
+            }
+            Files.createSymbolicLink(exchange.resolve("link"),secret);
+            try (InputStream ignored=Exchange.open(exchange,"link")) { throw new AssertionError("Followed link"); }
+            catch (android.system.ErrnoException expected) { if (expected.errno!=android.system.OsConstants.ELOOP) throw expected; }
+            result.putBoolean("exchange",true);
             files.receive("문서","hello.txt",new ByteArrayInputStream(bytes));
             reject(()->files.receive("문서","hello.txt",new ByteArrayInputStream(new byte[0])));
             reject(()->files.receive("","../private",new ByteArrayInputStream(bytes)));

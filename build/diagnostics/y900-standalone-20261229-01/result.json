@@ -1,0 +1,309 @@
+{
+  "device": "TB522FU",
+  "api": 36,
+  "selinux": "Enforcing",
+  "keyguard": true,
+  "uid": 10349,
+  "termuxUid": 10323,
+  "surfaceUid": 10346,
+  "priorDesktopReady": true,
+  "testRemoved": true,
+  "apkSha256": "565daa7f86beac09c256705b0597b5814a76a138e9d9c9d470ee1322b5f69afe",
+  "installedSha256": "565daa7f86beac09c256705b0597b5814a76a138e9d9c9d470ee1322b5f69afe",
+  "certSha256": "d76c93c8bd3e6dc030733ace75388b8d65e1684da1835a592fe91db03f25d2b9",
+  "apkBytes": 1307899348,
+  "testApkSha256": "75a9a6249a2bbf461aec7a8af8ac175010a0050b4429e452f077681f7bbc88ac",
+  "layers": {
+    "arch": "527ea21e23c5df74eb0918731f7b498e73da6b248d68876bc121195c2e8a2f79 68054 2682087594",
+    "tools": "d205990e2228fd2190da2f860b34111a82d39b1838db35e452cbda65f8db1baf 2354 990497503",
+    "surface": "81ddbf1c42eb8ba514e253cbbcb9d43b50f7aae7e92ea573d805b63b4c101e7d 21 20770019"
+  },
+  "checks": [
+    {
+      "installer": "cancel,retry,reuse,prune,links",
+      "package": "org.omaroid.desktop",
+      "passed": "install",
+      "uid": "10349",
+      "instrumentation": -1,
+      "residual": [],
+      "proof": []
+    },
+    {
+      "images": "1",
+      "launcher": "ready",
+      "package": "org.omaroid.desktop",
+      "passed": "activity",
+      "persistentTheme": "true",
+      "uid": "10349",
+      "windowFocus": "false",
+      "instrumentation": -1,
+      "residual": [],
+      "proof": []
+    },
+    {
+      "homeRetained": "true",
+      "images": "1",
+      "launcher": "ready",
+      "package": "org.omaroid.desktop",
+      "passed": "upgrade",
+      "persistentTheme": "true",
+      "uid": "10349",
+      "windowFocus": "false",
+      "instrumentation": -1,
+      "residual": [],
+      "proof": []
+    },
+    {
+      "exit": "0",
+      "frames": "971",
+      "package": "org.omaroid.desktop",
+      "passed": "probe",
+      "stage": "2",
+      "uid": "10349",
+      "instrumentation": -1,
+      "residual": [],
+      "proof": [
+        "ARCH aarch64 1000",
+        "OMAROID_SHELL_OK",
+        "frame.done=123 callback-only=120 size=1158x732: expect orange"
+      ]
+    },
+    {
+      "exit": "0",
+      "frames": "352",
+      "package": "org.omaroid.desktop",
+      "passed": "ime",
+      "stage": "1",
+      "uid": "10349",
+      "instrumentation": -1,
+      "residual": [],
+      "proof": [
+        "ARCH aarch64 1000",
+        "OMAROID_SHELL_OK",
+        "PASS ime-check preedit=1 commit=1"
+      ]
+    },
+    {
+      "exit": "0",
+      "frames": "932",
+      "package": "org.omaroid.desktop",
+      "passed": "reconnect",
+      "stage": "2",
+      "uid": "10349",
+      "instrumentation": -1,
+      "residual": [],
+      "proof": [
+        "ARCH aarch64 1000",
+        "OMAROID_SHELL_OK",
+        "frame.done=123 callback-only=120 size=1158x732: expect orange"
+      ]
+    },
+    {
+      "exit": "0",
+      "frames": "505",
+      "package": "org.omaroid.desktop",
+      "passed": "build",
+      "stage": "0",
+      "uid": "10349",
+      "instrumentation": -1,
+      "residual": [],
+      "proof": [
+        "ARCH aarch64 1000",
+        "OMAROID_SHELL_OK",
+        "frame-stats: 4 fixtures passed",
+        "DEVKIT08_OK"
+      ]
+    },
+    {
+      "exit": "0",
+      "frames": "1044",
+      "package": "org.omaroid.desktop",
+      "passed": "audio",
+      "stage": "0",
+      "uid": "10349",
+      "instrumentation": -1,
+      "residual": [],
+      "proof": [
+        "ARCH aarch64 1000",
+        "PCM burst=1 nonzero=72000 playbackHead=47552",
+        "PCM burst=2 nonzero=72000 playbackHead=43456",
+        "OMAROID_SHELL_OK",
+        "0\tdesktop\tmodule-pipe-sink.c\ts16le 2ch 48000Hz\tSUSPENDED",
+        "0\tdesktop\tmodule-pipe-sink.c\ts16le 2ch 48000Hz\tSUSPENDED",
+        "AUDIO_OK"
+      ]
+    },
+    {
+      "exit": "0",
+      "frames": "1110",
+      "package": "org.omaroid.desktop",
+      "passed": "game",
+      "stage": "0",
+      "uid": "10349",
+      "instrumentation": -1,
+      "residual": [],
+      "proof": [
+        "ARCH aarch64 1000",
+        "OMAROID_SHELL_OK",
+        "GAME device=Adreno (TM) 830v1",
+        "GAME path=wsi size=1200x800 frames=704 elapsed_ns=6007580622 verified=704 changes=6 score=50"
+      ]
+    },
+    {
+      "exit": "0",
+      "frames": "241",
+      "package": "org.omaroid.desktop",
+      "passed": "session",
+      "stage": "1",
+      "uid": "10349",
+      "instrumentation": -1,
+      "residual": [],
+      "proof": [
+        "ready 100"
+      ]
+    },
+    {
+      "package": "org.omaroid.desktop",
+      "passed": "web",
+      "provider": "159.0.8154.107",
+      "uid": "10349",
+      "instrumentation": -1,
+      "residual": [],
+      "proof": []
+    },
+    {
+      "images": "1",
+      "launcher": "ready",
+      "package": "org.omaroid.desktop",
+      "passed": "activity",
+      "persistentTheme": "true",
+      "uid": "10349",
+      "windowFocus": "false",
+      "instrumentation": -1,
+      "residual": [],
+      "proof": []
+    }
+  ],
+  "panelVerified": false,
+  "physicalInputVerified": false,
+  "speakerAudibilityVerified": false,
+  "audioTestMuted": true,
+  "web": "local JS in System WebView, not Firefox",
+  "observedProcesses": [
+    [
+      "32323",
+      "1536",
+      "u0_a349",
+      "org.omaroid.desktop"
+    ],
+    [
+      "32343",
+      "32323",
+      "u0_a349",
+      "libstart.so"
+    ],
+    [
+      "32347",
+      "32343",
+      "u0_a349",
+      "libproot.so"
+    ],
+    [
+      "32350",
+      "32347",
+      "u0_a349",
+      "bash"
+    ],
+    [
+      "32358",
+      "32350",
+      "u0_a349",
+      "pulseaudio"
+    ],
+    [
+      "32362",
+      "32350",
+      "u0_a349",
+      "bash"
+    ],
+    [
+      "32363",
+      "32350",
+      "u0_a349",
+      "dbus-run-session"
+    ],
+    [
+      "32364",
+      "32363",
+      "u0_a349",
+      "dbus-daemon"
+    ],
+    [
+      "32366",
+      "32363",
+      "u0_a349",
+      "Hyprland"
+    ],
+    [
+      "32396",
+      "32366",
+      "u0_a349",
+      "sh"
+    ],
+    [
+      "32397",
+      "32366",
+      "u0_a349",
+      "ime"
+    ],
+    [
+      "32398",
+      "32366",
+      "u0_a349",
+      "bash"
+    ],
+    [
+      "32399",
+      "32396",
+      "u0_a349",
+      "bash"
+    ],
+    [
+      "32404",
+      "32398",
+      "u0_a349",
+      "foot"
+    ],
+    [
+      "32407",
+      "32404",
+      "u0_a349",
+      "sleep"
+    ],
+    [
+      "32441",
+      "32399",
+      "u0_a349",
+      "quickshell"
+    ],
+    [
+      "32526",
+      "32441",
+      "u0_a349",
+      "voxtype"
+    ],
+    [
+      "32534",
+      "32441",
+      "u0_a349",
+      "voxtype"
+    ],
+    [
+      "32634",
+      "32398",
+      "u0_a349",
+      "sleep"
+    ]
+  ],
+  "logSha256": "48970db898674c725fe730693e50060cf68996e3855806576a1cf9384fc23fb8"
+}

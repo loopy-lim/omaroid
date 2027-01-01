@@ -1,0 +1,538 @@
+{
+  "device": "TB522FU",
+  "android": 16,
+  "uid": 10351,
+  "selinux": "Enforcing",
+  "keyguard": true,
+  "physicalInputVerified": false,
+  "panelVerified": false,
+  "apkSha256": "244df29761989f10cb2b96eee4d95e998b7e3fa32998959c5147ca39657469f7",
+  "installedSha256": "244df29761989f10cb2b96eee4d95e998b7e3fa32998959c5147ca39657469f7",
+  "apkBytes": 1270890,
+  "version": 8,
+  "layers": {
+    "arch": 954338841,
+    "surface": 5872403,
+    "tools": 346424836
+  },
+  "checks": [
+    {
+      "task": "reject",
+      "values": {
+        "channel0": "1363239702199858",
+        "package": "org.omaroid.desktop.lite",
+        "passed": "reject",
+        "rejected": "true",
+        "uid": "10351"
+      },
+      "proof": [],
+      "instrumentation": -1,
+      "pre": "Thermal Status: 0\nMemAvailable:    2321784 kB\n  temperature: 290\n 18:54:09 up 15 days, 18:40,  0 users,  load average: 10.67, 10.57, 10.15",
+      "residual": "",
+      "http": [
+        {
+          "start": 0,
+          "size": 824,
+          "name": "channel.txt",
+          "sent": 824,
+          "elapsed": 0.00011319298937451094,
+          "at": 1798538051.671837,
+          "mode": "bad"
+        }
+      ]
+    },
+    {
+      "task": "rollback",
+      "values": {
+        "channel0": "1363240424253295",
+        "package": "org.omaroid.desktop.lite",
+        "passed": "rollback",
+        "rejected": "true",
+        "uid": "10351"
+      },
+      "proof": [],
+      "instrumentation": -1,
+      "pre": "Thermal Status: 0\nMemAvailable:    2353300 kB\n  temperature: 290\n 18:54:10 up 15 days, 18:40,  0 users,  load average: 10.69, 10.58, 10.15",
+      "residual": "",
+      "http": [
+        {
+          "start": 0,
+          "size": 824,
+          "name": "channel.txt",
+          "sent": 824,
+          "elapsed": 4.697901022154838e-05,
+          "at": 1798538052.3775737,
+          "mode": "ok"
+        },
+        {
+          "start": 0,
+          "size": 824,
+          "name": "channel.txt",
+          "sent": 824,
+          "elapsed": 3.821199061349034e-05,
+          "at": 1798538052.392131,
+          "mode": "ok"
+        }
+      ]
+    },
+    {
+      "task": "corrupt",
+      "values": {
+        "channel0": "1363241274162670",
+        "download-surface0": "1363241327930638",
+        "download-surface100": "1363241398146263",
+        "package": "org.omaroid.desktop.lite",
+        "passed": "corrupt",
+        "rejected": "true",
+        "uid": "10351",
+        "verify0": "1363241398208711"
+      },
+      "proof": [],
+      "instrumentation": -1,
+      "pre": "Thermal Status: 0\nMemAvailable:    2326248 kB\n  temperature: 290\n 18:54:11 up 15 days, 18:40,  0 users,  load average: 10.69, 10.58, 10.15",
+      "residual": "",
+      "http": [
+        {
+          "start": 0,
+          "size": 824,
+          "name": "channel.txt",
+          "sent": 824,
+          "elapsed": 4.7819994506426156e-05,
+          "at": 1798538053.244354,
+          "mode": "corrupt"
+        },
+        {
+          "start": 0,
+          "size": 5872403,
+          "name": "deaee7701088874d3b107b8020a04439e398814f8d06a0d2d91ba7bc73b0e82c.gz",
+          "sent": 5872403,
+          "elapsed": 0.036794771993299946,
+          "at": 1798538053.2918656,
+          "mode": "corrupt"
+        }
+      ]
+    },
+    {
+      "task": "repair",
+      "values": {
+        "channel0": "1363242284836575",
+        "desktop100": "1363242997546992",
+        "download-surface0": "1363242869894127",
+        "download-surface100": "1363242940397825",
+        "package": "org.omaroid.desktop.lite",
+        "passed": "repair",
+        "repaired": "true",
+        "uid": "10351",
+        "verify0": "1363243002161783"
+      },
+      "proof": [],
+      "instrumentation": -1,
+      "pre": "Thermal Status: 0\nMemAvailable:    2328404 kB\n  temperature: 290\n 18:54:12 up 15 days, 18:40,  0 users,  load average: 10.69, 10.58, 10.15",
+      "residual": "",
+      "http": [
+        {
+          "start": 0,
+          "size": 824,
+          "name": "channel.txt",
+          "sent": 824,
+          "elapsed": 2.719099575188011e-05,
+          "at": 1798538054.2543266,
+          "mode": "ok"
+        },
+        {
+          "start": 0,
+          "size": 5872403,
+          "name": "deaee7701088874d3b107b8020a04439e398814f8d06a0d2d91ba7bc73b0e82c.gz",
+          "sent": 5872403,
+          "elapsed": 0.029890898003941402,
+          "at": 1798538054.2974463,
+          "mode": "ok"
+        },
+        {
+          "start": 0,
+          "size": 5872403,
+          "name": "deaee7701088874d3b107b8020a04439e398814f8d06a0d2d91ba7bc73b0e82c.gz",
+          "sent": 5872403,
+          "elapsed": 0.035357404995011166,
+          "at": 1798538054.4658499,
+          "mode": "ok"
+        },
+        {
+          "start": 0,
+          "size": 5872403,
+          "name": "deaee7701088874d3b107b8020a04439e398814f8d06a0d2d91ba7bc73b0e82c.gz",
+          "sent": 5872403,
+          "elapsed": 0.03099942700646352,
+          "at": 1798538054.6352146,
+          "mode": "ok"
+        },
+        {
+          "start": 0,
+          "size": 5872403,
+          "name": "deaee7701088874d3b107b8020a04439e398814f8d06a0d2d91ba7bc73b0e82c.gz",
+          "sent": 5872403,
+          "elapsed": 0.03100011800415814,
+          "at": 1798538054.8485131,
+          "mode": "ok"
+        }
+      ]
+    },
+    {
+      "task": "fallback",
+      "values": {
+        "package": "org.omaroid.desktop.lite",
+        "passed": "fallback",
+        "retained": "7",
+        "uid": "10351"
+      },
+      "proof": [
+        "SignatureException: Layer digest"
+      ],
+      "instrumentation": -1,
+      "pre": "Thermal Status: 0\nMemAvailable:    2326456 kB\n  temperature: 290\n 18:54:14 up 15 days, 18:40,  0 users,  load average: 10.69, 10.58, 10.15",
+      "residual": "",
+      "http": [
+        {
+          "start": 0,
+          "size": 824,
+          "name": "channel.txt",
+          "sent": 824,
+          "elapsed": 4.703899321611971e-05,
+          "at": 1798538055.9007971,
+          "mode": "corrupt"
+        },
+        {
+          "start": 0,
+          "size": 5872403,
+          "name": "deaee7701088874d3b107b8020a04439e398814f8d06a0d2d91ba7bc73b0e82c.gz",
+          "sent": 5872403,
+          "elapsed": 0.033683742993162014,
+          "at": 1798538055.9494812,
+          "mode": "corrupt"
+        }
+      ]
+    },
+    {
+      "task": "activity",
+      "values": {
+        "images": "1",
+        "launcher": "ready",
+        "package": "org.omaroid.desktop.lite",
+        "passed": "activity",
+        "persistentTheme": "true",
+        "readyNs": "2986369894",
+        "uid": "10351",
+        "windowFocus": "false"
+      },
+      "proof": [],
+      "instrumentation": -1,
+      "pre": "Thermal Status: 0\nMemAvailable:    2346560 kB\n  temperature: 290\n 18:54:15 up 15 days, 18:40,  0 users,  load average: 10.69, 10.58, 10.15",
+      "residual": "",
+      "http": []
+    },
+    {
+      "task": "refresh",
+      "values": {
+        "images": "1",
+        "launcher": "ready",
+        "package": "org.omaroid.desktop.lite",
+        "passed": "refresh",
+        "persistentTheme": "true",
+        "readyNs": "3463759894",
+        "tools": "true",
+        "uid": "10351",
+        "version": "8",
+        "windowFocus": "false"
+      },
+      "proof": [],
+      "instrumentation": -1,
+      "pre": "Thermal Status: 0\nMemAvailable:    2353276 kB\n  temperature: 290\n 18:54:19 up 15 days, 18:40,  0 users,  load average: 10.64, 10.57, 10.15",
+      "residual": "",
+      "http": [
+        {
+          "start": 0,
+          "size": 824,
+          "name": "channel.txt",
+          "sent": 824,
+          "elapsed": 2.417599898763001e-05,
+          "at": 1798538061.1340609,
+          "mode": "ok"
+        },
+        {
+          "start": 0,
+          "size": 5872403,
+          "name": "deaee7701088874d3b107b8020a04439e398814f8d06a0d2d91ba7bc73b0e82c.gz",
+          "sent": 5872403,
+          "elapsed": 0.04680127900792286,
+          "at": 1798538061.191096,
+          "mode": "ok"
+        }
+      ]
+    },
+    {
+      "task": "shape",
+      "values": {
+        "length": "1103",
+        "lines": "1",
+        "newline": "false",
+        "package": "org.omaroid.desktop.lite",
+        "passed": "shape",
+        "uid": "10351"
+      },
+      "proof": [],
+      "instrumentation": -1,
+      "pre": "Thermal Status: 0\nMemAvailable:    2295188 kB\n  temperature: 300\n 18:54:23 up 15 days, 18:40,  0 users,  load average: 10.91, 10.62, 10.17",
+      "residual": "",
+      "http": []
+    },
+    {
+      "task": "activity",
+      "values": {
+        "images": "1",
+        "launcher": "ready",
+        "package": "org.omaroid.desktop.lite",
+        "passed": "activity",
+        "persistentTheme": "true",
+        "readyNs": "2466331874",
+        "uid": "10351",
+        "windowFocus": "false"
+      },
+      "proof": [],
+      "instrumentation": -1,
+      "pre": "Thermal Status: 0\nMemAvailable:    2311628 kB\n  temperature: 300\n 18:54:24 up 15 days, 18:40,  0 users,  load average: 10.91, 10.62, 10.17",
+      "residual": "",
+      "http": []
+    },
+    {
+      "task": "probe",
+      "values": {
+        "exit": "0",
+        "frames": "44",
+        "package": "org.omaroid.desktop.lite",
+        "passed": "probe",
+        "stage": "2",
+        "uid": "10351"
+      },
+      "proof": [
+        "ARCH aarch64 1000",
+        "OMAROID_SHELL_OK",
+        "frame.done=123 callback-only=120 size=1158x732: expect orange"
+      ],
+      "instrumentation": -1,
+      "pre": "Thermal Status: 0\nMemAvailable:    2356548 kB\n  temperature: 300\n 18:54:28 up 15 days, 18:40,  0 users,  load average: 11.16, 10.68, 10.20",
+      "residual": "",
+      "http": []
+    },
+    {
+      "task": "ime",
+      "values": {
+        "exit": "0",
+        "frames": "35",
+        "package": "org.omaroid.desktop.lite",
+        "passed": "ime",
+        "stage": "1",
+        "uid": "10351"
+      },
+      "proof": [
+        "ARCH aarch64 1000",
+        "OMAROID_SHELL_OK",
+        "PASS ime-check preedit=1 commit=1"
+      ],
+      "instrumentation": -1,
+      "pre": "Thermal Status: 0\nMemAvailable:    2393320 kB\n  temperature: 300\n 18:54:39 up 15 days, 18:41,  0 users,  load average: 11.13, 10.69, 10.20",
+      "residual": "",
+      "http": []
+    },
+    {
+      "task": "reconnect",
+      "values": {
+        "exit": "0",
+        "frames": "41",
+        "package": "org.omaroid.desktop.lite",
+        "passed": "reconnect",
+        "stage": "2",
+        "uid": "10351"
+      },
+      "proof": [
+        "ARCH aarch64 1000",
+        "OMAROID_SHELL_OK",
+        "frame.done=123 callback-only=120 size=1158x732: expect orange"
+      ],
+      "instrumentation": -1,
+      "pre": "Thermal Status: 0\nMemAvailable:    2392348 kB\n  temperature: 300\n 18:54:44 up 15 days, 18:41,  0 users,  load average: 11.04, 10.68, 10.20",
+      "residual": "",
+      "http": []
+    },
+    {
+      "task": "audio",
+      "values": {
+        "exit": "0",
+        "frames": "31",
+        "package": "org.omaroid.desktop.lite",
+        "passed": "audio",
+        "stage": "0",
+        "uid": "10351"
+      },
+      "proof": [
+        "ARCH aarch64 1000",
+        "PCM burst=1 nonzero=72000 playbackHead=47552",
+        "PCM burst=2 nonzero=72000 playbackHead=47552",
+        "OMAROID_SHELL_OK",
+        "0\tdesktop\tmodule-pipe-sink.c\ts16le 2ch 48000Hz\tSUSPENDED",
+        "0\tdesktop\tmodule-pipe-sink.c\ts16le 2ch 48000Hz\tSUSPENDED",
+        "AUDIO_OK"
+      ],
+      "instrumentation": -1,
+      "pre": "Thermal Status: 0\nMemAvailable:    2404172 kB\n  temperature: 300\n 18:54:57 up 15 days, 18:41,  0 users,  load average: 10.88, 10.66, 10.21",
+      "residual": "",
+      "http": []
+    },
+    {
+      "task": "session",
+      "values": {
+        "exit": "0",
+        "frames": "25",
+        "package": "org.omaroid.desktop.lite",
+        "passed": "session",
+        "stage": "1",
+        "uid": "10351"
+      },
+      "proof": [
+        "ready 100"
+      ],
+      "instrumentation": -1,
+      "pre": "Thermal Status: 0\nMemAvailable:    2384884 kB\n  temperature: 300\n 18:55:10 up 15 days, 18:41,  0 users,  load average: 10.99, 10.69, 10.22",
+      "residual": "",
+      "http": []
+    },
+    {
+      "task": "web",
+      "values": {
+        "package": "org.omaroid.desktop.lite",
+        "passed": "web",
+        "provider": "159.0.8154.107",
+        "uid": "10351"
+      },
+      "proof": [],
+      "instrumentation": -1,
+      "pre": "Thermal Status: 0\nMemAvailable:    2398208 kB\n  temperature: 300\n 18:55:14 up 15 days, 18:41,  0 users,  load average: 10.99, 10.69, 10.22",
+      "residual": "",
+      "http": []
+    }
+  ],
+  "earlierPrototype": {
+    "version": 1,
+    "cut": {
+      "start": 0,
+      "size": 954338841,
+      "name": "527ea21e23c5df74eb0918731f7b498e73da6b248d68876bc121195c2e8a2f79.gz",
+      "sent": 8388608,
+      "elapsed": 0.07226530200568959,
+      "at": 1798536760.1873565,
+      "mode": "cut"
+    },
+    "resume": {
+      "start": 8388608,
+      "size": 954338841,
+      "name": "527ea21e23c5df74eb0918731f7b498e73da6b248d68876bc121195c2e8a2f79.gz",
+      "sent": 945950233,
+      "elapsed": 14.306495386001188,
+      "at": 1798536810.618105,
+      "mode": "ok"
+    },
+    "tools": {
+      "start": 0,
+      "size": 346424836,
+      "name": "d205990e2228fd2190da2f860b34111a82d39b1838db35e452cbda65f8db1baf.gz",
+      "sent": 346424836,
+      "elapsed": 5.749734663011623,
+      "at": 1798536914.3203666,
+      "mode": "ok"
+    }
+  },
+  "conditions": "Describe (not compare with prior Termux or Solo) on TB522FU, Android 16, AC, locked: time for a fresh core+surface download and extraction via private 127.0.0.1 TCP reverse over wireless ADB (no CDN claims); launcher intent to verified shell ready using existing production default installation; Balanced 1920x1280 120 requested guest whole-window SHM commits and synthetic key input to Android ImageReader color ID; Photon Relay WSI internal checks/s; Arch mixed fixture build runtime. One excluded profiling pass before reporting. Five rounds, reverse order in even rounds. Production APK and settings; only instrumented source and sink. Fresh uses new isolated path per run, OS disk caches not dropped. 60 warmup and 361 distinct IDs (360 intervals, no missing, duplicates or invalid IDs). Report medians and min/max, per-run inclusive p95, CPU per core split display process (including ImageReader and supervision), observer subset, guest Hyprland, generator. No aggregate CPU, power, true scanout, human latency or network speed guarantee. Capture errors and exclude incomplete comparisons. Profiles use CPU/ticks, server sent bytes, package digest and memory/thermal controls.",
+  "minMedianMax": {
+    "readySec": [
+      2.976711197,
+      3.256853071,
+      3.272469738
+    ],
+    "hz": [
+      117.78936566071984,
+      118.37473345503724,
+      118.64734613897348
+    ],
+    "commitMs": [
+      12.667083,
+      12.769583,
+      12.804792
+    ],
+    "commitP95Ms": [
+      13.704375,
+      13.873177,
+      13.994427
+    ],
+    "hyprCpu": [
+      34.27528223444781,
+      34.348777609540086,
+      34.859676881096924
+    ],
+    "appCpu": [
+      57.54971073599806,
+      58.96113951183987,
+      60.96298772934418
+    ],
+    "observerCpu": [
+      53.662395878914694,
+      55.05341652821087,
+      56.96124522696222
+    ],
+    "generatorCpu": [
+      5.059323770538125,
+      5.095780110606657,
+      5.131249066083359
+    ],
+    "keyMs": [
+      15.669063,
+      16.003906,
+      16.280156
+    ],
+    "keyP95Ms": [
+      19.712812,
+      20.40651,
+      20.815208
+    ],
+    "buildSec": [
+      1.19097703,
+      1.354380312,
+      1.621346875
+    ],
+    "verifiedPerSec": [
+      116.26975642979045,
+      116.4357764126642,
+      117.71475110299122
+    ],
+    "installSec": [
+      24.103979783,
+      24.683904366,
+      25.396287126
+    ],
+    "transferSec": [
+      14.09027588,
+      15.191383119,
+      15.537880411
+    ]
+  },
+  "testRemoved": true,
+  "priorDesktopReady": true,
+  "offlineAfterDisconnect": {
+    "images": "1",
+    "launcher": "ready",
+    "package": "org.omaroid.desktop.lite",
+    "passed": "activity",
+    "persistentTheme": "true",
+    "readyNs": "3307883958",
+    "uid": "10351",
+    "windowFocus": "false"
+  }
+}

@@ -1,4 +1,5 @@
 """Recorded resources of a fresh owned runtime; cleanup follows process retirement."""
+import json
 import os
 from pathlib import Path
 import re
@@ -10,7 +11,14 @@ import threading
 from processes import identity, same_identity
 
 
+MAX_RUNTIME_BYTES = 64 * 1024 * 1024
+
+
 class ResourceFailure(ValueError):
+    pass
+
+
+class ResourcePressure(ResourceFailure):
     pass
 
 
@@ -32,6 +40,24 @@ def same_runtime_entry(before, after):
 
 
 def inventory(short, expected_root=None):
+    found, size = scan_inventory(short, expected_root)
+    if size > MAX_RUNTIME_BYTES:
+        raise ResourcePressure('resource-bounds')
+    return found
+
+
+def control_entry(relative):
+    name = relative.partition('/')[0]
+    return name in ('owner.json', 'hypr', 'pulse', 'android', 'quickshell', 'dconf') \
+        or name.startswith(('wayland-', 'dbus-', 'omaroid-'))
+
+
+def app_entry(name, mode):
+    return name == 'app-tmp' or (not control_entry(name) and (
+        stat.S_ISDIR(mode) or stat.S_ISSOCK(mode) or stat.S_ISLNK(mode)))
+
+
+def scan_inventory(short, expected_root, *, isolate_apps=False):
     """Snapshot volatile children through pinned, never-followed directory FDs."""
     root = row(short)
     if not stat.S_ISDIR(root[3]) or expected_root is not None and root[:3] != expected_root:
@@ -84,10 +110,10 @@ def inventory(short, expected_root=None):
                 raise ResourceFailure('resource-type')
             count += 1
             size += info.st_size  # The same snapshot supplies ownership and size.
-            if count > 4096 or size > 64 * 1024 * 1024:
+            if count > 4096:
                 raise ResourceFailure('resource-bounds')
             child = name if not relative else relative + '/' + name
-            if not stat.S_ISDIR(current[3]):
+            if not stat.S_ISDIR(current[3]) or isolate_apps and not relative and app_entry(name, current[3]):
                 found[child] = current
                 continue
             try:
@@ -112,7 +138,7 @@ def inventory(short, expected_root=None):
     try:
         if metadata(os.fstat(root_fd))[:3] != root[:3]:
             raise ResourceFailure('runtime-directory-changed')
-        return walk(root_fd, '', [])
+        return walk(root_fd, '', []), size
     finally:
         os.close(root_fd)
 
@@ -209,24 +235,29 @@ def fixed_quickshell_index_rebind(short, relative, before, after, directories):
 def capture(short, prefix, value, x_records, *, runtime_records=()):
     if row(short)[:3] != value['runtime']:
         raise ResourceFailure('runtime-directory-changed')
-    found = inventory(short, value['runtime'])
+    capture_x(short, prefix, value, x_records)
+    isolated = value.get('appStorage') == 'session'
+    found, size = scan_inventory(short, value['runtime'], isolate_apps=isolated)
+    if isolated:
+        found = {name: current for name, current in found.items()
+                 if '/' in name or not app_entry(name, current[3])}
     regulars = {relative: current for relative, current in found.items()
                 if stat.S_ISREG(current[3]) and relative != 'owner.json'}
     fifos = {relative: current for relative, current in found.items() if stat.S_ISFIFO(current[3])}
-    if len(regulars) > 256:
-        raise ResourceFailure('regular-resource-count')
-    if len(regulars) + len(fifos) > 256:
-        raise ResourceFailure('fifo-resource-count')
-    value['regularResources'] = regulars  # Metadata only; each successful capture refreshes the bounded ledger.
-    value['fifoResources'] = fifos  # Never open FIFO streams; temp FIFOs may disappear or be recreated.
-    resources = value.setdefault('resources', {})
-    directories = value.setdefault('directories', {'.': row(short)[:3]})
+    resources = value.get('resources', {}).copy()
+    active_resources = sum(name in resources for name in ('x-lock', 'x-socket'))
+    directories = value.get('directories', {'.': value['runtime']}).copy()
     for relative, current in found.items():
+        if relative in directories and not stat.S_ISDIR(current[3]):
+            raise ResourceFailure('runtime-parent-changed')
+        if 'runtime:' + relative in resources and not (stat.S_ISSOCK(current[3]) or stat.S_ISLNK(current[3])):
+            raise ResourceFailure('resource-replaced')
         if stat.S_ISDIR(current[3]):
             if relative in directories and directories[relative] != current[:3]:
                 raise ResourceFailure('runtime-parent-changed')
             directories[relative] = current[:3]
         elif stat.S_ISSOCK(current[3]) or stat.S_ISLNK(current[3]):
+            active_resources += 1
             name = 'runtime:' + relative
             if name in resources and not same_runtime_entry(resources[name], current) \
                     and not authenticated_yazi_rebind(short, relative, resources[name], current,
@@ -236,8 +267,22 @@ def capture(short, prefix, value, x_records, *, runtime_records=()):
                     and not fixed_quickshell_index_rebind(short, relative, resources[name], current, directories):
                 raise ResourceFailure('resource-replaced')
             resources[name] = current
-    if len(resources) > 256:
-        raise ResourceFailure('resource-count')
+    if size > MAX_RUNTIME_BYTES:
+        raise ResourcePressure('resource-bounds')
+    if len(regulars) > 256:
+        raise ResourcePressure('regular-resource-count')
+    if len(regulars) + len(fifos) > 256:
+        raise ResourcePressure('fifo-resource-count')
+    if active_resources > 256:
+        raise ResourcePressure('resource-count')
+    ledger = dict(regularResources=regulars, fifoResources=fifos, resources=resources, directories=directories)
+    if len(json.dumps(ledger, separators=(',', ':'))) > 1024 * 1024:
+        raise ResourcePressure('resource-ledger-size')
+    value.update(ledger)
+
+
+def capture_x(short, prefix, value, x_records):
+    resources = value.setdefault('resources', {})
     x_socket = location(short, prefix, value['display'], 'x-socket')
     if not os.path.lexists(x_socket):
         return
@@ -274,8 +319,6 @@ def capture(short, prefix, value, x_records, *, runtime_records=()):
             if name in resources and resources[name] != current:
                 raise ResourceFailure('resource-replaced')
             resources[name] = current
-    if len(resources) > 256:
-        raise ResourceFailure('resource-count')
 
 
 def parents(short, prefix, value, path):

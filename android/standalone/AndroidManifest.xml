@@ -7,6 +7,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <queries>
+        <package android:name="com.android.chrome" />
+        <package android:name="com.t3tools.t3code" />
+        <package android:name="com.discord" />
+        <package android:name="com.google.android.apps.bard" />
+        <package android:name="dev.loopy.keybridge" />
         <intent>
             <action android:name="android.intent.action.CREATE_DOCUMENT" />
             <category android:name="android.intent.category.OPENABLE" />

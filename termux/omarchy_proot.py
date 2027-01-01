@@ -66,6 +66,24 @@ def same_inode_uid(left, right):
             and all(type(item) is int and item >= 0 for item in (*left, *right)))
 
 
+def installation_view(record, root, current_boot):
+    if not isinstance(record, dict) or record.get('root') == root:
+        return record
+    old = record.get('root')
+    if not same_inode_uid(old, root):
+        return record
+    boot = record.get('installBootId')
+    if not isinstance(boot, str) or str(uuid.UUID(boot)) != boot or boot == current_boot:
+        return record
+    adjusted = record.copy()
+    for key in ('root', 'container_identity', 'rootfs_identity'):
+        witness = record.get(key)
+        if not same_inode_uid(witness, witness) or witness[0] != old[0]:
+            return record
+        adjusted[key] = [root[0], *witness[1:]]
+    return adjusted
+
+
 def rewrite_guard(root_fd, record):
     """Persist remount-updated identities after inventory already proved the files."""
     path = 'proot-guard.json'

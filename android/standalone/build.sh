@@ -54,6 +54,9 @@ fi
 cp "$guard/proot" "$lib/libproot.so"
 cp "$guard/loader" "$lib/libloader.so"
 cp "$guard/libandroid-shmem.so" "$lib/"
+if [[ ${POCKETROOT:-0} == 1 ]]; then
+    bash "$PWD/native/pocketroot/build.sh" android "$lib"
+fi
 flags=(-std=c++20 -O2 -static-libstdc++ -Wall -Wextra -Werror -Wl,-z,max-page-size=16384)
 "$cxx" "${flags[@]}" -fPIC -shared "$lab/host.cpp" -landroid -lEGL -lGLESv3 -ldl -o "$lib/libsurface.so"
 "$cxx" "${flags[@]}" -I"$lab" "$here/start.cpp" -o "$lib/libstart.so"
@@ -99,7 +102,7 @@ elif [[ ${1:-} == --reuse-test ]]; then
     (cd "$out" && zip -0q "$work/base.apk" assets/{arch,tools,surface}.pin assets/surface.gz)
     sign "$work/base.apk" ReuseTest
 else
-    (cd "$out" && zip -0q "$work/base.apk" assets/{arch,tools,surface}.{pin,gz})
+    (cd "$out" && zip -0q "$work/base.apk" assets/{arch,surface}.{pin,gz})
     sign "$work/base.apk" Omaroid
 fi
 rm "$work/base.apk"

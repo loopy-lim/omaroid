@@ -20,7 +20,7 @@ final class RemoteCheck {
             SharedPreferences active=RemoteImages.preferences(app);
             String original=RemoteImages.active(active);
             prefs.edit().clear().putString("active",active.getString("active",null)).putString("activeUrl",RemoteImages.LOCAL)
-                    .putBoolean("activeTools",true).putBoolean("activeEditor",true).apply();
+                    .putBoolean("activeEditor",true).apply();
             ImageStore.Progress noNetwork=(s,n)->{ throw new AssertionError("Unexpected download"); };
             RemoteImages remote=new RemoteImages(isolated,noNetwork,()->false);
             Path broken=Files.createDirectory(scratch.resolve("editor-"+CodeEditor.SHA));
@@ -30,7 +30,7 @@ final class RemoteCheck {
             prefs.edit().remove("url").putBoolean("repair",true).putBoolean("update",true).apply();
             RemoteImages.useBase(prefs);
             RemoteImages base=new RemoteImages(isolated,noNetwork,()->false);
-            if (base.requested || base.editor || base.tools || !original.equals(RemoteImages.active(prefs)) || !Files.exists(broken)) throw new AssertionError("Offline recovery");
+            if (base.requested || base.editor || !original.equals(RemoteImages.active(prefs)) || !Files.exists(broken)) throw new AssertionError("Offline recovery");
             result.putBoolean("damagedEditorBypassed",true);
         } finally {
             prefs.edit().clear().apply();
@@ -48,7 +48,7 @@ final class RemoteCheck {
         };
         SharedPreferences prefs=RemoteImages.preferences(context);
         try {
-            prefs.edit().clear().putString("url",RemoteImages.LOCAL).putBoolean("tools",task.equals("incremental")).apply();
+            prefs.edit().clear().putString("url",RemoteImages.LOCAL).apply();
             ImageStore.Progress listener=(step,n)->{
                 if (n==0 || n==100) result.putLong(step+n,SystemClock.elapsedRealtimeNanos());
             };
@@ -137,7 +137,6 @@ final class RemoteCheck {
             if (!new File(root,"usr/bin/bash").canExecute() || !new File(kit,"Hyprland").canExecute()) throw new AssertionError("Incomplete install");
             if (!root.equals(images.install("arch","arch")) || !kit.equals(images.install("desktop","surface"))) throw new AssertionError("Image lost");
             if (task.equals("incremental")) {
-                File tools=images.install("tools","tools");
                 remote.activate();
                 Path file=kit.toPath().resolve("start.sh");
                 byte[] original=Files.readAllBytes(file);
@@ -150,11 +149,11 @@ final class RemoteCheck {
                 prefs.edit().putBoolean("update",true).apply();
                 result.remove("download-surface100");
                 ImageStore.Progress selective=(step,n)->{
-                    if (step.equals("download-arch") || step.equals("download-tools")) throw new AssertionError("Unneeded download");
+                    if (step.equals("download-arch")) throw new AssertionError("Unneeded download");
                     listener.update(step,n);
                 };
                 images.source(new RemoteImages(context,selective,()->false));
-                if (!root.equals(images.install("arch","arch")) || !tools.equals(images.install("tools","tools"))
+                if (!root.equals(images.install("arch","arch"))
                         || !kit.equals(images.install("desktop","surface")) || !result.containsKey("download-surface100") || !java.util.Arrays.equals(Files.readAllBytes(file),original)
                         || !java.util.Arrays.equals(Files.readAllBytes(sentinel),new byte[]{9})
                         || scratch.toFile().listFiles(f->f.getName().startsWith(".damaged-desktop-")).length!=1)

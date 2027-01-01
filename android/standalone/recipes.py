@@ -41,8 +41,6 @@ class Recipe(pack.Image):
             path = pack.checked(pack.ROOT/'build/deliverables'/BUNDLE, BUNDLE_SHA)
             with tarfile.open(path) as archive:
                 self.bundle = (UPSTREAM+BUNDLE, BUNDLE_SHA, path.stat().st_size, archive.getmember('./rootfs.tar.xz').offset_data)
-        elif part=='tools':
-            self.files = packages(pack.ROOT/'experiments/y900-android-output/devkit/packages.json', pack.ROOT/'build/devkit08/packages')
         elif part=='surface':
             self.files = packages(Path(__file__).with_name('audio.json'), out/'pulse')
         else:
@@ -51,9 +49,6 @@ class Recipe(pack.Image):
     def regular(self, name, item, archive):
         if self.part=='arch':
             location = self.bundle, item.offset_data
-        elif self.part=='tools' and name.startswith('opt/omaroid-devkit/usr/'):
-            with archive.extractfile(item) as stream:
-                location = self.files[hashlib.file_digest(stream, 'sha256').digest()]
         elif self.part=='surface':
             with archive.extractfile(item) as stream:
                 self.add(name,stream.read(),bool(item.mode & 0o111))
@@ -93,7 +88,7 @@ class Recipe(pack.Image):
 if __name__=='__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('out', type=Path)
-    parser.add_argument('parts', nargs='+', choices=('arch','tools','surface'))
+    parser.add_argument('parts', nargs='+', choices=('arch','surface'))
     args = parser.parse_args()
     for part in args.parts:
         pack.pack(part, args.out, lambda stream: Recipe(stream, part, args.out))

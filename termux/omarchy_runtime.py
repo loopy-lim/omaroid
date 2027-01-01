@@ -18,10 +18,11 @@ import uuid
 
 from processes import (OwnedProcesses, atomic_json, enable_subreaper, identity,
                        private_directory, read_json, run_bounded, same_identity, signal_process)
-from omarchy_resources import ResourceFailure, StartupLog, capture, cleanup, live_peer, x_family
-from omarchy_boot import prepare_start
-from omarchy_commands import commands as desktop_commands, environment as desktop_environment, display_refresh
-from omarchy_proot import selection as proot_selection
+from omarchy_resources import ResourceFailure, ResourcePressure, StartupLog, capture, cleanup, live_peer, x_family
+from omarchy_boot import current_boot_id, prepare_start, quarantine_unrecorded, remounted_state
+from omarchy_commands import (commands as desktop_commands, environment as desktop_environment,
+                              display_refresh, display_scale, graphics_profile, prepare_apps, verified_y900)
+from omarchy_proot import installation_view, selection as proot_selection
 from omarchy_audio import AudioFailure, command as audio_command, ready as audio_ready, start as start_audio
 from omarchy_android import (AndroidFailure, command as android_command,
                              ready as android_ready, start as start_android)
@@ -35,6 +36,8 @@ AQUA = '/opt/omarchy-android/aquamarine'
 MESA = '/opt/omarchy-android/mesa'
 SOCKET = 'wayland-omaroid'
 ACTIONS = {'start', 'stop', 'status', 'doctor'}
+SESSION_STATE_LIMIT = 2 * 1024 * 1024
+COMPONENTS = ('x11', 'weston', 'hyprland')
 
 class Failure(ValueError):
     pass  # Every call site supplies a fixed public code, never child output.
@@ -67,7 +70,7 @@ def response(action, request, phase, display='', **values):
 def recovery_guidance(value, live, ready):
     """Fixed public next action derived only from recorded state and identity checks."""
     if ready:
-        return 'none'
+        return 'save-and-close-busy-apps' if value.get('resourcePressure') else 'none'
     if value.get('phase') == 'stopped' and value.get('terminationConfirmed') is True:
         return 'none'
     if str(value.get('reason', '')).startswith('boot-'):
@@ -78,7 +81,29 @@ def recovery_guidance(value, live, ready):
         return 'start'
     if value.get('phase') == 'ready':
         return 'stop-then-start'
+    if value.get('phase') == 'failed' and live and live[0]:
+        evidence = value.get('cleanupEvidence') or {}
+        return 'recover' if evidence.get('stage') in ('logs', 'resources') else 'inspect-cleanup'
     return 'retry-start'
+
+
+def public_evidence(value):
+    result = {}
+    for key in ('operationEvidence', 'cleanupEvidence'):
+        evidence = value.get(key)
+        if isinstance(evidence, dict):
+            result[key] = {k: v for k, v in evidence.items() if k in ('stage', 'errorType', 'resourceReason', 'processReason')
+                           and isinstance(v, str) and re.fullmatch('[a-zA-Z0-9-]{1,64}', v)}
+            if type(evidence.get('errno')) is int:
+                result[key]['errno'] = evidence['errno']
+    for key, kind in (('bootQuarantine', 'boot'), ('exitQuarantine', 'exit')):
+        record = value.get(key)
+        if isinstance(record, dict) and isinstance(record.get('directory'), str) \
+                and re.fullmatch(rf'\.{kind}-quarantine-[a-f0-9]{{32}}', record['directory']):
+            count = record.get('movedCount', len(record.get('moved', [])))
+            if type(count) is int and 0 < count <= 4096:
+                result[key] = dict(directory=record['directory'], movedCount=count)
+    return result
 
 
 class Runtime:
@@ -93,6 +118,8 @@ class Runtime:
 
     def installed(self):
         value = read_json(self.root / 'install.json')
+        if value and value.get('root') != stamp(self.root):
+            value = installation_view(value, stamp(self.root), current_boot_id())
         if not value or value.get('schema') != 1 or value.get('phase') != 'INSTALLED' \
                 or value.get('uid') != os.getuid() or value.get('root') != stamp(self.root) \
                 or value.get('home') != str(self.home) or value.get('prefix') != str(self.prefix) \
@@ -122,9 +149,10 @@ class Runtime:
         return value
 
     def state(self):
-        value = read_json(self.path)
+        value = read_json(self.path, maximum=SESSION_STATE_LIMIT)
         if value is None:
             return None
+        value = remounted_state(value, stamp(self.root))
         if value.get('schema') != 1 or value.get('uid') != os.getuid() \
                 or value.get('root') != stamp(self.root) \
                 or not re.fullmatch(r':[2-9][0-9]', value.get('display', '')):
@@ -171,14 +199,30 @@ class Runtime:
             if value.get('runtime') != stamp(self.short):
                 raise Failure('runtime-directory-identity')
             marker = read_json(self.short / 'owner.json')
+            device = value.get('markerDevice', value['root'][0])
             if marker != {'schema': 1, 'token': token, 'uid': os.getuid(),
-                          'root': value['root'], 'runtime': value['runtime']}:
+                          'root': [device, *value['root'][1:]], 'runtime': [device, *value['runtime'][1:]]}:
                 raise Failure('runtime-marker')
         return value
 
     def publish(self, value):
-        atomic_json(self.root / 'sessions' / value['token'] / 'state.json', value)
-        atomic_json(self.path, value)
+        if value.get('phase') == 'stopped' and value.get('terminationConfirmed') is True:
+            value = value.copy()
+            for key in ('resources', 'directories', 'regularResources', 'fifoResources', 'x_directories', 'resourcePressure'):
+                value.pop(key, None)
+        atomic_json(self.root / 'sessions' / value['token'] / 'state.json', value, maximum=SESSION_STATE_LIMIT)
+        atomic_json(self.path, value, maximum=SESSION_STATE_LIMIT)
+
+    def publish_health(self, value):
+        checkpoint = self.state()
+        if not checkpoint or checkpoint['token'] != value['token'] or checkpoint.get('phase') != 'ready':
+            raise Failure('session-checkpoint-changed')
+        for key in ('resourcePressure', 'stopRefusals', 'audioStatus', 'androidStatus'):
+            if key in value:
+                checkpoint[key] = value[key]
+            else:
+                checkpoint.pop(key, None)
+        self.publish(checkpoint)
 
     def x_ready(self, display):
         try:
@@ -208,7 +252,7 @@ class Runtime:
             raise Failure('x11-geometry-invalid')
         return int(fields[0][0]), int(fields[1][0])
 
-    def hypr_ready(self, records):
+    def hypr_query(self, records, query):
         directory = self.short / 'hypr'
         if not directory.exists():
             return None
@@ -233,7 +277,7 @@ class Runtime:
             record = next((r for r in records if r['pid'] == pid), None)
             if uid != os.getuid() or record is None or not same_identity(record, identity(pid, strict=True)):
                 raise Failure('hyprland-peer-ownership')
-            client.sendall(b'j/version')
+            client.sendall(query)
             client.shutdown(socket.SHUT_WR)
             data = bytearray()
             while True:
@@ -247,16 +291,44 @@ class Runtime:
         if (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino) \
                 or not same_identity(record, identity(pid, strict=True)):
             raise Failure('hyprland-peer-changed')
-        version = json.loads(data)
+        return record, json.loads(data)
+
+    def hypr_ready(self, records):
+        result = self.hypr_query(records, b'j/version')
+        if result is None:
+            return None
+        record, version = result
         if not isinstance(version, dict) or not re.fullmatch('[a-f0-9]{40}', version.get('commit', '')):
             raise Failure('hyprland-version-invalid')
         return record
+
+    def desktop_detail(self, value, query):
+        try:
+            result = self.hypr_query([value['hyprland']], query)
+            if result is None:
+                return None
+            data = result[1]
+            if query == b'j/monitors':
+                if isinstance(data, list) and len(data) == 1 and isinstance(data[0], dict):
+                    scale = data[0].get('scale')
+                    if type(scale) in (int, float) and 1 <= scale <= 4:
+                        return scale
+            elif isinstance(data, dict):
+                for monitor in data.values():
+                    names = {item.get('namespace') for level in monitor['levels'].values() for item in level
+                             if item.get('w', 0) > 0 and item.get('h', 0) > 0}
+                    if {'omarchy-bar', 'omarchy-background'} <= names:
+                        return True
+                return False
+        except (OSError, ValueError, TypeError, KeyError, AttributeError):
+            return None
 
     def status(self, request):
         value = self.state()
         if value is None:
             return response('status', request, 'stopped', reason='no-owned-session')
-        live = [same_identity(r, identity(r['pid'], strict=True)) for r in value['processes']]
+        old_boot = 'bootId' in value and value['bootId'] != current_boot_id()
+        live = [not old_boot and same_identity(r, identity(r['pid'], strict=True)) for r in value['processes']]
         ready = value.get('phase') == 'ready' and len(live) == 4 and all(live) \
             and same_identity(value.get('hyprland'), identity(value.get('hyprland', {}).get('pid', 0), strict=True))
         if ready:
@@ -264,17 +336,20 @@ class Runtime:
                 and self.hypr_ready([value['hyprland']]) is not None
         audio = audio_ready(self, value) if ready else False
         phase = 'failed' if value.get('phase') == 'ready' and not ready else value.get('phase', 'failed')
+        shell = self.desktop_detail(value, b'j/layers') if ready else None
         return response('status', request, 'ready' if ready else phase, value['display'],
                         token=value['token'], xReady=ready, hyprlandReady=ready,
-                        recovery=recovery_guidance(value, live, ready),
+                        recovery='start' if old_boot else recovery_guidance(value, live, ready), resourcePressure=value.get('resourcePressure'),
                         terminationConfirmed=value.get('terminationConfirmed') is True,
                         reason=value.get('reason', 'owned-hyprland-running' if ready else 'not-ready'),
                         graphics='KGSL/Turnip profile; physical FPS and input latency not measured',
                         browser_linux_sandbox_disabled_in_bundle=True, browser_launch_requested=False,
                         width=value.get('width'), height=value.get('height'), requestedRefreshMhz=value.get('requestedRefreshMhz'),
-                        geometrySource='owned-x11-root', shellReady=False,
+                        geometrySource='owned-x11-root', shellReady=shell is True, shellProbeConfirmed=shell is not None,
+                        graphicsProfile=value.get('graphicsProfile'), desktopScale=value.get('desktopScale'),
+                        requestedScale=value.get('requestedScale'), **public_evidence(value),
                         prootExitKillRequested=value.get('prootExitKillRequested') is True,
-                        audioReady=audio, audioOutput='owned-aaudio-unix', audioMicrophoneEnabled=False,
+                        audioReady=audio, audioOutput='owned-sles-unix', audioMicrophoneEnabled=False,
                         androidSettingsReady=android_ready(self, value) if ready else False)
 
     def start(self, request):
@@ -288,6 +363,13 @@ class Runtime:
         self.installed()
         guarded = proot_selection(self.root) is not None
         refresh = int(display_refresh(self.root))
+        scale = display_scale(self.root)
+        try:
+            profile = graphics_profile(self.root)
+            if profile == 'y900-idle':
+                verified_y900(self.root)
+        except ValueError as error:
+            raise Failure(str(error)) from error
         display = self.choose_display()
         reuse = os.path.lexists(self.short)
         if reuse and (not previous or previous.get('terminationConfirmed') is not True
@@ -301,7 +383,11 @@ class Runtime:
         value = {'schema': 1, 'uid': os.getuid(), 'root': stamp(self.root), 'token': request,
                  'session': stamp(session), 'runtime': stamp(self.short), 'display': display,
                  'phase': 'starting', 'processes': [], 'terminationConfirmed': False, 'bootId': boot_id,
-                 'prootExitKillRequested': guarded, 'requestedRefreshMhz': refresh}
+                 'prootExitKillRequested': guarded, 'requestedRefreshMhz': refresh, 'graphicsProfile': profile,
+                 'requestedScale': scale, 'appStorage': 'session'}
+        for key in ('bootQuarantine', 'exitQuarantine'):
+            if previous and key in previous:
+                value[key] = previous[key]
         atomic_json(self.short / 'owner.json', {'schema': 1, 'token': request, 'uid': os.getuid(),
                                              'root': value['root'], 'runtime': value['runtime']})
         descriptor = os.open(session / 'pci-devices', os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
@@ -337,6 +423,8 @@ class Runtime:
         value = self.state()
         if value is None:
             return response('stop', request, 'stopped', reason='no-owned-session')
+        if 'bootId' in value and value['bootId'] != current_boot_id():
+            raise Failure('boot-start-required')
         if not value['processes']:
             raise Failure('supervisor-anchor-unavailable')
         owner = value['processes'][0]
@@ -352,6 +440,10 @@ class Runtime:
             latest = self.state()
             if latest['token'] != value['token']:
                 raise Failure('cleanup-token-changed')
+            if latest.get('stopRefusals', 0) != value.get('stopRefusals', 0):
+                return response('stop', request, 'failed', value['display'], token=value['token'],
+                                reason='resource-pressure', resourcePressure=latest.get('resourcePressure'),
+                                recovery='save-and-close-busy-apps', terminationConfirmed=False)
             if latest.get('phase') == 'stopped' and latest.get('terminationConfirmed') is True \
                     and identity(owner['pid'], strict=True) is None:
                 return response('stop', request, 'stopped', value['display'], terminationConfirmed=True,
@@ -373,7 +465,8 @@ class Runtime:
             if os.fstat(lock.fileno()).st_uid != os.getuid():
                 raise Failure('control-lock-owner')
             try:
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                mode = fcntl.LOCK_SH if action in ('status', 'doctor') else fcntl.LOCK_EX
+                fcntl.flock(lock, mode | fcntl.LOCK_NB)
             except BlockingIOError as error:
                 raise Failure('control-busy') from error
             result = self.status(request) if action == 'doctor' else getattr(self, action)(request)
@@ -394,7 +487,7 @@ def operation_evidence(stage, error):
     if str(error) in known:
         result['processReason'] = known[str(error)]
     resource_codes = {'resource-type', 'resource-owner', 'resource-bounds',
-                      'regular-resource-count', 'fifo-resource-count', 'resource-count',
+                      'regular-resource-count', 'fifo-resource-count', 'resource-count', 'resource-ledger-size',
                       'runtime-directory-changed', 'runtime-parent-changed',
                       'resource-replaced', 'runtime-parent-unrecorded',
                       'runtime-entry-unrecorded', 'boot-regular-changed', 'boot-fifo-changed'}
@@ -410,14 +503,14 @@ def operation_evidence(stage, error):
     return result
 
 
-def retire(runtime, value, owned, logs, children):
+def retire(runtime, value, owned, logs, children, *, captured=False):
     """Keep the ownership anchor and report only the failing retirement boundary."""
     stage = 'capture-processes'
     try:
         if owned is not None:
             capture_error = None
             try:
-                descendants = owned.refresh()
+                descendants = [] if captured else owned.refresh()
                 if descendants:
                     stage = 'capture-runtime'
                     capture(runtime.short, runtime.prefix, value, x_family(descendants, children[0].pid),
@@ -433,11 +526,45 @@ def retire(runtime, value, owned, logs, children):
         for log in logs:
             log.finish()
         stage = 'resources'
+        if owned is not None and value.get('appStorage') == 'session':
+            if runtime.state()['token'] != value['token']:
+                raise Failure('cleanup-token-changed')
+            quarantine = quarantine_unrecorded(runtime, value, retired=True)
+            if quarantine:
+                value['exitQuarantine'] = quarantine
         runtime.clear_runtime(value)
         value.pop('cleanupEvidence', None)
     except Exception as error:
         value['cleanupEvidence'] = operation_evidence(stage, error)
         raise
+
+
+def monitor_resources(runtime, value, descendants, x_pid):
+    try:
+        capture(runtime.short, runtime.prefix, value, x_family(descendants, x_pid), runtime_records=descendants)
+        pressure = None
+    except ResourcePressure as error:
+        pressure = str(error)
+    if pressure != value.get('resourcePressure'):
+        if pressure:
+            value['resourcePressure'] = pressure
+        else:
+            value.pop('resourcePressure')
+        runtime.publish_health(value)
+
+
+def check_children(children):
+    for name, child in zip(COMPONENTS, children):
+        if child.poll() is not None:
+            raise Failure(f'{name}-exited')
+
+
+def wait_for_scan(stopping, children):
+    for _ in range(4):
+        if stopping.wait(.25):
+            return True
+        check_children(children)
+    return False
 
 
 def supervise(runtime, token, display):
@@ -462,11 +589,15 @@ def supervise(runtime, token, display):
         enable_subreaper()
         owned = OwnedProcesses()
         runtime.installed()
-        for index in range(3):
+        prepare_apps(runtime.root / 'sessions' / token, runtime.short)
+        value['appTemp'] = stamp(runtime.short / 'app-tmp')
+        for index, component in enumerate(COMPONENTS):
+            if stamp(runtime.short / 'app-tmp') != value['appTemp']:
+                raise Failure('app-temp-changed')
             argv, env = runtime.commands(value)[index]
             if stopping.is_set():
                 raise Failure('startup-stopped')
-            path = runtime.root / 'sessions' / token / ('x11.log', 'weston.log', 'hyprland.log')[index]
+            path = runtime.root / 'sessions' / token / f'{component}.log'
             log = StartupLog(path)
             logs.append(log)
             child = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
@@ -476,8 +607,7 @@ def supervise(runtime, token, display):
             log.attach(child.stdout)
             until = time.monotonic() + 12
             while time.monotonic() < until and not stopping.is_set():
-                if any(c.poll() is not None for c in children):
-                    raise Failure(('x11-exited', 'weston-exited', 'hyprland-exited')[index])
+                check_children(children)
                 descendants = owned.refresh()
                 capture(runtime.short, runtime.prefix, value, x_family(descendants, children[0].pid),
                         runtime_records=descendants)
@@ -507,27 +637,37 @@ def supervise(runtime, token, display):
                     break
                 time.sleep(.1)
             else:
-                raise Failure(('x11-timeout', 'weston-timeout', 'hyprland-timeout')[index])
+                raise Failure(f'{component}-timeout')
+        scale = runtime.desktop_detail(value, b'j/monitors')
+        if scale is not None:
+            value['desktopScale'] = scale
         value['phase'] = 'ready'
         runtime.publish(value)
-        while not stopping.wait(.25):
+        while True:
+            operation = 'children'
+            requested = wait_for_scan(stopping, children)
+            if requested:
+                stopping.clear()
             operation = "refresh"
             descendants = owned.refresh()
-            operation = "resources"
-            capture(runtime.short, runtime.prefix, value, x_family(descendants, children[0].pid),
-                    runtime_records=descendants)
-            operation = "children"
-            if any(c.poll() is not None for c in children):
-                raise Failure('session-child-exited')
+            operation = 'children'
+            check_children(children)
+            operation = 'resources'
+            monitor_resources(runtime, value, descendants, children[0].pid)
+            if requested:
+                if not value.get('resourcePressure'):
+                    break
+                value['stopRefusals'] = value.get('stopRefusals', 0) + 1
+                runtime.publish_health(value)
             operation = 'audio'
             if audio_child.poll() is not None and value.get('audioStatus') != 'unavailable':
                 value['audioStatus'] = 'unavailable'
-                runtime.publish(value)  # Output failure must preserve running Linux applications.
+                runtime.publish_health(value)
             operation = 'android'
             if android_child is not None and android_child.poll() is not None \
                     and value.get('androidStatus') != 'unavailable':
                 value['androidStatus'] = 'unavailable'
-                runtime.publish(value)
+                runtime.publish_health(value)
     except Exception as error:
         if authorized:
             value['operationEvidence'] = operation_evidence(operation, error)
@@ -539,7 +679,7 @@ def supervise(runtime, token, display):
             while True:
                 stopping.clear()
                 try:
-                    retire(runtime, value, owned, logs, children)
+                    retire(runtime, value, owned, logs, children, captured=value.get('phase') == 'ready')
                     value.update(phase='stopped', terminationConfirmed=True, runtimeGone=False,
                                  processes=[identity(os.getpid(), strict=True)], hyprland=None,
                                  audioProcess=None, androidProcess=None)
@@ -575,6 +715,8 @@ def main():
     if len(data.encode()) > 16384:
         raise Failure('response-bounds')
     print(data, flush=True)
+    if value['status'] == 'failed' or action in ('start', 'stop') and value['status'] != ('ready' if action == 'start' else 'stopped'):
+        raise SystemExit(1)
 
 
 if __name__ == '__main__':

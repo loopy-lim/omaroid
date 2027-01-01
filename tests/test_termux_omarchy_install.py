@@ -18,7 +18,7 @@ from unittest import mock
 
 SOURCE = Path(__file__).resolve().parents[1] / 'termux' / 'omarchy_install.py'
 RUNTIME_FILES = ('omarchy.py', 'processes.py', 'omarchy_runtime.py', 'omarchy_resources.py',
-                 'omarchy_boot.py', 'omarchy_input.py', 'omarchy_audio.py',
+                 'omarchy_boot.py', 'omarchy_input.py', 'omarchy_audio.py', 'omarchy_audio_guest.py',
                  'omarchy_android.py', 'omarchy_android_client.py', 'omarchy_commands.py', 'omarchy_proot.py')
 
 

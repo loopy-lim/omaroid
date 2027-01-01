@@ -30,10 +30,10 @@ def verify_channel(folder, public, *, tag=None):
     magic, version, *rows = body.decode('ascii').split('\n')
     expected='omaroid-linux-arm64-v1' if tag is None else 'omaroid-linux-arm64-v2 '+tag
     require(magic==expected and re.fullmatch('[1-9][0-9]{0,8}', version), 'format')
-    require(len(rows)==4 and not rows[-1], 'catalog length')
+    require(len(rows) in (3,4) and not rows[-1], 'catalog length')
     sizes = {}
     files = {'channel.txt'}
-    for name, row in zip(('arch', 'surface', 'tools'), rows):
+    for name, row in zip(('arch', 'surface'), rows):
         require(re.fullmatch(name+r' [a-f0-9]{64} [1-9]\d{0,5} [1-9]\d{0,9} [1-9]\d{0,9}', row), name)
         sha, _, _, size = row.split()[1:]
         layer = folder/(sha+'.gz')

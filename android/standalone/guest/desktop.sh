@@ -3,7 +3,7 @@ set -eu
 cd "$XDG_RUNTIME_DIR"
 if [[ -z $OMAROID_CHECK ]]; then
     cd "$HOME"
-    foot /bin/bash &
+    /run/ao/omaroid-studio restore &
     for ((n=0;n<150;n++)); do
         if [[ -S $XDG_RUNTIME_DIR/ao-ime && -S $PULSE_RUNTIME_PATH/native ]] && hyprctl -j clients | grep -q '"class": *"foot"' &&
            hyprctl -j layers > "$XDG_RUNTIME_DIR/layers" && grep -Fq omarchy-bar "$XDG_RUNTIME_DIR/layers" && grep -Fq omarchy-background "$XDG_RUNTIME_DIR/layers"; then
@@ -93,42 +93,50 @@ elif [[ $OMAROID_CHECK == profile-firefox || $OMAROID_CHECK == profile-chromium 
 elif [[ $OMAROID_CHECK == linux-firefox || $OMAROID_CHECK == linux-chromium || $OMAROID_CHECK == reuse-firefox || $OMAROID_CHECK == reuse-chromium ]]; then
     hyprctl dispatch "hl.dsp.focus({ workspace = '3' })"
     python3 -IB /run/ao/check-browser.py "${OMAROID_CHECK#*-}" "${OMAROID_CHECK%%-*}"
-elif [[ $OMAROID_CHECK == inkscape ]]; then
-    svg=$HOME/ink-test.svg
-    printf '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="150"><rect id="box" x="20" y="20" width="200" height="100" fill="teal"/></svg>' > "$svg"
-    inkscape "$svg" >inkscape.log 2>&1 & editor=$!
-    for ((n=0;n<120;n++)); do
-        if hyprctl -j activewindow | jq -e '.class=="org.inkscape.Inkscape" and (.title | contains("ink-test.svg"))' >/dev/null; then
-            sleep 1
-            touch inkscape-ready
-            break
-        fi
-        kill -0 "$editor" || break
-        sleep .25
-    done
-    test -e inkscape-ready || { tail -10 inkscape.log; exit 1; }
-    for ((n=0;n<60;n++)); do
-        grep -q 'inkscape:version' "$svg" && break
-        sleep .2
-    done
-    grep -q 'inkscape:version' "$svg"
-    x=$(inkscape --query-id=box --query-x "$svg")
-    python3 -c 'import sys; assert 20 < float(sys.argv[1]) < 100' "$x"
-    echo "INKSCAPE_SAVE_OK x=$x"
-elif [[ $OMAROID_CHECK == extras || $OMAROID_CHECK == productivity ]]; then
-    bash /run/ao/check-extras.sh
+elif [[ $OMAROID_CHECK == packages ]]; then
+    bash /run/ao/check-packages.sh
+elif [[ $OMAROID_CHECK == pkgdbg ]]; then
+    bash /run/ao/pkg-dbg.sh
+elif [[ $OMAROID_CHECK == studio ]]; then
+    bash /run/ao/check-studio.sh
 elif [[ $OMAROID_CHECK == project ]]; then
     bash /run/ao/check-project.sh
+elif [[ $OMAROID_CHECK == desk ]]; then
+    hyprctl -j configerrors | tee config-errors.json | jq -e 'map(select(test("\\S"))) | length == 0' || { cat config-errors.json; exit 1; }
+    omaroid-desk check
+    test -d /mnt/exchange
+    printf '교환\n' > /mnt/exchange/test.txt
+    grep -Fx 교환 /mnt/exchange/test.txt
+    omaroid-studio look nord 1.25 12
+    test -f "$HOME/.local/state/omarchy/current/background"
+    mkdir -p "$HOME/.local/state/omaroid" "$HOME/Projects/test"
+    printf '%s\n' "$HOME/Projects/test" 1 3 > "$HOME/.local/state/omaroid/project"
+    omaroid-studio restore
+    for ((n=0;n<50;n++)); do
+        slots=$(hyprctl -j clients | jq -c '[.[] | select(.class=="foot") | .workspace.id] | sort')
+        [[ $slots == '[1,3]' && $(grep -hFx "$HOME/Projects/test" resume-* 2>/dev/null | wc -l) == 2 ]] && break
+        sleep .2
+    done
+    echo "restored: $slots"
+    [[ $slots == '[1,3]' && $(grep -hFx "$HOME/Projects/test" resume-* | wc -l) == 2 ]]
+    touch studio-restored
+    if command -v tmux >/dev/null; then
+        tmux -L desk-test new-session -d -s omaroid 'sleep 30'
+        tmux -L desk-test has-session -t '=omaroid'
+        tmux -L desk-test kill-server
+    fi
+    omaroid-desk bench >desk.log
+    cat desk.log
 elif [[ $OMAROID_CHECK == workloads ]]; then
+    source /run/ao/user-env.sh
+    sudo pacman -S --needed --noconfirm base-devel rust nodejs
     omaroid-check >workloads.log 2>&1 || { tail -25 workloads.log; exit 1; }
-    grep -E '^(OK:|SKIP:|DEVKIT08_OK)' workloads.log
+    grep -E '^(OK:|SKIP:)' workloads.log
+    grep -Fxq 'OK: C++' workloads.log
+    grep -Fxq 'OK: Cargo offline' workloads.log
+    grep -Fxq 'OK: Node.js HTTP loopback' workloads.log
 elif [[ $OMAROID_CHECK == apps ]]; then
     bash /run/ao/check-apps.sh
-elif [[ $OMAROID_CHECK == build ]]; then
-    python3 -c 'import subprocess,time; t=time.monotonic_ns(); subprocess.run(["omaroid-dev"],check=True); print("BUILD_NS",time.monotonic_ns()-t)' >build.log 2>&1 || { tail -18 build.log; exit 1; }
-    grep '^BUILD_NS ' build.log
-    grep -F '4 fixtures passed' build.log
-    grep -Fx DEVKIT08_OK build.log
 elif [[ $OMAROID_CHECK == audio ]]; then
     [[ $(omarchy-proot-audio volume 70) == '70 0 1' ]]
     [[ $(omarchy-proot-audio mute-toggle) == '70 1 1' ]]

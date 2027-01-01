@@ -40,16 +40,16 @@ omaroid
 
 ### 시작 실패 코드와 복구 (2026-10-19 정리)
 
-`omaroid`가 Termux 터미널에 `{"schema":1,"status":"failed","reason":"..."}` 한 줄로 끝날 때, reason 코드는 고정된 공개 코드이고 각 코드의 경계는 소스와 테스트로 고정돼 있다. `omaroid status`와 `doctor`는 2026-10-19부터 세션 상태에서 도출한 `recovery` 필드를 함께 응답한다(`reboot-and-start`·`stop-then-start`·`retry-after-reboot`·`retry-start`·`start`·`none`). 아래 표는 코드별 의미와 복구 경로다.
+`omaroid`가 Termux 터미널에 `{"schema":1,"status":"failed","reason":"..."}` 한 줄로 끝날 때, reason 코드는 고정된 공개 코드이고 각 코드의 경계는 소스와 테스트로 고정돼 있다. `omaroid status`와 `doctor`는 2026-10-19부터 세션 상태에서 도출한 `recovery` 필드를 함께 응답한다. `recover`면 `omaroid recover`로 같은 감독 프로세스에 정리를 다시 요청한다. `inspect-cleanup`이면 `operationEvidence`와 `cleanupEvidence`를 확인하고 상태 파일을 보존한다. 실패 응답은 `status`·`doctor`에서도 종료 코드 1을 반환한다. 두 조회는 동시에 할 수 있지만 시작·종료·업데이트와 경합하면 `control-busy`가 나올 수 있다.
 
 | reason | 의미 | 복구 |
 | --- | --- | --- |
 | `previous-cleanup-unconfirmed` / `supervisor-lost-cleanup-unconfirmed` | 같은 부팅 안에서 감시자 프로세스가 Android에 정리돼 종료 확인이 남지 않은 상태. 태블릿을 며칠 두면 Android가 백그라운드 Termux 프로세스를 정리하므로 다음 시작 때 이 코드가 나온다. omarchy_boot의 설계상 같은 부팅 복구는 거부하며, 다른 커널 부팅만이 이전 프로세스 부재를 증명한다 | **태블릿을 재부팅**한 뒤 Termux를 앞에 두고 `omaroid`. 다른 부팅 증명 위의 복구 경로(장부 대조·미기록 `lr` 격리·소켓·잠금 정리)가 실행된다 |
 | `boot-regular-unrecorded` / `boot-regular-changed` 외 잔여 `boot-` 코드 | 재부팅 복구 중 **장부에 있던 파일이 다른 inode로 교체**됐거나 프로세스 증인이 불명확한 상태. 2026-11-18부터 장부에 **없는** quickshell/Chromium 잔여는 삭제하지 않고 `.local/share/omaroid/.boot-quarantine-*`로 옮긴 뒤 정리를 계속한다 | `bootQuarantine`이 status/state에 있으면 격리는 정상. `boot-regular-changed`만 반복되면 상태를 지우지 말고 `omaroid status`와 함께 기록한다 |
-
-**재부팅 후 시작 (2026-11-18):** Android가 Termux를 정리한 뒤에는 `omaroid status`의 `recovery`가 `reboot-and-start`다. (1) 태블릿 재부팅 (2) **Termux 앱을 앞에** 연다 (3) `omaroid` 또는 `omaroid start`. Termux:X11만 먼저 열면 활동 시작이 거절될 수 있다. 같은 부팅 안에서의 강제 복구는 하지 않는다.
 | `launcher-activity-unavailable` | Termux:X11 활동 시작이 1회 재시도 후에도 거부됨 | Termux를 앞에 둔 상태에서 재실행. 반복되면 Termux:X11 앱 상태를 확인한다 |
-| `launcher-input-unavailable` / `launcher-input-unconfirmed` | Termux:X11 설정 조회가 냉시작 재시도 후에도 준비되지 않음 | 몇 초 뒤 재실행 |
+| `input-query-unavailable` / `launcher-input-unavailable` | Termux:X11 설정을 조회하지 못함 | 냉시작 중이면 몇 초 뒤 재실행 |
+| `input-owned-profile-changed` / `input-separate-display-preferences` | 관리하던 설정이 달라졌거나 별도 외부 화면 설정이 활성화됨 | 사용자 변경을 덮어쓰지 않는다. Termux:X11 설정과 저장된 프로필을 비교한다 |
+| `launcher-input-unconfirmed` | 설정 도우미 응답을 확인하지 못함 | 도우미 버전과 설치 상태 확인 |
 | `terminal-` 접두사 | 설치 신원·런타임 해시 불일치. 설치된 파일을 임의로 바꾸면 나온다 | 임의 수정 없이 설치·업데이트 절차를 다시 실행한다 |
 
 2026-10-19 소스 수정: 첫 시작의 냉시작 경합에 대해 활동 시작과 첫 설정 조회에 각 1회 재시도를 추가했다. 상한은 활동 2회(2초 간격), 설정 조회 2회(1.5초 간격)이며 읽기 전용 질의만 재시도한다. 이 수정은 다음 터미널 명령·런타임 업데이트를 기기에 적용한 뒤부터 효과가 있다.
@@ -109,8 +109,12 @@ Alt+Space 메뉴에서 앱 이름을 검색한다. 아래 명령은 **Linux 안�
 | SSH 터미널 접속 | `ssh example-development` |
 | Notion 독립 창 | `omaroid-launch-webapp https://www.notion.so` |
 | Figma 독립 창 | `omaroid-launch-webapp https://www.figma.com` |
-| 원격 연결 선택 메뉴 | `omarchy-remote` |
+| 원격 연결 | `omarchy-remote ssh 호스트` 또는 `omarchy-remote wayland 호스트 프로그램` |
 | Android Wi-Fi 설정 열기 | `omarchy-proot-settings wifi` |
+
+새 setup09 세션은 `/run/omaroid-bin`을 PATH 마지막에 추가한다. 개인 설치 명령이 있으면 우선 사용하고, 없으면 기본 `code`와 Chromium에 연결한다. 로그인 셸이 PATH를 재설정했다면 `/run/omaroid-bin/omaroid-vscode`처럼 절대 경로를 사용한다. 이 기능은 VS Code 본체, Remote SSH 확장, 개인 SSH 별칭이나 인증 정보를 설치하지 않는다. 인자 없는 `omarchy-remote` 선택 메뉴와 아래의 과거 검증은 개인 설치본 기준이다.
+
+기본 웹 앱 명령은 Wayland를 지정한다. 기본 VS Code 명령은 `/etc/profile.d/electron.sh`에 `export ELECTRON_DISABLE_SANDBOX=1`이 명시되고 호출자가 값을 지정하지 않은 경우에만 그 설정을 반영한다. 해당 Y900 번들에서는 Electron과 Chromium 샌드박스가 꺼져 있으므로 신뢰할 수 없는 프로젝트나 사이트를 열지 않는다.
 
 Notion·Figma는 같은 Chromium 프로필을 사용하는 주소창 없는 웹 앱 창이다. 로그인은 태블릿에서 직접 진행한다. SSH 접속은 Android Tailscale 연결과 서버 접근이 준비돼 있어야 하며 비밀번호·인증을 우회하지 않는다. [앱·원격 실행 확인](validation/2026-10-09-termux-webapps-vscode-ssh-device.md), [원격 연결 명령](../termux/omarchy-remote)
 
@@ -162,7 +166,7 @@ Notion·Figma는 같은 Chromium 프로필을 사용하는 주소창 없는 웹 
 | 개인 Neovim | AstroNvim 설정·잠금 plugin 81개 오프라인 설치, Astro/Lazy 로딩 | GUI 편집·plugin build script·LSP |
 | 인터넷 | 신고 후 native·guest 공개 5개 주소 DNS·인증서 검증 HTTPS 도달 | 간헐적 전체 단절·웹 종료는 미해결 |
 | Android 연결 | 설정 연결 서비스·Wi-Fi 등 Android 설정 진입 경로 | 실제 Wi-Fi 재연결·절전 복귀 |
-| 소리 | AAudio 출력 sink 준비 | 실제 소리 청취·장시간 재생 |
+| 소리 | [setup09 OpenSL ES 출력](y900-setup09.md#유휴-상태에서의-세션과-소리), 30초 유휴 후 무음 재생과 패널 볼륨·음소거 확인 | 실제 소리 청취·장시간 연속 재생 |
 
 VS Code 확장은 사용자 요청대로 추가 동기화를 강제하지 않고 현재 설치 결과를 유지한다. 개인 설정 수신·설치와 각 확장의 실제 기능 성공은 구분한다. [개인 설정과 도구](termux-omarchy-personal-profile.md), [VS Code 복구·검증 근거](validation/2026-10-09-termux-final-followup.md#확장-동기화-재점검과-복구), [원격·웹 앱 확인](validation/2026-10-09-termux-webapps-vscode-ssh-device.md)
 

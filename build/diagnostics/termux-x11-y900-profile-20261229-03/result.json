@@ -1,0 +1,157 @@
+{
+  "device": "TB522FU",
+  "date": "2026-12-29",
+  "scope": "Existing container, Termux via run-as, Android secure lock active; 1920x1280, scale 1.67, requested 120 Hz.",
+  "sha256": {
+    "build/deliverables/profile-09/Omaroid-Termux-native-setup-09.tar.gz": "a997fe691163bb38ead790bf5976827409b1baf465ad9bf01b7425f5b98ae3f0",
+    "build/deliverables/profile-09/Omaroid-Y900-idle-01.tar.gz": "1a1d7470f0ca450af0528cad3c73b6557c7195c5a2f96de0a01b94130741939f",
+    "third_party/termux-omarchy-setup.lock.json": "1c6621d75b1eae20914055af9051f013fa759a9843df39951c4eaf00b12974cc",
+    "termux/omarchy_commands.py": "088106ade25e4b7967a56a113424a373ef6735ec044ef785f750d777e5c685e8",
+    "termux/omarchy_runtime.py": "e7c49b9169ffdc3931e0f2a1b9c85ed2e572eed33e988e4b203b51f0b4f8f3b8",
+    "termux/omarchy_terminal.py": "8e823f15bad5f383c786bc9e295df562629413b25a5482515e90d4229b383263",
+    "termux/omarchy_runtime_update.py": "11b37ca254bfc6100cac0b0a9f12e47809c588baff82c1662fa8216f1a5a10d0",
+    "termux/omarchy_terminal_install.py": "fc9eb17346f723c076f0feb66a66485cd2de7d5cbeaaa31ae1f6d30d0aacec52",
+    "native/omarchy/y900/hyprland.lua": "4f0a5d15b2cae6cab61a7269e19e5df17b8764d154010fffad0e8fa8361b2621",
+    "native/omarchy/y900/check_x11_frame.py": "d688fb58da24c1c0de3f9041e8535357268f8b47dcf38fe88a9bd3ce0eb07b0a",
+    "native/omarchy/y900/probe_last_frame.c": "2adfa780be039ecd6de109ec128d72638f1819519decd786167706e23955b78a",
+    "build/cpu09/full/Hyprland": "74314f93afaedcbb7f01225521ae5b1b5d941c563089b23288b8708495066602",
+    "build/cpu09/full/libaquamarine-y900-idle-01.so.13": "ff0759ce2033c1513983840e806331e7ca10c6103b8ad0901f5365075a3f2689"
+  },
+  "hostTests": 339,
+  "earlierSession": {
+    "runtime": "SCAN, manual idle pair + VFR",
+    "schedule": "45 s apart, same six core PIDs; status, doctor, 1 s silent PCM from suspend, two X11 colors and panel status on every cycle",
+    "cycles": 10,
+    "elapsedSeconds": 415.71
+  },
+  "migration": "SCAN -> PROFILE. Confirmed stop without open clients. Runtime + commands only; updated launcher; verified repeat is unchanged and backup chain intact. Private verified bundle; stock files and guest configuration SHA unchanged.",
+  "starts": [
+    {
+      "profile": "y900-idle",
+      "status": "ready",
+      "vfr": true,
+      "mappedPair": "y900-idle",
+      "guestAudioStatus": "100 0 1"
+    },
+    {
+      "profile": "stock",
+      "status": "ready",
+      "vfr": false,
+      "mappedPair": "stock",
+      "guestAudioStatus": "100 0 1"
+    },
+    {
+      "profile": "y900-idle",
+      "status": "ready",
+      "vfr": true,
+      "mappedPair": "y900-idle",
+      "guestAudioStatus": "100 0 1"
+    }
+  ],
+  "method": "Select the next profile via omaroid graphics. Verify re-selection unchanged and running profile/VFR unaffected. After stop/start, verify actual /proc mappings, Hyprland commit and VFR. On the final y900-idle session require same token and PIDs across five host-timed Android sleep/wake cycles. Check Asleep twice and Awake after each, compare BOOTTIME vs MONOTONIC, require status and doctor ready. Play silent 48 kHz stereo for 1 s from idle suspend; check guest panel status and test colors. No Android screenshot.",
+  "probe": "Isolated guest XDG client only, final size 1128x718. Require mapped and frame.done=123 after 120 callback-only commits. Query one pixel of Termux:X11 at (850,550) ~450 ms after each marker. All channels must be within 11 of green (0,170,119) then orange (237,119,51). Standalone check_x11_frame.py verified separately on the final session.",
+  "audioOrder": [
+    "initial",
+    "playing",
+    "afterPlayback",
+    "fdCount",
+    "threadCount"
+  ],
+  "clockUnits": "seconds",
+  "wake": [
+    {
+      "elapsed": 58.429,
+      "boottime": 45.76,
+      "monotonic": 21.49,
+      "status": "ready",
+      "audio": [
+        "SUSPENDED",
+        "RUNNING",
+        "IDLE",
+        18,
+        7
+      ],
+      "x11ColorChecks": [
+        true,
+        true
+      ],
+      "estimatedSuspendedSeconds": 24.27
+    },
+    {
+      "elapsed": 116.585,
+      "boottime": 45.739,
+      "monotonic": 37.872,
+      "status": "ready",
+      "audio": [
+        "SUSPENDED",
+        "RUNNING",
+        "IDLE",
+        18,
+        7
+      ],
+      "x11ColorChecks": [
+        true,
+        true
+      ],
+      "estimatedSuspendedSeconds": 7.867
+    },
+    {
+      "elapsed": 174.96,
+      "boottime": 45.9,
+      "monotonic": 38.193,
+      "status": "ready",
+      "audio": [
+        "SUSPENDED",
+        "RUNNING",
+        "IDLE",
+        18,
+        7
+      ],
+      "x11ColorChecks": [
+        true,
+        true
+      ],
+      "estimatedSuspendedSeconds": 7.707
+    },
+    {
+      "elapsed": 233.123,
+      "boottime": 45.787,
+      "monotonic": 39.056,
+      "status": "ready",
+      "audio": [
+        "SUSPENDED",
+        "RUNNING",
+        "IDLE",
+        18,
+        7
+      ],
+      "x11ColorChecks": [
+        true,
+        true
+      ],
+      "estimatedSuspendedSeconds": 6.731
+    },
+    {
+      "elapsed": 291.173,
+      "boottime": 45.744,
+      "monotonic": 38.861,
+      "status": "ready",
+      "audio": [
+        "SUSPENDED",
+        "RUNNING",
+        "IDLE",
+        18,
+        7
+      ],
+      "x11ColorChecks": [
+        true,
+        true
+      ],
+      "estimatedSuspendedSeconds": 6.883
+    }
+  ],
+  "limits": [
+    "Only nested X11 pixels, not Android presentation or physical panel. No lock bypass or change.",
+    "No audible quality, physical input, battery, sustained active work or CPU conclusion. No clean install or reboot."
+  ]
+}

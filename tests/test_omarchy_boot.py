@@ -162,6 +162,31 @@ class OmarchyBootTests(unittest.TestCase):
             self.assertIsNone(result.get('androidProcess'))
             runtime.installed.assert_called()
 
+    def test_remounted_data_validates_owner_and_rebases_only_a_previous_boot(self):
+        boot = self.boot_module()
+        with self.fixture() as (_, module, runtime, value, boot_path):
+            path = runtime.short / 'known'
+            path.write_text('temporary')
+            module.capture(runtime.short, runtime.prefix, value, [])
+            value = json.loads(json.dumps(value))
+            for entry in (value['root'], value['session'], value['runtime'], value['directories']['.'],
+                          value['regularResources']['known']):
+                entry[0] += 12
+            marker = runtime.short / 'owner.json'
+            marker.write_text(json.dumps(dict(schema=1, token=TOKEN, uid=os.getuid(), root=value['root'],
+                                              runtime=value['runtime'])))
+            self.save(runtime, dict(value, bootId=boot.current_boot_id()))
+            with self.assertRaisesRegex(ValueError, 'state-identity'):
+                runtime.state()
+            self.save(runtime, value)
+            self.assertEqual(runtime.state()['root'], module.stamp(runtime.root))
+            guards = self.dead(boot, module)
+            with guards[0], guards[1]:
+                self.assertEqual(boot.prepare_start(runtime, boot_path), CURRENT_BOOT)
+            self.assertFalse(path.exists())
+            self.assertTrue(runtime.state()['terminationConfirmed'])
+            self.assertEqual(runtime.state()['runtime'], module.stamp(runtime.short))
+
     def test_legacy_unclean_refused_but_clean_stopped_journal_migrates(self):
         boot = self.boot_module()
         with self.fixture() as (_, module, runtime, value, boot_path):
@@ -240,6 +265,46 @@ class OmarchyBootTests(unittest.TestCase):
                 self.assertTrue(os.path.lexists(held))
                 if kind == 'regular':
                     self.assertEqual(held.read_bytes(), b'foreign')
+
+    def test_oversized_files_are_renamed_intact_only_after_a_different_boot(self):
+        boot = self.boot_module()
+        for recorded in (False, True):
+            with self.subTest(recorded=recorded), self.fixture() as (_, module, runtime, value, boot_path):
+                temp = runtime.short / 'app-temp'
+                temp.write_bytes(b'keep')
+                if recorded:
+                    module.capture(runtime.short, runtime.prefix, value, [])
+                self.save(runtime, value)
+                with temp.open('ab') as stream:
+                    stream.truncate(64 * 1024 * 1024 + 1)
+                inode = temp.stat().st_ino
+                guards = self.dead(boot, module)
+                with guards[0], guards[1]:
+                    self.assertEqual(boot.prepare_start(runtime, boot_path), CURRENT_BOOT)
+                held = runtime.root / runtime.state()['bootQuarantine']['directory'] / temp.name
+                self.assertEqual(held.stat().st_ino, inode)
+                self.assertEqual(held.stat().st_size, 64 * 1024 * 1024 + 1)
+                with held.open('rb') as stream: self.assertEqual(stream.read(4), b'keep')
+
+    def test_pressure_status_does_not_checkpoint_live_temporary_files(self):
+        boot = self.boot_module()
+        with self.fixture() as (base, module, runtime, value, boot_path):
+            temp = runtime.short / 'autosave'
+            temp.write_bytes(b'first')
+            large = runtime.short / 'large'
+            with large.open('wb') as stream: stream.truncate(64 * 1024 * 1024 + 1)
+            module.monitor_resources(runtime, value, [], 42)
+            large.unlink()
+            module.monitor_resources(runtime, value, [], 42)
+            temp.rename(base / 'old')
+            temp.write_bytes(b'latest')
+            module.monitor_resources(runtime, value, [], 42)
+            self.assertNotIn('autosave', runtime.state()['regularResources'])
+            guards = self.dead(boot, module)
+            with guards[0], guards[1]:
+                self.assertEqual(boot.prepare_start(runtime, boot_path), CURRENT_BOOT)
+            held = runtime.root / runtime.state()['bootQuarantine']['directory'] / temp.name
+            self.assertEqual(held.read_bytes(), b'latest')
 
     def test_recorded_regular_replacement_is_preserved(self):
         boot = self.boot_module()

@@ -10,6 +10,8 @@ import tempfile
 import threading
 import unittest
 import uuid
+from unittest.mock import Mock, patch
+from io import StringIO
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -172,6 +174,94 @@ class AndroidSettingsTests(unittest.TestCase):
             (base/'lease.json').write_text(json.dumps({'schema':1,'token':self.token,'uid':os.getuid(),'serverPid':os.getpid()}))
             (base/'lease.json').chmod(0o600)
             with self.assertRaises(ValueError): module.call('wifi',base)
+
+    def test_video_screen_verifies_session_peer_and_reads_live_geometry(self):
+        module = load(self, 'omarchy_android')
+        owner = dict(pid=10, ppid=1, uid=os.getuid(), pgid=10, starttime='1', command=['_supervise', ':37'])
+        server = dict(owner, pid=11, ppid=10, command=['termux-x11', ':37'])
+        state = dict(display=':37', processes=[owner, server], resources={'x-socket': [1, 2]},
+                     width=3840, height=2560)
+        runtime = Mock(prefix=Path('/prefix'), short=Path('/short'))
+        runtime.screen.return_value = (3000, 1876)
+        with patch.object(module, 'snapshot', return_value={10: owner, 11: server}), \
+                patch.object(module, 'row', return_value=[1, 2]) as row, \
+                patch.object(module, 'live_peer', return_value=server) as peer:
+            self.assertEqual(module.video_screen(runtime, state, owner), (':37', 3000, 1876))
+            peer.assert_called_once_with(Path('/prefix/tmp/.X11-unix/X37'), [server])
+            runtime.screen.assert_called_once_with(':37')
+            for display in (':20', ':0', None, 'remote:37'):
+                with self.assertRaises(ValueError):
+                    module.video_screen(runtime, dict(state, display=display), owner)
+            for geometry in (None, (0, 0), (3000, None), (3000, 9000), (True, 1876)):
+                runtime.screen.return_value = geometry
+                with self.assertRaisesRegex(ValueError, 'video-geometry-invalid'):
+                    module.video_screen(runtime, state, owner)
+            runtime.screen.reset_mock()
+            peer.return_value = False
+            with self.assertRaisesRegex(ValueError, 'video-x-server-invalid'):
+                module.video_screen(runtime, state, owner)
+            runtime.screen.assert_not_called()
+            peer.return_value = server
+            runtime.screen.return_value = (3000, 1876)
+            row.side_effect = [[1, 2], [1, 3]]
+            with self.assertRaisesRegex(ValueError, 'video-x-server-invalid'):
+                module.video_screen(runtime, state, owner)
+
+    def test_video_launch_uses_authenticated_screen_and_thaws_on_spawn_failure(self):
+        module = load(self, 'omarchy_android')
+        owner = dict(pid=10, uid=os.getuid(), pgid=10, starttime='1', command=['_supervise', ':37'])
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            runtime = Mock(root=root, home=root / 'home', rootfs=root / 'guest', short=root, env={})
+            runtime.state.return_value = dict(token=self.token, phase='ready', desktopScale=1.67)
+            (root / 'sessions' / self.token).mkdir(parents=True)
+            video = module.VideoDirect(root / 'usr', self.token, owner, root)
+            digests = [Mock(hexdigest=Mock(return_value=d)) for d in (
+                '4504d5e61c021b51fedc0361e9002f92246e114c4433e266cb850ab7c1ca0e84',
+                'ffc68658e9dc5d2fa5ee526ca8ee00f484515f1055905e4eb31d9f1d48025684',
+                'ffd9e69982a4937fe6ce3c23379fb6fd3980660c2b63cfee2b57cc2d34f4e87c')]
+            with patch.dict(sys.modules, omarchy_runtime=Mock(Runtime=Mock(return_value=runtime))), \
+                    patch.object(module, 'snapshot', return_value={}), \
+                    patch.object(module, 'identity', return_value=owner), \
+                    patch.object(module, 'video_screen', return_value=(':37', 3000, 1876)), \
+                    patch.object(Path, 'read_bytes', return_value=b''), \
+                    patch('hashlib.sha256', side_effect=digests), \
+                    patch.object(module.subprocess, 'Popen', side_effect=OSError) as spawn:
+                with self.assertRaises(OSError):
+                    video.open('https://example.com')
+                self.assertFalse(video.lease_active())
+                self.assertEqual(spawn.call_args.kwargs['env']['DISPLAY'], ':37')
+                self.assertIn('--window-size=3000,1876', spawn.call_args.args[0])
+                self.assertIn('--force-device-scale-factor=1.67', spawn.call_args.args[0])
+
+    def test_video_profile_owner_requires_owned_chrome_with_exact_profile(self):
+        module = load(self, 'omarchy_android')
+        owner = dict(pid=10, ppid=1, uid=os.getuid(), pgid=10, starttime='1', command=['supervise'])
+        video = module.VideoDirect('/files/usr', self.token, owner, '/short')
+        chrome = '/files/usr/lib/chromium/chrome'
+        flag = '--user-data-dir=/files/home/.config/loopy-video-chromium'
+        process = dict(owner, pid=11, ppid=10, command=[chrome, flag])
+        records = {10: owner, 11: process}
+        with patch.object(module, 'snapshot', return_value=records), \
+                patch.object(module, 'identity', side_effect=lambda pid, strict: records[pid]):
+            self.assertEqual(video.profile_owner(), 11)
+            for change in (dict(uid=os.getuid()+1), dict(ppid=1), dict(command=['other', flag]),
+                           dict(command=[chrome, flag + '-copy']), dict(command=[chrome, 'https://host/' + flag])):
+                records[11] = dict(process, **change)
+                self.assertIsNone(video.profile_owner())
+
+    def test_launch_errors_do_not_expose_exception_content_or_change_wire_protocol(self):
+        module = load(self, 'omarchy_android')
+        for action in ('browser', 'video'):
+            request = dict(self.request(action), url='https://private.example/')
+            if action == 'browser':
+                request['display'] = ':0'
+            launcher = Mock()
+            launcher.open.side_effect = OSError(request['url'])
+            with patch.object(sys, 'stderr', new_callable=StringIO) as errors:
+                reply = module.launch_reply(request, launcher, launcher)
+            self.assertEqual(errors.getvalue(), action + '-launch-unavailable\n')
+            self.assertEqual(reply, dict(request, status='unavailable', reason='android-launch-unavailable'))
 
     def test_video_freeze_lease_replaces_stale_and_refuses_live_owner(self):
         module = load(self, 'omarchy_android')

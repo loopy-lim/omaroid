@@ -12,7 +12,13 @@ import sys
 import types
 import uuid
 
-SOURCE_SHA = '78614c9dffd6003fcb4ecfcb7667ed8f8e25f3b3243ee09def79dbefe1259604'
+SOURCE_SHA = '697341a37cd56fcf2aeb5825e04316ca8c233ce4749499b04aee9362bce487b7'
+DAILY_SOURCE_SHA = '532f24ad49e78d8e0a13ac558aa4a14e9dd590fa803390125bcaa410743fa73b'
+PROFILE_SOURCE_SHA = '8e823f15bad5f383c786bc9e295df562629413b25a5482515e90d4229b383263'
+SCAN_SOURCE_SHA = 'a09016f077e666118ee79bfcf570cbf9c827d65abf55506d947bdc5e977fdf8d'
+IDLE_SOURCE_SHA = '6ac8ddc278ea0f7b346fd6b672336810ca2def7e552ceb8cac1197a34716c313'
+SESSION_SOURCE_SHA = '304a65c1529de41ed903f5f303704baa1b6697406e704ef3c443c20a5349eb86'
+RECOVERY_SOURCE_SHA = '78614c9dffd6003fcb4ecfcb7667ed8f8e25f3b3243ee09def79dbefe1259604'
 SCALE_SOURCE_SHA = 'c52b358f4c70e24e6f289fd5920b655fa1d4dbb08c8979d3626f0b9a295222e0'
 TABLET_SOURCE_SHA = '772b47ffae39dae1f6c44b713da7110ec528d39bc63508ef9da682ad0d6b60b6'
 PRESENTATION_SOURCE_SHA = '562fedd2fac7796bf266b0202fb3f427147bdefa3a5aeb3ab52ee170c0a104ba'
@@ -78,7 +84,9 @@ def save_record(launcher, fd, row, previous):
 
 
 def binding(checked, predecessor):
-    require(predecessor in (PREVIOUS_SOURCE_SHA, TABLET_SOURCE_SHA, PRESENTATION_SOURCE_SHA, SCALE_SOURCE_SHA),
+    require(predecessor in (PREVIOUS_SOURCE_SHA, TABLET_SOURCE_SHA, PRESENTATION_SOURCE_SHA, SCALE_SOURCE_SHA,
+                            RECOVERY_SOURCE_SHA, SESSION_SOURCE_SHA, IDLE_SOURCE_SHA, SCAN_SOURCE_SHA, PROFILE_SOURCE_SHA,
+                            DAILY_SOURCE_SHA),
             'terminal-command-exists')
     return dict(schema=1, uid=checked['uid'], root=checked['rootIdentity'], prefix=checked['prefix'],
                 previousLauncherSHA256=predecessor, launcherSHA256=SOURCE_SHA)
@@ -87,6 +95,15 @@ def binding(checked, predecessor):
 def verify_migration(launcher, root, checked, row, after):
     predecessor = row.get('previousLauncherSHA256')
     recorded = row.get('original')
+    if row.get('root') != checked['rootIdentity']:
+        boot = row.get('bootId')
+        require(isinstance(boot, str) and str(uuid.UUID(boot)) == boot
+                and boot != Path('/proc/sys/kernel/random/boot_id').read_text().strip(), 'terminal-update-uncertain')
+        row = row.copy()
+        for key in ('after', 'backupIdentity', 'root'):
+            witness = row.get(key)
+            require(isinstance(witness, list) and witness and witness[0] == row['root'][0], 'terminal-update-uncertain')
+            row[key] = [checked['rootIdentity'][0], *witness[1:]]
     require(all(row.get(key) == value for key, value in binding(checked, predecessor).items())
             and row.get('phase') == 'INSTALLED' and row.get('after') == after
             and isinstance(recorded, dict) and recorded.get('sha256') == predecessor
@@ -110,7 +127,8 @@ def migrate(launcher, checked, fd, root, original, before, data, home, prefix, p
     locks, saved = [], None
     predecessor = hashlib.sha256(original).hexdigest()
     require(predecessor != PRESENTATION_SOURCE_SHA or prior_journal is None, 'terminal-command-exists')
-    row = dict(binding(checked, predecessor), phase='BACKUP', original=dict(fingerprint=before,
+    row = dict(binding(checked, predecessor), phase='BACKUP',
+        bootId=str(uuid.UUID(Path('/proc/sys/kernel/random/boot_id').read_text().strip())), original=dict(fingerprint=before,
         sha256=predecessor, mode=0o700), backupDirectory='.terminal-command-backup-' + uuid.uuid4().hex)
     temporary = '.omaroid-' + uuid.uuid4().hex
     try:

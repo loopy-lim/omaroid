@@ -116,6 +116,24 @@ class RuntimeUpdateTests(unittest.TestCase):
         self.assertEqual(before, self.inventory())
         self.assertFalse(list(self.root.glob('.runtime-update-*')))
 
+    def test_legacy_remount_requires_a_consistent_clean_prior_boot_record(self):
+        for key in ('root', 'rootfs_identity', 'container_identity'):
+            self.installed[key][0] += 12
+        self.write_json(self.root / 'install.json', self.installed)
+        self.state['root'] = self.installed['root']
+        current = self.m.base.install_boot_id()
+        old = str(self.m.uuid.uuid4())
+        for changes in ({}, {'bootId': current}, {'bootId': old, 'terminationConfirmed': False},
+                        {'bootId': old, 'root': self.identity(self.root)}):
+            self.write_json(self.root / 'runtime-state.json', dict(self.state, **changes))
+            self.assert_refused_without_writes()
+        self.write_json(self.root / 'runtime-state.json', dict(self.state, bootId=old))
+        result = self.update()
+        self.assertEqual(self.update(), result)
+        updated = json.loads((self.root / 'install.json').read_bytes())
+        self.assertEqual(updated['root'], self.identity(self.root))
+        self.assertEqual(updated['installBootId'], current)
+
     def test_known_migration_backs_up_originals_and_publishes_all_eleven_pins(self):
         # Catches missing backups, replacing unrelated modules, or stale install.json.
         unrelated = {n: self.identity(self.root / n) for n in self.old if n != 'omarchy_runtime.py'}
@@ -889,6 +907,98 @@ class RuntimeUpdateTests(unittest.TestCase):
             self.update()
         self.assertEqual(before, self.inventory())
 
+    def test_session_update_checks_recovery_history_and_both_backups(self):
+        self.scale_fixture(fresh=True)
+        self.m.SCALE_RUNTIME_SHA = dict(self.pins)
+        resource = b'VALUE = 15\n'
+        self.pins['omarchy_resources.py'] = sha(resource)
+        self.write(self.sources / 'omarchy_resources.py', resource)
+        previous = self.update()
+        self.m.RECOVERY_RUNTIME_SHA = dict(self.pins)
+        for name in self.m.SESSION_SCOPE:
+            data = f'VALUE = {name!r}\n'.encode()
+            self.pins[name] = sha(data)
+            self.write(self.sources / name, data)
+        result = self.update()
+        self.assertEqual(set(result['applied']), self.m.SESSION_SCOPE)
+        self.assertEqual(result['previousJournals'], {
+            self.m.RECOVERY_JOURNAL: sha((self.root / self.m.RECOVERY_JOURNAL).read_bytes())})
+        before = self.inventory()
+        self.assertEqual(self.update(), result)
+        self.assertEqual(before, self.inventory())
+        for row in (previous, result):
+            backup = self.root / row['backupDirectory'] / 'omarchy_resources.py'
+            saved = backup.read_bytes()
+            self.write(backup, b'corrupted')
+            before = self.inventory()
+            with self.assertRaisesRegex(ValueError, 'runtime-update-backup-changed'):
+                self.update()
+            self.assertEqual(before, self.inventory())
+            self.write(backup, saved)
+
+    def test_idle_update_adds_panel_without_overwriting_an_unowned_file(self):
+        self.scale_fixture(fresh=True)
+        self.m.SCALE_RUNTIME_SHA = dict(self.pins)
+        self.m.RECOVERY_RUNTIME_SHA = dict(self.pins)
+        for name in self.m.IDLE_SCOPE:
+            data = f'VALUE = {name!r}\n'.encode()
+            self.pins[name] = sha(data)
+            self.write(self.sources / name, data)
+        panel = self.root / self.m.PANEL
+        self.write(panel, b'user file')
+        before = self.inventory()
+        with self.assertRaisesRegex(ValueError, 'runtime-update-installed-changed'):
+            self.update()
+        self.assertEqual(before, self.inventory())
+        panel.unlink()
+        result = self.update()
+        self.assertEqual(set(result['applied']), self.m.IDLE_SCOPE)
+        self.assertEqual(panel.read_bytes(), (self.sources / self.m.PANEL).read_bytes())
+        backup = self.root / result['backupDirectory']
+        self.assertFalse((backup / self.m.PANEL).exists())
+        before = self.inventory()
+        self.assertEqual(self.update(), result)
+        self.assertEqual(before, self.inventory())
+        self.m.IDLE_RUNTIME_SHA = dict(self.pins)
+        changed = b'VALUE = 17\n'
+        self.write(self.sources / 'omarchy_runtime.py', changed)
+        self.pins['omarchy_runtime.py'] = sha(changed)
+        scan = self.update()
+        self.assertEqual(scan['applied'], ['omarchy_runtime.py'])
+        self.assertEqual(scan['previousJournals'], {
+            self.m.IDLE_JOURNAL: sha((self.root / self.m.IDLE_JOURNAL).read_bytes())})
+        self.assertEqual(self.update(), scan)
+        self.m.SCAN_RUNTIME_SHA = dict(self.pins)
+        for name in ('omarchy_runtime.py', 'omarchy_commands.py'):
+            data = f'PROFILE = {name!r}\n'.encode()
+            self.write(self.sources / name, data)
+            self.pins[name] = sha(data)
+        profile = self.update()
+        self.assertEqual(set(profile['applied']), {'omarchy_runtime.py', 'omarchy_commands.py'})
+        self.assertEqual(set(profile['previousJournals']), {self.m.IDLE_JOURNAL, self.m.SCAN_JOURNAL})
+        self.assertEqual(self.update(), profile)
+        self.m.PROFILE_RUNTIME_SHA = dict(self.pins)
+        for name in self.m.DAILY_SCOPE:
+            data = f'DAILY = {name!r}\n'.encode()
+            self.write(self.sources / name, data)
+            self.pins[name] = sha(data)
+        daily = self.update()
+        self.assertEqual(set(daily['applied']), self.m.DAILY_SCOPE)
+        self.assertEqual(set(daily['previousJournals']), {
+            self.m.IDLE_JOURNAL, self.m.SCAN_JOURNAL, self.m.PROFILE_JOURNAL})
+        self.assertEqual(self.update(), daily)
+        self.m.DAILY_RUNTIME_SHA = dict(self.pins)
+        data = b'APPS = True\n'
+        self.write(self.sources / 'omarchy_commands.py', data)
+        self.pins['omarchy_commands.py'] = sha(data)
+        apps = self.update()
+        self.assertEqual(apps['applied'], ['omarchy_commands.py'])
+        self.assertIn(self.m.DAILY_JOURNAL, apps['previousJournals'])
+        self.assertEqual(self.update(), apps)
+        self.write(backup / 'omarchy_audio.py', b'changed')
+        with self.assertRaisesRegex(ValueError, 'runtime-update-backup-changed'):
+            self.update()
+
     def test_recovery_from_tablet_validates_both_changed_files(self):
         self.scale_fixture(fresh=True)
         self.m.SCALE_RUNTIME_SHA = dict(self.pins)
@@ -1048,14 +1158,32 @@ class RuntimeUpdateTests(unittest.TestCase):
         self.assertEqual({name for name in fresh.SCALE_RUNTIME_SHA
                           if fresh.SCALE_RUNTIME_SHA[name] != fresh.TABLET_RUNTIME_SHA[name]},
                          {'omarchy_commands.py'})
-        self.assertEqual({name for name in fresh_base.RUNTIME_SHA
-                          if fresh_base.RUNTIME_SHA[name] != fresh.SCALE_RUNTIME_SHA[name]},
+        self.assertEqual({name for name in fresh.RECOVERY_RUNTIME_SHA
+                          if fresh.RECOVERY_RUNTIME_SHA[name] != fresh.SCALE_RUNTIME_SHA[name]},
                          {'omarchy_resources.py'})
+        self.assertEqual({name for name in fresh.SESSION_RUNTIME_SHA
+                          if fresh.SESSION_RUNTIME_SHA[name] != fresh.RECOVERY_RUNTIME_SHA[name]}, fresh.SESSION_SCOPE)
+        self.assertEqual({name for name in fresh.PROFILE_RUNTIME_SHA
+                          if fresh.PROFILE_RUNTIME_SHA[name] != fresh.RECOVERY_RUNTIME_SHA.get(name)}, fresh.IDLE_SCOPE)
+        for previous in (fresh.PROFILE_RUNTIME_SHA, fresh.IDLE_RUNTIME_SHA, fresh.SCAN_RUNTIME_SHA):
+            self.assertEqual(set(fresh.migration_changes(previous, fresh_base.RUNTIME_SHA, fresh.DAILY_JOURNAL)),
+                             fresh.DAILY_SCOPE)
+        self.assertEqual(set(fresh_base.RUNTIME_SHA) - set(fresh.SESSION_RUNTIME_SHA), {fresh.PANEL})
+        self.assertEqual(fresh.migration_changes(fresh.IDLE_RUNTIME_SHA, fresh.SCAN_RUNTIME_SHA,
+                                                 fresh.SCAN_JOURNAL), ['omarchy_runtime.py'])
+        for previous in (fresh.IDLE_RUNTIME_SHA, fresh.SCAN_RUNTIME_SHA):
+            self.assertEqual(set(fresh.migration_changes(previous, fresh.PROFILE_RUNTIME_SHA, fresh.PROFILE_JOURNAL)),
+                             {'omarchy_commands.py', 'omarchy_runtime.py'})
         self.assertEqual(fresh.PRESENTATION_RUNTIME_SHA, {**fresh.TABLET_RUNTIME_SHA,
             'omarchy_commands.py': 'b2a8c79d597a6af506bd5be7f3f502d8bb1182303035fa18383eb9bdc2a61671'})
         commands = SOURCE.with_name('omarchy_commands.py').read_bytes()
-        self.assertEqual(sha(commands.replace(b"'OMARCHY_SCALE': '1.75'", b"'OMARCHY_SCALE': '1.5'")),
-                         fresh.TABLET_RUNTIME_SHA['omarchy_commands.py'])
+        self.assertEqual(sha(commands), fresh_base.RUNTIME_SHA['omarchy_commands.py'])
+        self.assertEqual(fresh.TABLET_RUNTIME_SHA['omarchy_commands.py'],
+                         '4dcab485a89d97a7679afaeee210ff6f1d62e586d8c3db5b8d9c72fc4ec35151')
+        self.assertEqual(fresh.SCALE_RUNTIME_SHA['omarchy_commands.py'],
+                         'c723fe64b053b963fe9df983441beb702f4423dbb0dacc1603749821773a7335')
+        self.assertEqual(fresh.SCAN_RUNTIME_SHA['omarchy_commands.py'],
+                         'c77d1fea2f83c5bbadfe13937da0e5db5eca7843ac3740dd3a1520b98801852b')
         self.assertEqual({name for name in fresh.SCALE_RUNTIME_SHA
                           if fresh.SCALE_RUNTIME_SHA[name] != fresh.FREEZE_RUNTIME_SHA[name]},
                          set(fresh.TABLET_SCOPE))

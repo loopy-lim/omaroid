@@ -34,49 +34,24 @@ class ExtraTests(unittest.TestCase):
         packages = self.extra['PACKAGES']
         self.assertEqual(set(profiles), set(self.extra['COMMANDS']))
         self.assertEqual(set(packages), set().union(*profiles.values()))
+        self.assertEqual(set(profiles), {'browsers'})
         for name, (source, size, digest) in packages.items():
-            if name == 'npm':
-                self.assertEqual(source, 'https://registry.npmjs.org/npm/-/npm-11.6.2.tgz')
-            else:
-                self.assertRegex(source, r'^(core|extra)/[^/]+-(aarch64|any)\.pkg\.tar\.(xz|zst)$')
+            self.assertRegex(source, r'^(core|extra)/[^/]+-(aarch64|any)\.pkg\.tar\.(xz|zst)$')
             self.assertGreater(size, 0)
             self.assertRegex(digest, r'^[0-9a-f]{64}$')
 
     @unittest.skipUnless(sys.platform.startswith('linux') and shutil.which('cc') and ctypes.util.find_library('glib-2.0'), 'requires Linux, cc and GLib')
-    def test_inkscape_rejects_untrusted_png(self):
-        library = self.root/'ui.so'
-        original = self.root/'original.so'
-        subprocess.run(['cc', '-ffreestanding', '-shared', '-fPIC', GUEST.parent/'inkscape-ui.c', '-o', library], check=True)
-        subprocess.run(['cc', '-shared', '-fPIC', '-xc', '-', '-o', original], input=b'''
-            #include <stdlib.h>
-            void *gdk_pixbuf_new_from_file(const char *path, void *error) { return (void *)1; }
-            void *cairo_image_surface_create_from_png_stream(void *read, void *context) { abort(); }
-        ''', check=True)
-        (self.root/'resources').mkdir()
-        for name in ('resources/remove-color.png', 'resources/foreign.png', 'user.png'):
-            (self.root/name).write_bytes(b'untrusted')
-        env = dict(os.environ, LD_PRELOAD=f'{library}:{original}:'+ctypes.util.find_library('glib-2.0'),
-                   OMAROID_INKSCAPE_UI=str(self.root)+'/')
-        subprocess.run([sys.executable, '-I', '-c', '''
-import ctypes, os
-assert 'LD_PRELOAD' not in os.environ
-load = ctypes.CDLL(None).gdk_pixbuf_new_from_file
-load.restype = ctypes.c_void_p
-for name in ('resources/remove-color.png', 'resources/foreign.png', 'user.png'):
-    assert load(os.fsencode(os.path.abspath(name)), None) == 1
-        '''], cwd=self.root, env=env, check=True)
-
     def test_browser_launcher_uses_vm(self):
         root = self.extra['location']('browsers')
         (root/'usr').mkdir(parents=True)
         for browser in ('firefox', 'chromium'):
             with patch.dict(os.environ), patch('os.execv') as execute:
-                self.extra['run']('browsers', browser, ['https://example.org/'])
+                self.extra['run'](browser, ['https://example.org/'])
             launcher = GUEST.resolve()/'x11.sh'
             execute.assert_called_once_with(launcher, [str(launcher), '/usr/bin/python3', '-IB',
                                                      GUEST.resolve()/'browser-vm.py', root, browser, 'https://example.org/'])
             with patch.dict(os.environ), patch('os.execv') as execute:
-                self.extra['run']('browsers', browser, ['--reuse', '--persist', 'https://example.org/'])
+                self.extra['run'](browser, ['--reuse', '--persist', 'https://example.org/'])
             execute.assert_called_once_with('/usr/bin/python3', ['python3', '-IB', GUEST.resolve()/'browser-vm.py',
                                                                '--session', root, browser, '--persist', 'https://example.org/'])
 
@@ -394,29 +369,31 @@ sys.exit(42)
     def test_mismatch_never_extracted(self):
         stage = self.root/'stale'
         stage.mkdir()
+        name = self.extra['PROFILES']['browsers'][0]
         with patch('subprocess.run') as run:
             run.side_effect = lambda args, check: Path(args[-2]).write_bytes(b'bad')
-            self.extra['PACKAGES']['bun'] = ['extra/archive', 3, '0'*64]
+            self.extra['PACKAGES'][name] = ['extra/archive', 3, '0'*64]
             with self.assertRaises(ValueError):
-                self.extra['install']('bun')
+                self.extra['install']('browsers')
             self.assertEqual(run.call_count, 1)
         self.assertFalse((self.root/'bin').exists())
         self.assertFalse(list(self.root.glob('.install-*')))
         self.assertTrue(stage.exists())
 
     def test_interrupted_update_keeps_previous_version(self):
-        previous = self.extra['location']('bun')
+        name = self.extra['PROFILES']['browsers'][0]
+        previous = self.extra['location']('browsers')
         previous.mkdir()
         (previous/'original').write_bytes(b'intact')
-        self.extra['PACKAGES']['bun'] = ['extra/new', 10, '0'*64]
+        self.extra['PACKAGES'][name] = ['extra/new', 10, '0'*64]
         stale = self.root/'.install-interrupted'
         stale.mkdir()
         (stale/'download.part').write_bytes(b'partial')
         with patch.dict(self.extra, unpack=unittest.mock.Mock(side_effect=OSError(28, 'No space left on device'))):
             with self.assertRaises(OSError):
-                self.extra['install']('bun')
+                self.extra['install']('browsers')
         self.assertEqual((previous/'original').read_bytes(), b'intact')
-        self.assertFalse(self.extra['location']('bun').exists())
+        self.assertFalse(self.extra['location']('browsers').exists())
         self.assertFalse(list(self.root.glob('.install-*')))
 
     @unittest.skipUnless(shutil.which('bsdtar'), 'requires bsdtar')
@@ -428,26 +405,28 @@ sys.exit(42)
             item.size = 2
             archive.addfile(item, io.BytesIO(b'ok'))
         data = stream.getvalue()
-        self.extra['PACKAGES']['bun'] = ['extra/test', len(data), hashlib.sha256(data).hexdigest()]
+        name = self.extra['PROFILES']['browsers'][0]
+        self.extra['PROFILES']['browsers'] = [name]
+        self.extra['PACKAGES'][name] = ['extra/test', len(data), hashlib.sha256(data).hexdigest()]
         original = subprocess.run
 
-        def simulate(args, check):
+        def simulate(args, **options):
             if args[0] == 'curl':
                 Path(args[-2]).write_bytes(data)
-            else:
-                original(args, check=check)
+            elif args[0] != '/bin/bash':
+                original(args, **options)
 
         with patch('subprocess.run', side_effect=simulate) as run:
-            self.extra['install']('bun')
-            self.extra['install']('bun')
-            self.assertEqual(run.call_count, 2)
-        target = self.extra['location']('bun')
+            self.extra['install']('browsers')
+            self.extra['install']('browsers')
+            self.assertEqual(run.call_count, 3)
+        target = self.extra['location']('browsers')
         self.assertEqual((target/'usr/bin/bun').read_bytes(), b'ok')
-        link = self.root/'bin/bun'
+        link = self.root/'bin/firefox'
         self.assertEqual(link.readlink(), GUEST.resolve()/'omaroid-extra')
-        other = self.root/'bun-not-managed'
+        other = self.root/'browsers-not-managed'
         other.mkdir()
-        self.extra['remove']('bun')
+        self.extra['remove']('browsers')
         self.assertFalse(link.is_symlink())
         self.assertFalse(target.exists())
         self.assertTrue(other.is_dir())

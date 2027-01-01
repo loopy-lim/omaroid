@@ -16,7 +16,7 @@ END = '-- END LOOPY DISPLAY DENSITY\n'
 
 
 def transform(monitors, flags, scale):
-    monitors, count = re.subn(r'^local omarchy_monitor_scale = [0-9.]+$',
+    monitors, count = re.subn(r'^local omarchy_monitor_scale = (?:tonumber\(os.getenv\("OMARCHY_SCALE"\)\) or )?[0-9.]+$',
                              f'local omarchy_monitor_scale = {scale}', monitors, flags=re.M)
     if count != 1:
         raise ValueError('Expected exactly one Omarchy monitor scale declaration')

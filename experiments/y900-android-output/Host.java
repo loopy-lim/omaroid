@@ -34,10 +34,18 @@ final class Host implements AutoCloseable {
         return compose(ptr, action, value.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 
+    synchronized String statistics() {
+        if (ptr==0) return "출력 종료";
+        long frames=counts(ptr,false), fences=counts(ptr,true);
+        return "부분 그리기 / 전체 그리기 횟수: "+(frames>>>32)+" / "+(frames & 0xffffffffL)
+                +"\nGPU 대기 / 기타 동기화: "+(fences>>>32)+" / "+(fences & 0xffffffffL);
+    }
+
     boolean alive() { return worker.isAlive(); }
     void join() throws InterruptedException { worker.join(5000); }
     public synchronized void close() { if (ptr != 0) stop(ptr); }
 
+    private static native long counts(long ptr, boolean fences);
     private static native long create(int instance);
     private static native boolean run(long ptr, int uid, int width, int height, int refresh);
     private static native void surface(long ptr, Surface surface);

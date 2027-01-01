@@ -1,0 +1,549 @@
+#!/usr/bin/python3 -I
+"""pacman and sudo entry points for the Omaroid package store.
+
+Arch Linux ARM packages are installed into /opt/omaroid-packages without
+touching the base image. pacman downloads and verifies everything before it
+changes the store, and the new ELF files are checked afterwards: packages whose
+libraries are missing are removed again. Store files that the base system lacks
+are linked into it, so programs find their libraries, data and configuration at
+the usual paths.
+
+`omaroid-packages session` drops links that the store no longer provides.
+"""
+import fcntl
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+STORE = Path('/opt/omaroid-packages')
+ROOT = STORE/'root'
+VIEW = Path('/.omaroid-view.list')
+PACMAN = '/usr/bin/pacman'
+KEY = '68B3537F39A313B3E574D06777193F152BDBE6A6'
+MIRRORS = ('https://ca.us.mirror.archlinuxarm.org/aarch64',
+           'https://mirrors.tuna.tsinghua.edu.cn/archlinuxarm/aarch64',
+           'https://mirrors.ustc.edu.cn/archlinuxarm/aarch64')
+LOCKED = {'glibc', 'filesystem', 'pacman'}
+TARGET = re.compile(r'[A-Za-z0-9@_+][A-Za-z0-9@._+<>=-]*')
+ARCHIVE = re.compile(r'[A-Za-z0-9][A-Za-z0-9._+-]*\.pkg\.tar\.(zst|xz)$')
+# Trees of the store that appear inside the base system where the base has nothing.
+UNION = ('etc/', 'opt/', 'usr/lib/', 'usr/libexec/', 'usr/include/', 'usr/share/')
+PRIVATE = ('etc/pacman.d/gnupg/', 'etc/ssl/private/')
+AArch64, I386, X86_64 = 183, 3, 62
+X11 = ('libX11.so.', 'libXt.so.')
+WAYLAND = ('libwayland-', 'libgtk-', 'libQt', 'libSDL', 'libglfw', 'libEGL')
+CHROMIUM = ('chrome-sandbox', 'chrome_crashpad_handler', 'icudtl.dat')
+QUERY = ('-Ss', '-Si', '-Sl', '-Sp', '-F', '-Fs', '-Fl', '-T', '-D')
+USAGE = ('Omaroid · pacman -S 패키지 ... | -Sy | -Syu | -Ss 검색어 | -Si 이름 | -Q | -Qi | -Ql | -R 이름 ... | -U 파일 ...\n'
+         '-Syu는 추가한 패키지와 그 의존성만 갱신합니다. sudo는 Android root가 아닌 별도 패키지 영역입니다.')
+
+
+def parse(args):
+    if args in (['--help'], ['-h'], ['--version'], ['-V']):
+        print(USAGE)
+        return None
+    if not args:
+        sys.exit(USAGE)
+    op, *args = args
+    options = []
+    while args and args[0] in ('--needed', '--noconfirm'):
+        options.append(args.pop(0))
+    if op.startswith('-Q') or op in QUERY:
+        if options or any(arg.startswith('-') for arg in args):
+            sys.exit('조회 옵션을 확인하세요.')
+    elif op in ('-Syu', '-Su', '-Sy'):
+        if args or options:
+            sys.exit('패키지 이름 없이 '+op+'를 실행하세요.')
+    elif op in ('-S', '-U') or re.fullmatch(r'-R[sn]*', op):
+        if not args:
+            sys.exit('패키지를 지정하세요.')
+        if op == '-U':
+            if '--needed' in options:
+                sys.exit('-U에는 --needed를 쓸 수 없습니다.')
+            for index, arg in enumerate(args):
+                path = Path(arg if arg.startswith('/') else Path.cwd()/arg)
+                if not path.is_file() or not ARCHIVE.fullmatch(path.name):
+                    sys.exit('패키지 파일을 지정하세요: '+arg)
+                if not any(path.resolve().is_relative_to(base) for base in (Path.home(), Path('/tmp'))):
+                    sys.exit('홈이나 /tmp 아래의 패키지 파일만 설치할 수 있습니다.')
+                args[index] = str(path)
+        elif any(not TARGET.fullmatch(name) for name in args):
+            sys.exit('저장소 패키지 이름을 지정하세요.')
+        if op != '-S' and '--needed' in options:
+            sys.exit('이 작업에는 --needed를 쓸 수 없습니다.')
+    elif op not in ('-Sc', '-Scc'):
+        sys.exit('지원하지 않는 작업입니다. 기본 시스템 교체와 외부 저장소는 지원하지 않습니다.\n'+USAGE)
+    return op, options, args
+
+
+def run(*args, **kwargs):
+    return subprocess.run([str(arg) for arg in args], check=True, **kwargs)
+
+
+def capture(*args):
+    result = subprocess.run([str(arg) for arg in args], stdout=subprocess.PIPE, text=True)
+    if result.returncode:
+        sys.stderr.write(result.stdout)
+        raise subprocess.CalledProcessError(result.returncode, result.args)
+    return result.stdout.splitlines()
+
+
+def fetch(url, out, limit):
+    for index, mirror in enumerate(MIRRORS):
+        try:
+            run('curl', '-q', '-fsSL', '--proto', '=https', '--max-filesize', str(limit), '--connect-timeout', '15',
+                '--max-time', '600', '--retry', '1', '-o', out, mirror+url[len(MIRRORS[0]):])
+            return
+        except subprocess.CalledProcessError:
+            if index == len(MIRRORS)-1:
+                raise
+
+
+def bootstrap():
+    """Download a signature-checked fakeroot; pacman insists on root and PRoot has none."""
+    tools = STORE/'bootstrap'
+    if (tools/'usr/bin/fakeroot').is_file() and (tools/'keys/trustdb.gpg').is_file():
+        return tools
+    work = Path(tempfile.mkdtemp(prefix='bootstrap-', dir=STORE))
+    try:
+        db = work/'core.db'
+        fetch(MIRRORS[0]+'/core/core.db', db, 16*1024*1024)
+        with tarfile.open(db) as archive:
+            for member in archive:
+                if member.name.endswith('/desc'):
+                    desc = archive.extractfile(member).read().decode()
+                    if re.search(r'%NAME%\nfakeroot\n', desc):
+                        package = re.search(r'%FILENAME%\n(\S+)\n', desc)[1]
+                        break
+            else:
+                sys.exit('저장소에서 fakeroot를 찾지 못했습니다.')
+        pkg, sig = work/'fakeroot.pkg', work/'fakeroot.pkg.sig'
+        fetch(MIRRORS[0]+'/core/'+package, pkg, 1024*1024)
+        fetch(MIRRORS[0]+'/core/'+package+'.sig', sig, 65536)
+        stage = work/'tools'
+        stage.mkdir()
+        keys = stage/'keys'
+        keys.mkdir(mode=0o700)
+        gpg = ['gpg', '--batch', '--no-options', '--homedir', keys, '--no-autostart']
+        run(*gpg, '--import', '/run/ao/archlinuxarm.asc')
+        run(*gpg, '--import-ownertrust', input=f'{KEY}:6:\n'.encode())
+        run(*gpg, '--verify', sig, pkg, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        run('bsdtar', '--no-same-owner', '-xf', pkg, '-C', stage, 'usr/bin/fakeroot', 'usr/bin/faked', 'usr/lib/libfakeroot')
+        for path in (stage/'usr/lib/libfakeroot').iterdir():
+            if not path.is_symlink():
+                path.chmod(0o600)
+        stage.rename(tools)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    return tools
+
+
+def config(tools):
+    servers = '\n'.join(f'Server = {mirror}/$repo' for mirror in MIRRORS)
+    path = STORE/'pacman.conf'
+    path.write_text(f'''[options]
+Architecture = aarch64
+RootDir = {ROOT}
+DBPath = {STORE}/db
+GPGDir = {tools}/keys
+CacheDir = {STORE}/cache
+LogFile = {STORE}/pacman.log
+SigLevel = Required DatabaseOptional TrustedOnly
+LocalFileSigLevel = Never
+NoExtract = usr/share/libalpm/hooks/*
+ParallelDownloads = 3
+[core]
+{servers}
+[extra]
+{servers}
+''')
+    return [PACMAN, '--config', str(path)]
+
+
+def elf(path):
+    """Return (machine, needed libraries, runpath entries) of an ELF file, or None."""
+    try:
+        with open(path, 'rb') as stream:
+            head = stream.read(64)
+            if head[:4] != b'\x7fELF' or head[4] not in (1, 2) or head[5] != 1:
+                return None
+            wide = head[4] == 2
+            unit = 8 if wide else 4
+            machine = int.from_bytes(head[18:20], 'little')
+            fields = (32, 54, 56) if wide else (28, 42, 44)
+            phoff = int.from_bytes(head[fields[0]:fields[0]+unit], 'little')
+            phentsize = int.from_bytes(head[fields[1]:fields[1]+2], 'little')
+            phnum = int.from_bytes(head[fields[2]:fields[2]+2], 'little')
+            stream.seek(phoff)
+            table = stream.read(phentsize*phnum)
+            loads, dynamic = [], None
+            for index in range(phnum):
+                entry = table[index*phentsize:(index+1)*phentsize]
+                kind = int.from_bytes(entry[0:4], 'little')
+                spans = ((8, 16), (16, 24), (32, 40)) if wide else ((4, 8), (8, 12), (16, 20))
+                offset, address, filesz = (int.from_bytes(entry[a:b], 'little') for a, b in spans)
+                if kind == 1:
+                    loads.append((address, offset, filesz))
+                elif kind == 2:
+                    dynamic = (offset, filesz)
+            if not dynamic:
+                return machine, [], []
+            stream.seek(dynamic[0])
+            data = stream.read(dynamic[1])
+            entries, strtab, strsz = [], None, 0
+            for index in range(0, len(data)//(2*unit)*(2*unit), 2*unit):
+                tag = int.from_bytes(data[index:index+unit], 'little')
+                value = int.from_bytes(data[index+unit:index+2*unit], 'little')
+                entries.append((tag, value))
+                if tag == 5:
+                    strtab = value
+                elif tag == 10:
+                    strsz = value
+            strings = b''
+            for address, offset, filesz in loads:
+                if strtab is not None and address <= strtab < address+filesz:
+                    stream.seek(offset+strtab-address)
+                    strings = stream.read(strsz)
+                    break
+            text = lambda value: strings[value:strings.find(b'\0', value)].decode('ascii', 'replace')
+            needed = [text(value) for tag, value in entries if tag == 1]
+            runpath = [text(value) for tag, value in entries if tag in (15, 29)]
+            return machine, [lib for lib in needed if lib], [dir for path in runpath for dir in path.split(':') if dir]
+    except OSError:
+        return None
+
+
+def soname_file(provide):
+    """The library file behind a dependency such as libcrypto.so=3-64."""
+    return provide.split('=')[0]+'.'+provide.split('=')[1].split('-')[0]
+
+
+def versions(lines):
+    return dict(line.split()[0:2] for line in lines if line.strip())
+
+
+def installed(cmd, *args):
+    return versions(capture(*cmd, '-Q', *args))
+
+
+def fakeroot(tools):
+    library = sorted((tools/'usr/lib/libfakeroot').glob('libfakeroot.so*'))[0]
+    return [tools/'usr/bin/fakeroot', '-l', library, '-f', tools/'usr/bin/faked']
+
+
+def missing_libraries(files):
+    """Libraries that the ELF files need but neither the base system nor the store provides."""
+    libraries = {path.name for directory in (Path('/usr/lib'), ROOT/'usr/lib') if directory.is_dir()
+                 for path in directory.iterdir()}
+    searched = {}
+    missing = {}
+    for path in files:
+        info = elf(path)
+        if not info or info[0] != AArch64:
+            continue
+        for library in info[1]:
+            if library in libraries or library == 'ld-linux-aarch64.so.1':
+                continue
+            found = False
+            for entry in info[2]:
+                directory = (path.parent/entry.replace('${ORIGIN}', '.').replace('$ORIGIN', '.')).resolve()
+                if directory not in searched:
+                    searched[directory] = {item.name for item in directory.iterdir()} if directory.is_dir() else set()
+                if library in searched[directory]:
+                    found = True
+                    break
+            if not found:
+                missing.setdefault(library, path)
+    return missing
+
+
+def launch():
+    """Entries for binaries that need Xwayland, an x86 emulator or Chromium sandbox flags."""
+    directory = STORE/'launch'
+    shutil.rmtree(directory, ignore_errors=True)
+    directory.mkdir()
+    system = ROOT
+    for binary in sorted((system/'usr/bin').iterdir()):
+        if binary.is_dir() or not binary.exists():
+            continue
+        target = binary.resolve()
+        if not target.is_relative_to(system):
+            continue
+        info = elf(target)
+        if not info:
+            continue
+        machine, needed, _ = info
+        if machine in (I386, X86_64):
+            emulator = 'qemu-i386' if machine == I386 else 'qemu-x86_64'
+            script = f'''#!/bin/sh
+[ -x /usr/bin/{emulator} ] || {{ echo 'x86 에뮬레이터가 필요합니다: sudo pacman -S qemu-user' >&2; exit 1; }}
+exec {emulator} {target} "$@"
+'''
+        elif machine == AArch64 and any((target.parent/mark).exists() for mark in CHROMIUM):
+            gpu = '' if os.environ.get('OMAROID_GPU') == '1' else ' --disable-gpu'
+            script = f'''#!/bin/sh
+# Chromium and Electron cannot sandbox inside PRoot and have no working GPU process on the Android output.
+exec {target} --no-sandbox --disable-dev-shm-usage{gpu} "$@"
+'''
+        elif machine == AArch64 and any(lib.startswith(X11) for lib in needed) and not any(lib.startswith(WAYLAND) for lib in needed):
+            script = f'''#!/bin/sh
+[ -x /usr/bin/xauth ] || {{ echo 'X11 인증 도구가 필요합니다: sudo pacman -S xorg-xauth' >&2; exit 1; }}
+exec /run/ao/x11.sh {target} "$@"
+'''
+        else:
+            continue
+        path = directory/binary.name
+        path.write_text(script)
+        path.chmod(0o700)
+
+
+def store_caches():
+    """What pacman hooks would do for files that live inside the store."""
+    prefix = ROOT/'usr'
+    schemas = prefix/'share/glib-2.0/schemas'
+    if any(schemas.glob('*.xml')):
+        with tempfile.TemporaryDirectory(dir=STORE) as temp:
+            work = Path(temp)
+            for xml in schemas.glob('*.xml'):
+                shutil.copyfile(xml, work/xml.name)
+            if subprocess.run(['glib-compile-schemas', str(work)], capture_output=True).returncode == 0:
+                os.replace(work/'gschemas.compiled', schemas/'gschemas.compiled')
+    applications = prefix/'share/applications'
+    if any(applications.glob('*.desktop')):
+        (applications/'mimeinfo.cache').unlink(missing_ok=True)
+        run('update-desktop-database', '-q', applications)
+    icons = prefix/'share/icons'
+    if icons.is_dir():
+        for theme in sorted(icons.iterdir()):
+            if (theme/'index.theme').is_file():
+                (theme/'icon-theme.cache').unlink(missing_ok=True)
+                subprocess.run(['gtk-update-icon-cache', '-q', '-t', '-f', str(theme)], capture_output=True)
+
+
+def merged_caches(files):
+    """Caches of the base system that enumerate files of several packages."""
+    touched = lambda tree: any(path.startswith(tree) for path in files)
+    if touched('usr/lib/gdk-pixbuf-2.0/'):
+        subprocess.run(['gdk-pixbuf-query-loaders', '--update-cache'], capture_output=True)
+    if touched('usr/lib/gtk-3.0/'):
+        subprocess.run(['gtk-query-immodules-3.0', '--update-cache'], capture_output=True)
+    if touched('usr/lib/gtk-4.0/'):
+        subprocess.run(['gtk-query-immodules-4.0', '--update-cache'], capture_output=True)
+    if touched('usr/lib/gio/modules/'):
+        subprocess.run(['gio-querymodules', '/usr/lib/gio/modules'], capture_output=True)
+    if touched('usr/share/mime/packages/'):
+        subprocess.run(['update-mime-database', '/usr/share/mime'], capture_output=True)
+    if touched('usr/share/applications/'):
+        run('update-desktop-database', '-q', '/usr/share/applications')
+    if touched('usr/share/fonts/'):
+        subprocess.run(['fc-cache', '/usr/share/fonts'], capture_output=True)
+
+
+def registry():
+    return set(VIEW.read_text().split()) if VIEW.is_file() else set()
+
+
+def store_link(path):
+    return path.is_symlink() and os.readlink(path).startswith(str(STORE)+'/')
+
+
+def view(files):
+    """Link store files into the base system where the base has nothing."""
+    links = registry()
+    for name in sorted({name.rstrip('/') for name in files}):
+        parts = name.split('/')
+        if (not name.startswith(UNION) or name.startswith(PRIVATE) or '..' in parts or '' in parts
+                or not (ROOT/name).exists()):
+            continue
+        link = Path('/')/name
+        if os.path.lexists(link) or store_link(link.parent):
+            continue
+        try:
+            os.symlink(str(ROOT/name), link)
+            links.add(name)
+        except OSError:
+            pass
+    VIEW.write_text(''.join(name+'\n' for name in sorted(links)))
+
+
+def prune():
+    links = registry()
+    for name in sorted(links):
+        link = Path('/')/name
+        if not os.path.lexists(link):
+            links.discard(name)
+        elif store_link(link) and not link.exists():
+            link.unlink()
+            links.discard(name)
+    VIEW.write_text(''.join(name+'\n' for name in sorted(links)))
+
+
+def clean_cache(cmd):
+    keep = {f'{name}-{version}-aarch64.pkg.tar.{suffix}' for name, version in installed(cmd).items() for suffix in ('zst', 'xz')}
+    for path in (STORE/'cache').iterdir():
+        if path.is_file() and not path.name.startswith('.') and path.name not in keep:
+            path.unlink()
+
+
+def plan(cmd, action, options, names, removing):
+    """Packages that pacman would change, and the base libraries it must take for granted.
+
+    Upgrading a base package in the store drops sonames that other base packages
+    still depend on. The base image keeps providing those libraries, so pacman is
+    told to assume them as installed.
+    """
+    assume = []
+    for _ in range(8):
+        assumed = sum((['--assume-installed', item] for item in assume), [])
+        result = subprocess.run([*cmd, *action, '--print-format', '%n %v', '--noconfirm', *options, *assumed, *names],
+                                stdout=subprocess.PIPE, text=True)
+        if result.returncode == 0:
+            return [line.split() for line in result.stdout.splitlines() if line.strip()], assume
+        libraries = {path.name for path in Path('/usr/lib').iterdir()}
+        broken = set(re.findall(r"breaks dependency '([^']+)'", result.stdout))
+        progress = (len(assume), len(names))
+        assume += sorted(dep for dep in broken if '.so=' in dep and dep not in assume and soname_file(dep) in libraries)
+        # Split packages must move together: upgrade the dependent package as well.
+        pinned = set(re.findall(r"breaks dependency '[^']+' required by ([A-Za-z0-9@._+-]+)", re.sub(r"breaks dependency '[^']*\.so=[^']*' required by \S+", '', result.stdout)))
+        for sibling in sorted(pinned - set(names)):
+            if subprocess.run([*cmd, '-Si', sibling], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
+                names.append(sibling)
+        if (len(assume), len(names)) == progress:
+            sys.stderr.write(result.stdout)
+            raise subprocess.CalledProcessError(result.returncode, result.args)
+    sys.exit('의존성을 정리하지 못했습니다: '+', '.join(assume))
+
+
+def transaction(tools, op, options, names):
+    """Run one pacman operation; return the store paths it touched."""
+    cmd = config(tools)
+    root = ROOT
+    removing = op.startswith('-R')
+    if not (STORE/'db/local').is_dir():
+        shutil.copytree('/var/lib/pacman/local', STORE/'db/local', symlinks=True)
+    if op in ('-Sy', '-Syu', '-Su') or (op in ('-S', '-U') and not (STORE/'db/sync/extra.db').exists()):
+        run(*fakeroot(tools), *cmd, '-Sy')
+    if op == '-Sy':
+        return []
+    base = installed([PACMAN])
+    if op in ('-Syu', '-Su'):
+        store = installed(cmd)
+        names = sorted(name for name, version in store.items() if base.get(name) != version)
+        if '--needed' not in options:
+            options.append('--needed')
+        if not names:
+            print('최신 상태입니다.', flush=True)
+            return []
+    action = ['-R', '-'+op[2:]] if removing and len(op) > 2 else ['-R' if removing else op]
+    if removing and base.keys() & set(names):
+        sys.exit('기본 이미지 패키지는 제거할 수 없습니다: '+', '.join(sorted(base.keys() & set(names))))
+    touched, assume = plan(cmd, action, options, names, removing)
+    names_touched = [name for name, version in touched]
+    if not removing and LOCKED & set(names_touched):
+        sys.exit('기본 시스템 패키지는 바꿀 수 없습니다: '+', '.join(sorted(LOCKED & set(names_touched)))+'. 기본 이미지 업데이트가 필요합니다.')
+    assume_options = sum((['--assume-installed', item] for item in assume), [])
+    files = capture(*cmd, '-Qlq', *names_touched) if names_touched and removing else []
+    run(*fakeroot(tools), *cmd, *action, '--noscriptlet', *options, *assume_options, *names)
+    if not base.keys() <= installed(cmd).keys():
+        sys.exit('기본 이미지 패키지가 변경되어 적용하지 않았습니다.')
+    if (STORE/'db/db.lck').exists():
+        sys.exit('패키지 트랜잭션이 완료되지 않았습니다.')
+    if not removing:
+        files = capture(*cmd, '-Qlq', *names_touched) if names_touched else []
+        missing = missing_libraries((root/name for name in files))
+        if missing:
+            details = '\n'.join(f'  {library} ← {path}' for library, path in sorted(missing.items()))
+            added = [name for name in names_touched if name not in base]
+            if added:
+                run(*fakeroot(tools), *cmd, '-R', '--noscriptlet', '--noconfirm', *added)
+                prune()
+            sys.exit('없는 라이브러리를 필요로 해 설치하지 않았습니다. 기본 이미지 갱신이 필요할 수 있습니다.\n'+details)
+        launch()
+        store_caches()
+        view(files)
+    return files
+
+
+def main():
+    args = sys.argv[1:]
+    command = Path(sys.argv[0]).name
+    os.umask(0o077)
+    if not STORE.is_dir():
+        sys.exit('패키지 저장소가 연결되지 않았습니다.')
+    if command == 'omaroid-packages':
+        if args == ['session']:
+            prune()
+        else:
+            sys.exit(USAGE)
+        return
+    if command == 'sudo':
+        if args[:1] != ['pacman']:
+            sys.exit('Android root 권한은 제공하지 않습니다. sudo pacman만 사용할 수 있습니다.')
+        args = args[1:]
+    elif command != 'pacman':
+        sys.exit('알 수 없는 명령: '+command)
+    parsed = parse(args)
+    if parsed is None:
+        return
+    op, options, names = parsed
+    kept = {key: value for key, value in os.environ.items() if key.startswith('OMAROID_')}
+    os.environ.clear()
+    os.environ.update(PATH='/usr/bin:/bin', LANG='C.UTF-8', HOME=str(STORE), TMPDIR='/tmp')
+    os.environ.update(kept)
+    with (STORE/'lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        fresh = not (STORE/'db/local').is_dir()
+        if not op.startswith('-R') and op not in ('-S', '-Sy', '-Syu', '-Su', '-U', '-Sc', '-Scc'):
+            if fresh and op.startswith('-Q') and op != '-Qu':
+                run(PACMAN, op, *names)
+                return
+            if fresh:
+                sys.exit('먼저 pacman -Sy 로 저장소를 갱신하세요.')
+            cmd = config(bootstrap())
+            if op != '-Qu':
+                run(*cmd, op, *names)
+            elif names:
+                sys.exit('패키지 이름 없이 -Qu를 실행하세요.')
+            else:
+                base = installed([PACMAN])
+                managed = {name for name, version in installed(cmd).items() if base.get(name) != version}
+                for line in capture(*cmd, '-Qu'):
+                    if line.split()[0] in managed:
+                        print(line)
+            return
+        if op in ('-Sc', '-Scc'):
+            if not fresh:
+                clean_cache(config(bootstrap()))
+            return
+        if op.startswith('-R') and fresh:
+            sys.exit('추가로 설치한 패키지가 없습니다.')
+        if op != '-Sy':
+            print('Omaroid · 별도 패키지 영역에만 적용합니다. 시스템 서비스와 설치 스크립트는 실행하지 않습니다.', flush=True)
+        tools = bootstrap()
+        for directory in (ROOT, STORE/'db/sync', STORE/'cache'):
+            directory.mkdir(parents=True, exist_ok=True)
+        files = transaction(tools, op, options, names)
+        if files:
+            merged_caches(files)
+        prune()
+        if op != '-Sy':
+            clean_cache(config(tools))
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except subprocess.CalledProcessError as failure:
+        log = STORE/'pacman.log'
+        if log.is_file():
+            print(''.join(log.read_text().splitlines(True)[-12:]), end='', file=sys.stderr)
+        sys.exit(failure.returncode)
+    except BlockingIOError:
+        sys.exit('다른 패키지 작업이 진행 중입니다.')
+    except OSError as failure:
+        sys.exit(str(failure))

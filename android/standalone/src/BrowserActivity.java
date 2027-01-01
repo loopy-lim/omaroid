@@ -17,7 +17,16 @@ import java.util.regex.*;
 public final class BrowserActivity extends Activity {
     private static final int UPLOAD=1;
     private static final Pattern LOCAL=Pattern.compile("http://(?:localhost|127\\.0\\.0\\.1|\\[::1\\]):([1-9][0-9]{3,4})(?=[/?#]|$)");
-    private String preview;
+    private static final int MAX_TABS=5;
+    private final List<Tab> tabs=new ArrayList<>();
+    private Tab current;
+    private static final class Tab {
+        String origin;
+        LinearLayout page;
+        EditText address;
+        WebView web;
+        Button switcher;
+    }
     private WebView web;
     private EditText address;
     private LinearLayout page;
@@ -97,8 +106,9 @@ public final class BrowserActivity extends Activity {
     }
 
     private final class Chrome extends WebChromeClient {
+        private final WebView owner=web;
         @Override public boolean onShowFileChooser(WebView view,ValueCallback<Uri[]> callback,FileChooserParams params) {
-            if (upload!=null || (params.getMode()!=FileChooserParams.MODE_OPEN && params.getMode()!=FileChooserParams.MODE_OPEN_MULTIPLE)) {
+            if (view!=web || upload!=null || (params.getMode()!=FileChooserParams.MODE_OPEN && params.getMode()!=FileChooserParams.MODE_OPEN_MULTIPLE)) {
                 callback.onReceiveValue(null);
                 return true;
             }
@@ -116,7 +126,7 @@ public final class BrowserActivity extends Activity {
         }
 
         @Override public void onShowCustomView(View view,CustomViewCallback callback) {
-            if (fullscreen!=null) { callback.onCustomViewHidden(); return; }
+            if (owner!=web || fullscreen!=null) { callback.onCustomViewHidden(); return; }
             fullscreen=callback;
             video=view;
             page.setVisibility(View.GONE);
@@ -124,7 +134,7 @@ public final class BrowserActivity extends Activity {
             getWindow().getInsetsController().hide(WindowInsets.Type.systemBars());
         }
 
-        @Override public void onHideCustomView() { exitFullscreen(); }
+        @Override public void onHideCustomView() { if (owner==web) exitFullscreen(); }
     }
 
     private void exitFullscreen() {
@@ -169,7 +179,7 @@ public final class BrowserActivity extends Activity {
             return;
         }
         String origin=local==null ? null : uri.getEncodedAuthority();
-        if (!Objects.equals(origin,preview)) {
+        if (!Objects.equals(origin,current.origin)) {
             page.removeView(web);
             web.destroy();
             openBrowser(origin);
@@ -179,17 +189,94 @@ public final class BrowserActivity extends Activity {
         web.loadUrl(uri.toString());
     }
 
-    private void button(LinearLayout bar,String name,View.OnClickListener click) {
+    private Button button(LinearLayout bar,String name,View.OnClickListener click) {
         Button button=new Button(this);
         button.setText(name);
         button.setOnClickListener(click);
         bar.addView(button);
+        return button;
     }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         root=new FrameLayout(this);
-        page=new LinearLayout(this);
+        setContentView(root);
+        addTab();
+        String target=getIntent().getStringExtra("previewUrl");
+        if (target!=null && previewUrl(target)!=null) {
+            address.setText(target);
+            go(false);
+        }
+    }
+
+    private void leave() {
+        if (current==null) return;
+        root.removeView(page);
+        web.onPause();
+    }
+
+    private void updateTabs() {
+        current.switcher.setText("탭 "+(tabs.indexOf(current)+1)+"/"+tabs.size());
+    }
+
+    private void select(Tab tab) {
+        if (tab==current) return;
+        leave();
+        current=tab;
+        page=tab.page;
+        address=tab.address;
+        web=tab.web;
+        root.addView(page);
+        web.onResume();
+        updateTabs();
+    }
+
+    private void tabMenu() {
+        List<String> choices=new ArrayList<>();
+        for (Tab tab:tabs) {
+            String url=tab.web.getUrl();
+            String host=url==null ? null : Uri.parse(url).getEncodedAuthority();
+            choices.add((tab==current ? "✓ " : "")+(tabs.indexOf(tab)+1)+" · "+(host==null ? "새 탭" : host));
+        }
+        choices.add("＋ 새 탭");
+        choices.add("현재 탭 닫기");
+        new AlertDialog.Builder(this).setItems(choices.toArray(new String[0]),(d,i)->{
+            if (i<tabs.size()) select(tabs.get(i));
+            else if (i==tabs.size()) addTab();
+            else closeTab();
+        }).show();
+    }
+
+    private void closeTab() {
+        if (tabs.size()==1) { finish(); return; }
+        int index=tabs.indexOf(current);
+        Tab old=tabs.remove(index);
+        select(tabs.get(Math.min(index,tabs.size()-1)));
+        old.page.removeView(old.web);
+        old.web.destroy();
+    }
+
+    @Override public boolean dispatchKeyEvent(KeyEvent event) {
+        int code=event.getKeyCode();
+        if (fullscreen==null && upload==null && event.getAction()==KeyEvent.ACTION_DOWN && event.getRepeatCount()==0
+                && (event.isCtrlPressed() || event.isMetaPressed()) && !event.isAltPressed()) {
+            if (code==KeyEvent.KEYCODE_T) { addTab(); return true; }
+            if (code==KeyEvent.KEYCODE_W) { closeTab(); return true; }
+            if (code==KeyEvent.KEYCODE_L) { address.requestFocus(); address.selectAll(); return true; }
+            if (code==KeyEvent.KEYCODE_TAB) {
+                select(tabs.get(Math.floorMod(tabs.indexOf(current)+(event.isShiftPressed() ? -1 : 1),tabs.size())));
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    private void addTab() {
+        if (tabs.size()>=MAX_TABS) { notice("최대 5개까지 열 수 있습니다."); return; }
+        leave();
+        current=new Tab();
+        tabs.add(current);
+        current.page=page=new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
         page.setOnApplyWindowInsetsListener((v,insets)->{
             android.graphics.Insets bars=insets.getInsets(WindowInsets.Type.navigationBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
@@ -199,7 +286,9 @@ public final class BrowserActivity extends Activity {
         root.addView(page);
         LinearLayout bar=new LinearLayout(this);
         button(bar,"데스크톱",v->finish());
-        address=new EditText(this);
+        current.switcher=button(bar,"탭",v->tabMenu());
+        updateTabs();
+        current.address=address=new EditText(this);
         address.setSingleLine();
         address.setHint("HTTPS 또는 http://localhost:포트");
         address.setSelectAllOnFocus(true);
@@ -212,31 +301,36 @@ public final class BrowserActivity extends Activity {
         page.addView(bar);
         openBrowser(null);
         address.setOnEditorActionListener((v,id,event)->{ go(false); return true; });
-        setContentView(root);
         address.requestFocus();
     }
 
     private void openBrowser(String origin) {
-        preview=origin;
-        web=new WebView(this);
+        current.origin=origin;
+        current.web=web=new WebView(this);
         configure(web,address,origin);
         web.setWebChromeClient(new Chrome());
-        web.setDownloadListener(this::offerDownload);
+        WebView owner=web;
+        web.setDownloadListener((url,agent,disposition,mime,size)->{
+            if (owner==web) offerDownload(url,agent,disposition,mime,size);
+        });
         page.addView(web,new LinearLayout.LayoutParams(-1,0,1));
     }
 
     @Override public void onBackPressed() {
         if (fullscreen!=null) exitFullscreen();
         else if (web.canGoBack()) web.goBack();
-        else finish();
+        else closeTab();
     }
 
     @Override public void onDestroy() {
         finishUpload(null);
         if (download!=null) download.dismiss();
         exitFullscreen();
-        page.removeView(web);
-        web.destroy();
+        for (Tab tab:tabs) {
+            tab.page.removeView(tab.web);
+            tab.web.destroy();
+        }
+        tabs.clear();
         super.onDestroy();
     }
 }

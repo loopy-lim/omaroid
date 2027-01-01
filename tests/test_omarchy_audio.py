@@ -47,6 +47,9 @@ class AudioHostTests(unittest.TestCase):
     def test_cookie_is_fresh_private_and_never_reuses_an_existing_audio_directory(self):
         module = load(self, 'omarchy_audio')
         module.prepare(self.runtime, self.value)
+        panel = self.short / 'pulse/omarchy_audio_guest.py'
+        self.assertEqual(panel.read_bytes(), Path(module.__file__).with_name(panel.name).read_bytes())
+        self.assertEqual(panel.stat().st_mode & 0o777, 0o600)
         cookie = self.short / 'pulse/cookie'
         self.assertEqual(cookie.stat().st_size, 256)
         self.assertEqual(cookie.stat().st_mode & 0o777, 0o600)
@@ -84,7 +87,7 @@ class AudioHostTests(unittest.TestCase):
         self.assertIn('--disallow-module-loading=yes', args)
         self.assertIn('module-suspend-on-idle timeout=30', args)
         self.assertIn('--exit-idle-time=-1', args)  # Suspend the unused sink, not the owned service.
-        self.assertIn('module-aaudio-sink sink_name=loopy_output rate=48000', args)
+        self.assertIn('module-sles-sink sink_name=loopy_output rate=48000 channels=2', args)
         self.assertFalse(any('protocol-tcp' in value or 'sles-source' in value for value in args))
         self.assertTrue(any('auth-cookie-enabled=true' in value for value in args))
         self.assertEqual(env['PULSE_SERVER'], 'unix:' + str(self.short / 'pulse/native'))
@@ -113,7 +116,19 @@ class AudioHostTests(unittest.TestCase):
         args, env = runtime.commands(value)[2]
         self.assertIn('PULSE_SERVER=unix:/run/user/1000/pulse/native', args)
         self.assertIn('PULSE_COOKIE=/run/user/1000/pulse/cookie', args)
+        binding = f'{runtime.short}/pulse/omarchy_audio_guest.py:/usr/local/lib/loopy-omarchy/omarchy_audio_guest.py'
+        self.assertEqual(args[args.index(binding) - 1], '--bind')
         self.assertFalse(any('tcp:127.0.0.1:4715' in arg for arg in args))
+
+    def test_full_audio_accept_queue_reports_unavailable_without_hiding_identity_errors(self):
+        from unittest.mock import patch
+        module = load(self, 'omarchy_audio')
+        self.value['audioProcess'] = {'command': module.command(self.runtime, self.value)[0]}
+        with patch.object(module, 'live_peer', side_effect=BlockingIOError(11, 'Try again')):
+            self.assertFalse(module.ready(self.runtime, self.value))
+        with patch.object(module, 'live_peer', side_effect=ValueError('socket-peer-ownership')):
+            with self.assertRaisesRegex(ValueError, 'socket-peer-ownership'):
+                module.ready(self.runtime, self.value)
 
     def test_start_never_publishes_a_transient_empty_android_cmdline(self):
         module = load(self, 'omarchy_audio')
@@ -185,7 +200,7 @@ class AudioHostTests(unittest.TestCase):
 
 
 class AudioPanelTests(unittest.TestCase):
-    def sink(self, volume=65536, mute=False, driver='module-aaudio-sink.c'):
+    def sink(self, volume=65536, mute=False, driver='module-sles-sink.c'):
         return {'name': 'loopy_output', 'driver': driver, 'mute': mute,
                 'volume': {'front-left': {'value': volume}, 'front-right': {'value': volume}}}
 

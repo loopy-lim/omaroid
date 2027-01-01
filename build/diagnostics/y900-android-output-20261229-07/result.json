@@ -1,0 +1,7369 @@
+{
+  "device": "Lenovo TB522FU, internal ImageReader, secure lock, AC",
+  "measured": "2026-12-29",
+  "measurements": [
+    {
+      "id": "matrix",
+      "binarySHA256": {
+        "Hyprland": "220f5134a698f32fb0508227c145cdb5e09cd44fae0c4c47ba3e3925c4dccd5d",
+        "guest": "fa5e965bae1f9abde7c7388cc5b0569634abafa611e07a750ea737eb2d4ba7c0",
+        "libsurface.so": "e8fed1d90b204ecfc567e0222d82d8f74a4279d1145a339922c0b8355b14e349",
+        "probe.jar": "039c9c7aab8ae654a0778d51d1c7ef7c697673c4cf4c0c0dfb280daa1ddc25c6",
+        "libaquamarine-y900-surf-01.so.13": "17497cc56ebe4ca93b43daf666b3575d8151ec62a4f83e5debf47128237e02e1",
+        "launch.py": "f2b37f3d01d1b19434296ebae4bf78dd0622fcd41d8070a24a9e41610a7c489c",
+        "lab.py": "1438765a8bb6346fe86e36afb3c40f845f49b4d9fc60f10598a6a18fae921a7a",
+        "desktop.lua": "7778aeee4270e9f98d18b578c02879ae35939674081a0ddfbf58ad7cb540b4c0",
+        "check-display.sh": "2838320764dcea1cbb4a76e4cd28435d629180e3c6bbbeed5d8d65dfbdc4affe",
+        "bus.conf": "ce6267dd19d9e39e4fd1b2733b042c6357b840d988f90ae711d701cfb6ae3ab8",
+        "motion.py": "8ee74d8eb0a3913e7bdbaaa33d3b2f6bcaa8512cb51fec12241b6169e1bb8f68",
+        "ime": "307840050e53b52f186d4c63444e8acb9411ee80312ca290d729c5b61a778e3f",
+        "ime-check": "b7fff38cab0851163a666ac1bd2d183e00b1d34d71295a525b9cfb0f2f7aa92c",
+        "game": "674715bc680ebbc8ce1dc388da566b149bd3a8719a6793e8e82128a1d6729924",
+        "browser02.py": "d0a4b74348e1acbe6ac8079b16818aa73e4480e7a6829d5089c9a4cfafa7af61",
+        "video02.jar": "21d0a7a37c461165c99600ae16ba657f0b76fcae41214c9c4f7210c3cdb9fb87",
+        "video02.mp4": "61dd0f75d073264759652dc7a8aa5d3fb86683e9e5fa43f67d35b11c957f0431",
+        "libvideo02.so": "07f32c0b5470b85fcbb09ef6eeddeb7276567e1bc4218f12952eec43be9f5a75",
+        "check-browser.sh": "e37ba4d69f5fb6021f87d46d74bda06f6d8251fb0f8d7673846d5549104b5a1e"
+      },
+      "rows": [
+        {
+          "round": 1,
+          "mode": "benchmark",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 443,
+          "gpuWait": 442,
+          "fallback": 1,
+          "partial": 427,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.035158593,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 118.58976596152556,
+          "medianMs": 11.473542,
+          "p95Ms": 12.630938,
+          "ticks": [
+            85,
+            181
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000065155,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            28.005126386487973,
+            59.63444559946262
+          ],
+          "generatorCorePercent": 4.323527452655915,
+          "observerCorePercent": 55.58052652967252,
+          "longestMs": 12.519427,
+          "guestCpu": 28.005126386487973,
+          "presenterCpu": 59.63444559946262
+        },
+        {
+          "round": 1,
+          "mode": "benchmark:eco",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            60
+          ],
+          "scale": 1.67,
+          "draws": 445,
+          "gpuWait": 444,
+          "fallback": 1,
+          "partial": 430,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 6.042089373,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.59185632946917,
+          "medianMs": 20.6925,
+          "p95Ms": 24.914062999999995,
+          "ticks": [
+            102,
+            253
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000145624,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            16.881577497976544,
+            41.87293242145162
+          ],
+          "generatorCorePercent": 2.820759731916663,
+          "observerCorePercent": 39.025648023958816,
+          "longestMs": 24.336771,
+          "guestCpu": 16.881577497976544,
+          "presenterCpu": 41.87293242145162
+        },
+        {
+          "round": 1,
+          "mode": "benchmark:game",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            144
+          ],
+          "scale": 1.67,
+          "draws": 440,
+          "gpuWait": 439,
+          "fallback": 1,
+          "partial": 424,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 2.533973697,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 142.1253080064171,
+          "medianMs": 9.629844,
+          "p95Ms": 10.604271,
+          "ticks": [
+            78,
+            159
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000191874,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            30.78169283775324,
+            62.747296938496994
+          ],
+          "generatorCorePercent": 4.605204155755686,
+          "observerCorePercent": 58.38465031233511,
+          "longestMs": 11.920885,
+          "guestCpu": 30.78169283775324,
+          "presenterCpu": 62.747296938496994
+        },
+        {
+          "round": 1,
+          "mode": "benchmark:quality",
+          "passed": true,
+          "output": [
+            2560,
+            1600,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 442,
+          "gpuWait": 441,
+          "fallback": 1,
+          "partial": 426,
+          "size": [
+            1576,
+            950
+          ],
+          "seconds": 3.02367453,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 119.23918160344043,
+          "medianMs": 11.909375,
+          "p95Ms": 12.712186999999998,
+          "ticks": [
+            78,
+            201
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000199427,
+          "idleTicks": [
+            0,
+            1
+          ],
+          "corePercent": [
+            25.796427236498896,
+            66.475408647901
+          ],
+          "generatorCorePercent": 5.615234652917488,
+          "observerCorePercent": 62.96082429215687,
+          "longestMs": 12.980104,
+          "guestCpu": 25.796427236498896,
+          "presenterCpu": 66.475408647901
+        },
+        {
+          "round": 1,
+          "mode": "benchmark:uhd",
+          "passed": true,
+          "output": [
+            3840,
+            2160,
+            60
+          ],
+          "scale": 2.0,
+          "draws": 443,
+          "gpuWait": 442,
+          "fallback": 1,
+          "partial": 427,
+          "size": [
+            1896,
+            1030
+          ],
+          "seconds": 6.023347966,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.80414922569468,
+          "medianMs": 24.195937,
+          "p95Ms": 26.262552,
+          "ticks": [
+            92,
+            408
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000069531,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            15.273897593051657,
+            67.73641541266387
+          ],
+          "generatorCorePercent": 5.0581754486006725,
+          "observerCorePercent": 65.20325010557426,
+          "longestMs": 21.930625,
+          "guestCpu": 15.273897593051657,
+          "presenterCpu": 67.73641541266387
+        },
+        {
+          "round": 1,
+          "mode": "benchmark:native",
+          "passed": true,
+          "output": [
+            3840,
+            2560,
+            60
+          ],
+          "scale": 2.0,
+          "draws": 445,
+          "gpuWait": 444,
+          "fallback": 1,
+          "partial": 428,
+          "size": [
+            1896,
+            1230
+          ],
+          "seconds": 6.020635571,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.80386049132909,
+          "medianMs": 24.912656,
+          "p95Ms": 25.796406,
+          "ticks": [
+            94,
+            414
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000109374,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            15.612969576297912,
+            68.76350430412059
+          ],
+          "generatorCorePercent": 6.031563457339179,
+          "observerCorePercent": 67.2762726498531,
+          "longestMs": 20.723125,
+          "guestCpu": 15.612969576297912,
+          "presenterCpu": 68.76350430412059
+        },
+        {
+          "round": 1,
+          "mode": "input-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 444,
+          "gpuWait": 443,
+          "fallback": 1,
+          "partial": 428,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.059298644,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 117.69865018058273,
+          "medianMs": 7.107552,
+          "p95Ms": 8.941771,
+          "ticks": [
+            74,
+            131
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000085312,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            24.18855058336044,
+            42.82027197865159
+          ],
+          "generatorCorePercent": 3.322450496925072,
+          "observerCorePercent": 39.89707632479178,
+          "keyMedianMs": 8.390625,
+          "keyP95Ms": 10.061094,
+          "longestMs": 16.64875,
+          "guestCpu": 24.18855058336044,
+          "presenterCpu": 42.82027197865159
+        },
+        {
+          "round": 1,
+          "mode": "mouse-test",
+          "passed": false,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 454,
+          "gpuWait": 453,
+          "fallback": 1,
+          "partial": 438,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.147678905,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 7,
+          "invalid": 0,
+          "observedHz": 114.38217891388705,
+          "medianMs": 7.377344,
+          "p95Ms": 10.90526,
+          "ticks": [
+            74,
+            130
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000126093,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            23.509386514124127,
+            41.30027360589374
+          ],
+          "generatorCorePercent": 3.148069196085933,
+          "observerCorePercent": 38.33487485280841,
+          "mouseMedianMs": 8.461875,
+          "mouseP95Ms": 12.336771,
+          "longestMs": 15.521666,
+          "guestCpu": 23.509386514124127,
+          "presenterCpu": 41.30027360589374
+        },
+        {
+          "round": 1,
+          "mode": "pad-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 443,
+          "gpuWait": 442,
+          "fallback": 1,
+          "partial": 428,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.104518124,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 115.95737953918129,
+          "medianMs": 7.244219,
+          "p95Ms": 9.011875,
+          "ticks": [
+            76,
+            136
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000075364,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            24.4804497717276,
+            43.80712064414413
+          ],
+          "generatorCorePercent": 3.3828989171654134,
+          "observerCorePercent": 40.75383371799571,
+          "padMedianMs": 8.433907,
+          "padP95Ms": 10.227552,
+          "longestMs": 17.480312,
+          "guestCpu": 24.4804497717276,
+          "presenterCpu": 43.80712064414413
+        },
+        {
+          "round": 1,
+          "mode": "game",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 847,
+          "gpuWait": 846,
+          "fallback": 1,
+          "partial": 9,
+          "path": "wsi",
+          "device": "Adreno (TM) 830v1",
+          "size": [
+            1200,
+            800
+          ],
+          "frames": 704,
+          "elapsedNs": 6000946508,
+          "verified": 704,
+          "changes": 5,
+          "score": 50,
+          "markerImages": 822,
+          "transitions": 7,
+          "clientHz": 117.3148267629917
+        },
+        {
+          "round": 1,
+          "mode": "game-shm",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 834,
+          "gpuWait": 833,
+          "fallback": 1,
+          "partial": 7,
+          "path": "shm",
+          "device": "Adreno (TM) 830v1",
+          "size": [
+            1200,
+            800
+          ],
+          "frames": 693,
+          "elapsedNs": 6002485779,
+          "verified": 693,
+          "changes": 6,
+          "score": 50,
+          "markerImages": 812,
+          "transitions": 8,
+          "clientHz": 115.45216857064378
+        },
+        {
+          "round": 2,
+          "mode": "game-shm",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 829,
+          "gpuWait": 828,
+          "fallback": 1,
+          "partial": 2,
+          "path": "shm",
+          "device": "Adreno (TM) 830v1",
+          "size": [
+            1200,
+            800
+          ],
+          "frames": 695,
+          "elapsedNs": 6006271561,
+          "verified": 695,
+          "changes": 5,
+          "score": 50,
+          "markerImages": 812,
+          "transitions": 7,
+          "clientHz": 115.71238378776994
+        },
+        {
+          "round": 2,
+          "mode": "game",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 840,
+          "gpuWait": 839,
+          "fallback": 1,
+          "partial": 8,
+          "path": "wsi",
+          "device": "Adreno (TM) 830v1",
+          "size": [
+            1200,
+            800
+          ],
+          "frames": 700,
+          "elapsedNs": 6004802810,
+          "verified": 700,
+          "changes": 5,
+          "score": 50,
+          "markerImages": 818,
+          "transitions": 7,
+          "clientHz": 116.57335338876848
+        },
+        {
+          "round": 2,
+          "mode": "pad-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 440,
+          "gpuWait": 439,
+          "fallback": 1,
+          "partial": 425,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.162592603,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 114.10770969992603,
+          "medianMs": 7.350469,
+          "p95Ms": 10.55625,
+          "ticks": [
+            76,
+            138
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000218437,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            24.0309168901196,
+            43.63508593205927
+          ],
+          "generatorCorePercent": 3.3826581678120746,
+          "observerCorePercent": 40.14522555942373,
+          "padMedianMs": 8.42,
+          "padP95Ms": 12.274686999999998,
+          "longestMs": 21.208178,
+          "guestCpu": 24.0309168901196,
+          "presenterCpu": 43.63508593205927
+        },
+        {
+          "round": 2,
+          "mode": "mouse-test",
+          "passed": false,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 450,
+          "gpuWait": 449,
+          "fallback": 1,
+          "partial": 434,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.114416561,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 9,
+          "invalid": 0,
+          "observedHz": 115.63256993637863,
+          "medianMs": 7.248437,
+          "p95Ms": 9.266614,
+          "ticks": [
+            77,
+            143
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000123437,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            24.72373187460712,
+            45.9155020528418
+          ],
+          "generatorCorePercent": 3.3875676529964354,
+          "observerCorePercent": 42.83499499410734,
+          "mouseMedianMs": 8.459844,
+          "mouseP95Ms": 10.255052,
+          "longestMs": 18.028906,
+          "guestCpu": 24.72373187460712,
+          "presenterCpu": 45.9155020528418
+        },
+        {
+          "round": 2,
+          "mode": "input-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 447,
+          "gpuWait": 446,
+          "fallback": 1,
+          "partial": 431,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.054448697,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 117.88658622144311,
+          "medianMs": 7.272083,
+          "p95Ms": 9.079323,
+          "ticks": [
+            73,
+            129
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000201510,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            23.899566580279675,
+            42.23348066926134
+          ],
+          "generatorCorePercent": 3.328564958378805,
+          "observerCorePercent": 39.702013400685374,
+          "keyMedianMs": 8.434844,
+          "keyP95Ms": 10.226198,
+          "longestMs": 14.678281,
+          "guestCpu": 23.899566580279675,
+          "presenterCpu": 42.23348066926134
+        },
+        {
+          "round": 2,
+          "mode": "benchmark:native",
+          "passed": true,
+          "output": [
+            3840,
+            2560,
+            60
+          ],
+          "scale": 2.0,
+          "draws": 441,
+          "gpuWait": 440,
+          "fallback": 1,
+          "partial": 424,
+          "size": [
+            1896,
+            1230
+          ],
+          "seconds": 6.020469685,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.80859693955821,
+          "medianMs": 24.852448,
+          "p95Ms": 25.934531000000003,
+          "ticks": [
+            92,
+            410
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000216718,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            15.281199775694908,
+            68.10099900037949
+          ],
+          "generatorCorePercent": 6.025049190161315,
+          "observerCorePercent": 66.47266047981105,
+          "longestMs": 22.613438,
+          "guestCpu": 15.281199775694908,
+          "presenterCpu": 68.10099900037949
+        },
+        {
+          "round": 2,
+          "mode": "benchmark:uhd",
+          "passed": true,
+          "output": [
+            3840,
+            2160,
+            60
+          ],
+          "scale": 2.0,
+          "draws": 444,
+          "gpuWait": 443,
+          "fallback": 1,
+          "partial": 427,
+          "size": [
+            1896,
+            1030
+          ],
+          "seconds": 6.025280623,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.75104098400532,
+          "medianMs": 24.146614,
+          "p95Ms": 25.273437000000005,
+          "ticks": [
+            95,
+            409
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000206249,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            15.766900488810645,
+            67.88065578866899
+          ],
+          "generatorCorePercent": 4.952006913355013,
+          "observerCorePercent": 64.98453730194004,
+          "longestMs": 21.979687,
+          "guestCpu": 15.766900488810645,
+          "presenterCpu": 67.88065578866899
+        },
+        {
+          "round": 2,
+          "mode": "benchmark:quality",
+          "passed": true,
+          "output": [
+            2560,
+            1600,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 440,
+          "gpuWait": 439,
+          "fallback": 1,
+          "partial": 424,
+          "size": [
+            1576,
+            950
+          ],
+          "seconds": 3.022763333,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 119.16381760129485,
+          "medianMs": 11.69276,
+          "p95Ms": 12.761927,
+          "ticks": [
+            78,
+            199
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000094843,
+          "idleTicks": [
+            1,
+            0
+          ],
+          "corePercent": [
+            25.804203441421063,
+            65.83380108772809
+          ],
+          "generatorCorePercent": 5.625444808847693,
+          "observerCorePercent": 62.649566650675,
+          "longestMs": 13.319167,
+          "guestCpu": 25.804203441421063,
+          "presenterCpu": 65.83380108772809
+        },
+        {
+          "round": 2,
+          "mode": "benchmark:game",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            144
+          ],
+          "scale": 1.67,
+          "draws": 444,
+          "gpuWait": 443,
+          "fallback": 1,
+          "partial": 427,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 2.574298124,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 139.8627435675782,
+          "medianMs": 9.691562,
+          "p95Ms": 10.716562,
+          "ticks": [
+            79,
+            157
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000203645,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            30.687976370525455,
+            60.98749734395565
+          ],
+          "generatorCorePercent": 4.466567524873044,
+          "observerCorePercent": 56.715197450845054,
+          "longestMs": 12.758959,
+          "guestCpu": 30.687976370525455,
+          "presenterCpu": 60.98749734395565
+        },
+        {
+          "round": 2,
+          "mode": "benchmark:eco",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            60
+          ],
+          "scale": 1.67,
+          "draws": 442,
+          "gpuWait": 441,
+          "fallback": 1,
+          "partial": 428,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 6.034984685,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.645095656196595,
+          "medianMs": 20.680886,
+          "p95Ms": 24.924688,
+          "ticks": [
+            102,
+            249
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000308593,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            16.901451341462682,
+            41.25942533357067
+          ],
+          "generatorCorePercent": 2.7902914056856467,
+          "observerCorePercent": 38.41395980278283,
+          "longestMs": 23.43599,
+          "guestCpu": 16.901451341462682,
+          "presenterCpu": 41.25942533357067
+        },
+        {
+          "round": 2,
+          "mode": "benchmark",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 440,
+          "gpuWait": 439,
+          "fallback": 1,
+          "partial": 423,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.030582342,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 118.79544315291905,
+          "medianMs": 11.349219,
+          "p95Ms": 12.536718,
+          "ticks": [
+            84,
+            177
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000203176,
+          "idleTicks": [
+            1,
+            0
+          ],
+          "corePercent": [
+            27.71744520380367,
+            58.40461667944345
+          ],
+          "generatorCorePercent": 4.227772406125898,
+          "observerCorePercent": 54.36991716623682,
+          "longestMs": 13.643177,
+          "guestCpu": 27.71744520380367,
+          "presenterCpu": 58.40461667944345
+        },
+        {
+          "round": 3,
+          "mode": "benchmark",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 445,
+          "gpuWait": 444,
+          "fallback": 1,
+          "partial": 429,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.040276614,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 118.44890546310059,
+          "medianMs": 11.340469,
+          "p95Ms": 12.769844,
+          "ticks": [
+            84,
+            172
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000203802,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            27.629064938760205,
+            56.573799636508994
+          ],
+          "generatorCorePercent": 4.183700733488588,
+          "observerCorePercent": 52.76064873878611,
+          "longestMs": 15.330625,
+          "guestCpu": 27.629064938760205,
+          "presenterCpu": 56.573799636508994
+        },
+        {
+          "round": 3,
+          "mode": "benchmark:eco",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            60
+          ],
+          "scale": 1.67,
+          "draws": 443,
+          "gpuWait": 442,
+          "fallback": 1,
+          "partial": 428,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 6.035419998,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.606875597930745,
+          "medianMs": 20.645729,
+          "p95Ms": 25.051093,
+          "ticks": [
+            101,
+            253
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000205624,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            16.734543748980034,
+            41.919203648435136
+          ],
+          "generatorCorePercent": 2.853866856939158,
+          "observerCorePercent": 39.00148440009195,
+          "longestMs": 22.173802,
+          "guestCpu": 16.734543748980034,
+          "presenterCpu": 41.919203648435136
+        },
+        {
+          "round": 3,
+          "mode": "benchmark:game",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            144
+          ],
+          "scale": 1.67,
+          "draws": 442,
+          "gpuWait": 441,
+          "fallback": 1,
+          "partial": 425,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 2.549643437,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 141.13023726337607,
+          "medianMs": 9.671407,
+          "p95Ms": 10.910834,
+          "ticks": [
+            77,
+            153
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000201093,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            30.200301298051663,
+            60.008390890933825
+          ],
+          "generatorCorePercent": 4.46863354877806,
+          "observerCorePercent": 55.94577705651161,
+          "longestMs": 12.389636,
+          "guestCpu": 30.200301298051663,
+          "presenterCpu": 60.008390890933825
+        },
+        {
+          "round": 3,
+          "mode": "benchmark:quality",
+          "passed": true,
+          "output": [
+            2560,
+            1600,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 445,
+          "gpuWait": 444,
+          "fallback": 1,
+          "partial": 428,
+          "size": [
+            1576,
+            950
+          ],
+          "seconds": 3.021280989,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 119.12712702916491,
+          "medianMs": 11.697188,
+          "p95Ms": 12.608281,
+          "ticks": [
+            77,
+            198
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000209948,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            25.485878433798334,
+            65.53511597262428
+          ],
+          "generatorCorePercent": 5.605992114492466,
+          "observerCorePercent": 62.09067474458596,
+          "longestMs": 13.134219,
+          "guestCpu": 25.485878433798334,
+          "presenterCpu": 65.53511597262428
+        },
+        {
+          "round": 3,
+          "mode": "benchmark:uhd",
+          "passed": true,
+          "output": [
+            3840,
+            2160,
+            60
+          ],
+          "scale": 2.0,
+          "draws": 444,
+          "gpuWait": 443,
+          "fallback": 1,
+          "partial": 428,
+          "size": [
+            1896,
+            1030
+          ],
+          "seconds": 6.024571404,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.78760662997784,
+          "medianMs": 24.044219,
+          "p95Ms": 25.146822999999998,
+          "ticks": [
+            94,
+            397
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000205780,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            15.602769673804335,
+            65.8968038351098
+          ],
+          "generatorCorePercent": 4.939261833670517,
+          "observerCorePercent": 62.94126411187275,
+          "longestMs": 20.432396,
+          "guestCpu": 15.602769673804335,
+          "presenterCpu": 65.8968038351098
+        },
+        {
+          "round": 3,
+          "mode": "benchmark:native",
+          "passed": true,
+          "output": [
+            3840,
+            2560,
+            60
+          ],
+          "scale": 2.0,
+          "draws": 443,
+          "gpuWait": 442,
+          "fallback": 1,
+          "partial": 427,
+          "size": [
+            1896,
+            1230
+          ],
+          "seconds": 6.019842706,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.80446175698852,
+          "medianMs": 24.931563,
+          "p95Ms": 26.044063,
+          "ticks": [
+            94,
+            412
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000206041,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            15.615025938519928,
+            68.44032645393841
+          ],
+          "generatorCorePercent": 5.905062845673629,
+          "observerCorePercent": 66.73162763864414,
+          "longestMs": 21.191354,
+          "guestCpu": 15.615025938519928,
+          "presenterCpu": 68.44032645393841
+        },
+        {
+          "round": 3,
+          "mode": "input-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 448,
+          "gpuWait": 447,
+          "fallback": 1,
+          "partial": 431,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.05813979,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 117.67305822428109,
+          "medianMs": 7.217656,
+          "p95Ms": 8.975104,
+          "ticks": [
+            74,
+            131
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000107343,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            24.197716612555507,
+            42.83649832763204
+          ],
+          "generatorCorePercent": 3.3040653122007875,
+          "observerCorePercent": 39.869469276288385,
+          "keyMedianMs": 8.417968,
+          "keyP95Ms": 10.128698,
+          "longestMs": 16.937239,
+          "guestCpu": 24.197716612555507,
+          "presenterCpu": 42.83649832763204
+        },
+        {
+          "round": 3,
+          "mode": "mouse-test",
+          "passed": false,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 459,
+          "gpuWait": 458,
+          "fallback": 1,
+          "partial": 443,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.177715155,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 10,
+          "invalid": 0,
+          "observedHz": 113.30550180707121,
+          "medianMs": 7.334115,
+          "p95Ms": 11.080781,
+          "ticks": [
+            80,
+            152
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000202031,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            25.175321291501977,
+            47.833110453853756
+          ],
+          "generatorCorePercent": 3.4899696036474985,
+          "observerCorePercent": 44.50743628718981,
+          "mouseMedianMs": 8.442448,
+          "mouseP95Ms": 12.200208,
+          "longestMs": 20.04698,
+          "guestCpu": 25.175321291501977,
+          "presenterCpu": 47.833110453853756
+        },
+        {
+          "round": 3,
+          "mode": "pad-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 445,
+          "gpuWait": 444,
+          "fallback": 1,
+          "partial": 429,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.105146614,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 115.91422484011822,
+          "medianMs": 7.208437,
+          "p95Ms": 9.483073,
+          "ticks": [
+            75,
+            135
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000105832,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            24.153448878018096,
+            43.47620798043258
+          ],
+          "generatorCorePercent": 3.3591349770642425,
+          "observerCorePercent": 40.669694703182216,
+          "padMedianMs": 8.439844,
+          "padP95Ms": 10.504532,
+          "longestMs": 17.876667,
+          "guestCpu": 24.153448878018096,
+          "presenterCpu": 43.47620798043258
+        },
+        {
+          "round": 3,
+          "mode": "game",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 844,
+          "gpuWait": 843,
+          "fallback": 1,
+          "partial": 4,
+          "path": "wsi",
+          "device": "Adreno (TM) 830v1",
+          "size": [
+            1200,
+            800
+          ],
+          "frames": 704,
+          "elapsedNs": 6008206873,
+          "verified": 704,
+          "changes": 6,
+          "score": 50,
+          "markerImages": 824,
+          "transitions": 8,
+          "clientHz": 117.17306259271342
+        },
+        {
+          "round": 3,
+          "mode": "game-shm",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 843,
+          "gpuWait": 842,
+          "fallback": 1,
+          "partial": 7,
+          "path": "shm",
+          "device": "Adreno (TM) 830v1",
+          "size": [
+            1200,
+            800
+          ],
+          "frames": 703,
+          "elapsedNs": 6008134217,
+          "verified": 703,
+          "changes": 6,
+          "score": 50,
+          "markerImages": 821,
+          "transitions": 8,
+          "clientHz": 117.00803853729887
+        },
+        {
+          "round": 4,
+          "mode": "game-shm",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 827,
+          "gpuWait": 826,
+          "fallback": 1,
+          "partial": 0,
+          "path": "shm",
+          "device": "Adreno (TM) 830v1",
+          "size": [
+            1200,
+            800
+          ],
+          "frames": 699,
+          "elapsedNs": 6007617914,
+          "verified": 699,
+          "changes": 5,
+          "score": 50,
+          "markerImages": 811,
+          "transitions": 7,
+          "clientHz": 116.35227306501437
+        },
+        {
+          "round": 4,
+          "mode": "game",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 841,
+          "gpuWait": 840,
+          "fallback": 1,
+          "partial": 2,
+          "path": "wsi",
+          "device": "Adreno (TM) 830v1",
+          "size": [
+            1200,
+            800
+          ],
+          "frames": 706,
+          "elapsedNs": 6000799998,
+          "verified": 706,
+          "changes": 5,
+          "score": 50,
+          "markerImages": 824,
+          "transitions": 7,
+          "clientHz": 117.65097990856252
+        },
+        {
+          "round": 4,
+          "mode": "pad-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 440,
+          "gpuWait": 439,
+          "fallback": 1,
+          "partial": 425,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.084486978,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 116.67651803780126,
+          "medianMs": 7.123281,
+          "p95Ms": 9.455625,
+          "ticks": [
+            75,
+            132
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000087031,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            24.31522666003617,
+            42.794798921663656
+          ],
+          "generatorCorePercent": 3.3432020214546028,
+          "observerCorePercent": 40.19379487878,
+          "padMedianMs": 8.42776,
+          "padP95Ms": 10.36125,
+          "longestMs": 18.279896,
+          "guestCpu": 24.31522666003617,
+          "presenterCpu": 42.794798921663656
+        },
+        {
+          "round": 4,
+          "mode": "mouse-test",
+          "passed": false,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 447,
+          "gpuWait": 446,
+          "fallback": 1,
+          "partial": 432,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.089922134,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 4,
+          "invalid": 0,
+          "observedHz": 116.45269332324477,
+          "medianMs": 7.345625,
+          "p95Ms": 9.669843,
+          "ticks": [
+            72,
+            129
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000125884,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            23.301558057967554,
+            41.74862485385853
+          ],
+          "generatorCorePercent": 3.164079441491842,
+          "observerCorePercent": 38.75385738118409,
+          "mouseMedianMs": 8.4125,
+          "mouseP95Ms": 10.604844,
+          "longestMs": 16.587968,
+          "guestCpu": 23.301558057967554,
+          "presenterCpu": 41.74862485385853
+        },
+        {
+          "round": 4,
+          "mode": "input-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 446,
+          "gpuWait": 445,
+          "fallback": 1,
+          "partial": 431,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.148999374,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 114.30150828669838,
+          "medianMs": 7.347395,
+          "p95Ms": 10.340417,
+          "ticks": [
+            75,
+            133
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000206041,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            23.8170895234989,
+            42.235638755004715
+          ],
+          "generatorCorePercent": 3.2755640046056103,
+          "observerCorePercent": 39.220794586286885,
+          "keyMedianMs": 8.421927,
+          "keyP95Ms": 11.921197999999999,
+          "longestMs": 18.657761,
+          "guestCpu": 23.8170895234989,
+          "presenterCpu": 42.235638755004715
+        },
+        {
+          "round": 4,
+          "mode": "benchmark:native",
+          "passed": true,
+          "output": [
+            3840,
+            2560,
+            60
+          ],
+          "scale": 2.0,
+          "draws": 444,
+          "gpuWait": 443,
+          "fallback": 1,
+          "partial": 428,
+          "size": [
+            1896,
+            1230
+          ],
+          "seconds": 6.020836872,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.79732136437236,
+          "medianMs": 24.907188,
+          "p95Ms": 26.007552,
+          "ticks": [
+            94,
+            410
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000074895,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            15.612447571391368,
+            68.09684579011129
+          ],
+          "generatorCorePercent": 5.867008200184966,
+          "observerCorePercent": 66.67215635202149,
+          "longestMs": 21.67599,
+          "guestCpu": 15.612447571391368,
+          "presenterCpu": 68.09684579011129
+        },
+        {
+          "round": 4,
+          "mode": "benchmark:uhd",
+          "passed": true,
+          "output": [
+            3840,
+            2160,
+            60
+          ],
+          "scale": 2.0,
+          "draws": 443,
+          "gpuWait": 442,
+          "fallback": 1,
+          "partial": 426,
+          "size": [
+            1896,
+            1030
+          ],
+          "seconds": 6.022825779,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.76881507995707,
+          "medianMs": 24.139063,
+          "p95Ms": 26.066094,
+          "ticks": [
+            91,
+            401
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000211198,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            15.109186840053207,
+            66.58004310836633
+          ],
+          "generatorCorePercent": 5.060499924515582,
+          "observerCorePercent": 64.16889708939395,
+          "longestMs": 22.946823,
+          "guestCpu": 15.109186840053207,
+          "presenterCpu": 66.58004310836633
+        },
+        {
+          "round": 4,
+          "mode": "benchmark:quality",
+          "passed": true,
+          "output": [
+            2560,
+            1600,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 445,
+          "gpuWait": 444,
+          "fallback": 1,
+          "partial": 429,
+          "size": [
+            1576,
+            950
+          ],
+          "seconds": 3.021240051,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 119.11709421098932,
+          "medianMs": 11.598646,
+          "p95Ms": 12.50125,
+          "ticks": [
+            74,
+            187
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000203437,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            24.49325401187726,
+            61.89511486785199
+          ],
+          "generatorCorePercent": 5.506388608377415,
+          "observerCorePercent": 58.59758136113759,
+          "longestMs": 13.730365,
+          "guestCpu": 24.49325401187726,
+          "presenterCpu": 61.89511486785199
+        },
+        {
+          "round": 4,
+          "mode": "benchmark:game",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            144
+          ],
+          "scale": 1.67,
+          "draws": 445,
+          "gpuWait": 444,
+          "fallback": 1,
+          "partial": 428,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 2.550021666,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 141.21695804389847,
+          "medianMs": 9.519531,
+          "p95Ms": 10.853698,
+          "ticks": [
+            76,
+            153
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000206093,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            29.803668342635955,
+            59.99949021609606
+          ],
+          "generatorCorePercent": 4.473665166106083,
+          "observerCorePercent": 55.26939166014129,
+          "longestMs": 11.496563,
+          "guestCpu": 29.803668342635955,
+          "presenterCpu": 59.99949021609606
+        },
+        {
+          "round": 4,
+          "mode": "benchmark:eco",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            60
+          ],
+          "scale": 1.67,
+          "draws": 444,
+          "gpuWait": 443,
+          "fallback": 1,
+          "partial": 429,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 6.038384685,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.619367619725935,
+          "medianMs": 20.466719,
+          "p95Ms": 25.116093999999997,
+          "ticks": [
+            101,
+            247
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000208281,
+          "idleTicks": [
+            1,
+            0
+          ],
+          "corePercent": [
+            16.72632753108541,
+            40.90497920968412
+          ],
+          "generatorCorePercent": 2.7714757792050144,
+          "observerCorePercent": 38.02010855159686,
+          "longestMs": 26.637969,
+          "guestCpu": 16.72632753108541,
+          "presenterCpu": 40.90497920968412
+        },
+        {
+          "round": 4,
+          "mode": "benchmark",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 445,
+          "gpuWait": 444,
+          "fallback": 1,
+          "partial": 429,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.025982967,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 119.04119759381075,
+          "medianMs": 11.31849,
+          "p95Ms": 12.447969,
+          "ticks": [
+            83,
+            173
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000102291,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            27.429103502947775,
+            57.171504891686325
+          ],
+          "generatorCorePercent": 4.109058853139275,
+          "observerCorePercent": 53.05458439482353,
+          "longestMs": 13.397344,
+          "guestCpu": 27.429103502947775,
+          "presenterCpu": 57.171504891686325
+        },
+        {
+          "round": 5,
+          "mode": "benchmark",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 443,
+          "gpuWait": 442,
+          "fallback": 1,
+          "partial": 426,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.032934843,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 118.63785214504978,
+          "medianMs": 11.45474,
+          "p95Ms": 12.57875,
+          "ticks": [
+            88,
+            183
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000206822,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            29.01480069811048,
+            60.33759690629793
+          ],
+          "generatorCorePercent": 4.36230650669471,
+          "observerCorePercent": 56.47696082075048,
+          "longestMs": 14.349688,
+          "guestCpu": 29.01480069811048,
+          "presenterCpu": 60.33759690629793
+        },
+        {
+          "round": 5,
+          "mode": "benchmark:eco",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            60
+          ],
+          "scale": 1.67,
+          "draws": 440,
+          "gpuWait": 439,
+          "fallback": 1,
+          "partial": 424,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 6.029749737,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.657298875297165,
+          "medianMs": 20.81849,
+          "p95Ms": 24.851875,
+          "ticks": [
+            100,
+            259
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000139479,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            16.584436230640858,
+            42.953689837359825
+          ],
+          "generatorCorePercent": 2.844935735016891,
+          "observerCorePercent": 39.83019862769472,
+          "longestMs": 26.878282,
+          "guestCpu": 16.584436230640858,
+          "presenterCpu": 42.953689837359825
+        },
+        {
+          "round": 5,
+          "mode": "benchmark:game",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            144
+          ],
+          "scale": 1.67,
+          "draws": 442,
+          "gpuWait": 441,
+          "fallback": 1,
+          "partial": 424,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 2.564959374,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 140.42408894782898,
+          "medianMs": 9.564896,
+          "p95Ms": 10.921146,
+          "ticks": [
+            77,
+            152
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000168541,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            30.019968651558067,
+            59.26019785762112
+          ],
+          "generatorCorePercent": 4.405392153396345,
+          "observerCorePercent": 55.302533419385064,
+          "longestMs": 11.976771,
+          "guestCpu": 30.019968651558067,
+          "presenterCpu": 59.26019785762112
+        },
+        {
+          "round": 5,
+          "mode": "benchmark:quality",
+          "passed": true,
+          "output": [
+            2560,
+            1600,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 444,
+          "gpuWait": 443,
+          "fallback": 1,
+          "partial": 428,
+          "size": [
+            1576,
+            950
+          ],
+          "seconds": 3.023225781,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 119.0919159237393,
+          "medianMs": 11.783229,
+          "p95Ms": 12.677604,
+          "ticks": [
+            79,
+            201
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000070156,
+          "idleTicks": [
+            1,
+            0
+          ],
+          "corePercent": [
+            26.131028815806463,
+            66.48527584781138
+          ],
+          "generatorCorePercent": 5.632802719209148,
+          "observerCorePercent": 63.29524562889404,
+          "longestMs": 12.817031,
+          "guestCpu": 26.131028815806463,
+          "presenterCpu": 66.48527584781138
+        },
+        {
+          "round": 5,
+          "mode": "benchmark:uhd",
+          "passed": true,
+          "output": [
+            3840,
+            2160,
+            60
+          ],
+          "scale": 2.0,
+          "draws": 442,
+          "gpuWait": 441,
+          "fallback": 1,
+          "partial": 425,
+          "size": [
+            1896,
+            1030
+          ],
+          "seconds": 6.025219529,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.78550706797243,
+          "medianMs": 24.181719,
+          "p95Ms": 26.072344,
+          "ticks": [
+            92,
+            401
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000105156,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            15.269153191380754,
+            66.55359162764873
+          ],
+          "generatorCorePercent": 4.988993057484329,
+          "observerCorePercent": 63.825704084150715,
+          "longestMs": 27.180521,
+          "guestCpu": 15.269153191380754,
+          "presenterCpu": 66.55359162764873
+        },
+        {
+          "round": 5,
+          "mode": "benchmark:native",
+          "passed": true,
+          "output": [
+            3840,
+            2560,
+            60
+          ],
+          "scale": 2.0,
+          "draws": 439,
+          "gpuWait": 438,
+          "fallback": 1,
+          "partial": 423,
+          "size": [
+            1896,
+            1230
+          ],
+          "seconds": 6.021363852,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.78721669790001,
+          "medianMs": 24.859271,
+          "p95Ms": 25.822344,
+          "ticks": [
+            94,
+            411
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000206302,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            15.61108119529728,
+            68.25696139645939
+          ],
+          "generatorCorePercent": 5.997432971602461,
+          "observerCorePercent": 66.73883767487698,
+          "longestMs": 20.784583,
+          "guestCpu": 15.61108119529728,
+          "presenterCpu": 68.25696139645939
+        },
+        {
+          "round": 5,
+          "mode": "input-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 442,
+          "gpuWait": 441,
+          "fallback": 1,
+          "partial": 427,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.133909217,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 114.84565906234319,
+          "medianMs": 7.274427,
+          "p95Ms": 10.25724,
+          "ticks": [
+            74,
+            132
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000090989,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            23.612681439074375,
+            42.11991824267321
+          ],
+          "generatorCorePercent": 3.251210834292652,
+          "observerCorePercent": 39.42390954715393,
+          "keyMedianMs": 8.425052,
+          "keyP95Ms": 12.292396000000002,
+          "longestMs": 17.168125,
+          "guestCpu": 23.612681439074375,
+          "presenterCpu": 42.11991824267321
+        },
+        {
+          "round": 5,
+          "mode": "mouse-test",
+          "passed": false,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 447,
+          "gpuWait": 446,
+          "fallback": 1,
+          "partial": 430,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.059052915,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 3,
+          "invalid": 0,
+          "observedHz": 117.69933363632978,
+          "medianMs": 7.272969,
+          "p95Ms": 9.095156,
+          "ticks": [
+            73,
+            130
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000227708,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            23.86359504997317,
+            42.496813102691945
+          ],
+          "generatorCorePercent": 3.270381708974132,
+          "observerCorePercent": 39.59046694032097,
+          "mouseMedianMs": 8.408906,
+          "mouseP95Ms": 10.104271,
+          "longestMs": 14.878646,
+          "guestCpu": 23.86359504997317,
+          "presenterCpu": 42.496813102691945
+        },
+        {
+          "round": 5,
+          "mode": "pad-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 442,
+          "gpuWait": 441,
+          "fallback": 1,
+          "partial": 427,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.076813019,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 116.99747317632244,
+          "medianMs": 7.195052,
+          "p95Ms": 9.236718,
+          "ticks": [
+            76,
+            136
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000204999,
+          "idleTicks": [
+            1,
+            0
+          ],
+          "corePercent": [
+            24.70088352158003,
+            44.201581038616894
+          ],
+          "generatorCorePercent": 3.4376676888339706,
+          "observerCorePercent": 41.31659678862013,
+          "padMedianMs": 8.41875,
+          "padP95Ms": 10.148073,
+          "longestMs": 16.784062,
+          "guestCpu": 24.70088352158003,
+          "presenterCpu": 44.201581038616894
+        },
+        {
+          "round": 5,
+          "mode": "game",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 841,
+          "gpuWait": 840,
+          "fallback": 1,
+          "partial": 8,
+          "path": "wsi",
+          "device": "Adreno (TM) 830v1",
+          "size": [
+            1200,
+            800
+          ],
+          "frames": 702,
+          "elapsedNs": 6000457549,
+          "verified": 702,
+          "changes": 5,
+          "score": 50,
+          "markerImages": 817,
+          "transitions": 7,
+          "clientHz": 116.99107847483916
+        },
+        {
+          "round": 5,
+          "mode": "game-shm",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 836,
+          "gpuWait": 835,
+          "fallback": 1,
+          "partial": 4,
+          "path": "shm",
+          "device": "Adreno (TM) 830v1",
+          "size": [
+            1200,
+            800
+          ],
+          "frames": 701,
+          "elapsedNs": 6004537967,
+          "verified": 701,
+          "changes": 6,
+          "score": 50,
+          "markerImages": 817,
+          "transitions": 8,
+          "clientHz": 116.7450358133442
+        }
+      ],
+      "summary": {
+        "benchmark": {
+          "passed": 5,
+          "observedHz": [
+            118.638,
+            118.449,
+            119.041
+          ],
+          "medianMs": [
+            11.349,
+            11.318,
+            11.474
+          ],
+          "p95Ms": [
+            12.579,
+            12.448,
+            12.77
+          ],
+          "longestMs": [
+            13.643,
+            12.519,
+            15.331
+          ],
+          "guestCpu": [
+            27.717,
+            27.429,
+            29.015
+          ],
+          "presenterCpu": [
+            58.405,
+            56.574,
+            60.338
+          ],
+          "generatorCorePercent": [
+            4.228,
+            4.109,
+            4.362
+          ],
+          "observerCorePercent": [
+            54.37,
+            52.761,
+            56.477
+          ],
+          "duplicates": [
+            0,
+            0,
+            0
+          ]
+        },
+        "benchmark:eco": {
+          "passed": 5,
+          "observedHz": [
+            59.619,
+            59.592,
+            59.657
+          ],
+          "medianMs": [
+            20.681,
+            20.467,
+            20.818
+          ],
+          "p95Ms": [
+            24.925,
+            24.852,
+            25.116
+          ],
+          "longestMs": [
+            24.337,
+            22.174,
+            26.878
+          ],
+          "guestCpu": [
+            16.735,
+            16.584,
+            16.901
+          ],
+          "presenterCpu": [
+            41.873,
+            40.905,
+            42.954
+          ],
+          "generatorCorePercent": [
+            2.821,
+            2.771,
+            2.854
+          ],
+          "observerCorePercent": [
+            39.001,
+            38.02,
+            39.83
+          ],
+          "duplicates": [
+            0,
+            0,
+            0
+          ]
+        },
+        "benchmark:game": {
+          "passed": 5,
+          "observedHz": [
+            141.13,
+            139.863,
+            142.125
+          ],
+          "medianMs": [
+            9.63,
+            9.52,
+            9.692
+          ],
+          "p95Ms": [
+            10.854,
+            10.604,
+            10.921
+          ],
+          "longestMs": [
+            11.977,
+            11.497,
+            12.759
+          ],
+          "guestCpu": [
+            30.2,
+            29.804,
+            30.782
+          ],
+          "presenterCpu": [
+            60.008,
+            59.26,
+            62.747
+          ],
+          "generatorCorePercent": [
+            4.469,
+            4.405,
+            4.605
+          ],
+          "observerCorePercent": [
+            55.946,
+            55.269,
+            58.385
+          ],
+          "duplicates": [
+            0,
+            0,
+            0
+          ]
+        },
+        "benchmark:native": {
+          "passed": 5,
+          "observedHz": [
+            59.804,
+            59.787,
+            59.809
+          ],
+          "medianMs": [
+            24.907,
+            24.852,
+            24.932
+          ],
+          "p95Ms": [
+            25.935,
+            25.796,
+            26.044
+          ],
+          "longestMs": [
+            21.191,
+            20.723,
+            22.613
+          ],
+          "guestCpu": [
+            15.612,
+            15.281,
+            15.615
+          ],
+          "presenterCpu": [
+            68.257,
+            68.097,
+            68.764
+          ],
+          "generatorCorePercent": [
+            5.997,
+            5.867,
+            6.032
+          ],
+          "observerCorePercent": [
+            66.732,
+            66.473,
+            67.276
+          ],
+          "duplicates": [
+            0,
+            0,
+            0
+          ]
+        },
+        "benchmark:quality": {
+          "passed": 5,
+          "observedHz": [
+            119.127,
+            119.092,
+            119.239
+          ],
+          "medianMs": [
+            11.697,
+            11.599,
+            11.909
+          ],
+          "p95Ms": [
+            12.678,
+            12.501,
+            12.762
+          ],
+          "longestMs": [
+            13.134,
+            12.817,
+            13.73
+          ],
+          "guestCpu": [
+            25.796,
+            24.493,
+            26.131
+          ],
+          "presenterCpu": [
+            65.834,
+            61.895,
+            66.485
+          ],
+          "generatorCorePercent": [
+            5.615,
+            5.506,
+            5.633
+          ],
+          "observerCorePercent": [
+            62.65,
+            58.598,
+            63.295
+          ],
+          "duplicates": [
+            0,
+            0,
+            0
+          ]
+        },
+        "benchmark:uhd": {
+          "passed": 5,
+          "observedHz": [
+            59.786,
+            59.751,
+            59.804
+          ],
+          "medianMs": [
+            24.147,
+            24.044,
+            24.196
+          ],
+          "p95Ms": [
+            26.066,
+            25.147,
+            26.263
+          ],
+          "longestMs": [
+            21.98,
+            20.432,
+            27.181
+          ],
+          "guestCpu": [
+            15.274,
+            15.109,
+            15.767
+          ],
+          "presenterCpu": [
+            66.58,
+            65.897,
+            67.881
+          ],
+          "generatorCorePercent": [
+            4.989,
+            4.939,
+            5.06
+          ],
+          "observerCorePercent": [
+            64.169,
+            62.941,
+            65.203
+          ],
+          "duplicates": [
+            0,
+            0,
+            0
+          ]
+        },
+        "game": {
+          "passed": 5,
+          "clientHz": [
+            117.173,
+            116.573,
+            117.651
+          ]
+        },
+        "game-shm": {
+          "passed": 5,
+          "clientHz": [
+            116.352,
+            115.452,
+            117.008
+          ]
+        },
+        "input-test": {
+          "passed": 5,
+          "observedHz": [
+            117.673,
+            114.302,
+            117.887
+          ],
+          "medianMs": [
+            7.272,
+            7.108,
+            7.347
+          ],
+          "p95Ms": [
+            9.079,
+            8.942,
+            10.34
+          ],
+          "longestMs": [
+            16.937,
+            14.678,
+            18.658
+          ],
+          "guestCpu": [
+            23.9,
+            23.613,
+            24.198
+          ],
+          "presenterCpu": [
+            42.236,
+            42.12,
+            42.836
+          ],
+          "generatorCorePercent": [
+            3.304,
+            3.251,
+            3.329
+          ],
+          "observerCorePercent": [
+            39.702,
+            39.221,
+            39.897
+          ],
+          "duplicates": [
+            0,
+            0,
+            0
+          ],
+          "keyMedianMs": [
+            8.422,
+            8.391,
+            8.435
+          ],
+          "keyP95Ms": [
+            10.226,
+            10.061,
+            12.292
+          ]
+        },
+        "mouse-test": {
+          "passed": 0,
+          "observedHz": [
+            115.633,
+            113.306,
+            117.699
+          ],
+          "medianMs": [
+            7.334,
+            7.248,
+            7.377
+          ],
+          "p95Ms": [
+            9.67,
+            9.095,
+            11.081
+          ],
+          "longestMs": [
+            16.588,
+            14.879,
+            20.047
+          ],
+          "guestCpu": [
+            23.864,
+            23.302,
+            25.175
+          ],
+          "presenterCpu": [
+            42.497,
+            41.3,
+            47.833
+          ],
+          "generatorCorePercent": [
+            3.27,
+            3.148,
+            3.49
+          ],
+          "observerCorePercent": [
+            39.59,
+            38.335,
+            44.507
+          ],
+          "duplicates": [
+            7,
+            3,
+            10
+          ],
+          "mouseMedianMs": [
+            8.442,
+            8.409,
+            8.462
+          ],
+          "mouseP95Ms": [
+            10.605,
+            10.104,
+            12.337
+          ]
+        },
+        "pad-test": {
+          "passed": 5,
+          "observedHz": [
+            115.957,
+            114.108,
+            116.997
+          ],
+          "medianMs": [
+            7.208,
+            7.123,
+            7.35
+          ],
+          "p95Ms": [
+            9.456,
+            9.012,
+            10.556
+          ],
+          "longestMs": [
+            17.877,
+            16.784,
+            21.208
+          ],
+          "guestCpu": [
+            24.315,
+            24.031,
+            24.701
+          ],
+          "presenterCpu": [
+            43.635,
+            42.795,
+            44.202
+          ],
+          "generatorCorePercent": [
+            3.383,
+            3.343,
+            3.438
+          ],
+          "observerCorePercent": [
+            40.67,
+            40.145,
+            41.317
+          ],
+          "duplicates": [
+            0,
+            0,
+            0
+          ],
+          "padMedianMs": [
+            8.428,
+            8.419,
+            8.44
+          ],
+          "padP95Ms": [
+            10.361,
+            10.148,
+            12.275
+          ]
+        }
+      },
+      "mouse": "free relative motion, no pointer constraint"
+    },
+    {
+      "id": "pointer",
+      "archiveSHA256": "887af145e68cef1c3fcd6a69cd545d9ede4e2e29a86776df972d0b5f10988828",
+      "rows": [
+        {
+          "round": 1,
+          "mode": "mouse-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 448,
+          "gpuWait": 447,
+          "fallback": 1,
+          "partial": 432,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.271448228,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 110.01059667904961,
+          "medianMs": 7.463178,
+          "p95Ms": 13.752344,
+          "ticks": [
+            77,
+            140
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000250781,
+          "idleTicks": [
+            1,
+            0
+          ],
+          "corePercent": [
+            23.536976480619394,
+            42.794502692035266
+          ],
+          "generatorCorePercent": 3.296914622608541,
+          "observerCorePercent": 39.85477223330829,
+          "mouseMedianMs": 8.435833,
+          "mouseP95Ms": 15.841875,
+          "longestMs": 22.236719,
+          "guestCpu": 23.536976480619394,
+          "presenterCpu": 42.794502692035266
+        },
+        {
+          "round": 1,
+          "mode": "free-mouse-test",
+          "passed": false,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 452,
+          "gpuWait": 451,
+          "fallback": 1,
+          "partial": 436,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.048524062,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 3,
+          "invalid": 0,
+          "observedHz": 118.14708252783032,
+          "medianMs": 7.35875,
+          "p95Ms": 9.119531,
+          "ticks": [
+            71,
+            129
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000122186,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            23.289958864034713,
+            42.31555906282363
+          ],
+          "generatorCorePercent": 3.239775149919745,
+          "observerCorePercent": 39.36764314770234,
+          "mouseMedianMs": 8.392604,
+          "mouseP95Ms": 9.932031,
+          "longestMs": 16.442656,
+          "guestCpu": 23.289958864034713,
+          "presenterCpu": 42.31555906282363
+        },
+        {
+          "round": 2,
+          "mode": "free-mouse-test",
+          "passed": false,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 446,
+          "gpuWait": 445,
+          "fallback": 1,
+          "partial": 430,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.060329218,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 1,
+          "invalid": 0,
+          "observedHz": 117.64711495581302,
+          "medianMs": 7.325938,
+          "p95Ms": 8.933437,
+          "ticks": [
+            72,
+            128
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000102707,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            23.526880564521015,
+            41.82556544803736
+          ],
+          "generatorCorePercent": 3.209320501282094,
+          "observerCorePercent": 38.97551488854229,
+          "mouseMedianMs": 8.410781,
+          "mouseP95Ms": 10.070573,
+          "longestMs": 16.958594,
+          "guestCpu": 23.526880564521015,
+          "presenterCpu": 41.82556544803736
+        },
+        {
+          "round": 2,
+          "mode": "mouse-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 445,
+          "gpuWait": 444,
+          "fallback": 1,
+          "partial": 430,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.104186718,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 115.99704472138109,
+          "medianMs": 7.347813,
+          "p95Ms": 9.309063,
+          "ticks": [
+            75,
+            138
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000202812,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            24.16091775829833,
+            44.45608867526892
+          ],
+          "generatorCorePercent": 3.441507444785092,
+          "observerCorePercent": 41.438343207291574,
+          "mouseMedianMs": 8.448125,
+          "mouseP95Ms": 10.284844,
+          "longestMs": 22.911615,
+          "guestCpu": 24.16091775829833,
+          "presenterCpu": 44.45608867526892
+        },
+        {
+          "round": 3,
+          "mode": "mouse-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 447,
+          "gpuWait": 446,
+          "fallback": 1,
+          "partial": 432,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.154866561,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 114.1980039106307,
+          "medianMs": 7.393282,
+          "p95Ms": 10.685677,
+          "ticks": [
+            74,
+            135
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000063646,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            23.45582564878566,
+            42.79103327819005
+          ],
+          "generatorCorePercent": 3.332890629981862,
+          "observerCorePercent": 39.85384436042396,
+          "mouseMedianMs": 8.423125,
+          "mouseP95Ms": 12.378385000000002,
+          "longestMs": 20.644166,
+          "guestCpu": 23.45582564878566,
+          "presenterCpu": 42.79103327819005
+        },
+        {
+          "round": 3,
+          "mode": "free-mouse-test",
+          "passed": false,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 446,
+          "gpuWait": 445,
+          "fallback": 1,
+          "partial": 431,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.038866614,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 1,
+          "invalid": 0,
+          "observedHz": 118.474500960728,
+          "medianMs": 7.326406,
+          "p95Ms": 9.234896,
+          "ticks": [
+            71,
+            126
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000150989,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            23.363973816061677,
+            41.46282677216579
+          ],
+          "generatorCorePercent": 3.245999858814468,
+          "observerCorePercent": 38.82188519117411,
+          "mouseMedianMs": 8.383125,
+          "mouseP95Ms": 10.209688,
+          "longestMs": 13.421875,
+          "guestCpu": 23.363973816061677,
+          "presenterCpu": 41.46282677216579
+        },
+        {
+          "round": 4,
+          "mode": "free-mouse-test",
+          "passed": false,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 447,
+          "gpuWait": 446,
+          "fallback": 1,
+          "partial": 431,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.032165624,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 1,
+          "invalid": 0,
+          "observedHz": 118.52499351452636,
+          "medianMs": 7.37625,
+          "p95Ms": 8.925625,
+          "ticks": [
+            71,
+            128
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000209791,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            23.415607458255387,
+            42.21405288248858
+          ],
+          "generatorCorePercent": 3.2870795780778232,
+          "observerCorePercent": 39.30133593520352,
+          "mouseMedianMs": 8.365417,
+          "mouseP95Ms": 9.735365,
+          "longestMs": 14.752188,
+          "guestCpu": 23.415607458255387,
+          "presenterCpu": 42.21405288248858
+        },
+        {
+          "round": 4,
+          "mode": "mouse-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 445,
+          "gpuWait": 444,
+          "fallback": 1,
+          "partial": 428,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.12962328,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 115.10545815956596,
+          "medianMs": 7.281511,
+          "p95Ms": 10.216406,
+          "ticks": [
+            73,
+            133
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000098593,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            23.32549111150528,
+            42.49712764150962
+          ],
+          "generatorCorePercent": 3.2692902897884886,
+          "observerCorePercent": 39.41405749640257,
+          "mouseMedianMs": 8.396563,
+          "mouseP95Ms": 12.05349,
+          "longestMs": 17.035364,
+          "guestCpu": 23.32549111150528,
+          "presenterCpu": 42.49712764150962
+        },
+        {
+          "round": 5,
+          "mode": "mouse-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 443,
+          "gpuWait": 442,
+          "fallback": 1,
+          "partial": 427,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.061104791,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 117.60904492823994,
+          "medianMs": 7.248541,
+          "p95Ms": 9.426718,
+          "ticks": [
+            73,
+            136
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000205208,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            23.847599146108422,
+            44.42840388864035
+          ],
+          "generatorCorePercent": 3.3534869927293514,
+          "observerCorePercent": 40.96464569546322,
+          "mouseMedianMs": 8.403438,
+          "mouseP95Ms": 10.411406,
+          "longestMs": 14.316771,
+          "guestCpu": 23.847599146108422,
+          "presenterCpu": 44.42840388864035
+        },
+        {
+          "round": 5,
+          "mode": "free-mouse-test",
+          "passed": false,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 468,
+          "gpuWait": 467,
+          "fallback": 1,
+          "partial": 452,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.207337759,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 20,
+          "invalid": 0,
+          "observedHz": 112.27032827369021,
+          "medianMs": 7.382709,
+          "p95Ms": 12.750104999999998,
+          "ticks": [
+            81,
+            153
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000255259,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            25.254589970360524,
+            47.703114388458765
+          ],
+          "generatorCorePercent": 3.390069121809631,
+          "observerCorePercent": 44.58736913463937,
+          "mouseMedianMs": 8.449792,
+          "mouseP95Ms": 13.736145999999998,
+          "longestMs": 17.889167,
+          "guestCpu": 25.254589970360524,
+          "presenterCpu": 47.703114388458765
+        }
+      ],
+      "summary": {
+        "free-mouse-test": {
+          "passed": 0,
+          "observedHz": [
+            118.147,
+            112.27,
+            118.525
+          ],
+          "medianMs": [
+            7.359,
+            7.326,
+            7.383
+          ],
+          "p95Ms": [
+            9.12,
+            8.926,
+            12.75
+          ],
+          "longestMs": [
+            16.443,
+            13.422,
+            17.889
+          ],
+          "guestCpu": [
+            23.416,
+            23.29,
+            25.255
+          ],
+          "presenterCpu": [
+            42.214,
+            41.463,
+            47.703
+          ],
+          "generatorCorePercent": [
+            3.246,
+            3.209,
+            3.39
+          ],
+          "observerCorePercent": [
+            39.301,
+            38.822,
+            44.587
+          ],
+          "duplicates": [
+            1,
+            1,
+            20
+          ],
+          "mouseMedianMs": [
+            8.393,
+            8.365,
+            8.45
+          ],
+          "mouseP95Ms": [
+            10.071,
+            9.735,
+            13.736
+          ]
+        },
+        "mouse-test": {
+          "passed": 5,
+          "observedHz": [
+            115.105,
+            110.011,
+            117.609
+          ],
+          "medianMs": [
+            7.348,
+            7.249,
+            7.463
+          ],
+          "p95Ms": [
+            10.216,
+            9.309,
+            13.752
+          ],
+          "longestMs": [
+            20.644,
+            14.317,
+            22.912
+          ],
+          "guestCpu": [
+            23.537,
+            23.325,
+            24.161
+          ],
+          "presenterCpu": [
+            42.795,
+            42.497,
+            44.456
+          ],
+          "generatorCorePercent": [
+            3.333,
+            3.269,
+            3.442
+          ],
+          "observerCorePercent": [
+            39.855,
+            39.414,
+            41.438
+          ],
+          "duplicates": [
+            0,
+            0,
+            0
+          ],
+          "mouseMedianMs": [
+            8.423,
+            8.397,
+            8.448
+          ],
+          "mouseP95Ms": [
+            12.053,
+            10.285,
+            15.842
+          ]
+        }
+      },
+      "mouse": "mouse-test requires confirmed Wayland pointer lock; free-mouse-test unconstrained"
+    },
+    {
+      "id": "release",
+      "archiveSHA256": "887af145e68cef1c3fcd6a69cd545d9ede4e2e29a86776df972d0b5f10988828",
+      "rows": [
+        {
+          "round": 1,
+          "mode": "benchmark",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 444,
+          "gpuWait": 443,
+          "fallback": 1,
+          "partial": 427,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.035258436,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 118.54613662663598,
+          "medianMs": 11.425468,
+          "p95Ms": 12.848281,
+          "ticks": [
+            84,
+            178
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000237239,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            27.674743937356116,
+            58.644100248207
+          ],
+          "generatorCorePercent": 4.210218394727822,
+          "observerCorePercent": 54.60515840569432,
+          "longestMs": 14.017916,
+          "guestCpu": 27.674743937356116,
+          "presenterCpu": 58.644100248207
+        },
+        {
+          "round": 1,
+          "mode": "benchmark:eco",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            60
+          ],
+          "scale": 1.67,
+          "draws": 444,
+          "gpuWait": 443,
+          "fallback": 1,
+          "partial": 429,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 6.046726716,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.5408834726734,
+          "medianMs": 20.209688,
+          "p95Ms": 22.4325,
+          "ticks": [
+            98,
+            215
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000203437,
+          "idleTicks": [
+            1,
+            0
+          ],
+          "corePercent": [
+            16.207115783930856,
+            35.55642748515443
+          ],
+          "generatorCorePercent": 2.3457240695975914,
+          "observerCorePercent": 32.94048306713651,
+          "longestMs": 23.093229,
+          "guestCpu": 16.207115783930856,
+          "presenterCpu": 35.55642748515443
+        },
+        {
+          "round": 1,
+          "mode": "benchmark:game",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            144
+          ],
+          "scale": 1.67,
+          "draws": 445,
+          "gpuWait": 444,
+          "fallback": 1,
+          "partial": 428,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 2.543594114,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 141.5048161439323,
+          "medianMs": 9.580781,
+          "p95Ms": 10.554843999999997,
+          "ticks": [
+            78,
+            155
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000071406,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            30.665269891405327,
+            60.93739529702341
+          ],
+          "generatorCorePercent": 4.44783758451487,
+          "observerCorePercent": 57.003376758089175,
+          "longestMs": 11.644896,
+          "guestCpu": 30.665269891405327,
+          "presenterCpu": 60.93739529702341
+        },
+        {
+          "round": 1,
+          "mode": "benchmark:quality",
+          "passed": true,
+          "output": [
+            2560,
+            1600,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 446,
+          "gpuWait": 445,
+          "fallback": 1,
+          "partial": 429,
+          "size": [
+            1576,
+            950
+          ],
+          "seconds": 3.020849895,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 119.11794405226514,
+          "medianMs": 11.698958,
+          "p95Ms": 12.787187,
+          "ticks": [
+            77,
+            199
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000166145,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            25.48951542658494,
+            65.87550090766757
+          ],
+          "generatorCorePercent": 5.538314839043005,
+          "observerCorePercent": 62.3012157643139,
+          "longestMs": 13.564219,
+          "guestCpu": 25.48951542658494,
+          "presenterCpu": 65.87550090766757
+        },
+        {
+          "round": 1,
+          "mode": "benchmark:uhd",
+          "passed": true,
+          "output": [
+            3840,
+            2160,
+            60
+          ],
+          "scale": 2.0,
+          "draws": 440,
+          "gpuWait": 439,
+          "fallback": 1,
+          "partial": 424,
+          "size": [
+            1896,
+            1030
+          ],
+          "seconds": 6.026398122,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.73939314019249,
+          "medianMs": 24.11651,
+          "p95Ms": 25.218125,
+          "ticks": [
+            95,
+            409
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000204791,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            15.763976769671508,
+            67.86806840837524
+          ],
+          "generatorCorePercent": 4.9277648769319065,
+          "observerCorePercent": 65.10946169779123,
+          "longestMs": 21.634531,
+          "guestCpu": 15.763976769671508,
+          "presenterCpu": 67.86806840837524
+        },
+        {
+          "round": 1,
+          "mode": "benchmark:native",
+          "passed": true,
+          "output": [
+            3840,
+            2560,
+            60
+          ],
+          "scale": 2.0,
+          "draws": 443,
+          "gpuWait": 442,
+          "fallback": 1,
+          "partial": 427,
+          "size": [
+            1896,
+            1230
+          ],
+          "seconds": 6.021190154,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.79358705640249,
+          "medianMs": 24.695937,
+          "p95Ms": 25.648437000000005,
+          "ticks": [
+            94,
+            411
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000205937,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            15.611531540413795,
+            68.25893045861777
+          ],
+          "generatorCorePercent": 5.98763669273083,
+          "observerCorePercent": 66.53418873241584,
+          "longestMs": 20.977969,
+          "guestCpu": 15.611531540413795,
+          "presenterCpu": 68.25893045861777
+        },
+        {
+          "round": 1,
+          "mode": "input-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 447,
+          "gpuWait": 446,
+          "fallback": 1,
+          "partial": 431,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.117561249,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 115.5170365252262,
+          "medianMs": 7.209688,
+          "p95Ms": 9.277709,
+          "ticks": [
+            76,
+            138
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000092395,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            24.378029469149332,
+            44.26536929924484
+          ],
+          "generatorCorePercent": 3.328416114784727,
+          "observerCorePercent": 41.31997802491289,
+          "keyMedianMs": 8.444531,
+          "keyP95Ms": 10.308646,
+          "longestMs": 19.514218,
+          "guestCpu": 24.378029469149332,
+          "presenterCpu": 44.26536929924484
+        },
+        {
+          "round": 1,
+          "mode": "mouse-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 445,
+          "gpuWait": 444,
+          "fallback": 1,
+          "partial": 430,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.076123228,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 117.03707642121734,
+          "medianMs": 7.343594,
+          "p95Ms": 9.492239,
+          "ticks": [
+            75,
+            134
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000201093,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            24.3813379507435,
+            43.561323805328385
+          ],
+          "generatorCorePercent": 3.415151514209755,
+          "observerCorePercent": 40.46197755248055,
+          "mouseMedianMs": 8.414896,
+          "mouseP95Ms": 10.094739,
+          "longestMs": 17.565781,
+          "guestCpu": 24.3813379507435,
+          "presenterCpu": 43.561323805328385
+        },
+        {
+          "round": 1,
+          "mode": "pad-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 441,
+          "gpuWait": 440,
+          "fallback": 1,
+          "partial": 425,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.044122759,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 118.24141358608425,
+          "medianMs": 7.252813,
+          "p95Ms": 8.908438,
+          "ticks": [
+            73,
+            126
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000204791,
+          "idleTicks": [
+            1,
+            0
+          ],
+          "corePercent": [
+            23.980636058179414,
+            41.39123484014529
+          ],
+          "generatorCorePercent": 3.2417707435825522,
+          "observerCorePercent": 38.63498863581802,
+          "padMedianMs": 8.418906,
+          "padP95Ms": 9.950625,
+          "longestMs": 16.394167,
+          "guestCpu": 23.980636058179414,
+          "presenterCpu": 41.39123484014529
+        },
+        {
+          "round": 1,
+          "mode": "game",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 841,
+          "gpuWait": 840,
+          "fallback": 1,
+          "partial": 7,
+          "path": "wsi",
+          "device": "Adreno (TM) 830v1",
+          "size": [
+            1200,
+            800
+          ],
+          "frames": 702,
+          "elapsedNs": 6006780779,
+          "verified": 702,
+          "changes": 6,
+          "score": 50,
+          "markerImages": 819,
+          "transitions": 8,
+          "clientHz": 116.86792407244599
+        },
+        {
+          "round": 1,
+          "mode": "game-shm",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 837,
+          "gpuWait": 836,
+          "fallback": 1,
+          "partial": 4,
+          "path": "shm",
+          "device": "Adreno (TM) 830v1",
+          "size": [
+            1200,
+            800
+          ],
+          "frames": 702,
+          "elapsedNs": 6002072081,
+          "verified": 702,
+          "changes": 5,
+          "score": 50,
+          "markerImages": 817,
+          "transitions": 7,
+          "clientHz": 116.95960836962165
+        },
+        {
+          "round": 2,
+          "mode": "game-shm",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 841,
+          "gpuWait": 840,
+          "fallback": 1,
+          "partial": 6,
+          "path": "shm",
+          "device": "Adreno (TM) 830v1",
+          "size": [
+            1200,
+            800
+          ],
+          "frames": 701,
+          "elapsedNs": 6000560519,
+          "verified": 701,
+          "changes": 5,
+          "score": 50,
+          "markerImages": 819,
+          "transitions": 7,
+          "clientHz": 116.8224198023458
+        },
+        {
+          "round": 2,
+          "mode": "game",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 841,
+          "gpuWait": 840,
+          "fallback": 1,
+          "partial": 5,
+          "path": "wsi",
+          "device": "Adreno (TM) 830v1",
+          "size": [
+            1200,
+            800
+          ],
+          "frames": 704,
+          "elapsedNs": 6002549581,
+          "verified": 704,
+          "changes": 5,
+          "score": 50,
+          "markerImages": 821,
+          "transitions": 7,
+          "clientHz": 117.28349603781473
+        },
+        {
+          "round": 2,
+          "mode": "pad-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 448,
+          "gpuWait": 447,
+          "fallback": 1,
+          "partial": 432,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.092087967,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 116.35220291451861,
+          "medianMs": 7.424218,
+          "p95Ms": 9.203073,
+          "ticks": [
+            73,
+            131
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000203228,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            23.60864269680721,
+            42.36619442851705
+          ],
+          "generatorCorePercent": 3.2689295090808135,
+          "observerCorePercent": 39.630027931867055,
+          "padMedianMs": 8.403125,
+          "padP95Ms": 10.340208,
+          "longestMs": 17.313125,
+          "guestCpu": 23.60864269680721,
+          "presenterCpu": 42.36619442851705
+        },
+        {
+          "round": 2,
+          "mode": "mouse-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 444,
+          "gpuWait": 443,
+          "fallback": 1,
+          "partial": 429,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.03439203,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 118.60331627786896,
+          "medianMs": 7.317188,
+          "p95Ms": 8.715364,
+          "ticks": [
+            71,
+            128
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000097552,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            23.398426867078214,
+            42.18307942233819
+          ],
+          "generatorCorePercent": 3.289529896372685,
+          "observerCorePercent": 39.57298444393818,
+          "mouseMedianMs": 8.394375,
+          "mouseP95Ms": 9.791302,
+          "longestMs": 12.524583,
+          "guestCpu": 23.398426867078214,
+          "presenterCpu": 42.18307942233819
+        },
+        {
+          "round": 2,
+          "mode": "input-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 445,
+          "gpuWait": 444,
+          "fallback": 1,
+          "partial": 430,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.073551405,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 117.08653535058299,
+          "medianMs": 7.244688,
+          "p95Ms": 9.292344,
+          "ticks": [
+            74,
+            131
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000067655,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            24.076382740701227,
+            42.62170458151163
+          ],
+          "generatorCorePercent": 3.3049621631429975,
+          "observerCorePercent": 39.690706132829426,
+          "keyMedianMs": 8.425469,
+          "keyP95Ms": 10.324375,
+          "longestMs": 17.459375,
+          "guestCpu": 24.076382740701227,
+          "presenterCpu": 42.62170458151163
+        },
+        {
+          "round": 2,
+          "mode": "benchmark:native",
+          "passed": true,
+          "output": [
+            3840,
+            2560,
+            60
+          ],
+          "scale": 2.0,
+          "draws": 441,
+          "gpuWait": 440,
+          "fallback": 1,
+          "partial": 424,
+          "size": [
+            1896,
+            1230
+          ],
+          "seconds": 6.014358956,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.84442943858675,
+          "medianMs": 24.951666,
+          "p95Ms": 27.282969,
+          "ticks": [
+            90,
+            408
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000204843,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            14.964188313072812,
+            67.83765368593008
+          ],
+          "generatorCorePercent": 5.381964484794878,
+          "observerCorePercent": 66.36584096827227,
+          "longestMs": 22.647604,
+          "guestCpu": 14.964188313072812,
+          "presenterCpu": 67.83765368593008
+        },
+        {
+          "round": 2,
+          "mode": "benchmark:uhd",
+          "passed": true,
+          "output": [
+            3840,
+            2160,
+            60
+          ],
+          "scale": 2.0,
+          "draws": 443,
+          "gpuWait": 442,
+          "fallback": 1,
+          "partial": 427,
+          "size": [
+            1896,
+            1030
+          ],
+          "seconds": 6.025303592,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.74951108900338,
+          "medianMs": 24.073854,
+          "p95Ms": 25.214375,
+          "ticks": [
+            95,
+            408
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000102187,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            15.766840383965834,
+            67.71443028061115
+          ],
+          "generatorCorePercent": 4.847791510253912,
+          "observerCorePercent": 65.07010506832566,
+          "longestMs": 22.033281,
+          "guestCpu": 15.766840383965834,
+          "presenterCpu": 67.71443028061115
+        },
+        {
+          "round": 2,
+          "mode": "benchmark:quality",
+          "passed": true,
+          "output": [
+            2560,
+            1600,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 441,
+          "gpuWait": 440,
+          "fallback": 1,
+          "partial": 424,
+          "size": [
+            1576,
+            950
+          ],
+          "seconds": 3.024135988,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 119.03839916145013,
+          "medianMs": 11.92125,
+          "p95Ms": 12.863125,
+          "ticks": [
+            80,
+            208
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000092708,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            26.453836837181278,
+            68.77997577667132
+          ],
+          "generatorCorePercent": 5.6580444688653335,
+          "observerCorePercent": 65.44533912672713,
+          "longestMs": 13.0775,
+          "guestCpu": 26.453836837181278,
+          "presenterCpu": 68.77997577667132
+        },
+        {
+          "round": 2,
+          "mode": "benchmark:game",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            144
+          ],
+          "scale": 1.67,
+          "draws": 444,
+          "gpuWait": 443,
+          "fallback": 1,
+          "partial": 428,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 2.539238176,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 141.785918398078,
+          "medianMs": 9.613021,
+          "p95Ms": 10.369532,
+          "ticks": [
+            77,
+            156
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000098333,
+          "idleTicks": [
+            1,
+            0
+          ],
+          "corePercent": [
+            30.32405574545048,
+            61.4357493024711
+          ],
+          "generatorCorePercent": 4.4759050598016845,
+          "observerCorePercent": 56.99676708861831,
+          "longestMs": 11.528073,
+          "guestCpu": 30.32405574545048,
+          "presenterCpu": 61.4357493024711
+        },
+        {
+          "round": 2,
+          "mode": "benchmark:eco",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            60
+          ],
+          "scale": 1.67,
+          "draws": 440,
+          "gpuWait": 439,
+          "fallback": 1,
+          "partial": 425,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 6.044832289,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.52501828126988,
+          "medianMs": 20.42474,
+          "p95Ms": 24.711563,
+          "ticks": [
+            98,
+            234
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000103541,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            16.212195031173014,
+            38.710751400964135
+          ],
+          "generatorCorePercent": 2.6257475213800756,
+          "observerCorePercent": 36.09837581384716,
+          "longestMs": 24.524219,
+          "guestCpu": 16.212195031173014,
+          "presenterCpu": 38.710751400964135
+        },
+        {
+          "round": 2,
+          "mode": "benchmark",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 443,
+          "gpuWait": 442,
+          "fallback": 1,
+          "partial": 427,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.039777343,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 118.50290715035037,
+          "medianMs": 11.415209,
+          "p95Ms": 12.605,
+          "ticks": [
+            85,
+            177
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000198073,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            27.9625743628026,
+            58.22794896724776
+          ],
+          "generatorCorePercent": 4.2590338499012885,
+          "observerCorePercent": 54.11133143642225,
+          "longestMs": 14.116406,
+          "guestCpu": 27.9625743628026,
+          "presenterCpu": 58.22794896724776
+        },
+        {
+          "round": 3,
+          "mode": "benchmark",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 439,
+          "gpuWait": 438,
+          "fallback": 1,
+          "partial": 423,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.032213124,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 118.70264811231729,
+          "medianMs": 11.489063,
+          "p95Ms": 12.503072999999999,
+          "ticks": [
+            89,
+            188
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000205207,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            29.351498842731083,
+            62.00091890374655
+          ],
+          "generatorCorePercent": 4.409309818685423,
+          "observerCorePercent": 57.98032160354174,
+          "longestMs": 12.931875,
+          "guestCpu": 29.351498842731083,
+          "presenterCpu": 62.00091890374655
+        },
+        {
+          "round": 3,
+          "mode": "benchmark:eco",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            60
+          ],
+          "scale": 1.67,
+          "draws": 444,
+          "gpuWait": 443,
+          "fallback": 1,
+          "partial": 428,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 6.036150883,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.681079767124146,
+          "medianMs": 20.639687,
+          "p95Ms": 24.872604000000003,
+          "ticks": [
+            99,
+            246
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000201250,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            16.401180473937465,
+            40.754448450390065
+          ],
+          "generatorCorePercent": 2.7190726372039893,
+          "observerCorePercent": 37.88291260975757,
+          "longestMs": 22.985729,
+          "guestCpu": 16.401180473937465,
+          "presenterCpu": 40.754448450390065
+        },
+        {
+          "round": 3,
+          "mode": "benchmark:game",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            144
+          ],
+          "scale": 1.67,
+          "draws": 440,
+          "gpuWait": 439,
+          "fallback": 1,
+          "partial": 424,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 2.547620624,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 141.13090866051968,
+          "medianMs": 9.613594,
+          "p95Ms": 10.600469,
+          "ticks": [
+            76,
+            151
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000224687,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            29.831757242046884,
+            59.27099136248789
+          ],
+          "generatorCorePercent": 4.460272417703587,
+          "observerCorePercent": 55.76273039309483,
+          "longestMs": 12.070468,
+          "guestCpu": 29.831757242046884,
+          "presenterCpu": 59.27099136248789
+        },
+        {
+          "round": 3,
+          "mode": "benchmark:quality",
+          "passed": true,
+          "output": [
+            2560,
+            1600,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 444,
+          "gpuWait": 443,
+          "fallback": 1,
+          "partial": 427,
+          "size": [
+            1576,
+            950
+          ],
+          "seconds": 3.02308828,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 119.13677141021364,
+          "medianMs": 11.725156,
+          "p95Ms": 12.805104000000002,
+          "ticks": [
+            78,
+            200
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000208541,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            25.80142978821644,
+            66.15751227747805
+          ],
+          "generatorCorePercent": 5.546697233730799,
+          "observerCorePercent": 63.16869420035593,
+          "longestMs": 13.093489,
+          "guestCpu": 25.80142978821644,
+          "presenterCpu": 66.15751227747805
+        },
+        {
+          "round": 3,
+          "mode": "benchmark:uhd",
+          "passed": true,
+          "output": [
+            3840,
+            2160,
+            60
+          ],
+          "scale": 2.0,
+          "draws": 443,
+          "gpuWait": 442,
+          "fallback": 1,
+          "partial": 426,
+          "size": [
+            1896,
+            1030
+          ],
+          "seconds": 6.022622498,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.78250224958567,
+          "medianMs": 24.146094,
+          "p95Ms": 26.085156,
+          "ticks": [
+            92,
+            398
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000205312,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            15.275737443373128,
+            66.08416850502724
+          ],
+          "generatorCorePercent": 4.834328103690487,
+          "observerCorePercent": 63.648742275860315,
+          "longestMs": 23.815989,
+          "guestCpu": 15.275737443373128,
+          "presenterCpu": 66.08416850502724
+        },
+        {
+          "round": 3,
+          "mode": "benchmark:native",
+          "passed": true,
+          "output": [
+            3840,
+            2560,
+            60
+          ],
+          "scale": 2.0,
+          "draws": 439,
+          "gpuWait": 438,
+          "fallback": 1,
+          "partial": 423,
+          "size": [
+            1896,
+            1230
+          ],
+          "seconds": 6.017083591,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.833636542557976,
+          "medianMs": 24.859167,
+          "p95Ms": 26.859427,
+          "ticks": [
+            91,
+            407
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000255729,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            15.123605750817964,
+            67.64074220420781
+          ],
+          "generatorCorePercent": 5.602070802276811,
+          "observerCorePercent": 66.15680867312717,
+          "longestMs": 22.859844,
+          "guestCpu": 15.123605750817964,
+          "presenterCpu": 67.64074220420781
+        },
+        {
+          "round": 3,
+          "mode": "input-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 445,
+          "gpuWait": 444,
+          "fallback": 1,
+          "partial": 428,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.042484426,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 118.23912388692698,
+          "medianMs": 7.233073,
+          "p95Ms": 8.586406,
+          "ticks": [
+            75,
+            131
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000360520,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            24.650906791527483,
+            43.056917195868
+          ],
+          "generatorCorePercent": 3.352315565805299,
+          "observerCorePercent": 40.33556462977273,
+          "keyMedianMs": 8.412135,
+          "keyP95Ms": 9.907813,
+          "longestMs": 14.551094,
+          "guestCpu": 24.650906791527483,
+          "presenterCpu": 43.056917195868
+        },
+        {
+          "round": 3,
+          "mode": "mouse-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 443,
+          "gpuWait": 442,
+          "fallback": 1,
+          "partial": 428,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.059415937,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 117.54597477838158,
+          "medianMs": 7.305573,
+          "p95Ms": 9.228021,
+          "ticks": [
+            76,
+            136
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000096770,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            24.84134278078058,
+            44.452929186659986
+          ],
+          "generatorCorePercent": 3.4501974289741697,
+          "observerCorePercent": 41.2944749918128,
+          "mouseMedianMs": 8.441563,
+          "mouseP95Ms": 10.002291,
+          "longestMs": 15.164479,
+          "guestCpu": 24.84134278078058,
+          "presenterCpu": 44.452929186659986
+        },
+        {
+          "round": 3,
+          "mode": "pad-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 441,
+          "gpuWait": 440,
+          "fallback": 1,
+          "partial": 426,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.208891248,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 112.47194433040406,
+          "medianMs": 7.341458,
+          "p95Ms": 12.97375,
+          "ticks": [
+            78,
+            141
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000113853,
+          "idleTicks": [
+            1,
+            0
+          ],
+          "corePercent": [
+            24.307461354015945,
+            43.940410909182674
+          ],
+          "generatorCorePercent": 3.3557289006635727,
+          "observerCorePercent": 40.916578859390505,
+          "padMedianMs": 8.410677,
+          "padP95Ms": 14.139323,
+          "longestMs": 19.738282,
+          "guestCpu": 24.307461354015945,
+          "presenterCpu": 43.940410909182674
+        },
+        {
+          "round": 3,
+          "mode": "game",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 839,
+          "gpuWait": 838,
+          "fallback": 1,
+          "partial": 7,
+          "path": "wsi",
+          "device": "Adreno (TM) 830v1",
+          "size": [
+            1200,
+            800
+          ],
+          "frames": 699,
+          "elapsedNs": 6006424216,
+          "verified": 699,
+          "changes": 6,
+          "score": 50,
+          "markerImages": 817,
+          "transitions": 8,
+          "clientHz": 116.37539655257676
+        },
+        {
+          "round": 3,
+          "mode": "game-shm",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 838,
+          "gpuWait": 837,
+          "fallback": 1,
+          "partial": 4,
+          "path": "shm",
+          "device": "Adreno (TM) 830v1",
+          "size": [
+            1200,
+            800
+          ],
+          "frames": 703,
+          "elapsedNs": 6004177810,
+          "verified": 703,
+          "changes": 5,
+          "score": 50,
+          "markerImages": 819,
+          "transitions": 7,
+          "clientHz": 117.08514008848115
+        },
+        {
+          "round": 4,
+          "mode": "game-shm",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 839,
+          "gpuWait": 838,
+          "fallback": 1,
+          "partial": 5,
+          "path": "shm",
+          "device": "Adreno (TM) 830v1",
+          "size": [
+            1200,
+            800
+          ],
+          "frames": 701,
+          "elapsedNs": 6000351873,
+          "verified": 701,
+          "changes": 5,
+          "score": 50,
+          "markerImages": 818,
+          "transitions": 7,
+          "clientHz": 116.82648198588403
+        },
+        {
+          "round": 4,
+          "mode": "game",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 837,
+          "gpuWait": 836,
+          "fallback": 1,
+          "partial": 6,
+          "path": "wsi",
+          "device": "Adreno (TM) 830v1",
+          "size": [
+            1200,
+            800
+          ],
+          "frames": 702,
+          "elapsedNs": 6002866717,
+          "verified": 702,
+          "changes": 5,
+          "score": 50,
+          "markerImages": 816,
+          "transitions": 7,
+          "clientHz": 116.9441257144607
+        },
+        {
+          "round": 4,
+          "mode": "pad-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 443,
+          "gpuWait": 442,
+          "fallback": 1,
+          "partial": 427,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.28160953,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 109.70274085694535,
+          "medianMs": 7.492032,
+          "p95Ms": 13.617394999999998,
+          "ticks": [
+            77,
+            138
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000108541,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            23.464095681121453,
+            42.05253511681507
+          ],
+          "generatorCorePercent": 3.290206711460885,
+          "observerCorePercent": 39.26512070435144,
+          "padMedianMs": 8.452344,
+          "padP95Ms": 16.279219,
+          "longestMs": 22.169375,
+          "guestCpu": 23.464095681121453,
+          "presenterCpu": 42.05253511681507
+        },
+        {
+          "round": 4,
+          "mode": "mouse-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 448,
+          "gpuWait": 447,
+          "fallback": 1,
+          "partial": 431,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.156908749,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 114.09304648094238,
+          "medianMs": 7.300052,
+          "p95Ms": 10.389635,
+          "ticks": [
+            72,
+            134
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000203436,
+          "idleTicks": [
+            1,
+            0
+          ],
+          "corePercent": [
+            22.80712105562352,
+            42.446586409077106
+          ],
+          "generatorCorePercent": 3.1978561633109783,
+          "observerCorePercent": 39.631565321497355,
+          "mouseMedianMs": 8.421094,
+          "mouseP95Ms": 11.271094,
+          "longestMs": 19.062969,
+          "guestCpu": 22.80712105562352,
+          "presenterCpu": 42.446586409077106
+        },
+        {
+          "round": 4,
+          "mode": "input-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 445,
+          "gpuWait": 444,
+          "fallback": 1,
+          "partial": 429,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.123511301,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 115.2747749655075,
+          "medianMs": 7.254323,
+          "p95Ms": 10.203125,
+          "ticks": [
+            76,
+            134
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000201874,
+          "idleTicks": [
+            1,
+            0
+          ],
+          "corePercent": [
+            24.33159117294322,
+            42.9004370680841
+          ],
+          "generatorCorePercent": 3.3440210050323746,
+          "observerCorePercent": 39.978565135980595,
+          "keyMedianMs": 8.429063,
+          "keyP95Ms": 11.847656000000002,
+          "longestMs": 18.574843,
+          "guestCpu": 24.33159117294322,
+          "presenterCpu": 42.9004370680841
+        },
+        {
+          "round": 4,
+          "mode": "benchmark:native",
+          "passed": true,
+          "output": [
+            3840,
+            2560,
+            60
+          ],
+          "scale": 2.0,
+          "draws": 442,
+          "gpuWait": 441,
+          "fallback": 1,
+          "partial": 425,
+          "size": [
+            1896,
+            1230
+          ],
+          "seconds": 6.020267966,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.80295396122963,
+          "medianMs": 24.7475,
+          "p95Ms": 25.578594,
+          "ticks": [
+            94,
+            410
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000201406,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            15.613922923509948,
+            68.10328083658594
+          ],
+          "generatorCorePercent": 6.134625353651575,
+          "observerCorePercent": 66.64215243670768,
+          "longestMs": 20.350364,
+          "guestCpu": 15.613922923509948,
+          "presenterCpu": 68.10328083658594
+        },
+        {
+          "round": 4,
+          "mode": "benchmark:uhd",
+          "passed": true,
+          "output": [
+            3840,
+            2160,
+            60
+          ],
+          "scale": 2.0,
+          "draws": 441,
+          "gpuWait": 440,
+          "fallback": 1,
+          "partial": 424,
+          "size": [
+            1896,
+            1030
+          ],
+          "seconds": 6.025363279,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.751656163293156,
+          "medianMs": 24.037709,
+          "p95Ms": 25.080938,
+          "ticks": [
+            94,
+            401
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000199687,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            15.600719101471459,
+            66.55200382648995
+          ],
+          "generatorCorePercent": 4.910606851394794,
+          "observerCorePercent": 63.88039536827403,
+          "longestMs": 22.159114,
+          "guestCpu": 15.600719101471459,
+          "presenterCpu": 66.55200382648995
+        },
+        {
+          "round": 4,
+          "mode": "benchmark:quality",
+          "passed": true,
+          "output": [
+            2560,
+            1600,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 442,
+          "gpuWait": 441,
+          "fallback": 1,
+          "partial": 425,
+          "size": [
+            1576,
+            950
+          ],
+          "seconds": 3.024853436,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 119.09201236743158,
+          "medianMs": 11.676354,
+          "p95Ms": 13.099531000000002,
+          "ticks": [
+            78,
+            198
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000070468,
+          "idleTicks": [
+            1,
+            1
+          ],
+          "corePercent": [
+            25.786373340172638,
+            65.45771694043823
+          ],
+          "generatorCorePercent": 5.537143221771622,
+          "observerCorePercent": 61.98934449794612,
+          "longestMs": 15.28875,
+          "guestCpu": 25.786373340172638,
+          "presenterCpu": 65.45771694043823
+        },
+        {
+          "round": 4,
+          "mode": "benchmark:game",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            144
+          ],
+          "scale": 1.67,
+          "draws": 445,
+          "gpuWait": 444,
+          "fallback": 1,
+          "partial": 429,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 2.534628384,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 142.03900074923797,
+          "medianMs": 9.608542,
+          "p95Ms": 10.882812,
+          "ticks": [
+            76,
+            155
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000302655,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            29.98467170957082,
+            61.15294888136154
+          ],
+          "generatorCorePercent": 4.471577637000061,
+          "observerCorePercent": 57.088291054188716,
+          "longestMs": 11.899844,
+          "guestCpu": 29.98467170957082,
+          "presenterCpu": 61.15294888136154
+        },
+        {
+          "round": 4,
+          "mode": "benchmark:eco",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            60
+          ],
+          "scale": 1.67,
+          "draws": 441,
+          "gpuWait": 440,
+          "fallback": 1,
+          "partial": 425,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 6.038798123,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.5921707593511,
+          "medianMs": 20.733542,
+          "p95Ms": 24.984323,
+          "ticks": [
+            100,
+            245
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000205989,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            16.5595865208889,
+            40.57098697617781
+          ],
+          "generatorCorePercent": 2.724641503966368,
+          "observerCorePercent": 37.74945301313561,
+          "longestMs": 23.743594,
+          "guestCpu": 16.5595865208889,
+          "presenterCpu": 40.57098697617781
+        },
+        {
+          "round": 4,
+          "mode": "benchmark",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 440,
+          "gpuWait": 439,
+          "fallback": 1,
+          "partial": 424,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.035296717,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 118.78900391572773,
+          "medianMs": 11.449271,
+          "p95Ms": 12.630157000000002,
+          "ticks": [
+            87,
+            184
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000201197,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            28.66276615157028,
+            60.620103125160135
+          ],
+          "generatorCorePercent": 4.35338154124851,
+          "observerCorePercent": 56.1131484266683,
+          "longestMs": 13.133177,
+          "guestCpu": 28.66276615157028,
+          "presenterCpu": 60.620103125160135
+        },
+        {
+          "round": 5,
+          "mode": "benchmark",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 443,
+          "gpuWait": 442,
+          "fallback": 1,
+          "partial": 426,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.030123281,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 118.7568590188765,
+          "medianMs": 11.219792,
+          "p95Ms": 12.406405999999999,
+          "ticks": [
+            83,
+            169
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000089531,
+          "idleTicks": [
+            1,
+            0
+          ],
+          "corePercent": [
+            27.39162479640379,
+            55.77330832038844
+          ],
+          "generatorCorePercent": 4.098406252270236,
+          "observerCorePercent": 52.05902581229005,
+          "longestMs": 12.684479,
+          "guestCpu": 27.39162479640379,
+          "presenterCpu": 55.77330832038844
+        },
+        {
+          "round": 5,
+          "mode": "benchmark:eco",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            60
+          ],
+          "scale": 1.67,
+          "draws": 441,
+          "gpuWait": 440,
+          "fallback": 1,
+          "partial": 426,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 6.042397082,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.58139674657521,
+          "medianMs": 20.253646,
+          "p95Ms": 22.739375,
+          "ticks": [
+            101,
+            226
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000242812,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            16.715220570470944,
+            37.402374741845875
+          ],
+          "generatorCorePercent": 2.4278167093156955,
+          "observerCorePercent": 34.72495834890581,
+          "longestMs": 25.261979,
+          "guestCpu": 16.715220570470944,
+          "presenterCpu": 37.402374741845875
+        },
+        {
+          "round": 5,
+          "mode": "benchmark:game",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            144
+          ],
+          "scale": 1.67,
+          "draws": 443,
+          "gpuWait": 442,
+          "fallback": 1,
+          "partial": 426,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 2.534436457,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 142.1286542055743,
+          "medianMs": 9.517031,
+          "p95Ms": 10.636875,
+          "ticks": [
+            76,
+            149
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000202655,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            29.98694237927781,
+            58.790189664636756
+          ],
+          "generatorCorePercent": 4.389125546736878,
+          "observerCorePercent": 55.08833970344043,
+          "longestMs": 12.316563,
+          "guestCpu": 29.98694237927781,
+          "presenterCpu": 58.790189664636756
+        },
+        {
+          "round": 5,
+          "mode": "benchmark:quality",
+          "passed": true,
+          "output": [
+            2560,
+            1600,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 444,
+          "gpuWait": 443,
+          "fallback": 1,
+          "partial": 428,
+          "size": [
+            1576,
+            950
+          ],
+          "seconds": 3.021207134,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 119.17288026698833,
+          "medianMs": 11.709167,
+          "p95Ms": 12.959896,
+          "ticks": [
+            78,
+            198
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000108645,
+          "idleTicks": [
+            1,
+            0
+          ],
+          "corePercent": [
+            25.817494974841406,
+            65.53671801305894
+          ],
+          "generatorCorePercent": 5.494307561104812,
+          "observerCorePercent": 62.057379313734934,
+          "longestMs": 14.618802,
+          "guestCpu": 25.817494974841406,
+          "presenterCpu": 65.53671801305894
+        },
+        {
+          "round": 5,
+          "mode": "benchmark:uhd",
+          "passed": true,
+          "output": [
+            3840,
+            2160,
+            60
+          ],
+          "scale": 2.0,
+          "draws": 440,
+          "gpuWait": 439,
+          "fallback": 1,
+          "partial": 424,
+          "size": [
+            1896,
+            1030
+          ],
+          "seconds": 6.02106005,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.76114221459162,
+          "medianMs": 24.018073,
+          "p95Ms": 25.148906,
+          "ticks": [
+            94,
+            392
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000207030,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            15.611868876810156,
+            65.10481489052746
+          ],
+          "generatorCorePercent": 4.9330183810407275,
+          "observerCorePercent": 62.465468734197394,
+          "longestMs": 20.943906,
+          "guestCpu": 15.611868876810156,
+          "presenterCpu": 65.10481489052746
+        },
+        {
+          "round": 5,
+          "mode": "benchmark:native",
+          "passed": true,
+          "output": [
+            3840,
+            2560,
+            60
+          ],
+          "scale": 2.0,
+          "draws": 443,
+          "gpuWait": 442,
+          "fallback": 1,
+          "partial": 427,
+          "size": [
+            1896,
+            1230
+          ],
+          "seconds": 6.023774737,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 59.780276368711135,
+          "medianMs": 24.763021,
+          "p95Ms": 25.764948,
+          "ticks": [
+            93,
+            407
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000093281,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            15.438824335306482,
+            67.56560757494341
+          ],
+          "generatorCorePercent": 6.074922236920295,
+          "observerCorePercent": 65.88021375740233,
+          "longestMs": 21.025209,
+          "guestCpu": 15.438824335306482,
+          "presenterCpu": 67.56560757494341
+        },
+        {
+          "round": 5,
+          "mode": "input-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 444,
+          "gpuWait": 443,
+          "fallback": 1,
+          "partial": 429,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.247338436,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 110.88169401149075,
+          "medianMs": 7.421406,
+          "p95Ms": 13.659688,
+          "ticks": [
+            78,
+            145
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000205780,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            24.019670735668278,
+            44.65195200861411
+          ],
+          "generatorCorePercent": 3.308603495370323,
+          "observerCorePercent": 41.49965664373394,
+          "keyMedianMs": 8.435469,
+          "keyP95Ms": 15.521718999999997,
+          "longestMs": 21.943281,
+          "guestCpu": 24.019670735668278,
+          "presenterCpu": 44.65195200861411
+        },
+        {
+          "round": 5,
+          "mode": "mouse-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 443,
+          "gpuWait": 442,
+          "fallback": 1,
+          "partial": 428,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.057849478,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 117.65846585024407,
+          "medianMs": 7.256094,
+          "p95Ms": 8.865208,
+          "ticks": [
+            72,
+            132
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000123124,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            23.545959511091407,
+            43.16759243700091
+          ],
+          "generatorCorePercent": 3.316623618319253,
+          "observerCorePercent": 40.00157034544524,
+          "mouseMedianMs": 8.420313,
+          "mouseP95Ms": 9.868073,
+          "longestMs": 17.623593,
+          "guestCpu": 23.545959511091407,
+          "presenterCpu": 43.16759243700091
+        },
+        {
+          "round": 5,
+          "mode": "pad-test",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.67,
+          "draws": 447,
+          "gpuWait": 446,
+          "fallback": 1,
+          "partial": 431,
+          "size": [
+            1128,
+            718
+          ],
+          "seconds": 3.038841613,
+          "frames": 361,
+          "missing": 0,
+          "duplicates": 0,
+          "invalid": 0,
+          "observedHz": 118.48458831613016,
+          "medianMs": 7.245937,
+          "p95Ms": 8.794167,
+          "ticks": [
+            73,
+            127
+          ],
+          "clockTicks": 100,
+          "idleNs": 2000202916,
+          "idleTicks": [
+            0,
+            0
+          ],
+          "corePercent": [
+            24.02231155704527,
+            41.79224065403766
+          ],
+          "generatorCorePercent": 3.2606526307957333,
+          "observerCorePercent": 38.901642156760865,
+          "padMedianMs": 8.408021,
+          "padP95Ms": 9.987865,
+          "longestMs": 12.930312,
+          "guestCpu": 24.02231155704527,
+          "presenterCpu": 41.79224065403766
+        },
+        {
+          "round": 5,
+          "mode": "game",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 843,
+          "gpuWait": 842,
+          "fallback": 1,
+          "partial": 6,
+          "path": "wsi",
+          "device": "Adreno (TM) 830v1",
+          "size": [
+            1200,
+            800
+          ],
+          "frames": 703,
+          "elapsedNs": 6007653435,
+          "verified": 703,
+          "changes": 6,
+          "score": 50,
+          "markerImages": 821,
+          "transitions": 8,
+          "clientHz": 117.01740248603404
+        },
+        {
+          "round": 5,
+          "mode": "game-shm",
+          "passed": true,
+          "output": [
+            1920,
+            1280,
+            120
+          ],
+          "scale": 1.6,
+          "draws": 841,
+          "gpuWait": 840,
+          "fallback": 1,
+          "partial": 8,
+          "path": "shm",
+          "device": "Adreno (TM) 830v1",
+          "size": [
+            1200,
+            800
+          ],
+          "frames": 699,
+          "elapsedNs": 6006067133,
+          "verified": 699,
+          "changes": 6,
+          "score": 50,
+          "markerImages": 818,
+          "transitions": 8,
+          "clientHz": 116.38231550216673
+        }
+      ],
+      "summary": {
+        "benchmark": {
+          "passed": 5,
+          "observedHz": [
+            118.703,
+            118.503,
+            118.789
+          ],
+          "medianMs": [
+            11.425,
+            11.22,
+            11.489
+          ],
+          "p95Ms": [
+            12.605,
+            12.406,
+            12.848
+          ],
+          "longestMs": [
+            13.133,
+            12.684,
+            14.116
+          ],
+          "guestCpu": [
+            27.963,
+            27.392,
+            29.351
+          ],
+          "presenterCpu": [
+            58.644,
+            55.773,
+            62.001
+          ],
+          "generatorCorePercent": [
+            4.259,
+            4.098,
+            4.409
+          ],
+          "observerCorePercent": [
+            54.605,
+            52.059,
+            57.98
+          ],
+          "duplicates": [
+            0,
+            0,
+            0
+          ]
+        },
+        "benchmark:eco": {
+          "passed": 5,
+          "observedHz": [
+            59.581,
+            59.525,
+            59.681
+          ],
+          "medianMs": [
+            20.425,
+            20.21,
+            20.734
+          ],
+          "p95Ms": [
+            24.712,
+            22.433,
+            24.984
+          ],
+          "longestMs": [
+            23.744,
+            22.986,
+            25.262
+          ],
+          "guestCpu": [
+            16.401,
+            16.207,
+            16.715
+          ],
+          "presenterCpu": [
+            38.711,
+            35.556,
+            40.754
+          ],
+          "generatorCorePercent": [
+            2.626,
+            2.346,
+            2.725
+          ],
+          "observerCorePercent": [
+            36.098,
+            32.94,
+            37.883
+          ],
+          "duplicates": [
+            0,
+            0,
+            0
+          ]
+        },
+        "benchmark:game": {
+          "passed": 5,
+          "observedHz": [
+            141.786,
+            141.131,
+            142.129
+          ],
+          "medianMs": [
+            9.609,
+            9.517,
+            9.614
+          ],
+          "p95Ms": [
+            10.6,
+            10.37,
+            10.883
+          ],
+          "longestMs": [
+            11.9,
+            11.528,
+            12.317
+          ],
+          "guestCpu": [
+            29.987,
+            29.832,
+            30.665
+          ],
+          "presenterCpu": [
+            60.937,
+            58.79,
+            61.436
+          ],
+          "generatorCorePercent": [
+            4.46,
+            4.389,
+            4.476
+          ],
+          "observerCorePercent": [
+            56.997,
+            55.088,
+            57.088
+          ],
+          "duplicates": [
+            0,
+            0,
+            0
+          ]
+        },
+        "benchmark:native": {
+          "passed": 5,
+          "observedHz": [
+            59.803,
+            59.78,
+            59.844
+          ],
+          "medianMs": [
+            24.763,
+            24.696,
+            24.952
+          ],
+          "p95Ms": [
+            25.765,
+            25.579,
+            27.283
+          ],
+          "longestMs": [
+            21.025,
+            20.35,
+            22.86
+          ],
+          "guestCpu": [
+            15.439,
+            14.964,
+            15.614
+          ],
+          "presenterCpu": [
+            67.838,
+            67.566,
+            68.259
+          ],
+          "generatorCorePercent": [
+            5.988,
+            5.382,
+            6.135
+          ],
+          "observerCorePercent": [
+            66.366,
+            65.88,
+            66.642
+          ],
+          "duplicates": [
+            0,
+            0,
+            0
+          ]
+        },
+        "benchmark:quality": {
+          "passed": 5,
+          "observedHz": [
+            119.118,
+            119.038,
+            119.173
+          ],
+          "medianMs": [
+            11.709,
+            11.676,
+            11.921
+          ],
+          "p95Ms": [
+            12.863,
+            12.787,
+            13.1
+          ],
+          "longestMs": [
+            13.564,
+            13.078,
+            15.289
+          ],
+          "guestCpu": [
+            25.801,
+            25.49,
+            26.454
+          ],
+          "presenterCpu": [
+            65.876,
+            65.458,
+            68.78
+          ],
+          "generatorCorePercent": [
+            5.538,
+            5.494,
+            5.658
+          ],
+          "observerCorePercent": [
+            62.301,
+            61.989,
+            65.445
+          ],
+          "duplicates": [
+            0,
+            0,
+            0
+          ]
+        },
+        "benchmark:uhd": {
+          "passed": 5,
+          "observedHz": [
+            59.752,
+            59.739,
+            59.783
+          ],
+          "medianMs": [
+            24.074,
+            24.018,
+            24.146
+          ],
+          "p95Ms": [
+            25.214,
+            25.081,
+            26.085
+          ],
+          "longestMs": [
+            22.033,
+            20.944,
+            23.816
+          ],
+          "guestCpu": [
+            15.612,
+            15.276,
+            15.767
+          ],
+          "presenterCpu": [
+            66.552,
+            65.105,
+            67.868
+          ],
+          "generatorCorePercent": [
+            4.911,
+            4.834,
+            4.933
+          ],
+          "observerCorePercent": [
+            63.88,
+            62.465,
+            65.109
+          ],
+          "duplicates": [
+            0,
+            0,
+            0
+          ]
+        },
+        "game": {
+          "passed": 5,
+          "clientHz": [
+            116.944,
+            116.375,
+            117.283
+          ]
+        },
+        "game-shm": {
+          "passed": 5,
+          "clientHz": [
+            116.826,
+            116.382,
+            117.085
+          ]
+        },
+        "input-test": {
+          "passed": 5,
+          "observedHz": [
+            115.517,
+            110.882,
+            118.239
+          ],
+          "medianMs": [
+            7.245,
+            7.21,
+            7.421
+          ],
+          "p95Ms": [
+            9.292,
+            8.586,
+            13.66
+          ],
+          "longestMs": [
+            18.575,
+            14.551,
+            21.943
+          ],
+          "guestCpu": [
+            24.332,
+            24.02,
+            24.651
+          ],
+          "presenterCpu": [
+            43.057,
+            42.622,
+            44.652
+          ],
+          "generatorCorePercent": [
+            3.328,
+            3.305,
+            3.352
+          ],
+          "observerCorePercent": [
+            40.336,
+            39.691,
+            41.5
+          ],
+          "duplicates": [
+            0,
+            0,
+            0
+          ],
+          "keyMedianMs": [
+            8.429,
+            8.412,
+            8.445
+          ],
+          "keyP95Ms": [
+            10.324,
+            9.908,
+            15.522
+          ]
+        },
+        "mouse-test": {
+          "passed": 5,
+          "observedHz": [
+            117.546,
+            114.093,
+            118.603
+          ],
+          "medianMs": [
+            7.306,
+            7.256,
+            7.344
+          ],
+          "p95Ms": [
+            9.228,
+            8.715,
+            10.39
+          ],
+          "longestMs": [
+            17.566,
+            12.525,
+            19.063
+          ],
+          "guestCpu": [
+            23.546,
+            22.807,
+            24.841
+          ],
+          "presenterCpu": [
+            43.168,
+            42.183,
+            44.453
+          ],
+          "generatorCorePercent": [
+            3.317,
+            3.198,
+            3.45
+          ],
+          "observerCorePercent": [
+            40.002,
+            39.573,
+            41.294
+          ],
+          "duplicates": [
+            0,
+            0,
+            0
+          ],
+          "mouseMedianMs": [
+            8.42,
+            8.394,
+            8.442
+          ],
+          "mouseP95Ms": [
+            10.002,
+            9.791,
+            11.271
+          ]
+        },
+        "pad-test": {
+          "passed": 5,
+          "observedHz": [
+            116.352,
+            109.703,
+            118.485
+          ],
+          "medianMs": [
+            7.341,
+            7.246,
+            7.492
+          ],
+          "p95Ms": [
+            9.203,
+            8.794,
+            13.617
+          ],
+          "longestMs": [
+            17.313,
+            12.93,
+            22.169
+          ],
+          "guestCpu": [
+            23.981,
+            23.464,
+            24.307
+          ],
+          "presenterCpu": [
+            42.053,
+            41.391,
+            43.94
+          ],
+          "generatorCorePercent": [
+            3.269,
+            3.242,
+            3.356
+          ],
+          "observerCorePercent": [
+            39.265,
+            38.635,
+            40.917
+          ],
+          "duplicates": [
+            0,
+            0,
+            0
+          ],
+          "padMedianMs": [
+            8.411,
+            8.403,
+            8.452
+          ],
+          "padP95Ms": [
+            10.34,
+            9.951,
+            16.279
+          ]
+        }
+      },
+      "mouse": "confirmed locked pointer"
+    }
+  ],
+  "thermal": [
+    {
+      "point": "pre1",
+      "status": 0,
+      "ac": true,
+      "skin": 29.893,
+      "battery": 29.0,
+      "cpu": 41.1,
+      "gpu": 38.2,
+      "load": [
+        10.02,
+        9.81,
+        9.85
+      ],
+      "availableKB": 1348784
+    },
+    {
+      "point": "post1",
+      "status": 0,
+      "ac": true,
+      "skin": 30.513,
+      "battery": 30.0,
+      "cpu": 49.6,
+      "gpu": 44.8,
+      "load": [
+        10.89,
+        10.28,
+        10.03
+      ],
+      "availableKB": 1398288
+    },
+    {
+      "point": "pre2",
+      "status": 0,
+      "ac": true,
+      "skin": 30.513,
+      "battery": 30.0,
+      "cpu": 50.3,
+      "gpu": 44.8,
+      "load": [
+        10.89,
+        10.28,
+        10.03
+      ],
+      "availableKB": 1397104
+    },
+    {
+      "point": "post2",
+      "status": 0,
+      "ac": true,
+      "skin": 30.938,
+      "battery": 30.0,
+      "cpu": 48.8,
+      "gpu": 44.0,
+      "load": [
+        10.34,
+        10.33,
+        10.08
+      ],
+      "availableKB": 1433704
+    },
+    {
+      "point": "pre3",
+      "status": 0,
+      "ac": true,
+      "skin": 30.944,
+      "battery": 30.0,
+      "cpu": 49.2,
+      "gpu": 44.0,
+      "load": [
+        10.34,
+        10.33,
+        10.08
+      ],
+      "availableKB": 1431316
+    },
+    {
+      "point": "post3",
+      "status": 0,
+      "ac": true,
+      "skin": 31.223,
+      "battery": 30.0,
+      "cpu": 50.7,
+      "gpu": 45.5,
+      "load": [
+        10.92,
+        10.58,
+        10.21
+      ],
+      "availableKB": 1428356
+    },
+    {
+      "point": "pre4",
+      "status": 0,
+      "ac": true,
+      "skin": 31.217,
+      "battery": 30.0,
+      "cpu": 51.5,
+      "gpu": 45.5,
+      "load": [
+        10.92,
+        10.58,
+        10.21
+      ],
+      "availableKB": 1427192
+    },
+    {
+      "point": "post4",
+      "status": 0,
+      "ac": true,
+      "skin": 31.422,
+      "battery": 31.0,
+      "cpu": 50.3,
+      "gpu": 44.8,
+      "load": [
+        10.74,
+        10.67,
+        10.3
+      ],
+      "availableKB": 1438384
+    },
+    {
+      "point": "pre5",
+      "status": 0,
+      "ac": true,
+      "skin": 31.422,
+      "battery": 31.0,
+      "cpu": 50.7,
+      "gpu": 45.1,
+      "load": [
+        10.74,
+        10.67,
+        10.3
+      ],
+      "availableKB": 1436732
+    },
+    {
+      "point": "post5",
+      "status": 0,
+      "ac": true,
+      "skin": 31.554,
+      "battery": 31.0,
+      "cpu": 51.1,
+      "gpu": 45.9,
+      "load": [
+        11.01,
+        10.75,
+        10.37
+      ],
+      "availableKB": 1458300
+    }
+  ],
+  "releaseThermal": [
+    {
+      "point": "pre1",
+      "status": 0,
+      "ac": true,
+      "skin": 31.411,
+      "battery": 31.0,
+      "cpu": 53.4,
+      "gpu": 45.5,
+      "load": [
+        10.91,
+        10.6,
+        10.54
+      ],
+      "availableKB": 1744592
+    },
+    {
+      "point": "post1",
+      "status": 0,
+      "ac": true,
+      "skin": 31.499,
+      "battery": 31.0,
+      "cpu": 50.3,
+      "gpu": 45.5,
+      "load": [
+        10.42,
+        10.53,
+        10.52
+      ],
+      "availableKB": 1613992
+    },
+    {
+      "point": "pre2",
+      "status": 0,
+      "ac": true,
+      "skin": 31.505,
+      "battery": 31.0,
+      "cpu": 50.3,
+      "gpu": 45.5,
+      "load": [
+        10.42,
+        10.53,
+        10.52
+      ],
+      "availableKB": 1612232
+    },
+    {
+      "point": "post2",
+      "status": 0,
+      "ac": true,
+      "skin": 31.614,
+      "battery": 31.0,
+      "cpu": 48.8,
+      "gpu": 44.4,
+      "load": [
+        10.76,
+        10.59,
+        10.55
+      ],
+      "availableKB": 1640072
+    },
+    {
+      "point": "pre3",
+      "status": 0,
+      "ac": true,
+      "skin": 31.62,
+      "battery": 31.0,
+      "cpu": 49.9,
+      "gpu": 44.4,
+      "load": [
+        10.76,
+        10.59,
+        10.55
+      ],
+      "availableKB": 1641076
+    },
+    {
+      "point": "post3",
+      "status": 0,
+      "ac": true,
+      "skin": 31.696,
+      "battery": 31.0,
+      "cpu": 48.8,
+      "gpu": 45.5,
+      "load": [
+        10.74,
+        10.62,
+        10.56
+      ],
+      "availableKB": 1543080
+    },
+    {
+      "point": "pre4",
+      "status": 0,
+      "ac": true,
+      "skin": 31.702,
+      "battery": 31.0,
+      "cpu": 50.3,
+      "gpu": 45.5,
+      "load": [
+        10.74,
+        10.62,
+        10.56
+      ],
+      "availableKB": 1541692
+    },
+    {
+      "point": "post4",
+      "status": 0,
+      "ac": true,
+      "skin": 31.808,
+      "battery": 31.0,
+      "cpu": 49.6,
+      "gpu": 44.0,
+      "load": [
+        11.0,
+        10.84,
+        10.65
+      ],
+      "availableKB": 1565420
+    },
+    {
+      "point": "pre5",
+      "status": 0,
+      "ac": true,
+      "skin": 31.819,
+      "battery": 31.0,
+      "cpu": 49.6,
+      "gpu": 44.0,
+      "load": [
+        11.0,
+        10.84,
+        10.65
+      ],
+      "availableKB": 1564904
+    },
+    {
+      "point": "post5",
+      "status": 0,
+      "ac": true,
+      "skin": 31.865,
+      "battery": 31.0,
+      "cpu": 50.3,
+      "gpu": 45.5,
+      "load": [
+        11.0,
+        10.82,
+        10.66
+      ],
+      "availableKB": 1615264
+    }
+  ],
+  "samplesSHA256": "cdae1c379b9f00119f663397df094b66cc5904877e921524d4b061d46a289d7a",
+  "rangeOrder": [
+    "median",
+    "min",
+    "max"
+  ],
+  "caveats": [
+    "CPU percentages are per core. Presenter includes observer. Not system power.",
+    "IDs 60-420 after 60 warmup frames. Pixel observation is not panel scanout.",
+    "Repeated IDs fail strict gate; diagnostic values retained, not successful tests.",
+    "Synthetic inputs begin before Java send. No hardware peripherals.",
+    "Game Hz counts verified client frames, not displayed frames."
+  ],
+  "release": {
+    "archiveSHA256": "887af145e68cef1c3fcd6a69cd545d9ede4e2e29a86776df972d0b5f10988828",
+    "apkSHA256": "007c10d60748a206bcfb83ddc53a1ae7fbb32f8c1e4f8a9333d60f52b4271113",
+    "files": {
+      "surface-lab/Hyprland": "beb078b0b4ae208553c6a9267b19a140867e8e8f1c37b8615c040bc2359b9d9c",
+      "surface-lab/SHA256SUMS": "1e6ce6b208fc6883ff7ae45b02953856105dad58ae7dd5b4b19ff8eca164f9da",
+      "surface-lab/apps.sh": "aa1fbe56d4859bf044ae338be223c8a38abf5402ede773029df286d8f27edbda",
+      "surface-lab/browser02.py": "d0a4b74348e1acbe6ac8079b16818aa73e4480e7a6829d5089c9a4cfafa7af61",
+      "surface-lab/bus.conf": "ce6267dd19d9e39e4fd1b2733b042c6357b840d988f90ae711d701cfb6ae3ab8",
+      "surface-lab/check-browser.sh": "e37ba4d69f5fb6021f87d46d74bda06f6d8251fb0f8d7673846d5549104b5a1e",
+      "surface-lab/check-display.sh": "0add650765d9afa4fdee56c1739182ae938073a421cd31cd57f8258fb4224c4a",
+      "surface-lab/desktop.lua": "d5b687dbbfe1d85fe0d601f2acc0dc9af80167bcd9a4d2ba4e75dd83eb561d3a",
+      "surface-lab/game": "674715bc680ebbc8ce1dc388da566b149bd3a8719a6793e8e82128a1d6729924",
+      "surface-lab/guest": "8882851074cf34dfa3a6e7c3b2b451ccfe850389ba0fcf26ebc19ec7194a0266",
+      "surface-lab/ime": "307840050e53b52f186d4c63444e8acb9411ee80312ca290d729c5b61a778e3f",
+      "surface-lab/ime-check": "b7fff38cab0851163a666ac1bd2d183e00b1d34d71295a525b9cfb0f2f7aa92c",
+      "surface-lab/lab.py": "a60730d8f6485d163d7f09b3f282f46a98f6f56c94aab734a5e4f24729f902f5",
+      "surface-lab/launch.py": "d0208f69086bb54c3edc91fdbadfedca033fb40f4e8f80ff1d75ed745bfb8995",
+      "surface-lab/libaquamarine-y900-surf-01.so.13": "a71e3d3c2197988cb066e1d5c0564213fae8c91df0878e7f5b7bdd848d1d5ce2",
+      "surface-lab/libsurface.so": "8e309066833940d6b24ead74c50af1c4ebc94bed8c2b96b5786a2f2c6a396dfb",
+      "surface-lab/libvideo02.so": "07f32c0b5470b85fcbb09ef6eeddeb7276567e1bc4218f12952eec43be9f5a75",
+      "surface-lab/motion.py": "8ee74d8eb0a3913e7bdbaaa33d3b2f6bcaa8512cb51fec12241b6169e1bb8f68",
+      "surface-lab/probe.jar": "7726a4879fcedeb54c28208f719b3bcc6cbd895088c90eefa4e4114ca7216e61",
+      "surface-lab/video02.jar": "21d0a7a37c461165c99600ae16ba657f0b76fcae41214c9c4f7210c3cdb9fb87",
+      "surface-lab/video02.mp4": "61dd0f75d073264759652dc7a8aa5d3fb86683e9e5fa43f67d35b11c957f0431"
+    },
+    "apkSignature": "v3",
+    "apkInstalled": false
+  },
+  "functional": {
+    "archiveSHA256": "887af145e68cef1c3fcd6a69cd545d9ede4e2e29a86776df972d0b5f10988828",
+    "checks": {
+      "mirror": {
+        "status": 0,
+        "exits": [
+          0,
+          0,
+          0
+        ],
+        "restored": [
+          1920,
+          1280,
+          120
+        ],
+        "sameClient": true,
+        "firstGreen": [
+          true,
+          true
+        ]
+      },
+      "extend": {
+        "status": 0,
+        "exits": [
+          0,
+          0,
+          0
+        ],
+        "restored": [
+          1920,
+          1280,
+          120
+        ],
+        "sameClient": true,
+        "firstGreen": [
+          false,
+          true
+        ]
+      },
+      "switch": {
+        "status": 0,
+        "exits": [
+          0,
+          0,
+          0
+        ],
+        "restored": [
+          2560,
+          1600,
+          120
+        ],
+        "sameClient": true
+      },
+      "refresh": {
+        "status": 0,
+        "exits": [
+          0,
+          0,
+          0
+        ],
+        "restored": [
+          1920,
+          1280,
+          144
+        ],
+        "sameClient": true
+      },
+      "self-test": {
+        "status": 0,
+        "exits": [
+          0,
+          0,
+          0
+        ],
+        "restoredGreen": true
+      },
+      "disconnect-test": {
+        "status": 0,
+        "exits": [
+          0,
+          0,
+          0
+        ],
+        "restoredGreen": true,
+        "disconnect": true
+      },
+      "reconnect-test": {
+        "status": 0,
+        "exits": [
+          0,
+          0,
+          0
+        ],
+        "restoredGreen": true,
+        "reconnected": true
+      },
+      "desktop": {
+        "status": 0,
+        "exits": [
+          0,
+          0,
+          0
+        ],
+        "clients": [
+          "surface-terminal",
+          "code"
+        ]
+      },
+      "ime": {
+        "status": 0,
+        "exits": [
+          0,
+          0,
+          0
+        ],
+        "preedit": true,
+        "commit": true
+      },
+      "audio": {
+        "status": 0,
+        "exits": [
+          0,
+          0,
+          0
+        ],
+        "silentPCM": true
+      },
+      "browser-test": {
+        "status": 0,
+        "exits": [
+          0,
+          0,
+          0
+        ],
+        "mediaCodecMarkers": 50
+      },
+      "partial": {
+        "status": 0,
+        "exits": [
+          0,
+          0,
+          0
+        ],
+        "verifiedIDs": 361
+      }
+    }
+  },
+  "endurance": {
+    "archiveSHA256": "887af145e68cef1c3fcd6a69cd545d9ede4e2e29a86776df972d0b5f10988828",
+    "status": 0,
+    "exits": [
+      0,
+      0,
+      0
+    ],
+    "seconds": 617.0776559489968,
+    "fd": [
+      [
+        1,
+        63,
+        94
+      ],
+      [
+        2,
+        63,
+        95
+      ],
+      [
+        3,
+        62,
+        95
+      ],
+      [
+        4,
+        61,
+        95
+      ],
+      [
+        5,
+        61,
+        95
+      ],
+      [
+        6,
+        61,
+        95
+      ],
+      [
+        7,
+        61,
+        95
+      ],
+      [
+        8,
+        61,
+        95
+      ],
+      [
+        9,
+        61,
+        95
+      ],
+      [
+        10,
+        61,
+        95
+      ],
+      [
+        11,
+        61,
+        95
+      ],
+      [
+        12,
+        61,
+        95
+      ],
+      [
+        13,
+        61,
+        95
+      ],
+      [
+        14,
+        61,
+        95
+      ],
+      [
+        15,
+        61,
+        95
+      ],
+      [
+        16,
+        61,
+        95
+      ],
+      [
+        17,
+        61,
+        95
+      ],
+      [
+        18,
+        61,
+        95
+      ],
+      [
+        19,
+        61,
+        95
+      ],
+      [
+        20,
+        61,
+        95
+      ],
+      [
+        21,
+        61,
+        95
+      ],
+      [
+        22,
+        61,
+        95
+      ],
+      [
+        23,
+        61,
+        95
+      ],
+      [
+        24,
+        61,
+        95
+      ],
+      [
+        25,
+        61,
+        95
+      ],
+      [
+        26,
+        61,
+        95
+      ],
+      [
+        27,
+        61,
+        95
+      ],
+      [
+        28,
+        61,
+        95
+      ],
+      [
+        29,
+        61,
+        95
+      ],
+      [
+        30,
+        61,
+        95
+      ],
+      [
+        31,
+        61,
+        95
+      ],
+      [
+        32,
+        61,
+        95
+      ],
+      [
+        33,
+        61,
+        100
+      ],
+      [
+        34,
+        61,
+        95
+      ],
+      [
+        35,
+        61,
+        95
+      ],
+      [
+        36,
+        61,
+        95
+      ],
+      [
+        37,
+        61,
+        95
+      ],
+      [
+        38,
+        61,
+        95
+      ],
+      [
+        39,
+        61,
+        95
+      ],
+      [
+        40,
+        61,
+        95
+      ],
+      [
+        41,
+        61,
+        95
+      ],
+      [
+        42,
+        61,
+        95
+      ],
+      [
+        43,
+        61,
+        95
+      ],
+      [
+        44,
+        61,
+        95
+      ],
+      [
+        45,
+        61,
+        95
+      ],
+      [
+        46,
+        61,
+        95
+      ],
+      [
+        47,
+        61,
+        95
+      ],
+      [
+        48,
+        61,
+        95
+      ],
+      [
+        49,
+        61,
+        95
+      ],
+      [
+        50,
+        61,
+        95
+      ],
+      [
+        51,
+        61,
+        95
+      ],
+      [
+        52,
+        61,
+        95
+      ],
+      [
+        53,
+        61,
+        95
+      ],
+      [
+        54,
+        61,
+        95
+      ],
+      [
+        55,
+        61,
+        95
+      ],
+      [
+        56,
+        61,
+        95
+      ],
+      [
+        57,
+        61,
+        95
+      ],
+      [
+        58,
+        61,
+        95
+      ],
+      [
+        59,
+        61,
+        95
+      ],
+      [
+        60,
+        61,
+        95
+      ],
+      [
+        61,
+        61,
+        95
+      ],
+      [
+        62,
+        61,
+        95
+      ],
+      [
+        63,
+        61,
+        95
+      ],
+      [
+        64,
+        61,
+        95
+      ],
+      [
+        65,
+        61,
+        95
+      ],
+      [
+        66,
+        61,
+        95
+      ],
+      [
+        67,
+        61,
+        95
+      ],
+      [
+        68,
+        61,
+        95
+      ],
+      [
+        69,
+        61,
+        95
+      ],
+      [
+        70,
+        61,
+        95
+      ],
+      [
+        71,
+        61,
+        94
+      ],
+      [
+        72,
+        61,
+        95
+      ],
+      [
+        73,
+        61,
+        95
+      ],
+      [
+        74,
+        61,
+        95
+      ],
+      [
+        75,
+        61,
+        95
+      ],
+      [
+        76,
+        61,
+        95
+      ],
+      [
+        77,
+        61,
+        95
+      ],
+      [
+        78,
+        61,
+        95
+      ],
+      [
+        79,
+        61,
+        95
+      ],
+      [
+        80,
+        61,
+        95
+      ],
+      [
+        81,
+        61,
+        95
+      ],
+      [
+        82,
+        61,
+        95
+      ],
+      [
+        83,
+        61,
+        95
+      ],
+      [
+        84,
+        61,
+        95
+      ],
+      [
+        85,
+        61,
+        95
+      ],
+      [
+        86,
+        61,
+        95
+      ],
+      [
+        87,
+        61,
+        95
+      ],
+      [
+        88,
+        61,
+        95
+      ]
+    ],
+    "sameProcesses": true,
+    "identityChecks": 20,
+    "pixels": 88,
+    "audioCycles": 11,
+    "suspendSeconds": [
+      4.040510618011467,
+      12.791104257921688,
+      16.282192014041357
+    ]
+  },
+  "production": {
+    "status": "ready",
+    "graphicsProfile": "y900-idle",
+    "resourcePressure": null,
+    "xReady": true,
+    "hyprlandReady": true,
+    "audioReady": true,
+    "shellReady": true,
+    "androidSettingsReady": true,
+    "noLabProcesses": true
+  },
+  "scope": {
+    "physicalDisplay": false,
+    "physicalControllers": false,
+    "imeAppDispatch": false,
+    "crossUID": false,
+    "energyMeter": false,
+    "builtInBrowserDecode": false,
+    "installedDesktopModified": false,
+    "externalDisplay": "two ImageReader surfaces, not HDMI input",
+    "deviceGame": "native ARM64 Photon Relay Vulkan compute, synthetic steering"
+  },
+  "checks": [
+    "385 related setup/runtime cases",
+    "QEMU ARM64 backend and mock IME",
+    "4 Lab and 5 motion tests",
+    "Java control ownership",
+    "APK v3 verification",
+    "repeat package hash and fresh Termux extraction"
+  ]
+}

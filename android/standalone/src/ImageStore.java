@@ -27,7 +27,7 @@ final class ImageStore {
     }
 
     private RemoteImages remote;
-    private File tools,editor;
+    private File editor;
 
     File installEditor(File root,String lib) throws Exception {
         editor=CodeEditor.install(base,root,lib,remote,progress,cancelled);
@@ -41,7 +41,6 @@ final class ImageStore {
             Path launcher=dir.toPath().resolve("code");
             if (!Files.isRegularFile(launcher,LinkOption.NOFOLLOW_LINKS) || !Files.isExecutable(launcher)) return false;
         }
-        if (label.equals("tools")) return Files.isRegularFile(dir.toPath().resolve("opt/omaroid-devkit/run.sh"),LinkOption.NOFOLLOW_LINKS);
         String[] binaries=label.equals("arch") ? new String[]{"usr/bin/bash","usr/bin/foot","usr/bin/quickshell"} : new String[]{"Hyprland","ime","start.sh"};
         for (String name : binaries) {
             Path file=dir.toPath().resolve(name);
@@ -126,7 +125,7 @@ final class ImageStore {
             for (Path path : paths) {
                 File dir=path.toFile();
                 String name=dir.getName();
-                if (dir.equals(root) || dir.equals(kit) || dir.equals(tools) || dir.equals(editor) || !name.matches("(arch|desktop|tools|editor)-[a-f0-9]{64}")) continue;
+                if (dir.equals(root) || dir.equals(kit) || dir.equals(editor) || !name.matches("(arch|desktop|editor|tools)-[a-f0-9]{64}")) continue;
                 if (!owned(dir,name.substring(name.indexOf('-')+1))) continue;
                 names.add(name);
             }
@@ -164,7 +163,6 @@ final class ImageStore {
         }
         String key = hex(id.digest());
         File dest = new File(base,label+"-"+key);
-        if (label.equals("tools")) tools=dest;
         boolean replacing=Files.exists(dest.toPath(),LinkOption.NOFOLLOW_LINKS);
         if (replacing && (remote==null || (!remote.repair && !remote.changed(parts[0])))) {
             if (owned(dest,key) && complete(dest,label)) return dest;

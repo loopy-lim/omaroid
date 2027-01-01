@@ -20,7 +20,7 @@ class ReleaseTest(unittest.TestCase):
                         '-out', self.key], check=True, capture_output=True)
         self.assets = self.base/'assets'
         self.assets.mkdir()
-        for part in ('arch', 'surface', 'tools'):
+        for part in ('arch', 'surface'):
             data = part.encode()
             (self.assets/(part+'.gz')).write_bytes(data)
             (self.assets/(part+'.pin')).write_text(f'{hashlib.sha256(data).hexdigest()} 1 {len(data)}\n')
@@ -31,7 +31,7 @@ class ReleaseTest(unittest.TestCase):
     def test_signature_and_content(self):
         self.publish()
         key = self.public.read_bytes()
-        self.assertEqual(verify_channel(self.channel, key), (1, {'arch':4,'surface':7,'tools':5}))
+        self.assertEqual(verify_channel(self.channel, key), (1, {'arch':4,'surface':7}))
         catalog = self.channel/'channel.txt'
         signed = catalog.read_bytes()
         catalog.write_bytes(signed.replace(b'\n1\n', b'\n2\n'))
@@ -76,7 +76,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertFalse(self.channel.exists())
 
     def test_failed_build_unpublished(self):
-        (self.assets/'tools.gz').write_bytes(b'bad')
+        (self.assets/'surface.gz').write_bytes(b'bad')
         with self.assertRaises(ValueError):
             self.publish()
         self.assertFalse(self.channel.exists())

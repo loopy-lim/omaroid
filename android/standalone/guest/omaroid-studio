@@ -1,0 +1,109 @@
+#!/bin/bash
+# Convenience commands of the development desktop. Programs come from pacman; this only remembers projects.
+set -euo pipefail
+umask 077
+projects=$HOME/Projects
+state=$HOME/.local/state/omaroid
+
+packages() {
+    # Install Arch Linux ARM packages that are missing.
+    local missing=()
+    for name in "$@"; do pacman -Q "$name" >/dev/null 2>&1 || missing+=("$name"); done
+    (( ${#missing[@]} )) || return 0
+    echo "Arch Linux ARM에서 설치합니다: ${missing[*]}" >&2
+    sudo pacman -S --needed --noconfirm "${missing[@]}"
+}
+
+case ${1:-} in
+    ai)
+        packages nodejs npm
+        npm install -g --ignore-scripts --no-audit --no-fund --fetch-retries=1 @earendil-works/pi-coding-agent @openai/codex
+        pi --version
+        codex --version
+        echo '개발 셸에서 pi 또는 codex를 실행하세요. 로그인은 별도입니다.';;
+    demo)
+        packages git nodejs npm bun
+        mkdir -p "$projects"
+        project=$(mktemp -d "$projects/omaroid-site.XXXXXXXX")
+        printf '새 프로젝트: %s\n' "$project"
+        cd "$project"
+        for var in "${!GIT_@}"; do unset "$var"; done
+        export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0
+        git init -q
+        git remote add origin https://github.com/loopy-lim/omaroid.git
+        rev=71975814923bf5bab05d5cd8035dcf8d054fb315
+        git fetch -q --depth 1 origin "$rev"
+        git sparse-checkout set site
+        git checkout -q -b studio "$rev"
+        unset GIT_CONFIG_NOSYSTEM GIT_CONFIG_GLOBAL GIT_TERMINAL_PROMPT
+        cd site
+        bun install --backend=copyfile --network-concurrency=4 --frozen-lockfile --ignore-scripts
+        bun run build
+        omaroid-studio remember
+        exec omaroid-studio serve;;
+    serve)
+        [[ -f package.json ]] || { echo 'package.json이 있는 신뢰하는 프로젝트에서 실행하세요.' >&2; exit 1; }
+        echo 'F8 → 개발 서버 미리보기 · http://localhost:4173/ · 중지 Ctrl+C'
+        exec bun run dev --host 127.0.0.1 --port 4173 --strictPort;;
+    look)
+        theme=${2:-tokyo-night}
+        scale=${3:-1.6}
+        font=${4:-11}
+        case $theme in
+            tokyo-night) wallpaper=0-winding-road.webp;;
+            nord) wallpaper=0-black-moon.jpg;;
+            gruvbox) wallpaper=5-leaves.jpg;;
+            *) echo '테마: tokyo-night, nord, gruvbox' >&2; exit 2;;
+        esac
+        [[ $scale =~ ^(1|1\.25|1\.6|2)$ && $font =~ ^(9|1[0-8])$ ]] || { echo '배율 1, 1.25, 1.6, 2 · 글자 9~18' >&2; exit 2; }
+        source=/usr/share/omarchy/themes/$theme
+        current=$HOME/.local/state/omarchy/current
+        [[ -f $source/backgrounds/$wallpaper && -d $current/theme && ! -L $current && ! -L $current/theme ]]
+        mkdir -p "$state"
+        staging=$(mktemp -d "$state/look.XXXXXXXX")
+        trap 'rm -rf -- "$staging"' EXIT
+        cp "$source/colors.toml" "$staging/colors.toml"
+        ln -s "$source/backgrounds/$wallpaper" "$staging/background"
+        printf '%s\n' "$theme" > "$staging/theme.name"
+        printf '%s %s\n' "$scale" "$font" > "$staging/display"
+        mv -fT "$staging/colors.toml" "$current/theme/colors.toml"
+        mv -fT "$staging/background" "$current/background"
+        mv -fT "$staging/theme.name" "$current/theme.name"
+        mv -fT "$staging/display" "$state/display"
+        echo '다음 데스크톱 시작부터 적용됩니다.';;
+    remember)
+        dir=$(pwd -P)
+        [[ $dir == "$HOME/"* && $dir != *$'\n'* ]] || { echo '홈 아래의 프로젝트에서 실행하세요.' >&2; exit 1; }
+        mkdir -p "$state"
+        tmp=$(mktemp "$state/project.XXXXXXXX")
+        printf '%s\n' "$dir" > "$tmp"
+        if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+            hyprctl -j clients | jq -r '[.[] | select(.class=="foot") | .workspace.id | select(.>=1 and .<=9)] | .[:6][]' >> "$tmp"
+        fi
+        mv -fT -- "$tmp" "$state/project"
+        echo '시작 폴더 저장 완료 · 해제: omaroid-studio forget';;
+    forget) rm -f -- "$state/project";;
+    restore)
+        restored=0
+        if [[ -f $state/project && ! -L $state/project ]]; then
+            mapfile -n 7 -t items < "$state/project"
+            for slot in "${items[@]:1}"; do
+                [[ $slot =~ ^[1-9]$ ]] || continue
+                hyprctl dispatch "hl.dsp.exec_cmd('/run/ao/omaroid-terminal /run/ao/omaroid-studio resume', {workspace = '$slot silent'})" || continue
+                if (( ! restored )); then hyprctl dispatch "hl.dsp.focus({workspace = '$slot'})"; fi
+                restored=1
+            done
+        fi
+        if (( ! restored )); then exec /run/ao/omaroid-terminal /run/ao/omaroid-studio resume; fi;;
+    resume)
+        if [[ -f $state/project && ! -L $state/project ]] && IFS= read -r dir < "$state/project" &&
+            [[ $dir == "$HOME/"* && -d $dir && $(realpath -- "$dir") == "$dir" ]]; then
+            cd -- "$dir"
+            if [[ ${OMAROID_CHECK:-} == desk ]]; then pwd -P > "$XDG_RUNTIME_DIR/resume-$$"; fi
+        else
+            cd "$HOME"
+        fi
+        exec /bin/bash;;
+    *) echo 'omaroid-studio ai | demo | serve | remember | forget | resume | look [테마 배율 글자]' >&2
+       echo '프로그램 설치와 검색: sudo pacman -S 이름 · pacman -Ss 검색어' >&2; exit 2;;
+esac

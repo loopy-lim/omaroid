@@ -25,7 +25,7 @@ def release(out, number, key, target, *, tag=None):
     with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
         stage=Path(tmp)
         lines=['omaroid-linux-arm64-v2 '+tag if tag else 'omaroid-linux-arm64-v1',str(number)]
-        for name in ('arch','surface','tools'):
+        for name in ('arch','surface'):
             src=out/'assets'/name
             layer=src.with_suffix('.gz')
             row=src.with_suffix('.pin').read_text().strip()

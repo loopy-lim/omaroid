@@ -6,7 +6,7 @@
 
 1. [SoloActivity](src/SoloActivity.java)가 첫 설치를 확인하고 [DesktopService](src/DesktopService.java)를 시작합니다. 일반 실행에서는 이미 저장한 설치 목록을 사용합니다.
 2. [RemoteImages](src/RemoteImages.java)가 `latest/download/channel.txt`의 RSA 서명과 버전 순서를 확인합니다. 공개판의 설치 목록에는 릴리스 태그가 서명되어 있어 복구할 때도 해당 버전의 레시피를 찾습니다. 같은 시퀀스의 다른 내용이나 이전 버전은 거부합니다.
-3. [ImageStore](src/ImageStore.java)와 [UpstreamFiles](src/UpstreamFiles.java)가 `arch`, `surface`, 선택 항목인 `tools`를 준비합니다. 원본 다운로드의 길이·SHA-256을 대조하고 XZ에서 지정된 파일만 추출합니다. 임시 디렉터리에서 검증한 뒤 완성된 이미지를 옮깁니다.
+3. [ImageStore](src/ImageStore.java)와 [UpstreamFiles](src/UpstreamFiles.java)가 `arch`, `surface`를 준비합니다. 원본 다운로드의 길이·SHA-256을 대조하고 XZ에서 지정된 파일만 추출합니다. 임시 디렉터리에서 검증한 뒤 완성된 이미지를 옮깁니다.
 4. [DesktopRuntime](src/DesktopRuntime.java)이 홈과 세션 임시 파일을 분리하고 [네이티브 실행기](start.cpp)를 통해 PRoot를 실행합니다. [게스트 시작 스크립트](guest/start.sh)가 PulseAudio와 Hyprland를 띄웁니다. [준비 검사](guest/desktop.sh)는 터미널, 패널, 배경과 입력·오디오 소켓을 확인합니다. 그 후에만 새 목록을 활성화합니다.
 5. [Android 출력 백엔드](../../experiments/y900-android-output/Android.cpp)와 [표시기](../../experiments/y900-android-output/host.cpp)가 화면을 연결합니다. 창 단축키는 [desktop.lua](guest/desktop.lua), Android 메뉴와 입력은 [SurfaceActivity](../../experiments/y900-android-output/SurfaceActivity.java)에 있습니다. 소프트 키보드가 하단 인셋을 차지하는 동안만 그 위에 Esc·Tab·Ctrl·Alt·방향키 행을 띄우고, Ctrl·Alt는 IME가 조합 중이 아닌 다음 영문 글자나 Backspace에 한 번 조합됩니다. 행의 키는 조합 중이라도 래치를 씁니다. foot가 CSI 27;…로 인코딩해 셸이 글자로 보여 주는 Enter·숫자·기호에는 조합을 붙이지 않으며, 소프트 키보드의 Enter는 래치를 해제하고 숫자·기호는 래치를 유지한다. 물리 Enter는 키 이벤트로 전달되며 래치를 해제하지 않는다. 소프트 키보드의 Enter는 키가 아니라 IME 채널에 캐리지 리턴(`\r`) 커밋으로 보내어 바로 앞선 확정과 도착 순서가 뒤바뀌지 않게 한다. nano는 `\n` 커밋은 받지 않지만 `\r`은 줄 나눔으로 받는다. 보조 키와 물리 키보드가 같은 수정 키를 눌러도 [Controls](../../experiments/y900-android-output/Controls.java)의 소유 카운트로 먼저 뗀 쪽이 다른 쪽을 끊지 않는다. scan code가 없는 키 이벤트는 [Controls](../../experiments/y900-android-output/Controls.java)의 표로 바꿉니다.
 6. [DesktopRuntime](src/DesktopRuntime.java)이 매 시작 때 Arch 이미지의 `/etc/skel` 최상위 파일 중 홈에 없는 파일만 만들고 `시작하기.txt`가 없으면 씁니다. 이미 있는 파일은 건드리지 않습니다.
@@ -15,7 +15,7 @@
 
 [CodeEditor](src/CodeEditor.java)는 사용자가 동의한 경우에만 Microsoft에서 별도로 받는 VS Code의 URL·길이·SHA-256을 고정합니다. 다운로드 검증 후 게스트 `bsdtar`로 임시 폴더에 풀고 필수 파일을 확인한 다음 설치 위치로 옮깁니다. [실행 스크립트](guest/code)는 Wayland를 사용하며 Electron 샌드박스와 GPU 가속을 끕니다. 편집기 본체는 APK와 설치 레시피에 포함되지 않습니다.
 
-`Check`의 `enable`·`disable`은 개발 도구와 편집기 활성 상태를 변경합니다. `editor`는 별도 홈에서 VS Code에 문자를 입력하고 저장한 파일을 확인합니다. `offline`은 임시 경로의 손상된 편집기와 선택 도구를 해제한 기본 세션 시작을 검사합니다. 실제 사용자 패키지 대신 격리한 테스트 패키지를 사용하세요.
+`Check`의 `enable`·`disable`은 편집기 활성 상태를 변경합니다. `editor`는 별도 홈에서 VS Code에 문자를 입력하고 저장한 파일을 확인합니다. `offline`은 임시 경로의 손상된 편집기를 해제한 기본 세션 시작을 검사합니다. 실제 사용자 패키지 대신 격리한 테스트 패키지를 사용하세요.
 
 [BrowserActivity](src/BrowserActivity.java)는 WebView의 파일·콘텐츠 URL 접근을 끈 채 Android 시스템 파일 선택기에서 받은 문서만 업로드에 넘깁니다. 공개 HTTPS 파일은 사용자 확인 후 Android 다운로드 관리자에 요청합니다. `browser`는 주소 제한과 전체 화면 복귀를, `browser-ui`는 수동으로 파일 선택과 다운로드를 시험할 수 있는 테스트 페이지를 제공합니다.
 
@@ -29,19 +29,22 @@
 
 [omaroid-open](guest/omaroid-open)은 로컬 경로를 받아 폴더는 Nautilus, 일반 텍스트는 nano, PDF는 Evince, 이미지와 미디어는 imv와 mpv로 엽니다. [세션](guest/start.sh)의 `XDG_DATA_DIRS`에 [파일 연결](guest/applications/mimeapps.list)을 추가합니다. 사용자의 홈 설정은 덮어쓰지 않습니다. `Super+F`와 Android의 **Linux 파일 관리자**가 같은 명령을 사용합니다. 새 실행 파일이 있는 Lite 세션에서만 메뉴가 표시됩니다.
 
-Y900의 PRoot에서는 GTK 3이 아이콘을 읽을 때 glycin의 별도 프로세스를 시작하지 못해 Evince가 종료됐습니다. [pdf-icons.py](guest/pdf-icons.py)는 첫 PDF를 열 때 시스템 Adwaita SVG만 librsvg로 읽고 [기존 GTK 캐시 작성기](../../tools/omarchy_remote_icons.py)로 세션 임시 경로에 저장합니다. Evince와 선택한 GTK 앱의 프로세스에서만 이 경로를 사용합니다. GIMP는 설치 중 전용 묶음 안의 Default SVG도 캐시로 만듭니다. 시스템 아이콘, 이미지 로더의 샌드박스 설정과 사용자 PDF는 바꾸지 않습니다.
+Y900의 PRoot에서는 GTK 3이 아이콘을 읽을 때 glycin의 별도 프로세스를 시작하지 못해 Evince가 종료됐습니다. [pdf-icons.py](guest/pdf-icons.py)는 첫 PDF를 열 때 시스템 Adwaita SVG만 librsvg로 읽고 [기존 GTK 캐시 작성기](../../tools/omarchy_remote_icons.py)로 세션 임시 경로에 저장합니다. Evince의 프로세스에서만 이 경로를 사용합니다. 시스템 아이콘, 이미지 로더의 샌드박스 설정과 사용자 PDF는 바꾸지 않습니다.
 
-격리된 시험 패키지에서 `Check`의 `apps`는 `Super+F`를 보내고 GIO로 PNG·PDF·MP4·텍스트 예제를 열어 활성 창의 클래스와 제목을 확인합니다. `workloads`는 [omaroid-check](guest/omaroid-check)를 실행합니다. 개발 도구 비활성·활성 상태에서 각각 실행해 `SKIP`과 실제 빌드를 구분하세요. 두 검사 모두 새 데스크톱 이미지가 필요합니다. [확인한 작업과 한계](../../docs/desktop-quickstart-ko.md#개발판에서-확인한-작업)
+격리된 시험 패키지에서 `Check`의 `apps`는 `Super+F`를 보내고 GIO로 PNG·PDF·MP4·텍스트 예제를 열어 활성 창의 클래스와 제목을 확인합니다. `workloads`는 pacman으로 `base-devel rust nodejs`를 받은 뒤 [omaroid-check](guest/omaroid-check)를 실행합니다. 두 검사 모두 새 데스크톱 이미지가 필요합니다. [확인한 작업과 한계](../../docs/desktop-quickstart-ko.md#개발판에서-확인한-작업)
 
-### 추가 도구와 실기기 검사
+### pacman과 실기기 검사
 
-[omaroid-extra](guest/omaroid-extra)는 서명된 데스크톱 이미지에 든 [목록](guest/extras.json)의 크기와 SHA-256을 대조한 뒤 묶음별 임시 경로에 풀고 이름을 바꿉니다. APK가 `files/extras`를 `/opt/omaroid-extras`로 연결하므로 `/usr`를 덮어쓰지 않습니다. 설치된 묶음의 라이브러리 경로는 실행할 때만 설정합니다. 목록 갱신 시 Arch Linux ARM 원본은 `tools/prepare_omarchy_remote.py`의 `verify_signatures`로 서명과 해시를 먼저 확인하세요. npm은 레지스트리의 `dist.integrity`를 검증한 별도 tarball입니다. 기기에서는 다시 서명을 받는 대신 이미지에 고정된 해시를 검사합니다. 미러의 파일 보존은 보장되지 않습니다.
+[omaroid-packages](guest/omaroid-packages)는 `pacman`과 `sudo pacman` 명령입니다. Arch Linux ARM 패키지를 `/opt/omaroid-packages`에 설치하고 기본 이미지는 바꾸지 않습니다. 저장소 목록과 서명 검증용 `fakeroot`는 처음에 내려받으며, fakeroot와 패키지 서명은 Arch Linux ARM 마스터 키로 확인합니다. [user-env.sh](guest/user-env.sh)가 저장소의 `usr/bin`과 라이브러리, 데이터 경로를 모든 셸에 넣습니다. `--noscriptlet`과 `NoExtract`로 설치 스크립트와 pacman 훅을 막고, 대신 GLib 스키마·아이콘·데스크톱 캐시를 저장소 안에 다시 만듭니다.
 
-`Check`의 다음 작업은 **격리한 시험 패키지 전용**입니다. `extras`, `project`, `productivity`, `inkscape`는 설치된 묶음을 사용하고 새 임시 홈에서 실행합니다. 검사를 위해 개발 환경을 켜고 `omaroid-extra install web bun go java x11 x86 office inkscape gimp`를 한 번 실행합니다.
+기본 이미지에 없는 저장소 파일은 `/etc`, `/usr/lib`, `/usr/share` 등의 같은 경로로 연결하고 목록을 `/.omaroid-view.list`에 남깁니다. 세션 시작 때 끊어진 연결을 지웁니다. 저장소 패키지가 기본 이미지보다 새 라이브러리를 필요로 하면 그 패키지도 저장소에 받습니다. 이때 기본 패키지가 계속 의존하는 soname은 기본 이미지가 제공하므로 `--assume-installed`로 pacman에 알립니다. 분할 패키지(`poppler`와 `poppler-glib`)는 함께 갱신하도록 대상에 추가합니다. 설치한 ELF 파일이 어디에도 없는 라이브러리를 필요로 하면 추가한 패키지를 다시 제거합니다. `glibc`, `filesystem`, `pacman`은 바꾸지 않습니다.
+
+`usr/bin`의 실행 파일은 저장소의 `launch` 디렉터리에 분류별 실행 스크립트를 둡니다. X11 전용 ELF는 `/run/ao/x11.sh`로 XWayland 창을 열고, x86 ELF는 `qemu-user`로 실행하며, `chrome-sandbox`·`icudtl.dat`가 있는 Chromium 계열은 `--no-sandbox --disable-dev-shm-usage --disable-gpu`를 붙입니다. 나머지는 저장소의 `usr/bin`을 PATH에서 직접 찾습니다.
+
+`Check`의 다음 작업은 **격리한 시험 패키지 전용**입니다. `packages`는 `check-packages-<이미지>` 저장소에 ripgrep·fd·curl·tmux·Neovim·Node.js·Bun·xeyes를 설치·제거·갱신하고 기본 이미지의 패키지 목록이 같은지 확인합니다. `persist`는 `packages` 뒤에 새 세션에서 `kept`를 실행해 같은 저장소가 유지되는지 확인하고 저장소를 지웁니다. `project`는 새 임시 홈에서 실행합니다.
 
 - `project`: 인터넷과 VS Code가 필요합니다. 고정한 Git 리비전의 `site`에서 실제 편집·저장, 잠금 파일 기반 설치, 빌드 후 WebView에서 수정된 메타데이터와 React 제목을 확인합니다.
-- `extras`: npm·pnpm·Bun 빌드 스크립트, Java, Go, x86-64 정적 실행 파일, XWayland 창을 확인합니다. `productivity`: Writer PDF 본문, SVG 변환 크기, GIMP의 파일 창을 확인합니다.
-- `inkscape`: 선택 설치한 Inkscape에서 새 SVG를 열고 `Ctrl+A`, 오른쪽 화살표, `Ctrl+S`를 보냅니다. 저장 파일을 별도 CLI로 읽어 사각형의 x 좌표가 이동했는지 확인합니다. [inkscape-ui.c](inkscape-ui.c)는 에디터가 읽는 고정 UI PNG 11개만 상대 경로와 SHA-256을 모두 대조해 Cairo에 전달합니다. 다른 파일은 기존 GTK 로더에 맡기며 자식 프로세스에는 이 라이브러리를 전달하지 않습니다. 게스트용 라이브러리를 만들려면 `pack.py`와 `recipes.py`의 `surface` 빌드에도 [NDK](PUBLIC.md)가 필요합니다.
+- `extras`, `productivity`, `inkscape`: 제거한 묶음 방식의 검사입니다. 같은 프로그램은 pacman으로 설치합니다.
 - `browser`: 직접 입력한 IPv4·IPv6 루프백 URL로 연결해 스크립트 결과를 확인합니다. WebView의 요청 필터는 완전한 네트워크 격리를 제공하지 않습니다.
 - `linux-firefox`, `linux-chromium`: `omaroid-extra install browsers`가 필요합니다. [검사 페이지](guest/check-browser.py)의 JavaScript가 그린 녹색 화면, `k` 입력 후 주황색 화면과 브라우저별 HTTP 콜백을 확인합니다. `requestMs`는 실행부터 첫 페이지 요청까지, `inputMs`는 같은 시작점부터 클릭·키 입력 콜백까지의 시간입니다. 후자는 자동 입력 전 대기 시간도 포함하며 순수 키 입력 지연이 아닙니다. Android WebView의 `browser` 검사와 별개입니다.
 - `reuse-firefox`, `reuse-chromium`: 같은 로컬 포트로 `--reuse`를 두 번 실행합니다. 첫 창과 새 탭 각각 녹색→주황색 화면, 실제 입력과 HTTP 콜백을 요구합니다(`stage=4`). 두 번째 탭에서 첫 페이지가 저장한 `localStorage`와 동작 줄이기 설정을 확인합니다. `LINUX_BROWSER_OK`가 첫 실행, `REUSE_OK`가 두 번째 명령의 시간입니다.
@@ -52,6 +55,8 @@ Y900의 PRoot에서는 GTK 3이 아이콘을 읽을 때 glycin의 별도 프로�
 ### 지속 동작과 배터리 검사
 
 격리한 검사 APK에서 `am instrument`에 `-e task soak -e minutes 30` 또는 `-e task battery -e minutes 30`을 넘깁니다. 1~240분을 지정할 수 있으며 기본값은 30분입니다. 실행 명령의 외부 타임아웃은 지정한 시간보다 2분 이상 길게 잡으세요. 한 세션에서 녹색→주황색 그리기를 반복하고 화면·입력·오디오 소켓과 배터리·발열 상태를 확인합니다. 마지막 색 전환 이후 45초간 전환이 없거나 Android 발열 제한이 심함 이상, 배터리 온도 43°C 이상, 잔량 15% 미만이면 중단합니다. 배터리 잔량·온도 정보가 없어도 중단합니다.
+
+[omaroid-extra](guest/omaroid-extra)는 Linux 브라우저 실험판만 남습니다. 서명된 데스크톱 이미지에 든 [목록](guest/extras.json)의 크기와 SHA-256을 대조한 뒤 임시 경로에 풉니다. APK가 `files/extras`를 `/opt/omaroid-extras`로 연결하므로 `/usr`를 덮어쓰지 않습니다. 목록 갱신 시 Arch Linux ARM 원본은 `tools/prepare_omarchy_remote.py`의 `verify_signatures`로 서명과 해시를 먼저 확인하세요. 미러의 파일 보존은 보장되지 않습니다.
 
 ### Linux 브라우저 첫 실행
 
@@ -83,12 +88,13 @@ Y900(TB522FU, Android 16)에서 같은 로컬 시험 페이지를 `reuse-firefox
 
 ## 호스트 검사
 
-저장소 루트에서 Python 3.11 이상과 OpenSSL로 실행합니다. 세 검사 모두 실제 태블릿이나 배포 키가 필요 없습니다. `test_extras.py`의 추출과 Inkscape 이미지 검사를 모두 실행하려면 Linux에서 `bsdtar`, `cc`, GLib가 필요합니다.
+저장소 루트에서 Python 3.11 이상과 OpenSSL로 실행합니다. 네 검사 모두 실제 태블릿이나 배포 키가 필요 없습니다. `test_extras.py`와 `test_packages.py`의 일부는 Linux의 `bsdtar`, `cc`, GLib이 있어야 하고, 의존성 계획 검사는 호스트의 pacman과 `/tmp/sim` 모의 저장소가 있을 때만 실행됩니다.
 
 ```sh
 python3 -B android/standalone/test_pack.py
 python3 -B android/standalone/test_release.py
 python3 -B android/standalone/test_extras.py
+python3 -B android/standalone/test_packages.py
 ```
 
 실제 채널을 확인하려면 한 릴리스의 `channel.txt`와 해시 이름 `.gz` 세 개만 `channel/`에 넣고 같은 버전의 APK를 준비하세요.

@@ -2,11 +2,15 @@
 set -euo pipefail
 [[ ${OMAROID_CHECK:-} == project ]]
 cd "$HOME"
+source /run/ao/user-env.sh
+export LC_ALL=C
+sudo pacman -S --needed --noconfirm git bun
 rev=71975814923bf5bab05d5cd8035dcf8d054fb315
 git init -q project
 cd project
 timeout 60 git fetch -q --depth 1 https://github.com/loopy-lim/omaroid.git "$rev"
-git checkout -q "$rev" -- site
+git sparse-checkout set site
+git checkout -q -b studio "$rev"
 cd site
 mkdir -p "$HOME/.config/Code/User"
 printf '%s\n' '{"workbench.startupEditor":"none","telemetry.telemetryLevel":"off","workbench.welcomePage.walkthroughs.openOnInstall":false}' > "$HOME/.config/Code/User/settings.json"
@@ -26,6 +30,12 @@ grep -F 'content="omaroidOmaroid' index.html
 timeout 90 bun install --backend=copyfile --network-concurrency=4 --frozen-lockfile --ignore-scripts >install.log 2>&1 || { tail -15 install.log; exit 1; }
 timeout 60 bun run build >build.log 2>&1 || { tail -12 build.log; exit 1; }
 grep -F 'content="omaroidOmaroid' dist/index.html
+bun -e 'import {existsSync} from "node:fs"; const html = await Bun.file("dist/index.html").text(); if (!html.includes("omaroidOmaroid") || ![...html.matchAll(/src="(\/assets\/[^"?]+\.js)"/g)].some(m=>existsSync("dist"+m[1]))) throw Error("Missing entrypoint")'
+git diff --check -- index.html
+git add -- index.html
+git -c user.name=Omaroid -c user.email=test@example.invalid -c commit.gpgsign=false commit -qm 'Check local editor change' -- index.html
+git show HEAD:site/index.html | grep -F 'content="omaroidOmaroid'
+echo PROJECT_LOCAL_COMMIT_OK
 cd dist
 python3 -I -u - <<'PY'
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer

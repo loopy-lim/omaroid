@@ -47,16 +47,17 @@ HOST_FILES = {
 }
 NOFOLLOW = os.O_NOFOLLOW | os.O_CLOEXEC
 RUNTIME_SHA = {
-    'omarchy_proot.py': 'afc958c73a4cdf9298b270f18639dcd298a9c46ce4fbe04250706b7d151ad19d',
-    'omarchy_commands.py': 'c723fe64b053b963fe9df983441beb702f4423dbb0dacc1603749821773a7335',
-    'omarchy.py': 'ac702d2681dcdd7c297bffdb5039ec857ae7a5382baf193b953de307701183b3',
-    'processes.py': 'cb5ad9c6cafecf96c3fab666efc70accc16831f3c7da25dd3f16870f6a9f9131',
-    'omarchy_runtime.py': '69aca5d37cf5e9a4e959ae0d01df521f3b6cb8b98f1930f129431430bffc90d6',
-    'omarchy_resources.py': 'e8f6715c3ef8c16afe9e275576d385ca0274b932641173c4e48ab95320791231',
-    'omarchy_boot.py': '754b33f660546726c72c34490dc0f62c35ef9079c7af8ea5ef2d27c749742193',
+    'omarchy_proot.py': '76283e13c38a70a53a43f82a2b17dcaa385beda7e56c0a5f4f85c887c1fc00b6',
+    'omarchy_commands.py': '4c67afa4d52ab2a0f3e77ff9376a6fe6289127ecec8e4ba316e0fff5fed8e1c4',
+    'omarchy.py': '9016e4b01f8ded099c6465a051c954cd9238aec8feed5c29f74598f0831c3d1e',
+    'processes.py': '2f0c16fc456f7dbcc2a81729909a65a84dfada1b80fb66bac93e443b06a1118b',
+    'omarchy_runtime.py': '9b6adbc6917fa265b056bca31c42dbe89e5dfa977038cf2252038467809ae52e',
+    'omarchy_resources.py': '2cf9901b13d426a52e934f142655440ce9084eb13bc37798b6b005c36dc74e1f',
+    'omarchy_boot.py': 'fcdcf8d728f4048099e564103326c0578f60ec468bdd4a7c8f3ac79b8e85473d',
     'omarchy_input.py': '9f05c692f2c387809d854bc3da0036b2c4c85e661e410be996b0a58328fb5fca',
-    'omarchy_audio.py': 'eac4f59d05d203e86c34668f1393d0053e2a8888f6f994d539fca29c43a8b48d',
-    'omarchy_android.py': '5361d7f38cdfb0dd7045630a73543e765f316e73bf54f00f3539120bedb279cf',
+    'omarchy_audio.py': '445eb4279e9781771dd0034d10f5b3872eb3bf1c76519bbc8c45565378b1420c',
+    'omarchy_audio_guest.py': 'cba63c1b7cf1975c179a94ff4037fb8507016553e3a312c15383f8566bc0d5c4',
+    'omarchy_android.py': '1038f3456e6cb01611e46567105a6c6eae67e48e0cf14d98342ff324ff3e85d4',
     'omarchy_android_client.py': 'e0daa3e8cb5114403641ee6e23087b41655c6ecf9365247f21d84313a0d17cd0',
 }
 
@@ -329,6 +330,17 @@ def existing_container(prefix):
     return False
 
 
+def install_boot_id():
+    return str(uuid.UUID(Path('/proc/sys/kernel/random/boot_id').read_text().strip()))
+
+
+def installed_view(row, current):
+    if isinstance(row, dict) and row.get('phase') == 'INSTALLED' and row.get('root') != current:
+        from omarchy_proot import installation_view
+        return installation_view(row, current, install_boot_id())
+    return row
+
+
 def check_installed(root, prefix, row):
     for relative, field in (('var/lib/proot-distro/containers/' + CONTAINER, 'container_identity'),
                             ('var/lib/proot-distro/containers/' + CONTAINER + '/rootfs', 'rootfs_identity')):
@@ -377,6 +389,7 @@ def install(archive, home, prefix, *, sources=None):
         require(stat.S_ISREG(lock_info.st_mode) and lock_info.st_uid == os.getuid()
                 and lock_info.st_nlink == 1 and stat.S_IMODE(lock_info.st_mode) == 0o600)
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        row = installed_view(row, identity(os.fstat(root_fd)))
         require(row['schema'] == 1 and row['uid'] == os.getuid() and row['root'] == identity(os.fstat(root_fd)))
         require(row['home'] == str(home) and row['prefix'] == str(prefix)
                 and row['container'] == CONTAINER and row['bundle_sha256'] == OUTER_SHA)
@@ -461,6 +474,7 @@ def install(archive, home, prefix, *, sources=None):
                     os.close(fd)
             row['managed_files'] = {name: FILE_SHA[original] for name, original in HOST_FILES.items()}
             row['runtime_files'] = runtime_sources.install(root_fd)
+            row['installBootId'] = install_boot_id()
             row['phase'] = 'INSTALLED'
             row['browser_linux_sandbox_disabled_in_bundle'], row['browser_launched'] = True, False
             save(root_fd, row)

@@ -1,0 +1,80 @@
+<!doctype html><meta charset=utf-8>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' file:">
+<title>Opening</title>
+<style>
+body { font:16px sans-serif; margin:0; background:#f0f3ff; }
+article { padding:16px; border-bottom:1px solid #2224; }
+input,button { position:fixed; left:35%; width:30%; }
+input { top:8%; } button { top:35%;height:30%;border:none;background:rgb(214,156,96); }
+canvas,video { position:fixed;top:10%;left:2%;width:28%; } video { top:48%; }
+</style>
+<input id=editor autofocus><button id=tile aria-label="Mark reviewed"></button>
+<canvas width=640 height=360></canvas><video muted playsinline></video><main></main>
+<script>
+const info = {events:[0,0,0], rows:1500, errors:[], pageReadyMs:0};
+const tile = document.querySelector('button'), input = document.querySelector('input');
+const rows = document.querySelector('main');
+rows.innerHTML = Array.from({length:info.rows},(_,i)=>`<article>Issue ${i} · Change request <strong>Document ${i}</strong> <span>Review pending</span></article>`).join('');
+let step = -1, previous = 0, pending = false;
+function update(){
+  step++;
+  tile.style.backgroundColor=`rgb(${16+(step%12)*18},${16+Math.floor(step/12)*20},96)`;
+  if (step === 90) {
+    info.textOK = input.value === 'a'.repeat(30);
+    info.scrollY = scrollY;
+    info.finished = true;
+    document.title = 'Complete';
+  }
+}
+input.addEventListener('input',e=>{
+  if (e.isTrusted && step>=0 && step<30 && input.value==='a'.repeat(step+1)) {info.events[0]++; update()}
+});
+tile.addEventListener('click',e=>{
+  if (e.isTrusted && step>=30 && step<60) {
+    rows.children[step-30].lastElementChild.textContent='Reviewed';
+    info.events[1]++; update();
+  }
+});
+window.addEventListener('wheel',e=>{if(e.isTrusted && step>=60 && step<90 && e.deltaY>0) {pending=true;previous=scrollY}}, {passive:true});
+window.addEventListener('scroll',e=>{
+  if (pending && e.isTrusted && scrollY>previous) {pending=false;info.events[2]++;update()}
+});
+function webgl(){
+  const canvas = document.querySelector('canvas');
+  const gl=canvas.getContext('webgl2') || canvas.getContext('webgl');
+  if(!gl) return {available:false};
+  const ext=gl.getExtension('WEBGL_debug_renderer_info');
+  const result={available:true,version:gl.getParameter(gl.VERSION),renderer:gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER)};
+  const p=gl.createProgram();
+  for(const [type,source] of [[gl.VERTEX_SHADER,'attribute vec2 v;void main(){gl_Position=vec4(v,0.,1.);}'],[gl.FRAGMENT_SHADER,'precision mediump float;void main(){gl_FragColor=vec4(.25,.75,.125,1.);}']]){
+    const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw Error('compile');gl.attachShader(p,s);
+  }
+  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error('link');gl.useProgram(p);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const pos=gl.getAttribLocation(p,'v');gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+  gl.drawArrays(gl.TRIANGLES,0,3);const pixel=new Uint8Array(4);gl.readPixels(320,180,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+  result.pixel=[...pixel];result.error=gl.getError();return result;
+}
+async function play(file){
+  const v=document.querySelector('video');
+  v.src=file; v.muted=true;
+  const result={file};
+  try {
+    await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(Error('timeout')),6000);
+      v.onended=()=>{clearTimeout(timer);resolve()};v.onerror=()=>{clearTimeout(timer);reject(Error('media '+v.error.code))};
+      v.play().catch(reject);
+    });
+    const q=v.getVideoPlaybackQuality();
+    Object.assign(result,{width:v.videoWidth,height:v.videoHeight,seconds:v.currentTime,total:q.totalVideoFrames,dropped:q.droppedVideoFrames});
+  } catch(e){result.failed=e.message;}
+  v.onended=v.onerror=null;v.pause();return result;
+}
+async function start(){
+  try {info.gl=webgl()}catch(e){info.errors.push(e.message)}
+  info.videos=[await play('movie.webm'),await play('video02.mp4')];
+  input.focus({preventScroll:true});info.pageReadyMs=performance.now();document.title='Interactive';update();
+}
+document.title='Loaded';
+</script>

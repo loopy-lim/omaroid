@@ -16,14 +16,14 @@ final class RemoteImages {
     private static final String RELEASES="https://github.com/loopy-lim/omaroid/releases/";
     static final String GITHUB=RELEASES+"latest/download/";
     static final String LOCAL="http://127.0.0.1:18972/";
-    static final String[] PARTS={"arch","surface","tools"};
+    static final String[] PARTS={"arch","surface"};
     private final SharedPreferences settings;
     private final File cache;
     private final ImageStore.Progress progress;
     private final BooleanSupplier cancelled;
     private final String origin;
     private final PublicKey key;
-    final boolean requested,tools,editor,repair;
+    final boolean requested,editor,repair;
     private Catalog catalog, installed;
     private final List<Path> upstream=new ArrayList<>();
 
@@ -55,7 +55,7 @@ final class RemoteImages {
         Catalog(String envelope,PublicKey key) throws GeneralSecurityException {
             signed=envelope;
             String[] lines=signed.split("\n",-1);
-            if (lines.length!=7 || !lines[6].isEmpty() || !lines[1].matches("omaroid-linux-arm64-(v1|v2 v[0-9]+[.][0-9]+[.][0-9]+)") || !lines[2].matches("[1-9][0-9]{0,8}"))
+            if ((lines.length!=PARTS.length+4 && lines.length!=7) || !lines[lines.length-1].isEmpty() || !lines[1].matches("omaroid-linux-arm64-(v1|v2 v[0-9]+[.][0-9]+[.][0-9]+)") || !lines[2].matches("[1-9][0-9]{0,8}"))
                 throw new SignatureException("Invalid channel");
             Signature verifier=Signature.getInstance("SHA256withRSA");
             verifier.initVerify(key);
@@ -97,7 +97,6 @@ final class RemoteImages {
         requested=settings.getBoolean("update",false) || initial;
         repair=requested && settings.getBoolean("repair",false);
         origin=endpoint(settings.getString(requested ? "url" : "activeUrl",GITHUB));
-        tools=settings.getBoolean(requested ? "tools" : "activeTools",false);
         editor=settings.getBoolean(requested ? "editor" : "activeEditor",false);
         try (InputStream input=context.getAssets().open("channel.der")) {
             key=KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(small(input)));
@@ -144,7 +143,7 @@ final class RemoteImages {
     void activate() throws IOException {
         if (requested && !settings.edit().putString("active","v1:"+Base64.getEncoder().encodeToString(catalog.signed.getBytes(StandardCharsets.US_ASCII))).putString("activeUrl",origin)
                 .putInt("floor",catalog.number).putString("floorDigest",catalog.digest)
-                .putBoolean("activeTools",tools).putBoolean("activeEditor",editor).putBoolean("update",false).remove("repair").commit()) throw new IOException("Cannot activate image");
+                .putBoolean("activeEditor",editor).putBoolean("update",false).remove("repair").commit()) throw new IOException("Cannot activate image");
     }
 
     private static byte[] small(InputStream input) throws IOException {

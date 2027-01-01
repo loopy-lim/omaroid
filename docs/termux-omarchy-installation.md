@@ -2,7 +2,7 @@
 
 2026-10-09 기준 경로는 기존 Termux의 **새 `omaroid` 컨테이너 → patched Hyprland/Quickshell → private Weston 14 → Termux:X11**이다. 게스트 앱은 Wayland를 사용하고 Android 화면은 X11 Activity가 표시한다. 별도의 i3 kit나 기존 Loopy Android 내부 앱 세션을 Omarchy로 대체 표시하지 않는다. 기존 Termux HOME, 다른 컨테이너, Loopy 프로필과 설정을 유지한다.
 
-실제 Omarchy 화면·GPU 픽셀·런처 재실행과 짧은 native Surface 관찰은 확인했다. 새 격리 Linux의 DNS/HTTPS, zsh·tmux·ripgrep 실행과 기존 XWayland 경로의 Chromium GPU 합성·공개 페이지 입력도 확인했다. 전용 AAudio 출력, Linux 볼륨·음소거와 Omarchy 오디오 메뉴도 연결했다. 개인 zsh/tmux/KeyBridge 바인딩을 추가하고 실제 tmux Alt 숫자·Foot 글자 크기 조절을 검사했다. Neovim·fd·fzf·Yazi·Waypipe와 개인 셸의 선택 도구를 추가했고 정상 Omarchy 런처에서 편집기/파일 관리자 표시와 공개 파일 저장을 확인했다. 사용자가 Lenovo Security 최초 동의와 자동 시작 허용을 완료한 뒤 키보드 서비스의 실제 연결을 확인했다. 물리 입력은 사용자 확인 대기다. [현재 검증 문서](termux-omarchy-validation.md)에 정확한 범위를 구분했다.
+실제 Omarchy 화면·GPU 픽셀·런처 재실행과 짧은 native Surface 관찰은 확인했다. 새 격리 Linux의 DNS/HTTPS, zsh·tmux·ripgrep 실행과 기존 XWayland 경로의 Chromium GPU 합성·공개 페이지 입력도 확인했다. 전용 PulseAudio 출력, Linux 볼륨·음소거와 Omarchy 오디오 메뉴도 연결했다. 개인 zsh/tmux/KeyBridge 바인딩을 추가하고 실제 tmux Alt 숫자·Foot 글자 크기 조절을 검사했다. Neovim·fd·fzf·Yazi·Waypipe와 개인 셸의 선택 도구를 추가했고 정상 Omarchy 런처에서 편집기/파일 관리자 표시와 공개 파일 저장을 확인했다. 사용자가 Lenovo Security 최초 동의와 자동 시작 허용을 완료한 뒤 키보드 서비스의 실제 연결을 확인했다. 물리 입력은 사용자 확인 대기다. [현재 검증 문서](termux-omarchy-validation.md)에 정확한 범위를 구분했다.
 
 ## 설치 후 한 명령어
 
@@ -51,7 +51,7 @@ omarchy-remote wayland --no-gpu user@host foot
 
 ## 오디오 출력과 메뉴
 
-현재 runtime은 자기 foreground PulseAudio/AAudio 출력과 Unix socket/cookie를 함께 관리한다. Linux 앱은 `unix:/run/user/1000/pulse/native`와 `/run/user/1000/pulse/cookie`로 연결된다. Omarchy QML의 볼륨 도우미는 `/usr/local/bin/omarchy-proot-audio`다. Linux 터미널에서 다음 명령을 사용한다.
+[최신 setup09](y900-setup09.md#유휴-상태에서의-세션과-소리)는 세션 전용 PulseAudio의 OpenSL ES 출력과 Unix 소켓·쿠키를 함께 관리한다. 이전 AAudio 출력은 Y900에서 유휴 후 응답이 멈춰 교체했다. Linux 앱은 `unix:/run/user/1000/pulse/native`와 `/run/user/1000/pulse/cookie`로 연결된다. Omarchy QML의 볼륨 도우미는 `/usr/local/bin/omarchy-proot-audio`다. Linux 터미널에서 다음 명령을 사용한다.
 
 ```sh
 omarchy-proot-audio status
@@ -100,7 +100,7 @@ helper가 적용한 값과 현재 값이 같은 알려진 설정만 복원한다
 
 ## 재현 순서
 
-1. 기존 `com.termux`/`com.termux.x11` 설치와 서명을 유지한다. 기본 Termux UID/SELinux 컨텍스트에서 작업한다. `run-as`는 준비 수단이며 실제 앱 컨텍스트 실행을 대신하는 수락 증거가 아니다. Python, proot-distro **5.8.x**, termux-x11-nightly, xprop, xwininfo, native pulseaudio/pactl와 AAudio sink, D-Bus와 native Mesa/Turnip 의존성을 먼저 확인한다. 실제 고정 버전/ABI와 패키지 추가는 별도 검토 단계다. 현재 추가 의존성 `libc++=30`도 private Weston 로더의 준비 조건이다.
+1. 기존 `com.termux`/`com.termux.x11` 설치와 서명을 유지한다. 기본 Termux UID/SELinux 컨텍스트에서 작업한다. `run-as`는 준비 수단이며 실제 앱 컨텍스트 실행을 대신하는 수락 증거가 아니다. Python, proot-distro **5.8.x**, termux-x11-nightly, xprop, xwininfo, native pulseaudio/pactl와 OpenSL ES 출력 모듈(`module-sles-sink.so`), D-Bus와 native Mesa/Turnip 의존성을 먼저 확인한다. 실제 고정 버전/ABI와 패키지 추가는 별도 검토 단계다. 현재 추가 의존성 `libc++=30`도 private Weston 로더의 준비 조건이다.
 2. outer bundle을 새 소유 staging 경로에 둔다. 현재 staging은 `$HOME/.local/share/omaroid-install-stage-20261009-01/bundle.tar`다. [installer](../termux/omarchy_install.py)는 outer hash, `SHA256SUMS`, manifest와 package closure를 모두 확인한 뒤 새 컨테이너만 설치한다. host에는 guest rootfs의 절대 symlink를 추출하지 않는다.
 3. [native + guest setup 묶음](../build/deliverables/Omaroid-Termux-native-setup-20261009-05.tar.gz)과 [archive checksum](../build/deliverables/Omaroid-Termux-native-setup-20261009-05.tar.gz.sha256)을 대조하고 본인 소유 0700 폴더·0600 일반 파일로 준비한다. base installer, native 런처 9개, private Weston14와 guest 오디오/Android 설정, 개인 셸·키 설정·앱/원격 런처 payload와 서명된 개발 도구 29개·manifest·license를 포함한다. 같은 폴더에서 `python ./omarchy_setup.py --bundle <owned bundle.tar>`로 호출한다. 별도 소스·payload 경로는 `--sources`, `--weston-payload`, `--weston-manifest`, `--guest-payload`, `--guest-manifest`, `--workflow-payload`, `--workflow-manifest`, `--tools-dir`로 지정한다. [통합 명령](../termux/omarchy_setup.py)은 모든 입력의 고정 SHA와 경계를 base root 생성 전에 검증한다. 큰 rootfs bundle과 Termux native 패키지는 archive에 포함되지 않는다. Linux 개발 도구 archive와 detached signature는 포함된다.
 4. 통합 명령의 [private Weston installer](../termux/omarchy_host_install.py)가 `weston-host/{bin,lib,share}`를 준비한다. 고정 tar의 member·path·type·mode·전체 87개 파일 SHA를 먼저 확인하고 새 private stage에만 쓰며, 전체 inventory와 실제 `weston 14.0.2` 실행을 확인한 뒤 exclusive directory rename으로 게시한다. 기존 동일한 완성본은 파일·디렉터리 inode를 유지하고 재사용한다. 변경 파일·추가 파일·symlink·불완전 journal은 보존하고 거부한다. 신규 host는 현재 세션이 없거나 정상 종료가 확인됐을 때만 준비한다. 별도 `weston-install.json`에 UID/root/host identity·source pins·phase를 기록하고 원래 base journal과 `weston-host.json`은 유지한다. 이전 기기 전용 materializer는 최초 설치의 역사적 증거로 남기며 새 설치에서 호출하지 않는다.

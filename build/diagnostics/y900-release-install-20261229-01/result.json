@@ -1,0 +1,168 @@
+{
+  "title": "Y900 · Omaroid Lite v0.1.0 공개 GitHub Releases 경로 실설치",
+  "date": "2026-12-29",
+  "timezone": "KST",
+  "device": {
+    "model": "TB522FU",
+    "android": "16",
+    "user": 0,
+    "selinux": "Enforcing",
+    "keyguard_showing": false,
+    "ac_powered": true,
+    "display": "3840x2560, ROTATION_90, density 400",
+    "network": "Wi-Fi, github.com reachable from shell",
+    "storage_free_before_fresh_install_gb": 107,
+    "storage_free_after_fresh_install_gb": 112
+  },
+  "release": {
+    "repository": "loopy-lim/omaroid",
+    "tag": "v0.1.0",
+    "apk": {
+      "url": "https://github.com/loopy-lim/omaroid/releases/latest/download/Omaroid-Lite.apk",
+      "final_host": "release-assets.githubusercontent.com",
+      "bytes": 1397946,
+      "sha256": "a729beafdba5e22b3c3ee3cf50048e90446c9b1ebebbad3bb06bae639e96b9f1",
+      "matches_sha256sums": true,
+      "matches_public_md": true,
+      "signature_scheme": "v3 only",
+      "signer_cert_sha256": "951cf1a70aaeac15783f5e29b9c6ae03a56675458791291d9c2e897b000fd99f",
+      "package": "org.omaroid.desktop.lite",
+      "version_code": 2,
+      "version_name": "0.1.0",
+      "shared_user_id": false,
+      "debuggable": false,
+      "allow_backup": false
+    },
+    "channel_txt": {
+      "sha256": "9a724eb86204af72e544339a75305e0d492af31b3b5f0bf5f0ef59dec91df279",
+      "bytes": 825,
+      "matches_sha256sums": true,
+      "identical_to_local_test_catalog_sequence_10": true,
+      "lines": [
+        "<rsa-signature>",
+        "omaroid-linux-arm64-v2 v0.1.0",
+        "10",
+        "arch fd69a1d6e045d530e04a3e244466c0cb8664b00310e1db139a9040f59aad24d5 68038 2679268873 892800",
+        "surface 16db28175bd2a732d932bba066d26a956035b894166f92cba404425be7e6457c 21 20770843 5180635",
+        "tools 86845435b5ea46a078347c056144c5650e5f5416de549e7b8522e8001c01a596 2354 990497503 40471",
+        ""
+      ]
+    }
+  },
+  "untouched_packages": {
+    "org.omaroid.desktop": "565daa7f86beac09c256705b0597b5814a76a138e9d9c9d470ee1322b5f69afe",
+    "org.omaroid.surface": "9f9cb98671e0060944d18fd9c04a4c7bb419e3bbd0ac38359bf23f6d9a67830a",
+    "com.termux": "3bb969df2400d884ccb929b7d79cc76861f291c98942c401e12408d734a460f3",
+    "hashes_equal_before_and_after": true,
+    "termux_sessions_left_running": true
+  },
+  "A_in_place_update": {
+    "purpose": "같은 서명 공개 APK를 기존 시험 빌드(906bf31c…) 위에 데이터 보존 설치",
+    "started": "23:39:33",
+    "command": "adb install --no-incremental --user 0 -r Omaroid-Lite.apk",
+    "result": "Success",
+    "installed_base_apk_sha256": "a729beafdba5e22b3c3ee3cf50048e90446c9b1ebebbad3bb06bae639e96b9f1",
+    "first_install_time_preserved": "2026-12-29 18:32:27",
+    "data_inode_preserved": true,
+    "uid": 10351,
+    "launch": {
+      "at": "23:39:49",
+      "am_start_total_ms": 178,
+      "desktop_processes_at_plus_12s": ["org.omaroid.desktop.lite", "libstart.so", "libproot.so", "bash", "pulseaudio", "dbus-daemon", "Hyprland", "ime", "foot", "quickshell", "voxtype"],
+      "screen": "Omarchy 패널·배경·foot 창",
+      "back_menu_items": 14,
+      "web_browser_from_menu": "BrowserActivity, HTTPS 주소 입력",
+      "exit_via_menu": "데스크톱 종료 → 종료, 게스트 프로세스 0, 런처 복귀"
+    },
+    "passed": true
+  },
+  "B_fresh_install_from_github": {
+    "purpose": "최종 사용자 경로: APK 신규 설치 → 앱의 'Arch Linux 설치' → GitHub Releases에서 받기",
+    "removed_before": {
+      "what": "같은 날 계측으로 설치된 org.omaroid.desktop.lite(시험 채널 sequence 10 이미지)",
+      "evidence": "usagestats에 사람 실행 기록 없음, 마지막 실행 19:49:35(정리 스크립트)",
+      "uninstall": "pm uninstall org.omaroid.desktop.lite → Success, pm list packages -u 결과 없음"
+    },
+    "uninstall_at": "23:42:59",
+    "install_at": "23:43:04",
+    "install_command": "adb install --no-incremental --user 0 Omaroid-Lite.apk",
+    "install_result": "Success",
+    "first_install_time": "2026-12-29 23:43:03",
+    "uid": 10354,
+    "installed_base_apk_sha256": "a729beafdba5e22b3c3ee3cf50048e90446c9b1ebebbad3bb06bae639e96b9f1",
+    "first_launch": {
+      "at": "23:43:15",
+      "am_start_total_ms": 164,
+      "dialog": {
+        "title": "Arch Linux 설치",
+        "message": "기본 다운로드는 약 1.19 GB입니다. 내부 공간을 6 GB 이상 확보하세요. Wi-Fi 연결을 권장합니다.",
+        "source_button": "설치 위치: GITHUB RELEASES · 변경",
+        "tools_checkbox_checked": false,
+        "buttons": ["취소", "설치"]
+      }
+    },
+    "install_tap_at": "23:44:26",
+    "selected": {"source": "GitHub Releases (default)", "tools": false},
+    "progress_observed": [
+      {"t_plus_s": 2, "status": "Arch Linux 다운로드 중 · 7%"},
+      {"t_plus_s": 59, "status": "Arch Linux 다운로드 중 · 86%"},
+      {"t_plus_s": 69, "status": "Arch Linux 설치 중 · 0%"},
+      {"t_plus_s": 76, "status": "Arch Linux 설치 중 · 7%"},
+      {"t_plus_s": 88, "status": "Arch Linux 설치 중 · 12%"},
+      {"t_plus_s": 97, "status": "Arch Linux 설치 중 · 21%"},
+      {"t_plus_s": 111, "status": "Arch Linux 설치 중 · 22%"},
+      {"t_plus_s": 121, "status": "Arch Linux 설치 중 · 26%"},
+      {"t_plus_s": 146, "status": "Arch Linux 설치 중 · 60%"},
+      {"t_plus_s": 176, "status": "dump-error (전환 구간)"},
+      {"t_plus_s": 187, "status": "데스크톱 준비 중…"},
+      {"t_plus_s": 194, "status": "오버레이 사라짐, 데스크톱 표시"}
+    ],
+    "poll": "uiautomator dump, 약 5초 간격; 데스크톱 레시피 다운로드·설치 단계는 샘플 사이에서 지나감",
+    "ready_at": "23:47:40 (설치 버튼 후 약 194초)",
+    "after_ready": {
+      "top_activity": "org.omaroid.desktop.lite/org.omaroid.surface.SoloActivity",
+      "app_processes": 17,
+      "tree": ["libstart.so", "libproot.so", "bash", "pulseaudio", "dbus-daemon", "Hyprland", "ime", "foot", "quickshell", "voxtype"],
+      "screen": "Omarchy 패널·배경·foot 창",
+      "logcat_app_errors": 0,
+      "logcat_note": "E 레벨 없음. SELinux avc denied(search tests dir, pipe ioctl)와 granted execute 기록만 있음",
+      "thermal_status": 0,
+      "battery_temperature_c": 32.0,
+      "mem_available_kb": 2235156
+    },
+    "interaction": [
+      "뒤로 가기 메뉴 14항목 표시",
+      "메뉴 > 터미널: foot 2개, 좌우 타일",
+      "adb shell input text는 scan code 0이라 게스트에 전달되지 않음(앱 설계상 무시)",
+      "메뉴 > 키보드 표시 → 소프트 키보드 영문 전환 → pwd 입력: /home/omarchy",
+      "date 입력: Tue Dec 29 14:51:34 UTC 2026 (호스트 23:51:33 KST)",
+      "메뉴 > 시스템 업데이트…: 설치 위치 GITHUB RELEASES, 개발 도구 꺼짐, 업데이트 예약",
+      "업데이트 예약 → 데스크톱 종료 → 다시 열기: 3초에 '데스크톱 준비 중…', 6초에 데스크톱, 재다운로드 없음, 앱 프로세스 17"
+    ],
+    "passed": true
+  },
+  "findings": [
+    {
+      "id": "first-run-overlay-left-aligned",
+      "severity": "cosmetic",
+      "where": "android/standalone/src/SoloActivity.java onCreate overlay",
+      "observation": "첫 실행·다운로드 화면에서 'Omaroid Lite' 제목과 상태 텍스트가 화면 왼쪽 끝(x=0)에 붙고 진행 막대만 가운데 있음. uiautomator: TextView [0,1147][3840,1254], 상태 TextView [0,1354][3840,1413], ProgressBar [1595,1290][2245,1330]",
+      "cause": "세로 LinearLayout의 기본 자식 LayoutParams가 MATCH_PARENT 폭이라 TextView가 전체 폭을 차지하고 텍스트는 start 정렬",
+      "evidence": "screens/B-screen-1-dialog.png, screens/B-screen-2-progress.png"
+    },
+    {
+      "id": "guest-clock-utc",
+      "severity": "ux",
+      "where": "android/standalone/src/DesktopRuntime.java launch env, guest /etc/localtime",
+      "observation": "태블릿은 Asia/Seoul인데 패널 시계와 게스트 date가 UTC(9시간 뒤)",
+      "evidence": "screens/B-screen-3-desktop.png (Tuesday 14:48), screens/B-crop-date.png"
+    }
+  ],
+  "not_verified": [
+    "개발 도구 포함 경로(기본 설치만)",
+    "화면 잠금 상태에서의 손 조작, 물리 키보드·마우스, 외부 화면, 스피커",
+    "오프라인 재시작(무선 ADB가 같은 Wi-Fi를 써서 끄지 않음)",
+    "중단 재개(HTTP 206)는 이번 실설치 중 발생하지 않음"
+  ],
+  "end_state": "공개 APK 신규 설치본(uid 10354)이 GitHub Releases 경로로 설치되고 데스크톱이 실행 중, Termux·전체판·Surface Lab은 변경 없음"
+}

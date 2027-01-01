@@ -1,0 +1,36 @@
+--- a/src/backend/Wayland.cpp
++++ b/src/backend/Wayland.cpp
+@@ -777,16 +777,18 @@
+-    wlBuffer->pendingRelease = true;
+-    state->internalState.buffer->lock();
+-    state->internalState.buffer->lockedByBackend = true;
+-
+-    // KGSL does not publish DRM implicit-sync fences for a DMA heap import in
+-    // every driver path. This diagnostic/compatibility switch establishes the
+-    // synchronization boundary before the parent compositor samples it. Once
+-    // validated, this can be replaced by a native fence hand-off.
+-    if (state->internalState.buffer->type() == BUFFER_TYPE_DMABUF && envEnabled("AQ_ANDROID_DMABUF_GLFINISH"))
+-        glFinish();
+-
+-    waylandState.surface->sendAttach(wlBuffer->waylandState.buffer.get(), 0, 0);
+     const bool reusable = wlBuffer->presented && wlBuffer->usesPresentationDMABUF() && waylandState.surfaceSize == state->internalState.buffer->size;
+-    for (const auto& rect : state->presentationDamage(reusable).getRects())
+-        waylandState.surface->sendDamageBuffer(rect.x1, rect.y1, rect.x2 - rect.x1, rect.y2 - rect.y1);
+-    wlBuffer->presented = true;
++    const auto& pending = state->internalState;
++    const auto changes = pending.committed & ~COutputState::AQ_OUTPUT_STATE_EXPLICIT_IN_FENCE;
++    const bool idle = reusable && pending.enabled && changes == (COutputState::AQ_OUTPUT_STATE_BUFFER | COutputState::AQ_OUTPUT_STATE_DAMAGE) &&
++        pending.damage.empty() && pending.buffer->presentationDMABUFActive() && pending.buffer->size == pixelSize;
++    if (!idle) {
++        wlBuffer->pendingRelease = true;
++        pending.buffer->lock();
++        pending.buffer->lockedByBackend = true;
++
++        if (pending.buffer->type() == BUFFER_TYPE_DMABUF && envEnabled("AQ_ANDROID_DMABUF_GLFINISH"))
++            glFinish();
++
++        waylandState.surface->sendAttach(wlBuffer->waylandState.buffer.get(), 0, 0);
++        for (const auto& rect : state->presentationDamage(reusable).getRects())
++            waylandState.surface->sendDamageBuffer(rect.x1, rect.y1, rect.x2 - rect.x1, rect.y2 - rect.y1);
++        wlBuffer->presented = true;
++    }

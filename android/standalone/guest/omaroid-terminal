@@ -1,0 +1,6 @@
+#!/bin/bash
+source /run/ao/user-env.sh
+font=()
+if [[ ${OMAROID_FONT:-} =~ ^(9|1[0-8])$ ]]; then font=(-o "font=monospace:size=$OMAROID_FONT"); fi
+exec foot "${font[@]}" -o 'key-bindings.clipboard-copy=Control+Shift+c Mod4+c XF86Copy' \
+          -o 'key-bindings.clipboard-paste=Control+Shift+v Mod4+v XF86Paste' "$@"

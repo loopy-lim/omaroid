@@ -13,6 +13,7 @@ public final class DesktopService extends Service {
         void detach(ImageStore.Progress client) { if (observer==client) observer=null; }
         String stage() { return stage; }
         boolean hasFileBrowser() { return runtime!=null && runtime.fileBrowser; }
+        boolean hasDesk() { return runtime!=null && runtime.desk; }
         WaylandClipboard clipboard() { return runtime==null ? null : runtime.clipboard; }
         java.util.Set<String> obsolete() { return runtime==null ? java.util.Collections.emptySet() : runtime.obsolete; }
         void end() { if (runtime!=null) runtime.stop(); }

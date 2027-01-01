@@ -11,6 +11,10 @@
 #include <algorithm>
 #include <poll.h>
 #include <sys/eventfd.h>
+#include <sys/syscall.h>
+#include <linux/fs.h>
+#include <limits.h>
+#include <fcntl.h>
 #include <sys/ioctl.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
@@ -272,6 +276,7 @@ struct Host {
     uint64_t requested = 0, applied = 0;
     bool stop = false, finished = false;
     std::atomic_bool resetPending = false;
+    std::atomic<uint64_t> frameCounts{0}, fenceCounts{0};
     ANativeWindow* next = nullptr;
     ~Host() { if (next) ANativeWindow_release(next); }
     void notify() { eventfd_write(wake.n, 1); }
@@ -339,6 +344,8 @@ struct Host {
             REQUIRE(frame.acquire == unsigned(fence.n >= 0) && !frame.submitted && frame.slot < slots && frame.seq == ++seq && int(frame.slot) != renderer.last);
             REQUIRE(renderer.acquire(fence));
             REQUIRE(renderer.draw(frame.slot, frame.damage));
+            frameCounts.store((uint64_t(renderer.partial)<<32) | renderer.draws, std::memory_order_relaxed);
+            fenceCounts.store((uint64_t(renderer.imports)<<32) | renderer.fallback, std::memory_order_relaxed);
             frame.submitted = renderer.surface != EGL_NO_SURFACE;
             auto written = send(connection.n, &frame, sizeof(frame), MSG_NOSIGNAL);
             if (written < 0 && (errno == ECONNRESET || errno == EPIPE)) return true;
@@ -349,6 +356,21 @@ struct Host {
 }
 
 #define JNI(name) extern "C" JNIEXPORT name JNICALL
+JNI(jboolean) Java_org_omaroid_surface_Exchange_publish(JNIEnv* env, jclass, jbyteArray from, jbyteArray to) {
+    char paths[2][PATH_MAX]{};
+    int i = 0;
+    for (auto bytes : {from, to}) {
+        const jsize n = env->GetArrayLength(bytes);
+        if (n <= 0 || n >= PATH_MAX) return false;
+        env->GetByteArrayRegion(bytes, 0, n, reinterpret_cast<jbyte*>(paths[i++]));
+        if (env->ExceptionCheck()) return false;
+    }
+    return syscall(SYS_renameat2, AT_FDCWD, paths[0], AT_FDCWD, paths[1], RENAME_NOREPLACE) == 0;
+}
+JNI(jlong) Java_org_omaroid_surface_Host_counts(JNIEnv*, jclass, jlong ptr, jboolean fences) {
+    auto& host = *reinterpret_cast<Host*>(ptr);
+    return (fences ? host.fenceCounts : host.frameCounts).load(std::memory_order_relaxed);
+}
 JNI(jlong) Java_org_omaroid_surface_Host_create(JNIEnv*, jclass, jint instance) {
     auto host = new Host;
     if (host->listenFor(instance)) return reinterpret_cast<jlong>(host);

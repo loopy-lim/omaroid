@@ -1,0 +1,11 @@
+--- a/src/output/Monitor.cpp
++++ b/src/output/Monitor.cpp
+@@ -2646,2 +2646,8 @@ void CMonitorState::ensureBufferPresent() {
+             return;
++        const auto& output = m_owner->m_output;
++        if ((STATE.committed & Aquamarine::COutputState::AQ_OUTPUT_STATE_BUFFER) && output->getBackend()->type() == Aquamarine::AQ_BACKEND_WAYLAND &&
++            output->swapchain->contains(STATE.buffer)) {
++            if (const auto shm = STATE.buffer->shm(); shm.success && shm.format == m_owner->m_drmFormat && shm.size == output->swapchain->currentOptions().size)
++                return;
++        }
+     }

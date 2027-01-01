@@ -144,6 +144,133 @@ class TerminalCommandTests(unittest.TestCase):
         binary.symlink_to(self.home / '.zshrc')
         with self.assertRaises(OSError): self.launcher.main(['graphics'])
 
+    def test_graphics_profile_requires_the_pair_and_preserves_live_session_and_rollback(self):
+        def graphics(*args):
+            with mock.patch('builtins.print') as output:
+                self.assertEqual(self.launcher.main(['graphics', *args]), 0)
+            return json.loads(output.call_args.args[0])
+        token = str(uuid.uuid4())
+        session = self.root / 'sessions' / token
+        session.mkdir(parents=True)
+        state = self.root / 'runtime-state.json'
+        state.write_text(json.dumps(dict(schema=1, uid=os.getuid(), root=identity(self.root), display=':20',
+            token=token, session=identity(session), processes=[], phase='starting', runtimeGone=True,
+            graphicsProfile='stock')))
+        before = state.read_bytes()
+        path = self.root / 'graphics-profile.json'
+        self.assertEqual(graphics()['nextStartProfile'], 'stock')
+        with self.assertRaisesRegex(ValueError, 'graphics-y900-integrity'):
+            graphics('y900-idle')
+        self.assertFalse(path.exists())
+        import omarchy_commands as commands
+        folder = self.root / 'graphics-y900'
+        folder.mkdir(mode=0o700)
+        data = {n: n.encode() for n in commands.Y900_FILES}
+        for name, blob in data.items():
+            (folder / name).write_bytes(blob)
+            (folder / name).chmod(0o700 if name == 'Hyprland' else 0o600)
+        with mock.patch.dict(commands.Y900_FILES, {n: hashlib.sha256(b).hexdigest() for n, b in data.items()}):
+            result = graphics('y900-idle')
+            self.assertEqual(result['recordedProfile'], 'stock')
+            self.assertEqual(result['nextStartProfile'], 'y900-idle')
+            stamp = path.stat().st_ino
+            self.assertFalse(graphics('y900-idle')['changed'])
+            self.assertEqual(path.stat().st_ino, stamp)
+            (folder / 'hyprland.lua').write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError, 'graphics-y900-integrity'):
+                graphics('y900-idle')
+            self.assertEqual(graphics('stock')['nextStartProfile'], 'stock')
+        self.assertEqual(state.read_bytes(), before)
+        path.write_bytes(b'{"schema":1,"profile":"other"}')
+        with self.assertRaisesRegex(ValueError, 'graphics-profile-invalid'):
+            graphics('stock')
+        self.assertIn(b'other', path.read_bytes())
+        path.unlink()
+        path.symlink_to(self.home / '.zshrc')
+        with self.assertRaisesRegex(ValueError, 'graphics-profile-invalid'):
+            graphics('stock')
+        self.assertTrue(path.is_symlink())
+        with self.assertRaisesRegex(ValueError, 'terminal-action'):
+            graphics('vfr')
+
+    def test_refresh_stages_next_start_without_changing_current_session(self):
+        state = self.root / 'runtime-state.json'
+        state.unlink()
+        def refresh(*args):
+            with mock.patch('builtins.print') as output:
+                self.assertEqual(self.launcher.main(['refresh', *args]), 0)
+            return json.loads(output.call_args.args[0])
+        path = self.root / 'display-refresh.json'
+        self.assertEqual(refresh()['nextStartRefreshMhz'], 60000)
+        self.assertFalse(path.exists())
+        token = str(uuid.uuid4())
+        session = self.root / 'sessions' / token
+        session.mkdir(parents=True)
+        state.write_text(json.dumps(dict(schema=1, uid=os.getuid(), root=identity(self.root), display=':20',
+            token=token, session=identity(session), processes=[], phase='starting', runtimeGone=True,
+            requestedRefreshMhz=60000)))
+        before = state.read_bytes()
+        for hz in ('120', '144', '90', '60'):
+            result = refresh(hz)
+            self.assertTrue(result['changed'])
+            self.assertEqual(result['requestedRefreshMhz'], 60000)
+            self.assertEqual(result['nextStartRefreshMhz'], int(hz) * 1000)
+            self.assertEqual(json.loads(path.read_bytes()), {'schema': 1, 'refreshMhz': int(hz) * 1000})
+            stamp = path.stat().st_ino
+            self.assertFalse(refresh(hz)['changed'])
+            self.assertEqual(path.stat().st_ino, stamp)
+        self.assertEqual(before, state.read_bytes())
+        with (self.root / 'runtime-control.lock').open('rb') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            with self.assertRaisesRegex(ValueError, 'control-busy'):
+                refresh('120')
+        self.assertEqual(refresh()['nextStartRefreshMhz'], 60000)
+
+    def test_scale_persists_only_the_next_guest_request(self):
+        (self.root / 'runtime-state.json').unlink()
+        def scale(*args):
+            with mock.patch('builtins.print') as output:
+                self.assertEqual(self.launcher.main(['scale', *args]), 0)
+            return json.loads(output.call_args.args[0])
+        self.assertEqual(scale()['nextStartScale'], '1.75')
+        self.assertTrue(scale('1.67')['changed'])
+        self.assertFalse(scale('1.67')['changed'])
+        with self.assertRaises(ValueError): scale('-1')
+        self.assertEqual(scale()['nextStartScale'], '1.67')
+        target = self.root / 'display-scale.json'
+        target.rename(self.root / 'other')
+        target.symlink_to('other')
+        with self.assertRaises((OSError, ValueError)): scale('1')
+
+    def test_remounted_install_requires_a_prior_boot_and_consistent_inode_witnesses(self):
+        for key in ('root', 'rootfs_identity', 'container_identity'):
+            self.record[key][0] += 12
+        self.record['installBootId'] = Path('/proc/sys/kernel/random/boot_id').read_text().strip()
+        self.write_record()
+        with self.assertRaisesRegex(ValueError, 'terminal-install-identity'):
+            self.launcher.context(self.home, self.prefix)
+        self.record['installBootId'] = str(uuid.uuid4())
+        self.write_record()
+        self.assertEqual(self.launcher.context(self.home, self.prefix)['rootIdentity'], identity(self.root))
+        self.record['container_identity'][1] += 1
+        self.write_record()
+        with self.assertRaisesRegex(ValueError, 'terminal-rootfs-identity'):
+            self.launcher.context(self.home, self.prefix)
+
+    def test_refresh_preserves_unknown_or_linked_preferences(self):
+        (self.root / 'runtime-state.json').unlink()
+        path = self.root / 'display-refresh.json'
+        for config in ([], {'schema': 1, 'refreshMhz': 0}, {'schema': 1, 'refreshMhz': 60000, 'extra': 1}):
+            path.write_text(json.dumps(config))
+            with self.assertRaises(ValueError): self.launcher.main(['refresh', '120'])
+            self.assertEqual(json.loads(path.read_bytes()), config)
+        path.unlink()
+        path.symlink_to(self.home / '.zshrc')
+        with self.assertRaises(OSError): self.launcher.main(['refresh', '120'])
+        self.assertTrue(path.is_symlink())
+        for args in (['refresh', '120000'], ['refresh', '120', 'extra'], ['refresh', '0']):
+            with self.assertRaisesRegex(ValueError, 'terminal-action'): self.launcher.main(args)
+
     def test_recover_only_retries_retirement_after_owned_termination(self):
         runtime = mock.Mock(root=self.root)
         failed = dict(phase='failed', bootId='current', processes=[{'pid': 333}], token='session',
@@ -201,15 +328,16 @@ signal.pause()
                 self.assertEqual(child.stdout.readline(), b'ready\n')
                 state = dict(schema=1, root=identity(self.root), uid=os.getuid(), token=token, display=':20',
                              session=identity(session), processes=[process_identity(child.pid, strict=True)],
-                             bootId='current', phase='failed', terminationConfirmed=False, runtimeGone=True,
+                             bootId=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                             phase='failed', terminationConfirmed=False, runtimeGone=True,
                              cleanupEvidence={'stage': 'resources'})
                 runtime.publish(state)
-                self.launcher.retry_retirement(runtime, 'current')
+                self.launcher.retry_retirement(runtime, state['bootId'])
                 self.assertEqual(child.wait(timeout=2), 0)
                 self.assertTrue(runtime.state()['terminationConfirmed'])
                 runtime.publish(state)
                 with self.assertRaisesRegex(ValueError, 'supervisor-lost-cleanup-unconfirmed'):
-                    self.launcher.retry_retirement(runtime, 'current')
+                    self.launcher.retry_retirement(runtime, state['bootId'])
             finally:
                 if child.poll() is None:
                     child.kill()
@@ -385,7 +513,7 @@ signal.pause()
         self.assertEqual(self.install()['status'], 'unchanged')
 
     def test_scale_update_retains_exact_tablet_launcher_and_checks_its_backup(self):
-        original = (REPO / 'tests/fixtures/omarchy-terminal-c52b358f.py').read_bytes().replace(self.launcher.RUNTIME_SHA['omarchy_commands.py'].encode(),
+        original = (REPO / 'tests/fixtures/omarchy-terminal-c52b358f.py').read_bytes().replace(b'c723fe64b053b963fe9df983441beb702f4423dbb0dacc1603749821773a7335',
             b'4dcab485a89d97a7679afaeee210ff6f1d62e586d8c3db5b8d9c72fc4ec35151')
         self.assertEqual(hashlib.sha256(original).hexdigest(),
                          '772b47ffae39dae1f6c44b713da7110ec528d39bc63508ef9da682ad0d6b60b6')
@@ -402,7 +530,7 @@ signal.pause()
         self.rejected()
 
     def test_presentation_launcher_requires_exact_bytes_and_no_prior_journal(self):
-        original = (REPO / 'tests/fixtures/omarchy-terminal-c52b358f.py').read_bytes().replace(self.launcher.RUNTIME_SHA['omarchy_commands.py'].encode(),
+        original = (REPO / 'tests/fixtures/omarchy-terminal-c52b358f.py').read_bytes().replace(b'c723fe64b053b963fe9df983441beb702f4423dbb0dacc1603749821773a7335',
             b'b2a8c79d597a6af506bd5be7f3f502d8bb1182303035fa18383eb9bdc2a61671')
         self.assertEqual(hashlib.sha256(original).hexdigest(),
                          '562fedd2fac7796bf266b0202fb3f427147bdefa3a5aeb3ab52ee170c0a104ba')

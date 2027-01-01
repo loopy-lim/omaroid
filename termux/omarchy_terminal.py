@@ -16,16 +16,17 @@ PREFIX = Path('/data/data/com.termux/files/usr')
 PROC_STATUS = Path('/proc/self/status')
 BUNDLE_SHA = '7e9f1cd67533bc0d3988b5cb3831aef52f1527dd90391d9d868ed9345021cdb2'
 RUNTIME_SHA = {
-    'omarchy_proot.py': 'afc958c73a4cdf9298b270f18639dcd298a9c46ce4fbe04250706b7d151ad19d',
-    'omarchy_commands.py': 'c723fe64b053b963fe9df983441beb702f4423dbb0dacc1603749821773a7335',
-    'omarchy.py': 'ac702d2681dcdd7c297bffdb5039ec857ae7a5382baf193b953de307701183b3',
-    'processes.py': 'cb5ad9c6cafecf96c3fab666efc70accc16831f3c7da25dd3f16870f6a9f9131',
-    'omarchy_runtime.py': '69aca5d37cf5e9a4e959ae0d01df521f3b6cb8b98f1930f129431430bffc90d6',
-    'omarchy_resources.py': 'e8f6715c3ef8c16afe9e275576d385ca0274b932641173c4e48ab95320791231',
-    'omarchy_boot.py': '754b33f660546726c72c34490dc0f62c35ef9079c7af8ea5ef2d27c749742193',
+    'omarchy_proot.py': '76283e13c38a70a53a43f82a2b17dcaa385beda7e56c0a5f4f85c887c1fc00b6',
+    'omarchy_commands.py': '4c67afa4d52ab2a0f3e77ff9376a6fe6289127ecec8e4ba316e0fff5fed8e1c4',
+    'omarchy.py': '9016e4b01f8ded099c6465a051c954cd9238aec8feed5c29f74598f0831c3d1e',
+    'processes.py': '2f0c16fc456f7dbcc2a81729909a65a84dfada1b80fb66bac93e443b06a1118b',
+    'omarchy_runtime.py': '9b6adbc6917fa265b056bca31c42dbe89e5dfa977038cf2252038467809ae52e',
+    'omarchy_resources.py': '2cf9901b13d426a52e934f142655440ce9084eb13bc37798b6b005c36dc74e1f',
+    'omarchy_boot.py': 'fcdcf8d728f4048099e564103326c0578f60ec468bdd4a7c8f3ac79b8e85473d',
     'omarchy_input.py': '9f05c692f2c387809d854bc3da0036b2c4c85e661e410be996b0a58328fb5fca',
-    'omarchy_audio.py': 'eac4f59d05d203e86c34668f1393d0053e2a8888f6f994d539fca29c43a8b48d',
-    'omarchy_android.py': '5361d7f38cdfb0dd7045630a73543e765f316e73bf54f00f3539120bedb279cf',
+    'omarchy_audio.py': '445eb4279e9781771dd0034d10f5b3872eb3bf1c76519bbc8c45565378b1420c',
+    'omarchy_audio_guest.py': 'cba63c1b7cf1975c179a94ff4037fb8507016553e3a312c15383f8566bc0d5c4',
+    'omarchy_android.py': '1038f3456e6cb01611e46567105a6c6eae67e48e0cf14d98342ff324ff3e85d4',
     'omarchy_android_client.py': 'e0daa3e8cb5114403641ee6e23087b41655c6ecf9365247f21d84313a0d17cd0',
 }
 NOFOLLOW = os.O_NOFOLLOW | os.O_CLOEXEC
@@ -99,12 +100,21 @@ def context(home, prefix):
         expected = dict(schema=1, phase='INSTALLED', uid=uid, root=identity(os.fstat(fd)),
                         home=str(home), prefix=str(prefix), container='omaroid',
                         bundle_sha256=BUNDLE_SHA, runtime_files=RUNTIME_SHA)
-        require(isinstance(row, dict) and all(row.get(key) == value for key, value in expected.items()),
+        require(isinstance(row, dict) and all(row.get(key) == value for key, value in expected.items() if key != 'root')
+                and isinstance(row.get('root'), list) and row['root'][1:] == expected['root'][1:],
                 'terminal-install-identity')
         require(identity(root.lstat()) == expected['root'], 'terminal-root-changed')
         for name, expected_sha in RUNTIME_SHA.items():
-            require(hashlib.sha256(read(name, 131072, fd)).hexdigest() == expected_sha,
-                    'terminal-runtime-sha')
+            data = read(name, 131072, fd)
+            require(hashlib.sha256(data).hexdigest() == expected_sha, 'terminal-runtime-sha')
+            if name == 'omarchy_proot.py':
+                guard = data
+        if row['root'] != expected['root']:
+            namespace = {}
+            exec(compile(guard, 'omarchy_proot.py', 'exec'), namespace)
+            current = str(uuid.UUID(Path('/proc/sys/kernel/random/boot_id').read_text().strip()))
+            row = namespace['installation_view'](row, expected['root'], current)
+            require(row['root'] == expected['root'], 'terminal-install-identity')
     finally: os.close(fd)
     for relative, field in [('var/lib/proot-distro/containers/omaroid', 'container_identity'),
                             ('var/lib/proot-distro/containers/omaroid/rootfs', 'rootfs_identity')]:
@@ -170,13 +180,8 @@ def dma_buf_count(record, processes):
         return None
 
 
-def graphics(runtime, processes):
-    state = {}
-    if (runtime.root / 'runtime-state.json').exists():
-        with control_lock(runtime):
-            state = runtime.state() or {}
-    children = state.get('processes', [])
-    weston = children[2] if len(children) == 4 else None
+def graphics(runtime, processes, requested=None):
+    from omarchy_commands import graphics_profile, verified_y900
     hashes = {}
     for name in ('hyprland/bin/Hyprland', 'aquamarine/lib/libaquamarine.so.0.14.0'):
         try:
@@ -188,27 +193,79 @@ def graphics(runtime, processes):
                 os.close(fd)
         except FileNotFoundError:
             hashes[name] = None
+    with control_lock(runtime):
+        state = runtime.state() or {}
+        previous = graphics_profile(runtime.root)
+        if requested == 'y900-idle':
+            verified_y900(runtime.root)
+        changed = requested is not None and requested != previous
+        if changed:
+            processes.atomic_json(runtime.root / 'graphics-profile.json', dict(schema=1, profile=requested))
+            require(graphics_profile(runtime.root) == requested, 'graphics-profile-unconfirmed')
+    children = state.get('processes', [])
+    weston = children[2] if len(children) == 4 else None
     return dict(schema=1, action='graphics', recordedPhase=state.get('phase', 'stopped'),
+                recordedProfile=state.get('graphicsProfile'), nextStartProfile=requested or previous, changed=changed,
                 requestedRefreshMhz=state.get('requestedRefreshMhz'), binarySHA256=hashes,
                 westonDmaBufFds=dma_buf_count(weston, processes),
                 hyprlandDmaBufFds=dma_buf_count(state.get('hyprland'), processes))
 
 
+def refresh(runtime, requested):
+    from omarchy_runtime import atomic_json, display_refresh
+    path = runtime.root / 'display-refresh.json'
+    with control_lock(runtime):
+        state = runtime.state() or {}
+        if os.path.lexists(path):
+            config = json.loads(read(path, 4096))
+            require(isinstance(config, dict) and set(config) == {'schema', 'refreshMhz'}
+                    and type(config['schema']) is int, 'display-refresh-value')
+        previous = int(display_refresh(runtime.root))
+        changed = requested is not None and requested != previous
+        if changed:
+            atomic_json(path, dict(schema=1, refreshMhz=requested))
+            require(int(display_refresh(runtime.root)) == requested, 'display-refresh-unconfirmed')
+        return dict(schema=1, action='refresh', changed=changed, recordedPhase=state.get('phase', 'stopped'),
+                    requestedRefreshMhz=state.get('requestedRefreshMhz'), nextStartRefreshMhz=requested or previous)
+
+
+def scale(runtime, processes, requested):
+    from omarchy_commands import SCALES, display_scale
+    require(requested is None or requested in SCALES, 'display-scale-invalid')
+    with control_lock(runtime):
+        state = runtime.state() or {}
+        previous = display_scale(runtime.root)
+        changed = requested is not None and requested != previous
+        if changed:
+            processes.atomic_json(runtime.root / 'display-scale.json', dict(schema=1, scale=requested))
+            require(display_scale(runtime.root) == requested, 'display-scale-unconfirmed')
+        return dict(schema=1, action='scale', recordedPhase=state.get('phase', 'stopped'), changed=changed,
+                    requestedScale=state.get('requestedScale'), desktopScale=state.get('desktopScale'),
+                    nextStartScale=requested or previous)
+
+
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
     if args in (['--help'], ['-h']):
-        print('Usage: omaroid [start|stop|status|doctor|graphics|recover] (default: start)')
+        print('Usage: omaroid [start|stop|status|doctor|graphics [stock|y900-idle]|recover|refresh [60|90|120|144]|scale [1|1.25|1.5|1.67|1.75|2|2.5]] (default: start)')
         return 0
-    require(len(args) <= 1 and (not args or args[0] in ('start', 'stop', 'status', 'doctor', 'graphics', 'recover')),
-            'terminal-action')
+    action = args[0] if args else 'start'
+    if action == 'refresh':
+        require(len(args) == 1 or len(args) == 2 and args[1] in ('60', '90', '120', '144'), 'terminal-action')
+    elif action == 'scale':
+        require(len(args) in (1, 2), 'terminal-action')
+    elif action == 'graphics':
+        require(len(args) == 1 or len(args) == 2 and args[1] in ('stock', 'y900-idle'), 'terminal-action')
+    else:
+        require(len(args) <= 1 and action in ('start', 'stop', 'status', 'doctor', 'recover'),
+                'terminal-action')
     checked = context(HOME, PREFIX)
     env = os.environ.copy()
     for name in ('PYTHONPATH', 'PYTHONHOME'): env.pop(name, None)
     env.update(HOME=checked['home'], PREFIX=checked['prefix'], TERMUX__HOME=checked['home'],
                TERMUX__PREFIX=checked['prefix'])
     interpreter = checked['interpreter']
-    action = args[0] if args else 'start'
-    if action in ('recover', 'graphics'):
+    if action in ('recover', 'graphics', 'refresh', 'scale'):
         sys.path.append(checked['root'])
         try:
             import omarchy_runtime
@@ -217,8 +274,15 @@ def main(argv=None):
         finally:
             sys.path.pop()
         runtime = omarchy_runtime.Runtime(HOME, PREFIX)
+        if action == 'scale':
+            print(json.dumps(scale(runtime, processes, args[1] if len(args) == 2 else None), sort_keys=True))
+            return 0
+        if action == 'refresh':
+            requested = int(args[1]) * 1000 if len(args) == 2 else None
+            print(json.dumps(refresh(runtime, requested), sort_keys=True))
+            return 0
         if action == 'graphics':
-            print(json.dumps(graphics(runtime, processes), sort_keys=True))
+            print(json.dumps(graphics(runtime, processes, args[1] if len(args) == 2 else None), sort_keys=True))
             return 0
         if (runtime.root / 'runtime-state.json').exists():
             retry_retirement(runtime, omarchy_boot.current_boot_id())

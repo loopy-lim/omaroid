@@ -4,11 +4,40 @@ from pathlib import Path
 import unittest
 import socket
 import tempfile
+from types import SimpleNamespace
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'termux'))
 from omarchy_android_client import browser_fields
-from omarchy_android import browser_profile_available
+from omarchy_android import browser_profile_available, density_args
 
 class BrowserBoundaryTests(unittest.TestCase):
+    def test_density_accepts_fractional_flags_and_falls_back_to_session_or_chromium(self):
+        with tempfile.TemporaryDirectory() as directory:
+            runtime = SimpleNamespace(rootfs=Path(directory))
+            path = runtime.rootfs / 'home/omarchy/.config/chromium-flags.conf'
+            path.parent.mkdir(parents=True)
+            state = {'desktopScale': 1.67}
+            self.assertEqual(density_args(runtime, state), ['--force-device-scale-factor=1.67'])
+            path.write_text('--other-flag\n')
+            self.assertEqual(density_args(runtime, state), ['--force-device-scale-factor=1.67'])
+            self.assertEqual(density_args(runtime, {}), [])
+            for scale in ('1.25', '1.67', '2.5', '3.125'):
+                option = '--force-device-scale-factor=' + scale
+                path.write_text('--unrelated\n' + option + '\n')
+                self.assertEqual(density_args(runtime, state), [option])
+
+    def test_density_rejects_ambiguous_out_of_range_and_injected_scales(self):
+        with tempfile.TemporaryDirectory() as directory:
+            runtime = SimpleNamespace(rootfs=Path(directory))
+            path = runtime.rootfs / 'home/omarchy/.config/chromium-flags.conf'
+            path.parent.mkdir(parents=True)
+            for scale in (True, '1.67', None, float('nan'), 0.99, 4.01):
+                with self.assertRaises(ValueError):
+                    density_args(runtime, {'desktopScale': scale})
+            for scale in ('1.67 --foo', 'nan', '0.9', '4.01', '2\n--force-device-scale-factor=2'):
+                path.write_text('--force-device-scale-factor=' + scale)
+                with self.assertRaises(ValueError):
+                    density_args(runtime, {'desktopScale': 1.67})
+
     def test_stale_lock_can_be_recovered_without_deleting_it(self):
         with tempfile.TemporaryDirectory() as directory:
             profile = Path(directory)

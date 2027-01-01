@@ -38,25 +38,21 @@ step=FFmpeg
 ffmpeg -nostdin -v error -f lavfi -i testsrc2=size=320x180:rate=12 -frames:v 12 -c:v libx264 -threads 2 sample.mp4
 [[ $(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 sample.mp4) == 12 ]]
 echo 'OK: H.264 encode/decode'
-if [[ ! -f /opt/omaroid-devkit/run.sh ]]; then
-    echo 'SKIP: 개발 도구가 꺼져 있습니다.'
-    exit 0
-fi
-step=devkit
-omaroid-dev sh -ec 'command -v omaroid-dev; command -v code'
-omaroid-dev
+for tool in g++ cargo node; do
+    command -v "$tool" >/dev/null || { echo "SKIP: $tool 없음 · sudo pacman -S base-devel rust nodejs"; exit 0; }
+done
 step=C++
 printf '%s\n' '#include <iostream>' 'int main() { std::cout << 42; }' > main.cpp
-omaroid-dev g++ main.cpp -o cpp
+g++ main.cpp -o cpp
 [[ $(./cpp) == 42 ]]
 echo 'OK: C++'
 step=Cargo
-omaroid-dev cargo new --quiet --vcs none sample
+cargo new --quiet --vcs none sample
 printf '%s\n' 'fn main() { println!("42"); }' > sample/src/main.rs
-[[ $(omaroid-dev cargo run --quiet --offline --manifest-path sample/Cargo.toml) == 42 ]]
+[[ $(cargo run --quiet --offline --manifest-path sample/Cargo.toml) == 42 ]]
 echo 'OK: Cargo offline'
 step=Node.js
-omaroid-dev node <<'JS'
+node <<'JS'
 const http = require('node:http');
 const server = http.createServer((req, res) => res.end('Omaroid'));
 server.listen(0, '127.0.0.1', async () => {

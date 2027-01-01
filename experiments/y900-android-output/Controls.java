@@ -22,6 +22,27 @@ final class Controls {
     private final Sink sink;
     private final Map<Integer, Set<Integer>> keys = new HashMap<>();
     private final int[] owners = new int[768];
+    private final Map<Integer,Map<Integer,Integer>> chords = new HashMap<>();
+    private static final int[] MODIFIERS = {SHIFT, CTRL, ALT, 125};
+
+    void chord(int device, int code, boolean down, int mask) {
+        if (code<=0 || code>=owners.length || (code>=272 && code<=276)) return;
+        Map<Integer,Integer> active=chords.computeIfAbsent(device,k->new HashMap<>());
+        if (down) {
+            if (active.putIfAbsent(code,mask)!=null) return;
+            modifiers(mask,true);
+            transition(code,true);
+        } else {
+            Integer held=active.remove(code);
+            if (held==null) return;
+            transition(code,false);
+            modifiers(held,false);
+        }
+    }
+
+    private void modifiers(int mask, boolean down) {
+        for (int i=0;i<MODIFIERS.length;i++) if ((mask & (1<<i))!=0) transition(MODIFIERS[i],down);
+    }
     private final Map<Integer, Integer> buttons = new HashMap<>();
     private final Map<Integer, Integer> axes = new HashMap<>();
     private final Map<Integer, double[]> scrollRemainders = new HashMap<>();
@@ -58,6 +79,91 @@ final class Controls {
         }
     }
 
+    enum Contact { DOWN, MOVE, UP }
+    private enum Gesture { TAP, DRAG, PAIR, RIGHT_TAP, SCROLL, PINCH, SWIPE, DONE }
+    private final Map<Integer, Fingers> fingers = new HashMap<>();
+
+    private static final class Fingers {
+        Gesture mode = Gesture.TAP;
+        float x, y;
+        double span;
+
+        void anchor(float x, float y, double span) {
+            this.x=x;
+            this.y=y;
+            this.span=span;
+        }
+    }
+
+    private void shortcut(int device, int code, int mask) {
+        chord(device,code,true,mask);
+        chord(device,code,false,0);
+    }
+
+    void finger(int device, Contact event, int count, long elapsed, float x, float y, double span, int u, int v) {
+        if (event==Contact.DOWN && count==1) {
+            buttons(device,0);
+            Fingers start=new Fingers();
+            start.anchor(x,y,0);
+            fingers.put(device,start);
+            sink.send(1,u,v);
+            return;
+        }
+        Fingers f=fingers.get(device);
+        if (f==null) return;
+        if (event==Contact.DOWN) {
+            if (count==2 && f.mode==Gesture.TAP) f.mode=Gesture.PAIR;
+            else if (count==3 && f.mode==Gesture.PAIR) f.mode=Gesture.SWIPE;
+            else {
+                buttons(device,0);
+                f.mode=Gesture.DONE;
+            }
+            f.anchor(x,y,span);
+            return;
+        }
+        boolean up=event==Contact.UP;
+        if (up && count==1) fingers.remove(device);
+        float dx=x-f.x, dy=y-f.y;
+        double distance=Math.hypot(dx,dy), spread=span-f.span;
+        if (f.mode==Gesture.TAP || f.mode==Gesture.DRAG) {
+            if (f.mode==Gesture.TAP && (up || distance>=8)) {
+                buttons(device,1);
+                f.mode=Gesture.DRAG;
+            }
+            if (f.mode==Gesture.DRAG) sink.send(1,u,v);
+            if (up) buttons(device,0);
+        } else if (f.mode==Gesture.RIGHT_TAP) {
+            if (distance>=12) f.mode=Gesture.DONE;
+            else if (up && elapsed<=300) {
+                buttons(device,2);
+                buttons(device,0);
+            }
+        } else if (f.mode==Gesture.SWIPE) {
+            if (Math.abs(dx)>=72 && Math.abs(dx)>1.5*Math.abs(dy)) {
+                shortcut(device,dx>0 ? 104 : 109,10);
+                f.mode=Gesture.DONE;
+            } else if (up) f.mode=Gesture.DONE;
+        } else if (f.mode!=Gesture.DONE) {
+            if (f.mode==Gesture.PAIR) {
+                if (Math.abs(spread)>=16 && Math.abs(spread)>distance) f.mode=Gesture.PINCH;
+                else if (distance>=10) f.mode=Gesture.SCROLL;
+            }
+            if (f.mode==Gesture.SCROLL) {
+                scroll(device,dy/32.,-dx/32.);
+                f.anchor(x,y,span);
+            } else if (f.mode==Gesture.PINCH && Math.abs(spread)>=32) {
+                shortcut(device,spread>0 ? scan('+') : scan('-'),spread>0 ? 3 : 2);
+                f.span=span;
+            }
+            if (up) f.mode=f.mode==Gesture.PAIR ? Gesture.RIGHT_TAP : Gesture.DONE;
+        }
+    }
+
+    void remainingFinger(int device,float x,float y) {
+        Fingers f=fingers.get(device);
+        if (f!=null && f.mode==Gesture.RIGHT_TAP) f.anchor(x,y,0);
+    }
+
     void stick(int device, float x, float y) {
         int before = axes.getOrDefault(device, 0), after = 0;
         for (int i = 0; i < 4; i++) {
@@ -71,8 +177,8 @@ final class Controls {
     }
 
     void remove(int device) {
-        Set<Integer> held = keys.remove(device);
-        if (held != null) for (int code : held) transition(code, false);
+        fingers.remove(device);
+        forget(device);
         buttons(device, 0);
         stick(device, 0, 0);
         scrollRemainders.remove(device);
@@ -82,23 +188,29 @@ final class Controls {
     }
 
     void forget(int device) {
+        Map<Integer,Integer> active=chords.remove(device);
+        if (active!=null) active.forEach((code,mask)->{ transition(code,false); modifiers(mask,false); });
         Set<Integer> held = keys.remove(device);
         if (held != null) for (int code : held) transition(code, false);
     }
 
     void cancelPointer(int device) {
+        fingers.remove(device);
         scrollRemainders.remove(device);
         buttons(device, 0);
         sink.send(12, 0, 0);
     }
 
     void cancelPointers() {
+        fingers.clear();
         scrollRemainders.clear();
         for (int device : new HashSet<>(buttons.keySet())) buttons(device, 0);
         sink.send(12, 0, 0);
     }
 
     void clear() {
+        fingers.clear();
+        chords.clear();
         keys.clear();
         scrollRemainders.clear();
         buttons.clear();

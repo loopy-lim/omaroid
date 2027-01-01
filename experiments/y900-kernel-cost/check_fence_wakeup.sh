@@ -20,7 +20,7 @@ done
 libs=$(pkg-config --cflags --libs wayland-client wayland-server hyprutils libdrm pixman-1)
 read -ra flags <<< "$libs"
 "${CXX:-c++}" -std=c++23 -fno-access-control -I"$aq/include" -I"$aq/protocols" -I"$work" \
-    "$here/fence_wakeup.cpp" "$work/xdg-shell.o" "$work/linux-dmabuf.o" "$work/explicit-sync.o" \
+    "$here/fence_wakeup.cpp" "$here/../../native/omarchy/y900/wayland_fixture.cpp" "$work/xdg-shell.o" "$work/linux-dmabuf.o" "$work/explicit-sync.o" \
     -L"$build" -laquamarine "${flags[@]}" -o "$work/probe"
 for mode in late error explicit; do
     LD_LIBRARY_PATH="$build${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" timeout 8 "$work/probe" "$mode"
